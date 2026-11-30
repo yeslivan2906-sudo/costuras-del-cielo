@@ -803,7 +803,8 @@ const LEVEL_BOSQUE2_1 = {
   id: 'bosque2_1', key: 'bosque2_1', name: 'La Entrada del Bosque',
   world: 'Capítulo II · Bosque de Papel',
   worldW: 360, worldH: 2900, camTop: 1320, gray: 0.5, sewMode: 'energia', acertijosObligatorios: true, next: 'bosque2_2', secrets: 2,
-  fondo: 'bosque2',
+  fondo: 'bosque2', kit: 'kit_2_1',
+  frutas: { arbol: 'manzano', nombre: 'manzana', cada: [4500, 7000], vel: 250, aviso: 1150, cerca: 60, desde: 2760, tam: 28 },
   npcs: [],
   quest: { id: 'bosque2_1', title: 'La Entrada del Bosque', reward: { monedas: 30, cristales: 1 }, tasks: [
     { id: 'grulla', text: 'Vuela en una grulla de origami', ev: 'grulla' },
@@ -845,7 +846,7 @@ const LEVEL_BOSQUE2_1 = {
   controles: [ { x: 145, y: 2645 }, { x: 330, y: 2310 }, { x: 330, y: 2040 }, { x: 40, y: 1830 }, { x: 195, y: 1605 } ],
   anchors: [ { id: 'a1', x: 200, y: 2306 }, { id: 'a2', x: 96, y: 2296 } ],
   links: [ { a: 'a1', b: 'a2', grp: 'main' } ],
-  door: { x: 190, y: 1450 },
+  door: { x: 190, y: 1450},
   acertijo: { tipo: 'laberinto', titulo: 'Laberinto del Bosque', texto: 'Solo ves cerca del hilo. Llévalo hasta la aguja.', cols: 11, filas: 11, semilla: 211, niebla: true, vision: 2 },
   acertijos: [
     { id: 'picross_hongo', tipo: 'picross', objeto: 'pedestal', arte: 'pedestal_telar', alto: 40, x: 225, y: 2310, titulo: 'Punto de Cruz del Hongo', color: 0xd2445a,
@@ -873,7 +874,8 @@ const LEVEL_BOSQUE2_2 = {
   id: 'bosque2_2', key: 'bosque2_2', name: 'El Sendero de Origami',
   world: 'Capítulo II · Bosque de Papel',
   worldW: 360, worldH: 2900, camTop: 880, gray: 0.5, sewMode: 'energia', acertijosObligatorios: true, next: 'bosque2_3', secrets: 2,
-  fondo: 'bosque2',
+  fondo: 'bosque2', kit: 'kit_2_2',
+  frutas: { arbol: 'cerezo', nombre: 'cereza', cada: [4000, 6200], vel: 270, aviso: 1050, cerca: 60, desde: 2760, tam: 28 },
   npcs: [],
   quest: { id: 'bosque2_2', title: 'El Sendero de Origami', reward: { monedas: 30, cristales: 1 }, tasks: [
     { id: 'ardillas', text: 'Remienda a las 4 ardillas', ev: 'remendar:ardilla', of: 4 },
@@ -919,7 +921,7 @@ const LEVEL_BOSQUE2_2 = {
   controles: [ { x: 130, y: 2645 }, { x: 255, y: 2310 }, { x: 330, y: 1915 }, { x: 160, y: 1660 }, { x: 275, y: 1440 } ],
   anchors: [ { id: 'a1', x: 145, y: 2306 }, { id: 'a2', x: 86, y: 2296 } ],
   links: [ { a: 'a1', b: 'a2', grp: 'main' } ],
-  door: { x: 312, y: 1145 },
+  door: { x: 312, y: 1145},
   acertijo: { tipo: 'tubos', n: 6, semilla: 22, titulo: 'Tubos del Sendero', texto: 'Toca las piezas para girarlas hasta que la cremallera vaya de la flecha de la izquierda a la de la derecha.' },
   acertijos: [
     { id: 'secuencia', tipo: 'secuencia', objeto: 'pedestal', arte: 'pedestal_telar', alto: 40, x: 175, y: 2310, titulo: 'Secuencia de Luces', semilla: 41, rondas: [5, 6, 7, 8], paso: 440, tiempo: 170,
@@ -950,7 +952,8 @@ const LEVEL_BOSQUE2_3 = {
   id: 'bosque2_3', key: 'bosque2_3', name: 'El Claro de los Remolinos',
   world: 'Capítulo II · Bosque de Papel',
   worldW: 360, worldH: 3800, camTop: 1500, gray: 0.5, sewMode: 'energia', acertijosObligatorios: true, next: 'bosque2_4', secrets: 2,
-  fondo: 'bosque2',
+  fondo: 'bosque2', kit: 'kit_2_3',
+  frutas: { arbol: 'cocotero', nombre: 'coco', cada: [3800, 5600], vel: 330, aviso: 1000, cerca: 60, desde: 3660, tam: 30 },
   npcs: [],
   quest: { id: 'bosque2_3', title: 'El Claro de los Remolinos', reward: { monedas: 35, cristales: 1 }, tasks: [
     { id: 'ardillas', text: 'Remienda a las 3 ardillas', ev: 'remendar:ardilla', of: 3 },
@@ -1020,7 +1023,8 @@ const LEVEL_BOSQUE2_4 = {
   id: 'bosque2_4', key: 'bosque2_4', name: 'Las Hojas Plegables',
   world: 'Capítulo II · Bosque de Papel',
   worldW: 360, worldH: 4100, camTop: 1480, gray: 0.5, sewMode: 'energia', acertijosObligatorios: true, next: null, secrets: 2,
-  fondo: 'bosque2',
+  fondo: 'bosque2', kit: 'kit_2_4',
+  frutas: { arbol: 'celestial', nombre: 'fruta celestial', cada: [3500, 5200], vel: 310, aviso: 950, cerca: 60, desde: 3360, tam: 28 },
   npcs: [],
   quest: { id: 'bosque2_4', title: 'Las Hojas Plegables', reward: { monedas: 40, cristales: 1 }, tasks: [
     { id: 'ardillas', text: 'Remienda a las 4 ardillas', ev: 'remendar:ardilla', of: 4 },
@@ -1060,7 +1064,7 @@ const LEVEL_BOSQUE2_4 = {
   controles: [ { x: 240, y: 4000 }, { x: 230, y: 3245 }, { x: 105, y: 2910 }, { x: 30, y: 2515 }, { x: 200, y: 2260 }, { x: 85, y: 2040 } ],
   anchors: [ { id: 'a1', x: 215, y: 2906 }, { id: 'a2', x: 274, y: 2896 } ],
   links: [ { a: 'a1', b: 'a2', grp: 'main' } ],
-  door: { x: 48, y: 1745 },
+  door: { x: 48, y: 1745},
   acertijo: { tipo: 'tubos', n: 6, semilla: 44, titulo: 'Tubos de las Hojas', texto: 'Toca las piezas para girarlas hasta que la cremallera vaya de la flecha de la izquierda a la de la derecha.' },
   acertijos: [
     { id: 'hilos', tipo: 'hilos', objeto: 'caja', arte: 'caja_costura', alto: 34, x: 185, y: 2910, titulo: 'Hilos Enredados', tiempo: 150,
@@ -2687,6 +2691,9 @@ const MEDALLON = {
   retazos: { w: 268, h: 158, num: [134, 62], est: [99, 133, 169], ey: 123 }, galaxia: { w: 283, h: 167, num: [142, 66], est: [107, 142, 177], ey: 125 } };
 const MED_NIVEL = { tendederos: 'cielo', arroyo: 'retazos', desvan: 'retazos', faroles: 'galaxia', corazon: 'galaxia' };
 // medallones del Capítulo II sobre el camino del mapa de Yesli (unidades del juego, de abajo hacia arriba)
+const KITS = {"kit_2_1": {"tronco": [254, 804], "copa": [405, 285], "raices": [400, 215], "corta_i": [159, 74, 0.027], "corta_d": [156, 73, 0.055], "mediana_i": [227, 87, 0.138], "mediana_d": [223, 85, 0.141], "larga_i": [285, 90, 0.078], "larga_d": [288, 123, 0.114], "puente": [313, 141], "repisa": [162, 93, 0.054], "puerta": [201, 232]}, "kit_2_2": {"tronco": [248, 808], "copa": [399, 295], "raices": [398, 215], "corta_i": [167, 76, 0.039], "corta_d": [165, 76, 0.053], "mediana_i": [234, 94, 0.223], "mediana_d": [234, 95, 0.232], "larga_i": [302, 103, 0.117], "larga_d": [298, 123, 0.146], "puente": [328, 143], "repisa": [188, 86, 0.07], "puerta": [197, 234]}, "kit_2_3": {"tronco": [253, 802], "copa": [410, 314], "raices": [397, 213], "corta_i": [172, 76, 0.079], "corta_d": [169, 76, 0.105], "mediana_i": [233, 82, 0.134], "mediana_d": [229, 82, 0.159], "larga_i": [293, 93, 0.14], "larga_d": [278, 93, 0.161], "puente": [314, 145], "repisa": [169, 85, 0.059], "puerta": [211, 226]}, "kit_2_4": {"tronco": [250, 798], "copa": [399, 321], "raices": [393, 212], "corta_i": [185, 85, 0.082], "corta_d": [181, 78, 0.09], "mediana_i": [236, 102, 0.137], "mediana_d": [235, 100, 0.16], "larga_i": [306, 108, 0.13], "larga_d": [279, 103, 0.155], "puente": [313, 148], "repisa": [173, 81, 0.062], "puerta": [204, 224]}, "kit_2_5": {"tronco": [252, 804], "copa": [408, 326], "raices": [395, 224], "corta_i": [177, 90, 0.067], "corta_d": [178, 89, 0.079], "mediana_i": [226, 96, 0.094], "mediana_d": [225, 95, 0.095], "larga_i": [291, 105, 0.095], "larga_d": [278, 104, 0.106], "puente": [313, 149], "repisa": [172, 103, 0.058], "puerta": [200, 222]}};
+const ARBOLES = {"manzano": {"raices": [296, 352], "tronco": [294, 782], "copa": [323, 747], "puerta": [182, 334]}, "cerezo": {"raices": [281, 345], "tronco": [306, 781], "copa": [316, 759], "puerta": [174, 350]}, "celestial": {"raices": [272, 372], "tronco": [318, 782], "copa": [373, 588], "puerta": [199, 350]}, "cocotero": {}};
+// medallones del Capítulo II (ver arriba)
 const MAPA_CAP2 = [[112, 534], [188, 512], [262, 490], [305, 459], [229, 415], [154, 381], [229, 350], [292, 325], [173, 294], [111, 272], [204, 225], [292, 181]];
 const MAPA_CAP1 = [[130, 518], [125, 465], [225, 440], [150, 405], [76, 385], [165, 352], [280, 330], [200, 288], [110, 250], [165, 210], [270, 175], [270, 130]];
 // CAÍDA AL CAPÍTULO: zoom hacia la isla tocada, nubes que pasan hacia arriba (Lumi cae), destello blanco y el mapa
@@ -3121,6 +3128,10 @@ class Game extends Phaser.Scene {
     L.islands.forEach((isl, i) => {
       // Solo cambia el DIBUJO: con piezas modulares si existen, si no el dibujo por código. La colisión (abajo) no cambia.
       let dmg, rep, ok = false;
+      if (L.kit && KITS[L.kit]) {   // NIVEL ÁRBOL: la isla es una rama del kit (corta / mediana / larga, hacia su lado)
+        const K = KITS[L.kit], tam = isl.w <= 95 ? 'corta' : isl.w <= 150 ? 'mediana' : 'larga', lado = isl.x + isl.w / 2 < (L.door.x || 180) ? '_i' : '_d';
+        isl = { ...isl, img: 'a/arboles/' + L.kit + '_' + tam + lado, pasto: K[tam + lado][2], sobra: 16, espejo: false };
+      }
       if (isl.img && this.textures.exists(isl.img)) {   // ISLA DE IMAGEN ENTERA (Capítulo II): la de Yesli, ancho = isla
         // pasto a la altura de isl.top (isl.pasto = fila del pasto en su imagen, de 0 a 1); dañada = gris, reparada = color
         const pon = () => { const o = this.add.image(s(isl.x + isl.w / 2), s(isl.top), isl.img).setDepth(10);
@@ -3151,8 +3162,17 @@ class Game extends Phaser.Scene {
       const bx = l.x - 2, by = l.top - 2, bw = l.w + 4, bh = 16;
       // PRUEBA tablones por imagen (solo dibujo): esquina sup. izq. 2 px a la izquierda y 2 px por encima de la colisión.
       // Si falta la textura se dibuja como antes. La colisión de abajo no cambia.
-      const T = l.tablon, kR = T && 'a/platforms/' + T.rep, kD = T && T.dan && 'a/platforms/' + T.dan;
-      const img = k => this.add.image(s(l.x) - 2, s(l.top) - 2, k).setOrigin(0, 0).setDepth(10).setFlipX(!!T.espejo);
+      let T = l.tablon, kR = T && 'a/platforms/' + T.rep, kD = T && T.dan && 'a/platforms/' + T.dan;
+      let img = k => this.add.image(s(l.x) - 2, s(l.top) - 2, k).setOrigin(0, 0).setDepth(10).setFlipX(!!T.espejo);
+      if (L.kit && this.textures.exists('a/arboles/' + L.kit + '_repisa')) {   // NIVEL ÁRBOL: repisa del kit (gris hasta repararla)
+        const kr = 'a/arboles/' + L.kit + '_repisa', ps = KITS[L.kit].repisa[2]; kR = kD = kr; T = T || {};
+        img = k => { const o = this.add.image(s(l.x + l.w / 2), s(l.top), k).setOrigin(0.5, ps).setDepth(10); o.setScale((s(l.w) + 12) / o.width); return o; };
+        const dd = img(kr).setTint(0x9a92ac), rr = img(kr).setAlpha(0);
+        this.restorables.push({ dmg: dd, rep: rr, grp: l.grp, cx: s(l.x + l.w / 2), cy: s(l.top) });
+        const z0 = this.add.zone(s(l.x + l.w / 2), s(l.top + 4), s(l.w), s(8)); this.physics.add.existing(z0, true);
+        z0.body.checkCollision.down = false; z0.body.checkCollision.left = false; z0.body.checkCollision.right = false; this.solids.push(z0);
+        return;
+      }
       const dmg = (kD && this.textures.exists(kD)) ? img(kD) : bake(this, `${L.id}_ldg_d_${i}`, bx, by, bw, bh, g => drawLedge(g, l, false)).setDepth(10);
       const rep = ((kR && this.textures.exists(kR)) ? img(kR) : bake(this, `${L.id}_ldg_r_${i}`, bx, by, bw, bh, g => drawLedge(g, l, true)).setDepth(10)).setAlpha(0);
       this.restorables.push({ dmg, rep, grp: l.grp, cx: s(l.x + l.w / 2), cy: s(l.top) });
@@ -3251,7 +3271,9 @@ class Game extends Phaser.Scene {
     });
     L.lanterns.forEach(([x, y, grp], i) => {
       grp = grp || 'main';
-      const ln = this.add.image(s(x), s(y), 'lantern').setOrigin(0.5, 0).setDepth(11).setAlpha(pre(grp) ? 1 : 0.35);
+      const kf = L.kit && 'a/arboles/' + L.kit + '_farol', farol = kf && this.textures.exists(kf);
+      const ln = this.add.image(s(x), s(y), farol ? kf : 'lantern').setOrigin(0.5, 0).setDepth(11).setAlpha(pre(grp) ? 1 : 0.35);
+      if (farol) ln.setScale(s(20) / ln.width);
       this.tweens.add({ targets: ln, angle: { from: -6, to: 6 }, duration: 1800 + i * 200, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
       this.restorables.push({ dmg: null, rep: ln, grp, cx: s(x), cy: s(y), lantern: true });
     });
@@ -4635,7 +4657,7 @@ class Game extends Phaser.Scene {
   buildParallax(nombre) {
     if (nombre === 'cielo') return this.buildCielo();
     if (nombre === 'bosque') return this.buildBosque();
-    if (nombre === 'bosque2') return this.buildBosque(['a/bosque2/fondo_cielo', 'a/bosque2/fondo_medio', 'a/bosque2/fondo_frente']);
+    if (nombre === 'bosque2') { if (this.L.kit && this.buildKit(this.L.kit)) return true; return this.buildBosque(['a/bosque2/fondo_cielo', 'a/bosque2/fondo_medio', 'a/bosque2/fondo_frente']); }
     if (nombre === 'torre') return this.buildTorre();
     if (nombre === 'corazon') return this.buildTorre(['a/backgrounds/corazon_medio', 'a/backgrounds/corazon_frente']);
     const capas = {
@@ -4705,6 +4727,40 @@ class Game extends Phaser.Scene {
     cranes(this, 2, 0.1);
     this.parallax = [];
     return true;
+  }
+
+  // EL NIVEL ES UN ÁRBOL (Capítulo II, kits de Yesli «Árbol de …»): el bosque de fondo quieto detrás; el tronco
+  // repetido de abajo arriba, centrado bajo la puerta; las raíces al pie y la copa arriba, con SU puerta pintada justo
+  // donde está la puerta del nivel. Las islas se dibujan como ramas y los tablones como repisas (en create).
+  buildKit(kit) {
+    const K = KITS[kit], k = 'a/arboles/' + kit + '_', L = this.L;
+    if (!K || !['fondo', 'tronco', 'copa', 'raices'].every(p => this.textures.exists(k + p))) return false;
+    const vw = s(W), vh = s(H);
+    const f = this.add.image(vw / 2, vh / 2, k + 'fondo').setScrollFactor(0).setDepth(0);
+    f.setScale(Math.max(vw / f.width, vh / f.height) * 1.04);
+    this.add.rectangle(0, 0, vw, vh, 0x1a1030, 0.18).setOrigin(0).setScrollFactor(0).setDepth(0.5);
+    const esc = s(64) / 95, cx = s(L.door.x);                       // la puerta pintada mide ~95 px: queda del alto de la del nivel
+    const copa = this.add.image(cx - (K.puerta[0] - K.copa[0] / 2) * esc, s(L.door.y) - K.puerta[1] * esc, k + 'copa').setOrigin(0.5, 0).setScale(esc).setDepth(2.2);
+    const raices = this.add.image(cx, s(L.worldH), k + 'raices').setOrigin(0.5, 1).setScale(esc * 1.25).setDepth(2.1);
+    const th = K.tronco[1] * esc - 6, desde = copa.y + copa.displayHeight * 0.8, hasta = raices.y - raices.displayHeight + 40;
+    for (let y = desde; y < hasta; y += th) this.add.image(cx, y, k + 'tronco').setOrigin(0.5, 0).setScale(esc).setDepth(2);
+    this.kit = { K, k, cx };
+    cranes(this, 1, 0.1);
+    this.parallax = [];
+    return true;
+  }
+
+  // ÁRBOL DEL NIVEL (Capítulo II, hojas de Yesli): raíces abajo del todo, el tronco repetido hacia arriba y la copa arriba,
+  // puesta para que SU puerta pintada quede justo detrás de la puerta del nivel. Va pegado al mundo (sube con las islas).
+  buildArbol(nombre) {
+    const A = ARBOLES[nombre], k = 'a/arboles/' + nombre + '_', L = this.L;
+    if (!A || !A.copa || !['copa', 'tronco', 'raices'].every(p => this.textures.exists(k + p))) return;
+    const izq = s(L.door.x) - A.puerta[0], arriba = s(L.door.y) - A.puerta[1], cx = izq + A.copa[0] / 2, fondo = s(L.worldH);
+    const raices = this.add.image(cx, fondo, k + 'raices').setOrigin(0.5, 1).setDepth(2.1);
+    const topeRaiz = fondo - raices.displayHeight, th = A.tronco[1], paso = th - 40;
+    for (let y = arriba + A.copa[1] * 0.7; y < topeRaiz + 60; y += paso) this.add.image(cx, y, k + 'tronco').setOrigin(0.5, 0).setDepth(2);
+    this.add.image(izq, arriba, k + 'copa').setOrigin(0, 0).setDepth(2.2);
+    this.arbol = { nombre, cx };
   }
 
   // FONDO DEL 1-4 «La Torre del Reloj» (capas de Yesli): la torre por dentro (opaca, cubre todo) y el marco de madera,
@@ -6300,22 +6356,32 @@ class Game extends Phaser.Scene {
         if (suelo === null || suelo >= pieL - 4) break; }
       const sombra = this.add.ellipse(s(x), s((suelo || arriba + H + 40) - 1), s(26), s(7), 0x2a1430, 0).setDepth(14);
       this.tweens.add({ targets: sombra, fillAlpha: 0.45, scaleX: { from: 0.4, to: 1 }, duration: F.aviso || 900 });
-      const k = (F.arte || '') + '1', ok = this.textures.exists(k);
+      // normal (aplasta), dorada (5 monedas) o de cristal (1 cristal) si la atrapas
+      const r0 = Math.random(), tipo = r0 < (F.pDorada ?? 0.12) ? 'dorada' : r0 < (F.pDorada ?? 0.12) + (F.pCristal ?? 0.04) ? 'cristal' : 'normal';
+      const base = F.arbol ? 'a/arboles/' + F.arbol + '_' + tipo : (F.arte || ''), k = base + '1', ok = this.textures.exists(k);
       const o = ok ? this.add.image(s(x), s(arriba - 20), k).setDepth(22) : this.add.circle(s(x), s(arriba - 20), s(9), 0xd8453a).setDepth(22);
       if (ok) o.setScale(s(F.tam || 26) / o.width);
       o.setVisible(false);
-      FR.lista.push({ x, o, sombra, suelo, nace: time + (F.aviso || 900), y: arriba - 20 });
+      if (tipo !== 'normal') sombra.setFillStyle(tipo === 'dorada' ? 0xffc83a : 0x9ee8ff, 0);
+      FR.lista.push({ x, o, sombra, suelo, nace: time + (F.aviso || 900), y: arriba - 20, tipo, base });
     }
     for (const f of FR.lista) {
       if (time < f.nace) continue;
-      if (!f.o.visible) { f.o.setVisible(true); if (this.textures.exists(F.arte + '2') && f.o.setTexture) f.o.setTexture(F.arte + '2'); }
+      if (!f.o.visible) { f.o.setVisible(true); if (this.textures.exists(f.base + '2') && f.o.setTexture) f.o.setTexture(f.base + '2'); }
       if (f.fin) continue;
       f.y += (F.vel || 300) * delta / 1000; f.o.y = s(f.y); if (f.o.setAngle) f.o.angle += delta * 0.25;
       const r = (F.tam || 26) * 0.42;
-      if (!this.aplastada && Math.abs(xL - f.x) < r + 8 && f.y > b.top / U - r && f.y < pieL + 2) { this.aplastarLumi(f); continue; }
+      if (!this.aplastada && Math.abs(xL - f.x) < r + 8 && f.y > b.top / U - r && f.y < pieL + 2) {
+        if (f.tipo === 'normal') { this.aplastarLumi(f); continue; }
+        // fruta dorada o de cristal: ¡atrapada!
+        f.fin = true; f.borrar = true; this.sparks.explode(18, f.o.x, f.o.y); f.o.destroy(); f.sombra.destroy();
+        if (f.tipo === 'dorada') { this.coinsGot += 5; Sfx.tone(1320, 0.08, 'square', 0.03); Sfx.tone(1760, 0.12, 'square', 0.03, null, 0.06); this.hint('¡Fruta dorada! +5 monedas', 1800); }
+        else { this.cristalesExtra += 1; Sfx.collect(); this.hint('¡Fruta de cristal! +1 cristal', 1800); }
+        this.refreshMoney(); continue;
+      }
       if (f.suelo !== null && f.y >= f.suelo - r) {   // se estrella contra la plataforma
         f.fin = true; f.o.y = s(f.suelo - r * 0.6); if (f.o.setAngle) f.o.setAngle(0);
-        if (this.textures.exists(F.arte + '3') && f.o.setTexture) f.o.setTexture(F.arte + '3');
+        if (this.textures.exists(f.base + '3') && f.o.setTexture) f.o.setTexture(f.base + '3');
         this.sparks.explode(5, f.o.x, f.o.y); Sfx.tone(140, 0.12, 'sine', 0.05, 70);
         this.tweens.add({ targets: [f.o, f.sombra], alpha: 0, delay: 500, duration: 500, onComplete: () => { f.o.destroy(); f.sombra.destroy(); f.borrar = true; } });
       } else if (f.y > arriba + H + 60) { f.o.destroy(); f.sombra.destroy(); f.borrar = true; }
@@ -6330,7 +6396,7 @@ class Game extends Phaser.Scene {
     this.aplastada = true; this.talking = true; vibrar(120); Sfx.tone(110, 0.3, 'sawtooth', 0.05, 60);
     const p = this.player; p.body.setVelocity(0, 0); p.body.allowGravity = false; p.setTint(0xffb0b0);
     this.tweens.add({ targets: p, scaleY: p.scaleY * 0.45, scaleX: p.scaleX * 1.3, y: p.y + s(10), duration: 160 });
-    if (f.o.setTexture && this.textures.exists(this.frutas.F.arte + '3')) f.o.setTexture(this.frutas.F.arte + '3');
+    if (f.o.setTexture && this.textures.exists(f.base + '3')) f.o.setTexture(f.base + '3');
     f.fin = true; this.sparks.explode(14, p.x, p.y - s(10));
     this.hint(`¡Te cayó una ${this.frutas.F.nombre || 'fruta'} encima! Vuelves al principio del nivel. Lo que ya recogiste se queda contigo.`, 2600, true);
     const RI = { reclamados: [...this.reclamados], coinsGot: this.coinsGot, leaves: this.leaves, collected: { ...this.collected },

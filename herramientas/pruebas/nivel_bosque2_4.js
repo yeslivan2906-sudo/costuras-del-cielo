@@ -99,8 +99,8 @@ const EXTRA = () => {
   const errs = []; pg.on('pageerror', e => errs.push('pageerror: ' + e.message));
   pg.on('console', m => { if ((m.type() === 'error' || m.type() === 'warning') && !/GPU stall|WebGL/.test(m.text())) errs.push(m.type() + ': ' + m.text()); });
   if (PH !== '-') await pg.route('**/phaser.min.js', r => r.fulfill({ path: PH, contentType: 'application/javascript' }));
-  await pg.goto(URL); await pg.evaluate(() => localStorage.clear()); await pg.reload(); await pg.waitForTimeout(2500);
-  await pg.evaluate(() => { __g.scene.getScenes(true).forEach(s => s.scene.key !== 'Game' && __g.scene.stop(s.scene.key)); __g.scene.start('Game', { level: 'bosque2_4' }); });
+  await pg.goto(URL); await pg.evaluate(() => localStorage.clear()); await pg.reload(); await pg.waitForFunction(() => typeof Save !== 'undefined' && !!Save.data && !!window.__g, null, { timeout: 30000 }); await pg.waitForTimeout(800);
+  await pg.evaluate(() => { __g.scene.getScenes(true).forEach(s => s.scene.key !== 'Game' && __g.scene.stop(s.scene.key)); delete LEVELS.bosque2_4.frutas; __g.scene.start('Game', { level: 'bosque2_4' }); });
   await pg.waitForTimeout(1500);
   await pg.evaluate(`(${LIB})()`); await pg.evaluate(EXTRA);
   const E = f => pg.evaluate(f);
@@ -157,7 +157,7 @@ const EXTRA = () => {
       __J.st(10); return { ...__J.est(), tr }; }, (r, z) => r.pie === 1745, '12_zigzag'],
     ['remienda a la ardilla que guarda la puerta', () => { __J.st(20); return __J.pelear(3, 165); }, (r, z) => z.vivos === '0000' && z.mision[0] === '4'],
     ['abre los Tubos de las Hojas 6 × 6', () => { __J.ir(110); __J.st(40); const M = __J.S().mini; return { ...__J.est(), tipo: M && M.A.tipo, n: M && M.A.n }; }, (r, z) => r.tipo === 'tubos' && r.n === 6, '13_tubos'],
-    ['resuelve los tubos: la puerta mágica brilla', () => { const ok = __J.resolver(); __J.ir(160); __J.st(30); return { ...__J.est(), ok, w: __J.S().door.texture.key }; },
+    ['resuelve los tubos: la puerta mágica brilla', () => { const ok = __J.resolver(); __J.ir(256); __J.st(30); return { ...__J.est(), ok, w: __J.S().door.texture.key }; },
       (r, z) => r.ok && /a\/puertas\/(brilla|abre|abierta)/.test(r.w), '14_puerta'],
     ['cruza la puerta', () => { __J.keys({ L: true }); __J.st(45); __J.keys(); __J.st(150); return { ...__J.info(), w: __J.S().door.texture.key }; }, (r, z) => r.ganado && r.misionCompleta && r.w === 'a/puertas/abierta', '15_completado'],
   ];

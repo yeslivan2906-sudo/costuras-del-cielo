@@ -54,7 +54,7 @@ const EXTRA = () => {
   const errs = []; pg.on('pageerror', e => errs.push('pageerror: ' + e.message));
   pg.on('console', m => { if ((m.type() === 'error' || m.type() === 'warning') && !/GPU stall|WebGL/.test(m.text())) errs.push(m.type() + ': ' + m.text()); });
   if (PH !== '-') await pg.route('**/phaser.min.js', r => r.fulfill({ path: PH, contentType: 'application/javascript' }));
-  await pg.goto(URL); await pg.evaluate(() => localStorage.clear()); await pg.reload(); await pg.waitForTimeout(2500);
+  await pg.goto(URL); await pg.evaluate(() => localStorage.clear()); await pg.reload(); await pg.waitForFunction(() => typeof Save !== 'undefined' && !!Save.data && !!window.__g, null, { timeout: 30000 }); await pg.waitForTimeout(800);
   await pg.evaluate(() => { __g.scene.getScenes(true).forEach(s => s.scene.key !== 'Game' && __g.scene.stop(s.scene.key)); __g.scene.start('Game', { level: 'bosque' }); });
   await pg.waitForTimeout(1500);
   await pg.evaluate(`(${LIB})()`); await pg.evaluate(EXTRA);

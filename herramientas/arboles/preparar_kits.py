@@ -1,0 +1,46 @@
+"""KITS DE ÁRBOL DEL CAPÍTULO II (hojas de Yesli «Árbol de …», fondo magenta): tronco que se repite, copa con puerta,
+raíces, ramas-plataforma (corta / mediana / larga, izquierda y derecha), puente colgante, repisa pequeña, farol, molinete,
+flor, hongo y el fondo del bosque. Sin redibujar: solo se recorta.
+Escribe assets/arboles/kit_2_N_*.png y assets/arboles/kit_2_N_fondo.jpg, e imprime KITS (medidas, fila del pasto de cada
+rama y dónde está la puerta pintada en la copa) para index.html.  Uso: python3 -I herramientas/arboles/preparar_kits.py"""
+import os, sys, json; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from cortar import pieza, guardar, hoja
+import numpy as np, cv2
+from PIL import Image
+D = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(D, '..', '..', 'assets', 'arboles')
+CAJAS = {'tronco': (0, 180, 262, 995), 'copa': (258, 176, 668, 512), 'raices': (255, 525, 668, 762),
+         'corta_i': (700, 186, 910, 284), 'corta_d': (950, 186, 1165, 284), 'mediana_i': (665, 282, 932, 398), 'mediana_d': (936, 282, 1205, 398),
+         'larga_i': (600, 395, 934, 518), 'larga_d': (934, 395, 1240, 518), 'puente': (662, 545, 1002, 708), 'repisa': (1012, 585, 1218, 702)}
+def pasto(im):   # fila (0-1) donde empieza la superficie para caminar: la primera fila cubierta en más del 55 % del ancho
+    a = np.array(im)[..., 3] > 90; w = a.shape[1]
+    for y in range(a.shape[0]):
+        if a[y, int(w * .15):int(w * .85)].mean() > 0.55: return round((y + 2) / a.shape[0], 3)
+    return 0.15
+def objetos(n):   # farol, molinete, …, flor, hongo: piezas de la fila de abajo, de izquierda a derecha
+    col, al = hoja(n); m = cv2.dilate((al[780:962, 290:1530] > 0.35).astype(np.uint8), np.ones((5, 5), np.uint8))
+    k, lab, st, _ = cv2.connectedComponentsWithStats(m)
+    cs = sorted([s for s in st[1:].tolist() if s[4] > 3000 and s[3] > 90], key=lambda r: r[0])
+    return [(290 + x, 780 + y, 290 + x + w, 780 + y + h) for x, y, w, h, _ in cs]
+KITS = {}
+for nv in ('2_1', '2_2', '2_3', '2_4', '2_5'):
+    n = f'kit_{nv}.png'; d = {}
+    for p, box in CAJAS.items():
+        im = pieza(n, box); guardar(im, 'arboles', f'kit_{nv}_{p}'); d[p] = [im.width, im.height]
+        if p.startswith(('corta', 'mediana', 'larga', 'repisa')): d[p].append(pasto(im))
+    obs = objetos(n)
+    for nombre, box in zip(('farol', 'molinete'), obs[:2]): guardar(pieza(n, box), 'arboles', f'kit_{nv}_{nombre}')
+    for nombre, box in zip(('flor', 'hongo'), obs[-2:]): guardar(pieza(n, box), 'arboles', f'kit_{nv}_{nombre}')
+    # puerta pintada de la copa: la zona más clara y dorada del centro
+    c = np.array(Image.open(os.path.join(OUT, f'kit_{nv}_copa.png')).convert('RGBA')).astype(int)
+    h, w = c.shape[:2]; r, g, b, a = [c[..., i] for i in range(4)]
+    m = (r > 200) & (g > 140) & (b < 140) & (a > 200); m[:, :int(w * .3)] = False; m[:, int(w * .7):] = False
+    ys, xs = np.where(m); d['puerta'] = [int(np.median(xs)), int(np.percentile(ys, 92))] if len(xs) else [w // 2, int(h * .7)]
+    # fondo del bosque (sin magenta): el rectángulo de la derecha
+    rgb = np.array(Image.open(os.path.join(D, 'fuentes', n)).convert('RGB')).astype(int)
+    mag = (np.abs(rgb[..., 0] - 255) < 60) & (rgb[..., 1] < 90) & (np.abs(rgb[..., 2] - 255) < 60)
+    sub = ~mag[180:770, 1200:1536]; cols = np.where(sub.mean(0) > 0.85)[0]; rows = np.where(sub[:, cols.min() + 5:cols.max() - 5].mean(1) > 0.97)[0]
+    x0, x1, y0, y1 = 1200 + cols.min() + 3, 1200 + cols.max() - 3, 180 + rows.min() + 3, 180 + rows.max() - 3
+    f = Image.open(os.path.join(D, 'fuentes', n)).convert('RGB').crop((x0, y0, x1, y1))
+    f.resize((720, round(f.height * 720 / f.width)), Image.LANCZOS).save(os.path.join(OUT, f'kit_{nv}_fondo.jpg'), quality=88)
+    KITS['kit_' + nv] = d
+print('const KITS = ' + json.dumps(KITS) + ';')
