@@ -804,7 +804,7 @@ const LEVEL_BOSQUE2_1 = {
   world: 'Capítulo II · Bosque de Papel',
   worldW: 360, worldH: 2900, camTop: 1320, gray: 0.5, sewMode: 'energia', acertijosObligatorios: true, next: 'bosque2_2', secrets: 2,
   fondo: 'bosque2', kit: 'kit_2_1',
-  frutas: { arbol: 'manzano', nombre: 'manzana', cada: [4500, 7000], vel: 250, aviso: 1150, cerca: 60, desde: 2760, tam: 28 },
+  frutas: { arbol: 'manzano', nombre: 'manzana', cada: [6500, 9500], vel: 230, aviso: 1300, cerca: 80, desde: 2760, tam: 28 },
   npcs: [],
   quest: { id: 'bosque2_1', title: 'La Entrada del Bosque', reward: { monedas: 30, cristales: 1 }, tasks: [
     { id: 'grulla', text: 'Vuela en una grulla de origami', ev: 'grulla' },
@@ -6428,7 +6428,7 @@ class Game extends Phaser.Scene {
     const FR = this.frutas, F = FR.F, p = this.player, b = p.body, cam = this.cameras.main, U = s(1);
     const arriba = cam.scrollY / U, pieL = b.bottom / U, xL = b.center.x / U;
     const enZona = pieL < (F.desde || 1e9) && pieL > (F.hasta || -1e9);
-    if (!FR.prox) FR.prox = time + 2500;
+    if (!FR.prox) FR.prox = time + (F.gracia || 7000);   // al empezar (o volver a empezar) hay unos segundos sin frutas
     if (enZona && !this.mini && !this.won && !this.talking && !this.aplastada && time > FR.prox) {
       const [a, z] = F.cada || [2600, 4200]; FR.prox = time + a + Math.random() * (z - a);
       // primera plataforma (de arriba abajo) que hay en una x dentro de la pantalla: ahí cae la fruta
@@ -6457,7 +6457,7 @@ class Game extends Phaser.Scene {
       if (f.fin) continue;
       f.y += (F.vel || 300) * delta / 1000; f.o.y = s(f.y); if (f.o.setAngle) f.o.angle += delta * 0.25;
       const r = (F.tam || 26) * 0.42;
-      if (!this.aplastada && Math.abs(xL - f.x) < r + 8 && f.y > b.top / U - r && f.y < pieL + 2) {
+      if (!this.aplastada && Math.abs(xL - f.x) < r + 4 && f.y > b.top / U - r * 0.5 && f.y < pieL - 6) {   // solo si le cae en la cabeza
         if (f.tipo === 'normal') { this.aplastarLumi(f); continue; }
         // fruta dorada o de cristal: ¡atrapada!
         f.fin = true; f.borrar = true; this.sparks.explode(18, f.o.x, f.o.y); f.o.destroy(); f.sombra.destroy();
@@ -6480,14 +6480,22 @@ class Game extends Phaser.Scene {
   // una fruta le cayó encima: el nivel vuelve a empezar, guardando lo ya reclamado
   aplastarLumi(f) {
     this.aplastada = true; this.talking = true; vibrar(120); Sfx.tone(110, 0.3, 'sawtooth', 0.05, 60);
-    const p = this.player; p.body.setVelocity(0, 0); p.body.allowGravity = false; p.setTint(0xffb0b0);
-    this.tweens.add({ targets: p, scaleY: p.scaleY * 0.45, scaleX: p.scaleX * 1.3, y: p.y + s(10), duration: 160 });
-    if (f.o.setTexture && this.textures.exists(f.base + '3')) f.o.setTexture(f.base + '3');
+    const p = this.player, sx = p.scaleX, sy = p.scaleY, y0 = p.y; p.body.setVelocity(0, 0); p.body.allowGravity = false;
+    // «¡plaf!»: se aplasta un momento, rebota y se queda mareada con estrellitas girando; luego se funde y vuelve a empezar
+    this.tweens.add({ targets: p, scaleY: sy * 0.5, scaleX: sx * 1.25, y: y0 + s(9), duration: 110, ease: 'Quad.easeOut',
+      onComplete: () => this.tweens.add({ targets: p, scaleY: sy, scaleX: sx, y: y0, delay: 260, duration: 380, ease: 'Back.easeOut' }) });
+    if (f.o.setTexture && this.textures.exists(f.base + '3')) { f.o.setTexture(f.base + '3'); f.o.setAngle && f.o.setAngle(0); f.o.y = p.y - s(26); }
+    this.tweens.add({ targets: f.o, alpha: 0, delay: 500, duration: 400 });
     f.fin = true; this.sparks.explode(14, p.x, p.y - s(10));
+    const est = [0, 1, 2].map(i => this.add.star(0, 0, 5, s(2.2), s(5), 0xffd84a).setDepth(23).setAlpha(0));
+    this.tweens.addCounter({ from: 0, to: 1, delay: 380, duration: 1200, onUpdate: tw => { const v = tw.getValue();
+      est.forEach((e, i) => { const a = v * Math.PI * 4 + i * 2.09; e.setPosition(p.x + Math.cos(a) * s(11), p.y - s(30) + Math.sin(a) * s(3.5)).setAlpha(Math.min(1, v * 5)).setAngle(v * 720); }); } });
     this.hint(`¡Te cayó una ${this.frutas.F.nombre || 'fruta'} encima! Vuelves al principio del nivel. Lo que ya recogiste se queda contigo.`, 2600, true);
     const RI = { reclamados: [...this.reclamados], coinsGot: this.coinsGot, leaves: this.leaves, collected: { ...this.collected },
       cristalesExtra: this.cristalesExtra, premiosRapidos: { ...this.premiosRapidos }, reloj: this.reloj };
-    this.time.delayedCall(1700, () => { this.cameras.main.fadeOut(350, 20, 8, 30); this.time.delayedCall(380, () => this.scene.restart({ level: this.L.id, reintento: RI })); });
+    let hecho = false; const volver = () => { if (hecho || !this.sys.isActive()) return; hecho = true; this.scene.restart({ level: this.L.id, reintento: RI }); };
+    this.time.delayedCall(1500, () => { this.cameras.main.fadeOut(350, 20, 8, 30); this.time.delayedCall(380, volver); });
+    setTimeout(() => { if (this.aplastada) volver(); }, 3200);   // por si el teléfono va lento: vuelve a empezar igual
   }
 
   // la noche: se pinta negra y se «borran» círculos de luz suaves
