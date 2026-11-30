@@ -3981,7 +3981,7 @@ class Game extends Phaser.Scene {
         // NIVEL ÁRBOL: lo cosido se vuelve el puente colgante del kit de Yesli (solo dibujo; el paso es el mismo)
         const kp = this.L.kit && 'a/arboles/' + this.L.kit + '_puente';
         if (kp && this.textures.exists(kp)) { const pu = this.add.image((left.x + right.x) / 2, (left.y + right.y) / 2 + s(4), kp).setDepth(11.5).setAlpha(0);
-          const largo = Math.hypot(right.x - left.x, right.y - left.y) + s(14); pu.setScale(largo / pu.width).setOrigin(0.5, 0.32).setRotation(Math.atan2(right.y - left.y, right.x - left.x));
+          const largo = Math.hypot(right.x - left.x, right.y - left.y) + s(14); pu.setScale(largo / pu.width).setOrigin(0.5, 0.63).setRotation(Math.atan2(right.y - left.y, right.x - left.x));
           this.tweens.add({ targets: pu, alpha: 1, duration: 500 }); this.tweens.add({ targets: g, alpha: 0, delay: 300, duration: 500 }); }
         this.bridges.push(br); link._br = br; link._g = g; link.cosido = true;
         if (link.dura) { this.hiloConTiempo(link, br, g, A, B); return; }
