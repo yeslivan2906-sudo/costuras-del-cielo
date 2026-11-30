@@ -91,7 +91,7 @@ const EXTRA = () => {
     mision: s.quest.tasks.map(t => t.n).join(''), mini: !!s.mini, control: s.control && s.control.x, corazonSecreto: s.collected.heart, cristal: s.collected.crystal,
     chase: s.descose && s.descose.estado }; });
   const pasos = [
-    ['recoge 2 monedas y la hoja dorada del inicio', () => { __J.ir(36); __J.ir(270); __J.ir(250); const s = __J.S(); return { w: [s.coinsGot, s.leaves].join('/') }; }, (r, z) => r.w === '2/1'],
+    ['recoge 2 monedas y la hoja dorada del inicio', () => { __J.ir(36); __J.ir(270); __J.ir(250); const s = __J.S(); return { w: [s.coinsGot, s.leaves].join('/'), x: Math.round(s.player.body.center.x / 2) }; }, (r, z) => r.w === '2/1'],
     ['aparece la sombra antes que la fruta', () => { const s = __J.S(); s.frutas.lista.forEach(f => { f.o.destroy(); f.sombra.destroy(); }); s.frutas.lista = []; s.frutas.prox = s.time.now + 100; __J.esperar(() => s.frutas.lista.length > 0, 300); const f = s.frutas.lista[0]; return { w: [!!f, f && !f.o.visible, f && Math.round(f.suelo)].join('/'), fx: f && Math.round(f.x), cam: Math.round(s.cameras.main.scrollY / 2), sol: s.solids.filter(z => z.body && z.body.left / 2 <= 160 && z.body.right / 2 >= 150).map(z => [Math.round(z.body.left / 2), Math.round(z.body.right / 2), Math.round(z.body.top / 2)]) }; },
       (r, z) => r.w === 'true/true/2800', '02_sombra'],
     ['la fruta cae encima: Lumi aplastada', () => { const s = __J.S(); __J.esperar(() => s.aplastada, 300); __J.st(20); return { w: s.aplastada }; }, (r, z) => r.w === true, '03_aplastada'],

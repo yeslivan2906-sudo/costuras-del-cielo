@@ -30,6 +30,13 @@ for nv in ('2_1', '2_2', '2_3', '2_4', '2_5'):
     obs = objetos(n)
     for nombre, box in zip(('farol', 'molinete'), obs[:2]): guardar(pieza(n, box), 'arboles', f'kit_{nv}_{nombre}')
     for nombre, box in zip(('flor', 'hongo'), obs[-2:]): guardar(pieza(n, box), 'arboles', f'kit_{nv}_{nombre}')
+    # tronco colgante (con sus cuerdas) y enredadera con espinas: van juntos en la fila; se cortan por caja fija
+    tc = pieza(n, (585, 801, 772, 962)); guardar(tc, 'arboles', f'kit_{nv}_tronco_colgante'); d['tronco_colgante'] = [tc.width, tc.height]
+    if len(obs) >= 7:   # hojas con espiral de aire: … espiral, enredadera, flor, hongo
+        en = pieza(n, obs[-3]); guardar(en, 'arboles', f'kit_{nv}_espinas'); d['espinas'] = [en.width, en.height]
+        es = pieza(n, obs[-4]); guardar(es, 'arboles', f'kit_{nv}_espiral')
+    else:
+        en = pieza(n, obs[-3]); guardar(en, 'arboles', f'kit_{nv}_espinas'); d['espinas'] = [en.width, en.height]
     # puerta pintada de la copa: la zona más clara y dorada del centro
     c = np.array(Image.open(os.path.join(OUT, f'kit_{nv}_copa.png')).convert('RGBA')).astype(int)
     h, w = c.shape[:2]; r, g, b, a = [c[..., i] for i in range(4)]

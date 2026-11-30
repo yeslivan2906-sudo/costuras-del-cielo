@@ -484,3 +484,12 @@ Nube: ¡estas hojas se pliegan y se abren solas! Cuando tiemblan, ya se van a ce
 Nube: ¡cuidado, caen frutas del árbol! Mira la sombra: si te cae una {0} encima, volvemos al principio del nivel.	Nube: careful, fruit is falling from the tree! Watch the shadow: if a {0} lands on you, we go back to the start of the level.	Nube: cuidado, caem frutas da árvore! Olhe a sombra: se uma {0} cair em você, voltamos ao início da fase.
 ¡Te cayó una {0} encima! Vuelves al principio del nivel. Lo que ya recogiste se queda contigo.	A {0} fell on you! Back to the start of the level. What you already collected stays with you.	Uma {0} caiu em você! Volta ao início da fase. O que você já pegou fica com você.
 fruta	fruit	fruta
+El Árbol de los Hilos Mágicos	The Tree of Magic Threads	A Árvore dos Fios Mágicos
+Equilibra la balanza del árbol	Balance the tree scale	Equilibre a balança da árvore
+Resuelve el Sudoku de los Hilos	Solve the Thread Sudoku	Resolva o Sudoku dos Fios
+Laberinto de los Hilos	Thread Maze	Labirinto dos Fios
+El más grande de todos y con niebla: solo ves cerca del hilo. Llévalo hasta la aguja.	The biggest of all, with fog: you only see near the thread. Take it to the needle.	O maior de todos e com neblina: você só vê perto do fio. Leve-o até a agulha.
+Balanza del Árbol	Tree Scale	Balança da Árvore
+Pon carretes en el platillo de la derecha hasta que pesen lo mismo que el saquito. Son 4 rondas y la última necesita cuatro carretes.	Put spools on the right pan until they weigh the same as the little bag. There are 4 rounds and the last one needs four spools.	Coloque carretéis no prato da direita até pesarem o mesmo que o saquinho. São 4 rodadas e a última precisa de quatro carretéis.
+Sudoku de los Hilos	Thread Sudoku	Sudoku dos Fios
+Cada fila, cada columna y cada bloque de 3 × 2 lleva los números del 1 al 6 una sola vez. Solo hay 9 pistas.	Each row, column and 3 × 2 block has the numbers 1 to 6 exactly once. There are only 9 clues.	Cada linha, coluna e bloco de 3 × 2 tem os números de 1 a 6 uma só vez. Só há 9 pistas.
