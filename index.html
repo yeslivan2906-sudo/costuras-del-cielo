@@ -5031,7 +5031,7 @@ class Game extends Phaser.Scene {
     if (!inp.J && b.velocity.y < -s(200) && time >= this.knockUntil && time >= (this.reboteHasta || 0)) b.setVelocityY(-s(200));   // el rebote no se corta al soltar ↑
     this.updateCriaturas(time, delta);
     this.updateRetos(time, delta);
-    if (this.frutas) this.updateFrutas(time, delta);
+    if (this.frutas) { try { this.updateFrutas(time, delta); } catch (e) { console.warn('frutas', e); this.frutas.lista = []; } }   // una fruta nunca debe congelar el juego
     this.updateJefe(time, delta);
     if (this.telarBloq && Math.abs(p.x - this.door.x) > s(40)) this.telarBloq = false;
     this.updateAcertijos();
@@ -6452,6 +6452,7 @@ class Game extends Phaser.Scene {
       FR.lista.push({ x, o, sombra, suelo, nace: time + (F.aviso || 900), y: arriba - 20, tipo, base });
     }
     for (const f of FR.lista) {
+      if (!f.o.scene || !f.sombra.scene) { if (f.o.scene) f.o.destroy(); if (f.sombra.scene) f.sombra.destroy(); f.borrar = true; continue; }   // ya no existe
       if (time < f.nace) continue;
       if (!f.o.visible) { f.o.setVisible(true); if (this.textures.exists(f.base + '2') && f.o.setTexture) f.o.setTexture(f.base + '2'); }
       if (f.fin) continue;
