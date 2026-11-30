@@ -50,4 +50,18 @@ for nv in ('2_1', '2_2', '2_3', '2_4', '2_5'):
     f = Image.open(os.path.join(D, 'fuentes', n)).convert('RGB').crop((x0, y0, x1, y1))
     f.resize((720, round(f.height * 720 / f.width)), Image.LANCZOS).save(os.path.join(OUT, f'kit_{nv}_fondo.jpg'), quality=88)
     KITS['kit_' + nv] = d
+# TRONCO SIN COSTURAS AL REPETIRSE: las últimas filas se funden con las primeras (fundido suave de color y de contorno),
+# así al apilar el tronco no se ve la línea entre una pieza y la siguiente
+for nv in ('2_1', '2_2', '2_3', '2_4', '2_5'):
+    im = np.array(Image.open(os.path.join(OUT, f'kit_{nv}_tronco.png')).convert('RGBA')).astype(np.float32)
+    h = im.shape[0]; R = int(h * 0.22)
+    top, bot = im[:R], im[h - R:]
+    w = np.linspace(0, 1, R)[:, None, None]; w = w * w * (3 - 2 * w)   # suave
+    # premultiplica para fundir bien los bordes transparentes
+    def pm(a): b = a.copy(); b[..., :3] *= b[..., 3:4] / 255; return b
+    mez = pm(bot) * (1 - w) + pm(top) * w
+    al = mez[..., 3:4]; mez[..., :3] = np.where(al > 0, mez[..., :3] * 255 / np.maximum(al, 1), 0)
+    out = np.concatenate([mez, im[R:h - R]], 0)
+    Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), 'RGBA').quantize(colors=256, method=Image.Quantize.FASTOCTREE).save(os.path.join(OUT, f'kit_{nv}_tronco_rep.png'), optimize=True)
+    KITS['kit_' + nv]['tronco_rep'] = [out.shape[1], out.shape[0]]
 print('const KITS = ' + json.dumps(KITS) + ';')
