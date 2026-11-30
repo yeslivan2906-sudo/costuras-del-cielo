@@ -2471,6 +2471,7 @@ class Mundos extends Phaser.Scene {
     const Ly = this.args.cont && Save.data.jugado ? MAP_LAYOUTS.continuar : MAP_LAYOUTS.normal;
     this.add.image(0, 0, Ly.bg).setOrigin(0).setDisplaySize(s(W), s(H)).setDepth(0);
     const full = Tienda.owns('cielo_completo');
+    this.movibles = [];   // lo que se corre unos px para calzar con el video (que viene un pelín desplazado)
 
     const halo = this.add.image(s(Ly.halo[0]), s(Ly.halo[1]), 'spark').setScale(4).setTint(C.gold).setAlpha(0.35).setDepth(2);
     this.tweens.add({ targets: halo, alpha: 0.75, scale: 5, duration: 900, yoyo: true, repeat: -1 });
@@ -2499,10 +2500,10 @@ class Mundos extends Phaser.Scene {
     const [px, py, pw, ph] = Ly.expl.pct, [bx, by, bw, bh] = Ly.expl.bar;
     // cajita de Exploración limpia (recorte del fondo sin el número ni el relleno pintados): el número y la barra son reales
     const kE = 'a/interfaz2/mapa_exploracion' + (Ly.panel ? '' : '_normal'), oE = Ly.panel ? [16, 836] : [40, 960];
-    if (this.textures.exists(kE)) this.add.image(s(oE[0] / 2), s(oE[1] / 2), kE).setOrigin(0).setScale(s(0.5)).setDepth(3);
+    if (this.textures.exists(kE)) this.movibles.push(this.add.image(s(oE[0] / 2), s(oE[1] / 2), kE).setOrigin(0).setScale(s(0.5)).setDepth(3));
     else softPatch(this, px, py, pw, ph, 0xfedcad, 5);
-    this.add.text(s(px), s(py + 1), pct + '%', { fontFamily: TITLE_FONT, fontSize: s(ph + 3) + 'px', color: '#4a1e1e', fontStyle: 'bold' }).setOrigin(0.5).setDepth(6);
-    const bar = this.add.graphics().setDepth(6);
+    this.movibles.push(this.add.text(s(px), s(py + 1), pct + '%', { fontFamily: TITLE_FONT, fontSize: s(ph + 3) + 'px', color: '#4a1e1e', fontStyle: 'bold' }).setOrigin(0.5).setDepth(6));
+    const bar = this.add.graphics().setDepth(6); this.movibles.push(bar);
     bar.fillStyle(0x4b2a19); bar.fillRoundedRect(s(bx), s(by), s(bw), s(bh), s(bh / 2));
     if (pct > 0) {
       bar.fillStyle(0xf5b938); bar.fillRoundedRect(s(bx), s(by), s(Math.max(bh, bw * pct / 100)), s(bh), s(bh / 2));
@@ -2537,6 +2538,35 @@ class Mundos extends Phaser.Scene {
       g.fillStyle(0x4a2448); g.fillRoundedRect(s(ux - uw / 2 + 3.5), s(uy - uh / 2 + 3.5), s(uw - 7), s(uh - 7), s(14));
       this.add.text(s(ux), s(uy), '✓ Tienes el Cielo completo', { fontFamily: TITLE_FONT, fontSize: s(16) + 'px', color: '#fbe9c6', fontStyle: 'bold' }).setOrigin(0.5).setDepth(7);
     }
+    if (Ly === MAP_LAYOUTS.normal) this.mapaEnMovimiento(Ly, full);
+  }
+
+  // MAPA DEL MUNDO EN MOVIMIENTO: el video de Yesli (Gemini) en bucle y sin sonido sobre la imagen fija; aparece cuando
+  // ya avanza de verdad (si el teléfono no puede, queda la imagen). El video no trae los candados ni el botón
+  // «Desbloquear todo»: se ponen encima los recortes de su mapa fijo (herramientas/videos/preparar_mapa_video.py).
+  mapaEnMovimiento(Ly, full) {
+    if (window.__sinVideoTitulo || location.protocol === 'file:') return;   // abierto como archivo suelto, WebGL no deja usar el video
+    // el video viene un pelín corrido respecto al mapa fijo: posición en el video de un punto del mapa fijo (unidades)
+    const enVideo = (x, y) => [x - 3 - (2 * x - 40) * 0.0061, y - 1 + (2 * y - 20) * 0.0041];
+    try {
+      const v = this.add.video(s(W) / 2, s(H) / 2).setDepth(1).setAlpha(0);
+      v.loadURL('assets/menus/mapa_video.mp4', true);
+      v.once('created', () => v.setDisplaySize(s(W), s(H)));
+      const extras = [];
+      MUNDOS.forEach(m => { const lock = Ly.locks[m.n];
+        if (!(m.free || full) && lock && this.textures.exists('a/menus/mapa_candado')) { const [x, y] = enVideo(...lock);
+          extras.push(this.add.image(s(x), s(y), 'a/menus/mapa_candado').setScale(s(0.5)).setDepth(1.5).setAlpha(0)); } });
+      if (!full && this.textures.exists('a/menus/mapa_desbloquear')) { const [x, y] = enVideo(Ly.unlock[0], Ly.unlock[1]);
+        extras.push(this.add.image(s(x), s(y), 'a/menus/mapa_desbloquear').setScale(s(0.5)).setDepth(1.5).setAlpha(0)); }
+      const mirar = this.time.addEvent({ delay: 100, loop: true, callback: () => {
+        if (v.active && v.isPlaying() && v.getCurrentTime() > 0.05) { mirar.remove(); v.setDisplaySize(s(W), s(H));
+          this.tweens.add({ targets: [v, ...extras], alpha: 1, duration: 400 });
+          const [ex, ey] = enVideo(70, 510), d = [ex - 70, ey - 510];   // la cajita de Exploración y el botón también se corren
+          this.movibles.forEach(o => { o.x += s(d[0]); o.y += s(d[1]); }); } } });
+      v.on('error', () => { v.destroy(); extras.forEach(o => o.destroy()); });
+      v.play(true);
+      this.videoMapa = v;
+    } catch (e) {}
   }
 
   // PANEL «CONTINUAR» de Yesli (pieza aparte, tapa el antiguo pintado en el fondo): imagen del nivel donde vas (su
