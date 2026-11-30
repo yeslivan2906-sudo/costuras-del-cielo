@@ -21,11 +21,21 @@ def objetos(n):   # farol, molinete, …, flor, hongo: piezas de la fila de abaj
     k, lab, st, _ = cv2.connectedComponentsWithStats(m)
     cs = sorted([s for s in st[1:].tolist() if s[4] > 3000 and s[3] > 90], key=lambda r: r[0])
     return [(290 + x, 780 + y, 290 + x + w, 780 + y + h) for x, y, w, h, _ in cs]
+def limpia_borde(im):   # quita las columnas del borde que se llevaron un trocito del fondo del bosque (franja verde azulada)
+    a = np.array(im.convert('RGBA')); r, g, b, al = [a[..., i].astype(int) for i in range(4)]
+    teal = (al > 128) & (g > r + 15) & (b > r + 15) & (r + g + b < 300); h, w = al.shape
+    x1 = w
+    while x1 > w - 16 and teal[:, x1 - 1].mean() > 0.3: x1 -= 1
+    x0 = 0
+    while x0 < 16 and teal[:, x0].mean() > 0.3: x0 += 1
+    if x0 == 0 and x1 == w: return im
+    a[:, :x0, 3] = 0; a[:, x1:, 3] = 0
+    return Image.fromarray(a, 'RGBA').crop((x0, 0, x1, h))
 KITS = {}
 for nv in ('2_1', '2_2', '2_3', '2_4', '2_5'):
     n = f'kit_{nv}.png'; d = {}
     for p, box in CAJAS.items():
-        im = pieza(n, box); guardar(im, 'arboles', f'kit_{nv}_{p}'); d[p] = [im.width, im.height]
+        im = limpia_borde(pieza(n, box)); guardar(im, 'arboles', f'kit_{nv}_{p}'); d[p] = [im.width, im.height]
         if p.startswith(('corta', 'mediana', 'larga', 'repisa')): d[p].append(pasto(im))
     obs = objetos(n)
     for nombre, box in zip(('farol', 'molinete'), obs[:2]): guardar(pieza(n, box), 'arboles', f'kit_{nv}_{nombre}')
