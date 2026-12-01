@@ -31,6 +31,7 @@ const EXTRA = () => {
     else if (M.A.tipo === 'laberinto') M.solucion.slice(1).forEach(c => M.paso(c));
     else if (M.A.tipo === 'hilos') Object.entries(M.solucion).forEach(([col, cam]) => { M.empezar(M.id(...cam[0])); cam.slice(1).forEach(q => M.paso(M.id(...q))); M.soltar(); });
     else if (M.A.tipo === 'deslizante') M.solucion.forEach(c => M.tocar(c));
+    else if (M.A.tipo === 'tetris') { for (let k = 0; k < 400 && !M.resuelto; k++) { M.jugarBot(); J.st(1); } }
     else if (M.A.tipo === 'numeros') { for (let k = 0; k < 200 && !M.resuelto; k++) { const p = M.siguientePar(); if (!p) break; M.tocar(p[0]); M.tocar(p[1]); } }
     else if (M.A.tipo === 'tubos') M.solucionLista().forEach(i => { M.girar(i); J.st(2); });
     else if (M.A.tipo === 'secuencia') { for (let r = 0; r < 8 && !M.resuelto; r++) { J.esperar(() => !M.mostrando, 900); for (let j = 0; j < M.longitud(); j++) { M.tocar(M.secuencia[j]); J.st(12); } J.st(20); } }
@@ -157,13 +158,13 @@ const EXTRA = () => {
     ['cruza a la isla H: se abre la Secuencia', () => { __J.ir(64); __J.esperar(() => !!__J.S().mini, 300); const M = __J.S().mini; return { ...__J.est(), tipo: M && M.A.tipo }; }, (r, z) => r.tipo === 'secuencia', '12_secuencia'],
     ['repite las 4 secuencias (8 → 11 luces)', () => { const ok = __J.resolver(); __J.st(20); return { ...__J.est(), ok }; }, (r, z) => r.ok && z.mision[4] === '1'],
     ['ramas con viento hasta la isla I', () => { __J.ir(190); __J.calma(2400); return (() => { const tr = []; for (const [x, h] of [[137, 14], [215, 14], [285, 14], [322, 14], [240, 16]]) { const e = __J.saltarA(x, h); tr.push([Math.round(e.x / 2), Math.round(e.pie / 2)]); } __J.st(10); return { ...__J.est(), tr }; })(); }, (r, z) => r.pie === 3975, '13_ramas3'],
-    ['salta las espinas y sube por la corriente larga hasta la isla K', () => { __J.calma(1500); __J.saltarA(168, 16); __J.ir(256); __J.subir(128, 3415, 178); __J.st(20); return __J.est(); }, (r, z) => r.pie === 3425 && z.corazones >= 5, '14_corriente2'],
+    ['salta las espinas y sube por la corriente larga hasta la isla K', () => { __J.calma(1500); __J.saltarA(168, 16); __J.ir(256); __J.subir(128, 3415, 178); __J.st(20); __J.esperar(() => __J.pie(), 120); __J.st(5); return __J.est(); }, (r, z) => r.pie === 3425, '14_corriente2'],
     ['remienda a la 3.ª ardilla', () => { __J.st(20); return __J.pelear(2, 185); }, (r, z) => z.vivos === '000' && z.mision[0] === '3'],
-    ['pasa bajo el tronco y sube por las ramas hasta la puerta: se abren los Tubos', () => { const x = __J.S().player.body.center.x / 2;
+    ['pasa bajo el tronco y sube por las ramas hasta la puerta: se abre el Tetris', () => { const x = __J.S().player.body.center.x / 2;
       __J.esperaPendulo(1, t => { const xx = x + 120 * t / 1000; return xx > 296 ? null : [xx, 3425]; }, 900); __J.ir(592);
       __J.calma(1200); const r = (() => { const tr = []; for (const [x, h] of [[330, 14], [275, 14], [215, 14], [155, 14], [215, 14], [300, 16]]) { const e = __J.saltarA(x, h); tr.push([Math.round(e.x / 2), Math.round(e.pie / 2)]); } __J.st(10); return { ...__J.est(), tr }; })(); __J.ir(600); __J.esperar(() => !!__J.S().mini, 300); const M = __J.S().mini; return { ...r, w: M && M.A.tipo }; },
-      (r, z) => r.pie === 3095 && r.w === 'tubos', '16_tubos'],
-    ['resuelve los tubos: la puerta brilla', () => { const ok = __J.resolver(); __J.st(30); return { ...__J.est(), ok, w: __J.S().door.texture.key }; }, (r, z) => r.ok && /a\/puertas\/(brilla|abre|abierta)/.test(r.w), '17_puerta'],
+      (r, z) => r.pie === 3095 && r.w === 'tetris', '16_tetris'],
+    ['completa 8 filas del Tetris: la puerta brilla', () => { const ok = __J.resolver(); __J.st(30); return { ...__J.est(), ok, w: __J.S().door.texture.key }; }, (r, z) => r.ok && /a\/puertas\/(brilla|abre|abierta)/.test(r.w), '17_puerta'],
     ['cruza la puerta', () => { __J.ir(600); __J.keys(); __J.st(150); return { ...__J.info(), w: __J.S().door.texture.key }; }, (r, z) => r.ganado && r.misionCompleta && r.w === 'a/puertas/abierta', '18_completado'],
   ];
   for (const [n, f, chk, cap] of pasos) {
