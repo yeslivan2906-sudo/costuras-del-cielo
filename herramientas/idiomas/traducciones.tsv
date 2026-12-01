@@ -591,3 +591,31 @@ Borda los cuadritos que piden los números: sale una flor del árbol.	Stitch the
 Balanza de las Ramas	Branch Scale	Balança dos Galhos
 Memoria de las Ramas	Branch Memory	Memória dos Galhos
 Mueve con ◀ ▶, gira con ⟳ y deja caer con ▼. Completa 10 filas de retazos para abrir la puerta.	Move with ◀ ▶, turn with ⟳ and drop with ▼. Complete 10 rows of patches to open the door.	Mova com ◀ ▶, gire com ⟳ e solte com ▼. Complete 10 fileiras de retalhos para abrir a porta.
+El Taller de los Minijuegos	The Mini-Game Workshop	A Oficina dos Minijogos
+Enciende todos los botones	Light up all the buttons	Acenda todos os botões
+Tiñe toda la tela	Dye the whole cloth	Tinja todo o tecido
+Adivina los carretes	Guess the spools	Adivinhe os carretéis
+Lleva el hilo por el laberinto	Take the thread through the maze	Leve o fio pelo labirinto
+Arma el tangram de retazos	Build the patchwork tangram	Monte o tangram de retalhos
+Botones Encendidos	Lit Buttons	Botões Acesos
+Al tocar un botón, cambian él y sus 4 vecinos (encendido ↔ apagado). ¡Enciende los 25 botones!	Tapping a button flips it and its 4 neighbors (on ↔ off). Light up all 25 buttons!	Ao tocar um botão, ele e seus 4 vizinhos mudam (aceso ↔ apagado). Acenda os 25 botões!
+Encendidos: {0} / {1}	Lit: {0} / {1}	Acesos: {0} / {1}
+Teñir la Tela	Dye the Cloth	Tingir o Tecido
+Elige una tinta: la mancha de la esquina de arriba se tiñe de ese color y se une a sus vecinos iguales. ¡Tiñe toda la tela con pocas tintas!	Pick a dye: the patch in the top corner takes that color and joins its matching neighbors. Dye the whole cloth with few dyes!	Escolha uma tinta: a mancha do canto de cima fica dessa cor e se une aos vizinhos iguais. Tinja todo o tecido com poucas tintas!
+Tintas: {0} / {1}	Dyes: {0} / {1}	Tintas: {0} / {1}
+Se acabaron las tintas. Toca Restablecer y prueba otro orden.	Out of dyes. Tap Reset and try another order.	Acabaram as tintas. Toque Restaurar e tente outra ordem.
+Adivina los Carretes	Guess the Spools	Adivinhe os Carretéis
+Nube escondió 4 carretes. Pon 4 colores y toca Probar: bolita dorada = en su sitio; plateada = está, pero en otro sitio.	Nube hid 4 spools. Place 4 colors and tap Try: gold dot = right place; silver = there, but somewhere else.	Nube escondeu 4 carretéis. Coloque 4 cores e toque Testar: bolinha dourada = no lugar certo; prateada = está, mas em outro lugar.
+Probar	Try	Testar
+Pon los 4 carretes antes de probar.	Place the 4 spools before trying.	Coloque os 4 carretéis antes de testar.
+¡Se acabaron los intentos! Nube esconde otros carretes.	Out of tries! Nube hides other spools.	Acabaram as tentativas! Nube esconde outros carretéis.
+{0} en su sitio · {1} en otro sitio	{0} in place · {1} elsewhere	{0} no lugar · {1} em outro lugar
+Puntada a Tiempo	Stitch in Time	Ponto na Hora
+La aguja corre por la costura. Toca «¡Puntada!» cuando esté sobre la marca dorada. Si fallas, se descose una. ¡Haz 10 puntadas!	The needle runs along the seam. Tap «Stitch!» when it's over the gold mark. If you miss, one comes undone. Make 10 stitches!	A agulha corre pela costura. Toque «Ponto!» quando ela estiver sobre a marca dourada. Se errar, um ponto se desfaz. Faça 10 pontos!
+¡Puntada!	Stitch!	Ponto!
+Puntadas: {0} / {1}	Stitches: {0} / {1}	Pontos: {0} / {1}
+¡Fuera de la marca! Se descosió una puntada.	Off the mark! A stitch came undone.	Fora da marca! Um ponto se desfez.
+Laberinto del Hilo	Thread Maze	Labirinto do Fio
+Arrastra el hilo desde el carrete hasta la aguja sin cruzar las costuras.	Drag the thread from the spool to the needle without crossing the seams.	Arraste o fio do carretel até a agulha sem cruzar as costuras.
+Tangram de Retazos	Patchwork Tangram	Tangram de Retalhos
+Arrastra cada retazo a su sitio en la silueta. Tócalo sin arrastrar para girarlo.	Drag each patch to its place in the silhouette. Tap it without dragging to turn it.	Arraste cada retalho para seu lugar na silhueta. Toque sem arrastar para girá-lo.
