@@ -71,8 +71,8 @@ const ok = (c, m, d) => { if (!c) fallos.push(m); console.log((c ? '  ✓ ' : ' 
   ok(await textoVisible('Bono del día cobrado'), 'el bono no se cobra dos veces');
   await tocaTexto('Cerrar');
   await capitulo(2); await foto('07_cap2_botones');
-  ok(await textoVisible('Regalos') && await textoVisible('Retos'), 'el mapa del Capítulo II también tiene Regalos y Retos');
-  await tocaTexto('Retos', 1000); ok(await textoVisible('Retos del día'), 'Retos del Capítulo II abre la ventana'); await tocaTexto('Cerrar');
+  ok(await E(() => __g.scene.getScene('Capitulo').children.list.some(o => o.texture && o.texture.key === 'a/interfaz2/cap_recompensas')), 'el mapa del Capítulo II también tiene Recompensas y Misiones');
+  await toca(37, 236, 1000); ok(await textoVisible('Retos del día'), 'Retos del Capítulo II abre la ventana'); await tocaTexto('Cerrar');
 
   console.log('AYUDA DE NUBE');
   await E(() => { __g.scene.getScenes(true).forEach(s => __g.scene.stop(s.scene.key)); delete LEVELS.bosque2_1.frutas; __g.scene.start('Game', { level: 'bosque2_1' }); }); await pg.waitForTimeout(2500);

@@ -3915,14 +3915,10 @@ class Capitulo extends Phaser.Scene {
     else this.fondoBosqueCap2();
     const comp = Save.data.completados || {}, est = Save.data.estrellas || {}, sig = (CAP2.find(l => !comp[l.key]) || {}).id;
     const estTot = CAP2.reduce((a, l) => a + (est[l.key] || 0), 0);
-    txt(this, W / 2, 30, 'Capítulo II · Bosque de Papel', 19, '#fff4dc', 10, true, TITLE_FONT).setStroke('#4a1e4a', s(4));
+    txt(this, W / 2 + 14, 30, 'Capítulo II · Bosque de Papel', 17, '#fff4dc', 10, true, TITLE_FONT).setStroke('#4a1e4a', s(4));
     if (this.textures.exists('a/ui/estrella_llena')) { const e = this.add.image(s(268), s(62), 'a/ui/estrella_llena').setDepth(10); e.setScale(s(18) / e.width); }
     txt(this, 312, 62, `${estTot} / ${12 * 3}`, 15, '#fff4dc', 10, true, TITLE_FONT).setStroke('#4a1e4a', s(3));
-    uiButton(this, 52, 62, 84, 30, 'Mapa', volver, 20, 14);
-    // el mapa del árbol no trae botones pintados: Regalos y Retos van como botones de fieltro
-    uiButton(this, 52, 100, 84, 30, 'Regalos', () => ventanaRegalos(this, () => this.avisosPremios()), 20, 13);
-    uiButton(this, 52, 138, 84, 30, 'Retos', () => ventanaRetos(this, () => this.avisosPremios()), 20, 13);
-    this.botonesPremios = [[52, 100], [52, 138]]; this.avisosPremios(); this.regaloAutomatico();
+    this.botonesCapitulo(volver, 2);
     // posiciones sobre el camino del árbol de Yesli (de abajo hacia arriba)
     const pos = mapa ? MAPA_CAP2 : [[115, 560], [235, 522], [125, 484], [245, 446], [115, 408], [235, 370], [125, 332], [245, 294], [115, 256], [235, 218], [125, 180], [240, 136]];
     if (!mapa) { const camino = this.add.graphics().setDepth(4); camino.lineStyle(s(3), 0xfff0c8, 0.55);
@@ -3980,20 +3976,57 @@ class Capitulo extends Phaser.Scene {
     } });
   }
 
+  // los mismos botones del mapa del Capítulo I de Yesli (recortados de su mapa: herramientas/mapa_capitulo/preparar_botones_capitulo.py)
+  botonesCapitulo(volver, cap) {
+    const pon = (k, x, y, ancho, fn) => { const kk = 'a/interfaz2/' + k; if (this.textures.exists(kk)) { const o = this.add.image(s(x), s(y), kk).setDepth(20); o.setScale(s(ancho) / o.width); }
+      hotspot(this, x, y, ancho, ancho, fn, 30, 10); };
+    pon('cap_volver', 26, 28, 40, volver);
+    pon('cap_recompensas', 37, 100, 66, () => ventanaRegalos(this, () => this.avisosPremios()));
+    pon('cap_apariencias', 37, 168, 66, () => this.scene.start('Tienda', { from: 'Capitulo', back: { cap } }));
+    pon('cap_misiones', 37, 236, 66, () => ventanaRetos(this, () => this.avisosPremios()));
+    pon('cap_mapa_mundo', 318, 588, 72, volver);
+    this.botonesPremios = [[37, 100], [37, 236]]; this.avisosPremios(); this.regaloAutomatico();
+  }
+
   // CAPÍTULO III «Ruinas del Cielo»: el mapa de Yesli (islas de ruinas con un camino de piedras redondas hasta la gran puerta)
   capitulo3(volver) {
     const mapa = this.textures.exists('a/menus/mapa_capitulo3');
-    if (mapa) this.add.image(0, 0, 'a/menus/mapa_capitulo3').setOrigin(0).setDisplaySize(s(W), s(H)).setDepth(0); else this.fondoBosqueCap2();
+    if (mapa) { this.add.image(0, 0, 'a/menus/mapa_capitulo3').setOrigin(0).setDisplaySize(s(W), s(H)).setDepth(0); try { this.mapa3Vivo(); } catch (e) { console.warn('mapa3', e); } } else this.fondoBosqueCap2();
     const comp = Save.data.completados || {}, est = Save.data.estrellas || {}, sig = (CAP3.find(l => !comp[l.key]) || {}).id;
     const estTot = CAP3.reduce((a, l) => a + (est[l.key] || 0), 0);
-    txt(this, W / 2, 30, 'Capítulo III · Ruinas del Cielo', 19, '#fff4dc', 10, true, TITLE_FONT).setStroke('#4a1e4a', s(4));
+    txt(this, W / 2 + 14, 30, 'Capítulo III · Ruinas del Cielo', 17, '#fff4dc', 10, true, TITLE_FONT).setStroke('#4a1e4a', s(4));
     if (this.textures.exists('a/ui/estrella_llena')) { const e = this.add.image(s(268), s(62), 'a/ui/estrella_llena').setDepth(10); e.setScale(s(18) / e.width); }
     txt(this, 312, 62, `${estTot} / ${12 * 3}`, 15, '#fff4dc', 10, true, TITLE_FONT).setStroke('#4a1e4a', s(3));
-    uiButton(this, 52, 62, 84, 30, 'Mapa', volver, 20, 14);
-    uiButton(this, 52, 100, 84, 30, 'Regalos', () => ventanaRegalos(this, () => this.avisosPremios()), 20, 13);
-    uiButton(this, 52, 138, 84, 30, 'Retos', () => ventanaRetos(this, () => this.avisosPremios()), 20, 13);
-    this.botonesPremios = [[52, 100], [52, 138]]; this.avisosPremios(); this.regaloAutomatico();
+    this.botonesCapitulo(volver, 3);
     this.medallonesCap2(MAPA_CAP3, comp, est, sig, CAP3, '3');
+  }
+
+  // MAPA DEL CAPÍTULO III EN MOVIMIENTO (pedido de Yesli): el agua de los ríos y de todas las cascadas de su mapa corre
+  // (recortes del mismo mapa que se deslizan solo donde hay agua), espuma al pie de las cascadas, la grulla de luz brilla
+  // y suben destellos de los cristales. Cajas en unidades del juego: [x, y, ancho, alto, cae (1) o corre de lado (0)]
+  mapa3Vivo() {
+    const src = this.textures.get('a/menus/mapa_capitulo3').getSourceImage(), k = s(W) / src.width, px = v => s(v) / k;   // unidades → px del mapa
+    const agua = (n, x, y, w, h) => { const key = 'mapa3_' + n; if (!this.textures.exists(key)) {
+        const X = px(x), Y = px(y), Wd = Math.round(px(w)), Hd = Math.round(px(h)), tx = this.textures.createCanvas(key, Wd, Hd), ctx = tx.getContext();
+        ctx.drawImage(src, X, Y, Wd, Hd, 0, 0, Wd, Hd); const d = ctx.getImageData(0, 0, Wd, Hd), a = d.data;
+        for (let i = 0; i < a.length; i += 4) { const r = a[i], g = a[i + 1], b = a[i + 2]; a[i + 3] = (b > 150 && b >= r + 12 && g > 120) ? 255 : 0; }
+        ctx.putImageData(d, 0, 0); tx.refresh(); } return key; };
+    const CAJAS = [[313, 93, 36, 62, 1], [93, 218, 42, 50, 1], [108, 292, 44, 58, 1], [10, 398, 46, 112, 1], [311, 325, 48, 50, 1],
+                   [272, 490, 50, 46, 1], [178, 556, 52, 84, 1], [78, 174, 98, 26, 0], [186, 498, 130, 32, 0], [230, 300, 100, 28, 0]];
+    this.aguaMapa = CAJAS.map(([x, y, w, h, cae], i) => {
+      const ts = this.add.tileSprite(s(x), s(y), Math.round(px(w)), Math.round(px(h)), agua(i, x, y, w, h)).setOrigin(0).setScale(k).setDepth(0.6).setAlpha(0.6);
+      this.tweens.add({ targets: ts, alpha: 0.38, duration: 1200 + i * 90, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      if (cae) for (let j = 0; j < 3; j++) { const sp = this.add.circle(s(x + w * (0.25 + j * 0.25)), s(y + h - 2), s(3), 0xffffff, 0.6).setDepth(0.7);
+        this.tweens.add({ targets: sp, scale: 2.2, alpha: 0, duration: 1100, repeat: -1, delay: j * 330 + i * 70 }); }
+      return { ts, cae, v: cae ? 70 : 24 };
+    });
+    this.events.on('update', (t, dt) => this.aguaMapa.forEach(A => { if (A.cae) A.ts.tilePositionY -= A.v * dt / 1000; else A.ts.tilePositionX -= A.v * dt / 1000; }));
+    // la grulla de luz de arriba brilla
+    const gl = this.add.circle(s(102), s(36), s(34), 0xffd36a, 0.18).setDepth(0.9).setBlendMode(Phaser.BlendModes.ADD);
+    this.tweens.add({ targets: gl, alpha: 0.04, scale: 1.25, duration: 1500, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    // destellos que suben de la gran puerta
+    this.time.addEvent({ delay: 380, loop: true, callback: () => { const d = this.add.circle(s(200 + Math.random() * 60), s(80 + Math.random() * 20), s(1.6 + Math.random() * 1.6), 0xfff1b0, 0.9).setDepth(1).setBlendMode(Phaser.BlendModes.ADD);
+      this.tweens.add({ targets: d, y: d.y - s(40 + Math.random() * 30), alpha: 0, duration: 1800, onComplete: () => d.destroy() }); } });
   }
 
   fondoBosqueCap2() {
