@@ -34,11 +34,16 @@ const ok = (c, m, d) => { if (!c) fallos.push(m); console.log((c ? '  ✓ ' : ' 
   await tocaTexto('Cerrar'); ok(await E(() => (__g.scene.getScene('Capitulo').puntosPremio || []).length === 0), 'al cerrar desaparece el «!»');
   // días siguientes (se simula la fecha): 13 días más → medalla
   const c0 = await E(() => Save.data.cristales);
-  for (let d = 2; d <= 14; d++) await E(() => { Save.data.premios.ultimo = '2000-01-01'; Premios.reclamarCal(); });
+  for (let d = 2; d <= 13; d++) await E(() => { Save.data.premios.ultimo = '2000-01-01'; Premios.reclamarCal(); });
+  await E(() => { Save.data.premios.ultimo = '2000-01-01'; }); await toca(37, 93, 1000); await foto('02b_dia14');
+  ok(await E(() => __g.scene.getScene('Capitulo').children.list.some(o => o.texture && o.texture.key === 'a/ui/medalla_fundador')), 'la casilla del día 14 muestra la medalla');
+  await tocaTexto('Recibir el regalo de hoy', 1800); await foto('02c_medalla');
+  ok(await textoVisible('¡Medalla de Fundador!'), 'al recibir el día 14 aparece la celebración de la medalla');
+  await tocaTexto('¡Genial!', 800); await tocaTexto('Cerrar');
   ok(await E(() => Save.data.premios.medallas.fundador && Save.data.premios.dias === 14), 'al día 14 se gana la Medalla de Fundador');
   ok(await E(c0 => Save.data.cristales - c0, c0) === 10, 'cristales de la temporada (días 3, 6, 7, 9, 12, 14) = 10', await E(c0 => Save.data.cristales - c0, c0));
   await E(() => { Save.data.premios.ultimo = '2000-01-01'; }); await toca(37, 93, 1000); await foto('03_semana');
-  ok(await textoVisible('Regalos de la semana') && await textoVisible('Tienes la Medalla de Fundador'), 'después de la temporada: regalos de la semana y la medalla a la vista');
+  ok(await textoVisible('Regalos de la semana') && await textoVisible('Medalla de Fundador'), 'después de la temporada: regalos de la semana y la medalla a la vista');
   await tocaTexto('Cerrar');
 
   console.log('RETOS DEL DÍA');
@@ -48,7 +53,7 @@ const ok = (c, m, d) => { if (!c) fallos.push(m); console.log((c ? '  ✓ ' : ' 
   await tocaTexto('Cerrar');
   // gana el 1-1 de verdad con las herramientas del juego: entra, marca el progreso y llama a showWin
   await E(() => { __g.scene.getScenes(true).forEach(s => __g.scene.stop(s.scene.key)); __g.scene.start('Game', { level: 'aldea' }); }); await pg.waitForTimeout(2500);
-  await E(() => { const g = __g.scene.getScene('Game'); g.criaturas.forEach(e => e.vivo = false); g.leaves = 4; g.won = true; g.showWin(); }); await pg.waitForTimeout(2600);
+  await E(() => { const g = __g.scene.getScene('Game'); g.criaturas.forEach(e => e.vivo = false); g.leaves = 4; g.won = true; g.showWin(); }); await pg.waitForTimeout(3200);
   await foto('05_reto_cumplido');
   ok(await textoVisible('Cóbralo en el mapa'), 'al ganar el nivel avisa «¡Reto del día cumplido!»');
   const R = await E(() => Save.data.premios.retos.lista.map(r => r.v));
