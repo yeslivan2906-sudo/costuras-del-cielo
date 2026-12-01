@@ -54,8 +54,9 @@ const ok = (c, m, d) => { if (!c) fallos.push(m); console.log((c ? '  ✓ ' : ' 
   // gana el 1-1 de verdad con las herramientas del juego: entra, marca el progreso y llama a showWin
   await E(() => { __g.scene.getScenes(true).forEach(s => __g.scene.stop(s.scene.key)); __g.scene.start('Game', { level: 'aldea' }); }); await pg.waitForTimeout(2500);
   await E(() => { const g = __g.scene.getScene('Game'); g.criaturas.forEach(e => e.vivo = false); g.leaves = 4; g.won = true; g.showWin(); }); await pg.waitForTimeout(3200);
+  let vio = false; for (let i = 0; i < 40 && !vio; i++) { vio = await textoVisible('Cóbralo en el mapa'); if (!vio) await pg.waitForTimeout(250); }
   await foto('05_reto_cumplido');
-  ok(await textoVisible('Cóbralo en el mapa'), 'al ganar el nivel avisa «¡Reto del día cumplido!»');
+  ok(vio, 'al ganar el nivel avisa «¡Reto del día cumplido!»');
   const R = await E(() => Save.data.premios.retos.lista.map(r => r.v));
   ok(R[0] === 1 && R[2] === 4, 'el nivel suma a «Completa un nivel» y a las hojas', R);
   await E(() => { Save.data.premios.retos.lista.forEach(r => r.v = r.n); Save.save(); });
