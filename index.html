@@ -5802,8 +5802,10 @@ class Game extends Phaser.Scene {
       g.fillStyle(C.goldDark); g.fillRoundedRect(s(70), s(56), s(222), s(44), s(14)); g.fillStyle(0x3a2419); g.fillRoundedRect(s(73), s(59), s(216), s(38), s(12));
       g.fillStyle(C.goldDark); g.fillRoundedRect(s(26), s(106), s(310), s(72), s(10)); g.fillStyle(0xf6e7c8); g.fillRoundedRect(s(28), s(108), s(306), s(68), s(9));
     }
-    sf(this.add.text(s(181), s(72), A.titulo || 'Acertijo', { fontFamily: TITLE_FONT, fontSize: s((A.titulo || '').length > 20 ? 15.5 : 18) + 'px', color: '#fbe9c6', fontStyle: 'bold' }).setOrigin(0.5).setDepth(D + 2));
-    sf(this.add.text(s(180), s(A.pista ? 123 : 134), A.texto || '', { fontFamily: TITLE_FONT, fontSize: s(12) + 'px', color: '#3a1e14', fontStyle: 'bold', align: 'center', wordWrap: { width: s(232) } }).setOrigin(0.5).setDepth(D + 2));
+    // fondos propios con otra colocación de las placas (Suma 10 de Yesli: título a 88, texto a 166)
+    const LY = (kf === 'a/menus/numeros_fondo') ? { tit: 88, tex: 166, tam: 10.5, ancho: 262 } : { tit: 72, tex: A.pista ? 123 : 134, tam: 12, ancho: 232 };
+    sf(this.add.text(s(181), s(LY.tit), A.titulo || 'Acertijo', { fontFamily: TITLE_FONT, fontSize: s((A.titulo || '').length > 20 ? 15.5 : 18) + 'px', color: '#fbe9c6', fontStyle: 'bold' }).setOrigin(0.5).setDepth(D + 2));
+    sf(this.add.text(s(180), s(LY.tex), A.texto || '', { fontFamily: TITLE_FONT, fontSize: s(LY.tam) + 'px', color: '#3a1e14', fontStyle: 'bold', align: 'center', wordWrap: { width: s(LY.ancho) } }).setOrigin(0.5).setDepth(D + 2));
     if (A.pista) sf(this.add.text(s(180), s(152), '«' + A.pista + '»', { fontFamily: TITLE_FONT, fontSize: s(10.5) + 'px', color: '#6a3a1a', fontStyle: 'italic', align: 'center', wordWrap: { width: s(236) } }).setOrigin(0.5).setDepth(D + 2));
     M.msg = sf(this.add.text(s(180), s(482), '', { fontFamily: TITLE_FONT, fontSize: s(12) + 'px', color: '#ffd6d6', fontStyle: 'bold', align: 'center', stroke: '#2a1430', strokeThickness: s(3), wordWrap: { width: s(300) } }).setOrigin(0.5).setDepth(D + 6));
     const boton = (x, y, key, cb) => { const im = sf(this.add.image(s(x), s(y), key).setDepth(D + 4));
@@ -6184,10 +6186,11 @@ class Game extends Phaser.Scene {
       // se arma en trozos para que no quede todo anidado en una sola pareja gigante
       let quedan = PAREJAS; while (quedan > 0) { const t = Math.min(quedan, 2 + Math.floor(rnd() * 4)); out.push(...arma(t)); quedan -= t; }
       return out; };
-    const x0 = 180 - COLS * 32 / 2, yTop = 196, alto = 262;
+    const arte = this.textures.exists('a/acertijos/numeros_casilla'), yTop = arte ? 246 : 196, alto = arte ? 238 : 262, xc = arte ? 181 : 180;
+    let celdasIm = [];
     const g = sf(this.add.graphics().setDepth(D + 2)); let textos = [];
-    M.msg.setY(s(482));
-    const info = sf(this.add.text(s(180), s(466), '', { fontFamily: FONT, fontSize: s(10.5) + 'px', color: '#fbe9c6', fontStyle: 'bold', stroke: '#2a1430', strokeThickness: s(2.5) }).setOrigin(0.5).setDepth(D + 6));
+    M.msg.setY(s(arte ? 494 : 482));
+    const info = sf(this.add.text(s(arte ? 160 : 180), s(arte ? 536 : 466), '', { fontFamily: FONT, fontSize: s(10.5) + 'px', color: '#fbe9c6', fontStyle: 'bold', stroke: '#2a1430', strokeThickness: s(2.5) }).setOrigin(0.5).setDepth(D + 6));
     const libre = i => M.celdas[i].v === 0;
     // ¿se pueden unir i y j? (sin números en medio)
     M.unibles = (i, j) => {
@@ -6200,19 +6203,21 @@ class Game extends Phaser.Scene {
       return false; };
     const hayJugada = () => { for (let i = 0; i < M.celdas.length; i++) for (let j = i + 1; j < M.celdas.length; j++) if (M.unibles(i, j)) return true; return false; };
     const dibuja = () => {
-      textos.forEach(o => o.destroy()); textos = []; g.clear();
-      const filas = Math.max(1, Math.ceil(M.celdas.length / COLS)), cel = Math.min(32, alto / filas), xx = 180 - COLS * cel / 2;
+      textos.forEach(o => o.destroy()); textos = []; celdasIm.forEach(o => o.destroy()); celdasIm = []; g.clear();
+      const filas = Math.max(1, Math.ceil(M.celdas.length / COLS)), cel = Math.min(arte ? 31 : 32, alto / filas), xx = xc - COLS * cel / 2;
       M.geo = { cel, xx };
-      g.fillStyle(0x3a1a40, 0.95); g.fillRoundedRect(s(xx - 8), s(yTop - 8), s(COLS * cel + 16), s(filas * cel + 16), s(10));
+      if (!arte) { g.fillStyle(0x3a1a40, 0.95); g.fillRoundedRect(s(xx - 8), s(yTop - 8), s(COLS * cel + 16), s(filas * cel + 16), s(10)); }
       M.celdas.forEach((c, i) => { const cx = xx + (i % COLS) * cel, cy = yTop + Math.floor(i / COLS) * cel, sel = M.sel === i;
-        g.fillStyle(sel ? 0xf2c94c : c.v ? 0xf6e7c8 : 0xd9c7a6); g.fillRoundedRect(s(cx + 1.5), s(cy + 1.5), s(cel - 3), s(cel - 3), s(5));
-        if (c.v) textos.push(sf(this.add.text(s(cx + cel / 2), s(cy + cel / 2), String(c.v), { fontFamily: TITLE_FONT, fontSize: s(cel * 0.6) + 'px', color: sel ? '#5a1f62' : '#3a1e14', fontStyle: 'bold' }).setOrigin(0.5).setDepth(D + 3))); });
+        if (arte) { const k = 'a/acertijos/numeros_' + (sel ? 'casilla_elegida' : c.v ? 'casilla' : 'casilla_vacia'), im = this.add.image(s(cx + cel / 2), s(cy + cel / 2), k).setDepth(D + 2).setScrollFactor(0);
+          im.setScale(s(cel * (sel ? 1.12 : 1) - 1) / im.height); celdasIm.push(im); M.parts.push(im); }
+        else { g.fillStyle(sel ? 0xf2c94c : c.v ? 0xf6e7c8 : 0xd9c7a6); g.fillRoundedRect(s(cx + 1.5), s(cy + 1.5), s(cel - 3), s(cel - 3), s(5)); }
+        if (c.v) textos.push(sf(this.add.text(s(cx + cel / 2), s(cy + cel / 2), String(c.v), { fontFamily: TITLE_FONT, fontSize: s(cel * 0.58) + 'px', color: sel ? '#6a1f72' : '#4a2a1a', fontStyle: 'bold' }).setOrigin(0.5).setDepth(D + 3))); });
       const q = M.celdas.filter(c => c.v).length;
       info.setText(`Quedan ${q} números · «+» ${M.mas}`);
-      M.bMas.t.setText(`+ ${M.mas}`); M.bMas.g.setAlpha(M.mas ? 1 : 0.45);
+      M.bMas.t.setText(`+${M.mas}`); M.bMas.g.setAlpha(M.mas ? 1 : 0.45);
     };
     // toque en el tablero
-    const zona = sf(this.add.zone(s(180), s(yTop + alto / 2), s(COLS * 32 + 10), s(alto + 10)).setInteractive().setDepth(D + 5));
+    const zona = sf(this.add.zone(s(xc), s(yTop + alto / 2), s(COLS * 32 + 10), s(alto + 10)).setInteractive().setDepth(D + 5));
     zona.on('pointerdown', p => { const { cel, xx } = M.geo, c = Math.floor((p.x / s(1) - xx) / cel), r = Math.floor((p.y / s(1) - yTop) / cel);
       if (c < 0 || c >= COLS || r < 0) return; const i = r * COLS + c; if (i < M.celdas.length) M.tocar(i); });
     M.tocar = i => {
@@ -6231,8 +6236,10 @@ class Game extends Phaser.Scene {
       if (!hayJugada()) M.msg.setColor('#fff1b0').setText(M.mas ? 'No quedan parejas: toca «+» para copiar los números.' : 'No quedan parejas ni «+»: toca Restablecer.');
     };
     // «+»: copia al final los números que quedan, en el mismo orden
-    const bx = 312, by = 538, bg = sf(this.add.graphics().setDepth(D + 4)); bg.fillStyle(0x5a8a2a); bg.fillCircle(s(bx), s(by), s(22)); bg.lineStyle(s(2.5), 0xf2c94c); bg.strokeCircle(s(bx), s(by), s(22));
-    const bt = sf(this.add.text(s(bx), s(by), '+', { fontFamily: TITLE_FONT, fontSize: s(17) + 'px', color: '#ffffff', fontStyle: 'bold' }).setOrigin(0.5).setDepth(D + 5));
+    const bx = arte ? 300 : 312, by = arte ? 542 : 538;
+    let bg; if (arte) { bg = sf(this.add.image(s(bx), s(by), 'a/acertijos/numeros_mas').setDepth(D + 4)); bg.setScale(s(52) / bg.height); }
+    else { bg = sf(this.add.graphics().setDepth(D + 4)); bg.fillStyle(0x5a8a2a); bg.fillCircle(s(bx), s(by), s(22)); bg.lineStyle(s(2.5), 0xf2c94c); bg.strokeCircle(s(bx), s(by), s(22)); }
+    const bt = sf(this.add.text(s(bx), s(by), '+', { fontFamily: TITLE_FONT, fontSize: s(17) + 'px', color: '#ffffff', fontStyle: 'bold', stroke: '#3a1440', strokeThickness: s(3) }).setOrigin(0.5).setDepth(D + 5));
     const bz = sf(this.add.zone(s(bx), s(by), s(48), s(48)).setInteractive().setDepth(D + 8));
     M.bMas = { g: bg, t: bt };
     M.agregar = () => { if (M.resuelto || !M.mas) return; M.mas--; M.sel = null;
