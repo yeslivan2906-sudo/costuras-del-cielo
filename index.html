@@ -238,7 +238,23 @@ function iconoPremio(scene, x, y, R, depth, parts, tam = 12) {
   });
 }
 
-// puntito rojo «¡!» sobre un botón del mapa cuando hay algo para recibir
+// botón del kit festivo de Yesli (assets/ui/premio_boton_*): la pieza trae el icono a la izquierda y el texto va encima
+function botonPremio(scene, x, y, ancho, pieza, label, cb, depth, fs = 14, conIcono = true) {
+  const k = uiK(scene, 'premio_boton_' + pieza);
+  if (!k) return uiButton(scene, x, y, ancho, 38, label, cb, depth, fs);
+  const im = scene.add.image(s(x), s(y), k).setScrollFactor(0).setDepth(depth); const esc = s(ancho) / im.width; im.setScale(esc);
+  const h = im.height * esc / s(1), tx = conIcono ? x + ancho * 0.1 : x;
+  const t = scene.add.text(s(tx), s(y - h * 0.03), label, { fontFamily: FONT, fontSize: s(fs) + 'px', color: '#fffbea', fontStyle: 'bold', align: 'center',
+    stroke: '#3a1f12', strokeThickness: s(2.5) }).setOrigin(0.5).setScrollFactor(0).setDepth(depth + 1);
+  const max = conIcono ? ancho * 0.64 : ancho - 24; if (t.width > s(max)) t.setScale(s(max) / t.width);
+  const z = scene.add.zone(s(x), s(y), s(ancho), s(h)).setScrollFactor(0).setDepth(depth + 2).setInteractive();
+  z.on('pointerdown', () => { Sfx.init(); Sfx.click(); cb(); });
+  return { im, t, z, destroy() { im.destroy(); t.destroy(); z.destroy(); } };
+}
+const imgUI = (scene, x, y, pieza, ancho, depth) => { const k = uiK(scene, pieza); if (!k) return null;
+  const o = scene.add.image(s(x), s(y), k).setScrollFactor(0).setDepth(depth); o.setScale(s(ancho) / o.width); return o; };
+
+// puntito rojo «!» sobre un botón del mapa cuando hay algo para recibir
 function puntoAviso(scene, x, y, depth = 40) {
   const g = scene.add.graphics().setScrollFactor(0).setDepth(depth);
   g.fillStyle(0x7a1020); g.fillCircle(s(x), s(y + 1), s(8)); g.fillStyle(0xe0344a); g.fillCircle(s(x), s(y), s(7.5));
@@ -254,7 +270,7 @@ function ventanaPremio(scene, titulo, alto, alCerrar) {
   parts.push(panel(scene, 18, T, 324, alto, D + 1));
   parts.push(txt(scene, 180, T + 30, titulo, 22, '#c9902a', D + 2, true, TITLE_FONT));
   const cerrar = () => { parts.forEach(o => o.destroy()); if (alCerrar) alCerrar(); };
-  parts.push(uiButton(scene, 180, T + alto - 30, 130, 36, 'Cerrar', cerrar, D + 3, 15));
+  parts.push(botonPremio(scene, 180, T + alto - 30, 140, 'cerrar', 'Cerrar', cerrar, D + 3, 15));
   return { D, T, parts, cerrar };
 }
 
@@ -280,47 +296,57 @@ function ventanaRegalos(scene, alCerrar) {
   });
   let yb = y0 + (lista.length > cols ? 2 : 1) * (ch + 8) + 14;
   if (P.medallas.fundador && base === 1 && scene.textures.exists('a/ui/medalla_fundador')) {
-    const md = scene.add.image(s(118), s(yb + 22), 'a/ui/medalla_fundador').setScrollFactor(0).setDepth(D + 3); md.setScale(s(62) / md.height); parts.push(md);
+    [imgUI(scene, 52, yb + 24, 'premio_laurel_i', 26, D + 2), imgUI(scene, 316, yb + 24, 'premio_laurel_d', 26, D + 2), imgUI(scene, 218, yb + 10, 'premio_placa', 154, D + 2)].forEach(o => o && parts.push(o));
+    const md = scene.add.image(s(104), s(yb + 22), 'a/ui/medalla_fundador').setScrollFactor(0).setDepth(D + 3); md.setScale(s(64) / md.height); parts.push(md);
     scene.tweens.add({ targets: md, angle: { from: -4, to: 4 }, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    parts.push(txt(scene, 222, yb + 12, 'Medalla de Fundador', 14, '#c9902a', D + 2, true, TITLE_FONT));
-    parts.push(txt(scene, 222, yb + 34, 'Jugaste la temporada\nde los 14 días.', 10.5, '#5e4330', D + 2, false, FONT, 160));
-    yb += 52;
+    parts.push(txt(scene, 218, yb + 10, 'Medalla de Fundador', 13.5, '#7a2f8a', D + 3, true, TITLE_FONT));
+    parts.push(txt(scene, 218, yb + 46, 'Jugaste la temporada\nde los 14 días.', 10.5, '#5e4330', D + 2, false, FONT, 160));
+    yb += 60;
   } else if (P.medallas.fundador) parts.push(txt(scene, 180, yb, '★ Tienes la Medalla de Fundador ★', 13, '#c9902a', D + 2, true, TITLE_FONT));
   if (pend) {
-    const b = uiButton(scene, 180, yb + 34, 200, 42, 'Recibir el regalo de hoy', () => {
+    const b = botonPremio(scene, 180, yb + 34, 236, 'recibir', 'Recibir el regalo de hoy', () => {
       const R = Premios.reclamarCal(); if (!R) return;
       Sfx.win(); vibrar([30, 40, 30]);
       if (scene.refreshMoney) try { scene.refreshMoney(); } catch (e) {}
       V.cerrar(); ventanaRegalos(scene, alCerrar);
       if (R.medalla) ventanaMedalla(scene, R); else aviso(scene, '¡Regalo recibido! ' + premioTxt(R));
-    }, D + 3, 14);
+    }, D + 3, 15);
     parts.push(b);
   } else parts.push(txt(scene, 180, yb + 34, 'Vuelve mañana por otro regalo.', 13, '#5e4330', D + 2, true));
   // opinión para los adultos (la prueba cerrada de Google Play pide resumir lo que dicen los probadores)
-  parts.push(uiButton(scene, 180, T + 430 - 74, 200, 30, 'Enviar opinión (adultos)', () => puertaPadres(scene, () => {
-    try { window.open('mailto:sstreamgoo@gmail.com?subject=' + encodeURIComponent('Opinión de Costuras del Cielo'), '_blank'); } catch (e) {} }), D + 3, 12));
+  parts.push(botonPremio(scene, 180, T + 430 - 74, 220, 'opinion', 'Enviar opinión (adultos)', () => puertaPadres(scene, () => {
+    try { window.open('mailto:sstreamgoo@gmail.com?subject=' + encodeURIComponent('Opinión de Costuras del Cielo'), '_blank'); } catch (e) {} }), D + 3, 13));
   return V;
 }
 
 // la Medalla de Fundador aparece grande, gira, brilla y se queda en Regalos
 function ventanaMedalla(scene, R) {
-  const D = 520, parts = [];
-  parts.push(scene.add.rectangle(0, 0, s(W), s(H), 0x120c22, 0.86).setOrigin(0).setScrollFactor(0).setDepth(D).setInteractive());
-  const halo = scene.add.circle(s(180), s(270), s(120), 0xffe28a, 0.22).setScrollFactor(0).setDepth(D + 1); parts.push(halo);
-  scene.tweens.add({ targets: halo, scale: 1.25, alpha: 0.08, duration: 1100, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+  const D = 520, parts = [], conArte = !!uiK(scene, 'premio_marco_medalla');
+  parts.push(scene.add.rectangle(0, 0, s(W), s(H), 0x120c22, 0.82).setOrigin(0).setScrollFactor(0).setDepth(D).setInteractive());
+  // marco de Yesli: cielo con rayos arriba y papel crema abajo (338 × 540 unidades)
+  if (conArte) { const mc = imgUI(scene, 180, 322, 'premio_marco_medalla', 338, D + 1), e = mc.scale; mc.setScale(e * 0.05); parts.push(mc);
+    scene.tweens.add({ targets: mc, scale: e, duration: 380, ease: 'Back.easeOut' }); }
+  const halo = scene.add.circle(s(180), s(195), s(92), 0xffe28a, 0.2).setScrollFactor(0).setDepth(D + 2); parts.push(halo);
+  scene.tweens.add({ targets: halo, scale: 1.25, alpha: 0.06, duration: 1100, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
   if (scene.textures.exists('a/ui/medalla_fundador')) {
-    const md = scene.add.image(s(180), s(270), 'a/ui/medalla_fundador').setScrollFactor(0).setDepth(D + 2); const esc = s(200) / md.height; md.setScale(0.05).setAngle(-200); parts.push(md);
-    scene.tweens.add({ targets: md, scale: esc, angle: 0, duration: 900, ease: 'Back.easeOut', onComplete: () =>
+    const md = scene.add.image(s(180), s(195), 'a/ui/medalla_fundador').setScrollFactor(0).setDepth(D + 3); const esc = s(170) / md.height; md.setScale(0.05).setAngle(-200); parts.push(md);
+    scene.tweens.add({ targets: md, scale: esc, angle: 0, duration: 900, delay: 250, ease: 'Back.easeOut', onComplete: () =>
       scene.tweens.add({ targets: md, angle: { from: -3, to: 3 }, duration: 1600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' }) });
   }
-  for (let i = 0; i < 14; i++) {   // destellos alrededor
-    const a = i / 14 * Math.PI * 2, st = txt(scene, 180 + Math.cos(a) * 128, 270 + Math.sin(a) * 128, '✦', 12 + (i % 3) * 4, '#ffe28a', D + 3, true).setAlpha(0);
-    parts.push(st); scene.tweens.add({ targets: st, alpha: 1, duration: 500, delay: 600 + i * 70, yoyo: true, repeat: -1, hold: 300 });
+  for (let i = 0; i < 12; i++) {   // destellos alrededor de la medalla
+    const a = i / 12 * Math.PI * 2, st = txt(scene, 180 + Math.cos(a) * 112, 195 + Math.sin(a) * 100, '✦', 10 + (i % 3) * 4, '#ffe28a', D + 4, true).setAlpha(0);
+    parts.push(st); scene.tweens.add({ targets: st, alpha: 1, duration: 500, delay: 800 + i * 70, yoyo: true, repeat: -1, hold: 300 });
   }
-  parts.push(txt(scene, 180, 410, '¡Medalla de Fundador!', 26, '#ffd36a', D + 3, true, TITLE_FONT));
-  parts.push(txt(scene, 180, 448, 'Jugaste los 14 días de la Temporada de Fundadores. ¡Gracias por ayudar a coser el cielo!', 13, '#f5ead8', D + 3, false, FONT, 280));
-  parts.push(txt(scene, 180, 488, premioTxt(R), 13, '#ffe28a', D + 3, true));
-  parts.push(uiButton(scene, 180, 540, 150, 42, '¡Genial!', () => parts.forEach(o => o.destroy()), D + 4, 16));
+  const ci = imgUI(scene, 180, 330, 'premio_cinta', 350, D + 4); if (ci) parts.push(ci);
+  const tt = txt(scene, 180, 322, '¡Medalla de Fundador!', 22, '#ffe9a8', D + 5, true, TITLE_FONT); tt.setStroke('#5a1f62', s(4)); parts.push(tt);
+  if (tt.width > s(270)) tt.setScale(s(270) / tt.width);
+  parts.push(txt(scene, 180, 398, 'Jugaste los 14 días de la Temporada de Fundadores. ¡Gracias por ayudar a coser el cielo!', 12.5, conArte ? '#4a2e20' : '#f5ead8', D + 5, false, FONT, 270));
+  // cajitas del premio
+  [['caja_monedas', 116, R.m ? `+${R.m} monedas` : ''], ['caja_cristales', 244, R.c ? `+${R.c} ${R.c === 1 ? 'cristal' : 'cristales'}` : '']].forEach(([k, x, lbl]) => {
+    if (!lbl) return; const o = imgUI(scene, x, 470, 'premio_' + k, 120, D + 5); if (o) parts.push(o);
+    const l = txt(scene, x, 488, lbl, 11.5, '#ffffff', D + 6, true); l.setStroke('#4a2e20', s(3)); parts.push(l);
+  });
+  parts.push(botonPremio(scene, 180, 542, 176, 'genial', '¡Genial!', () => parts.forEach(o => o.destroy()), D + 6, 17));
   try { Sfx.win(); vibrar([40, 60, 40, 60, 80]); } catch (e) {}
 }
 
@@ -341,12 +367,12 @@ function ventanaRetos(scene, alCerrar) {
     if (f > 0) { g.fillStyle(listo ? 0x5fae4e : 0xf2c14e); g.fillRoundedRect(s(46), s(y + 6), s(Math.max(10, bw * f)), s(10), s(5)); }
     parts.push(txt(scene, 46 + bw + 16, y + 11, `${r.v}/${r.n}`, 9.5, '#5e4330', D + 3, true));
     if (r.cobrado) parts.push(txt(scene, 275, y, '✓ Cobrado', 12, '#3f8a3a', D + 3, true));
-    else if (listo) parts.push(uiButton(scene, 275, y, 82, 32, 'Cobrar', () => { if (Premios.cobrar(r)) { Sfx.win(); aviso(scene, premioTxt(r)); redibujar(); } }, D + 3, 13));
+    else if (listo) parts.push(botonPremio(scene, 275, y, 92, 'genial', 'Cobrar', () => { if (Premios.cobrar(r)) { Sfx.win(); aviso(scene, premioTxt(r)); redibujar(); } }, D + 3, 13));
     else iconoPremio(scene, 275, y, r, D + 3, parts);
   });
   const yb = T + 112 + 3 * 62;
   if (R.bono) parts.push(txt(scene, 180, yb, '✓ Bono del día cobrado', 13, '#3f8a3a', D + 2, true));
-  else if (Premios.bonoListo()) parts.push(uiButton(scene, 180, yb, 220, 38, 'Cobrar el bono de los 3', () => { if (Premios.cobrarBono()) { Sfx.win(); vibrar([30, 40, 30]); aviso(scene, premioTxt(Premios.BONO)); redibujar(); } }, D + 3, 14));
+  else if (Premios.bonoListo()) parts.push(botonPremio(scene, 180, yb, 236, 'genial', 'Cobrar el bono de los 3', () => { if (Premios.cobrarBono()) { Sfx.win(); vibrar([30, 40, 30]); aviso(scene, premioTxt(Premios.BONO)); redibujar(); } }, D + 3, 14));
   else { parts.push(txt(scene, 140, yb, 'Bono por los 3:', 12, '#7a4a8a', D + 2, true)); iconoPremio(scene, 240, yb, Premios.BONO, D + 2, parts, 13); }
   return V;
 }
