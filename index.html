@@ -6342,7 +6342,7 @@ class Game extends Phaser.Scene {
     M.cerrar = cerrar; this.talkNext = cerrar;
     sf(this.add.rectangle(0, 0, s(W), s(H), 0x140b1e, 0.82).setOrigin(0).setDepth(D).setInteractive());
     // fondo propio del minijuego si existe; si no, el fondo común de Yesli (marco cuadrado vacío: centro 180,330 · interior 216)
-    const tf = { tetris: 'numeros' }[A.tipo] || A.tipo;   // el Tetris usa el fondo del Suma 10 (pedido de Yesli)
+    const tf = { tetris: 'numeros', puntada: 'numeros' }[A.tipo] || A.tipo;   // el Tetris usa el fondo del Suma 10 (pedido de Yesli)
     const kf = this.textures.exists('a/menus/' + tf + '_fondo') ? 'a/menus/' + tf + '_fondo' : 'a/menus/minijuego_fondo';
     M.zona = { cx: 180, cy: 330, lado: 216 };
     if (this.textures.exists(kf)) sf(this.add.image(0, 0, kf).setOrigin(0).setDisplaySize(s(W), s(H)).setDepth(D + 1));
@@ -6999,16 +6999,20 @@ class Game extends Phaser.Scene {
   miniPuntada(M) {
     const { sf, D, A } = M, META = A.puntadas || 8, FILAS = 2, POR = Math.ceil(META / FILAS), xa = 62, xb = 298;
     let seed = A.semilla || 5; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    // con el arte de Yesli (fondo del Suma 10): la tela es el tablero crema, la marca es su casilla dorada y el botón, su botón redondo
+    const arte = this.textures.exists('a/menus/numeros_fondo') && this.textures.exists('a/acertijos/numeros_casilla_elegida');
     const g = sf(this.add.graphics().setDepth(D + 3)), gA = sf(this.add.graphics().setDepth(D + 5));
-    const yF = f => 270 + f * 100;
-    const info = sf(this.add.text(s(180), s(214), '', { fontFamily: FONT, fontSize: s(11) + 'px', color: '#fff1b0', fontStyle: 'bold', stroke: '#2a1430', strokeThickness: s(3) }).setOrigin(0.5).setDepth(D + 5));
-    const dibuja = () => { g.clear(); g.fillStyle(0xf3e3c3, 0.96); g.fillRoundedRect(s(40), s(228), s(280), s(200), s(14));
-      g.lineStyle(s(2), 0xc9a06a, 0.8); g.strokeRoundedRect(s(46), s(234), s(268), s(188), s(10));
+    const yF = f => arte ? 320 + f * 105 : 270 + f * 100;
+    const info = sf(this.add.text(s(180), s(arte ? 262 : 214), '', { fontFamily: TITLE_FONT, fontSize: s(arte ? 13 : 11) + 'px', color: arte ? '#6a2f7a' : '#fff1b0', fontStyle: 'bold', ...(arte ? {} : { stroke: '#2a1430', strokeThickness: s(3) }) }).setOrigin(0.5).setDepth(D + 5));
+    const marca = arte ? sf(this.add.image(0, 0, 'a/acertijos/numeros_casilla_elegida').setDepth(D + 3.5).setVisible(false)) : null;
+    const dibuja = () => { g.clear();
+      if (!arte) { g.fillStyle(0xf3e3c3, 0.96); g.fillRoundedRect(s(40), s(228), s(280), s(200), s(14)); g.lineStyle(s(2), 0xc9a06a, 0.8); g.strokeRoundedRect(s(46), s(234), s(268), s(188), s(10)); }
       for (let f = 0; f < FILAS; f++) { const y = yF(f), act = f === M.fila;
         g.lineStyle(s(1.5), 0xb8946a, act ? 0.9 : 0.4); for (let x = xa; x < xb; x += 10) g.lineBetween(s(x), s(y), s(x + 5), s(y));   // costura marcada (rayitas)
         const hechas = Math.max(0, Math.min(POR, M.hechas - f * POR));
         for (let k = 0; k < hechas; k++) { const x = xa + (k + 0.5) * (xb - xa) / POR; g.lineStyle(s(3.2), 0xd4a020); g.lineBetween(s(x - 9), s(y), s(x + 9), s(y)); g.fillStyle(0x8a5a10); g.fillCircle(s(x - 9), s(y), s(1.6)); g.fillCircle(s(x + 9), s(y), s(1.6)); } }
-      if (M.zona) { const y = yF(M.fila); g.fillStyle(0xf2c94c, 0.45); g.fillRoundedRect(s(M.zona.x - M.zona.w / 2), s(y - 14), s(M.zona.w), s(28), s(6)); g.lineStyle(s(2), 0xd4a020); g.strokeRoundedRect(s(M.zona.x - M.zona.w / 2), s(y - 14), s(M.zona.w), s(28), s(6)); }
+      if (marca) { marca.setVisible(!!M.zona); if (M.zona) { marca.setPosition(s(M.zona.x), s(yF(M.fila))); marca.setDisplaySize(s(M.zona.w + 10), s(40)); } }
+      else if (M.zona) { const y = yF(M.fila); g.fillStyle(0xf2c94c, 0.45); g.fillRoundedRect(s(M.zona.x - M.zona.w / 2), s(y - 14), s(M.zona.w), s(28), s(6)); g.lineStyle(s(2), 0xd4a020); g.strokeRoundedRect(s(M.zona.x - M.zona.w / 2), s(y - 14), s(M.zona.w), s(28), s(6)); }
       info.setText(`Puntadas: ${M.hechas} / ${META}`); };
     const aguja = () => { gA.clear(); if (M.resuelto) return; const y = yF(M.fila), x = M.ax;
       gA.fillStyle(0x2a1430, 0.35); gA.fillTriangle(s(x - 3), s(y - 40), s(x + 5), s(y - 40), s(x + 2), s(y + 12));
@@ -7022,8 +7026,11 @@ class Game extends Phaser.Scene {
         M.fila = Math.min(FILAS - 1, Math.floor(M.hechas / POR)); M.vel = (A.velocidad || 150) + M.hechas * 14; nuevaZona(); }
       else { if (M.hechas > 0) M.hechas--; M.fila = Math.min(FILAS - 1, Math.floor(M.hechas / POR)); M.fallo('¡Fuera de la marca! Se descosió una puntada.'); }
       dibuja(); };
-    const bx = 180, by = 538; sf(this.add.ellipse(s(bx), s(by), s(150), s(50), 0xd4a020).setStrokeStyle(s(3), 0xfff1b0).setDepth(D + 5));
-    sf(this.add.text(s(bx), s(by), '¡Puntada!', { fontFamily: TITLE_FONT, fontSize: s(17) + 'px', color: '#3a1e14', fontStyle: 'bold' }).setOrigin(0.5).setDepth(D + 6));
+    const bx = 180, by = arte ? 546 : 538;
+    if (arte && this.textures.exists('a/acertijos/numeros_mas')) { const bo = sf(this.add.image(s(bx), s(by), 'a/acertijos/numeros_mas').setDepth(D + 5)); bo.setScale(s(78) / bo.height); }
+    else sf(this.add.ellipse(s(bx), s(by), s(150), s(50), 0xd4a020).setStrokeStyle(s(3), 0xfff1b0).setDepth(D + 5));
+    const bt = sf(this.add.text(s(bx), s(by), '¡Puntada!', { fontFamily: TITLE_FONT, fontSize: s(arte ? 12.5 : 17) + 'px', color: arte ? '#fff1b0' : '#3a1e14', fontStyle: 'bold', ...(arte ? { stroke: '#3a1440', strokeThickness: s(3) } : {}) }).setOrigin(0.5).setDepth(D + 6));
+    if (arte && bt.width > s(64)) bt.setScale(s(64) / bt.width);
     const bz = sf(this.add.zone(s(bx), s(by), s(160), s(56)).setInteractive().setDepth(D + 8)); bz.on('pointerdown', () => { Sfx.init(); M.coser(); });
     const teclas = e => { if (this.mini === M && (e.code === 'Space' || e.code === 'Enter')) M.coser(); };
     this.input.keyboard && this.input.keyboard.on('keydown', teclas);
@@ -7032,7 +7039,7 @@ class Game extends Phaser.Scene {
     this.events.on('update', mover);
     const limpiarV = M.limpiar; M.limpiar = () => { this.events.off('update', mover); this.input.keyboard && this.input.keyboard.off('keydown', teclas); if (limpiarV) limpiarV(); };
     M.reiniciar = () => { if (M.resuelto) return; seed = A.semilla || 5; M.hechas = 0; M.fila = 0; M.ax = xa; M.dir = 1; M.vel = A.velocidad || 150; nuevaZona(); M.msg.setText(''); dibuja(); aguja(); };
-    M.msg.setY(s(470)); M.reiniciar();
+    M.msg.setY(s(arte ? 498 : 470)); M.reiniciar();
   }
 
   miniSecuencia(M) {
