@@ -5870,7 +5870,8 @@ class Game extends Phaser.Scene {
     M.cerrar = cerrar; this.talkNext = cerrar;
     sf(this.add.rectangle(0, 0, s(W), s(H), 0x140b1e, 0.82).setOrigin(0).setDepth(D).setInteractive());
     // fondo propio del minijuego si existe; si no, el fondo común de Yesli (marco cuadrado vacío: centro 180,330 · interior 216)
-    const kf = this.textures.exists('a/menus/' + A.tipo + '_fondo') ? 'a/menus/' + A.tipo + '_fondo' : 'a/menus/minijuego_fondo';
+    const tf = { tetris: 'numeros' }[A.tipo] || A.tipo;   // el Tetris usa el fondo del Suma 10 (pedido de Yesli)
+    const kf = this.textures.exists('a/menus/' + tf + '_fondo') ? 'a/menus/' + tf + '_fondo' : 'a/menus/minijuego_fondo';
     M.zona = { cx: 180, cy: 330, lado: 216 };
     if (this.textures.exists(kf)) sf(this.add.image(0, 0, kf).setOrigin(0).setDisplaySize(s(W), s(H)).setDepth(D + 1));
     else {
@@ -6336,7 +6337,8 @@ class Game extends Phaser.Scene {
   // Cada fila completa se descose y desaparece. Hay que completar A.lineas filas. Si se llena hasta arriba, el tablero
   // se vacía y se sigue (las filas hechas no se pierden). En el ordenador también sirven las flechas y la barra espaciadora.
   miniTetris(M) {
-    const { sf, D, A } = M, COLS = 10, FIL = 16, cel = 15, META = A.lineas || 6, x0 = 180 - COLS * cel / 2 - 22, y0 = 200;
+    const { sf, D, A } = M, COLS = 10, FIL = 16, arte = this.textures.exists('a/acertijos/numeros_casilla') && this.textures.exists('a/menus/numeros_fondo'),
+      cel = arte ? 15.5 : 15, META = A.lineas || 6, x0 = arte ? 62 : 180 - COLS * cel / 2 - 22, y0 = arte ? 244 : 200;
     let seed = A.semilla || 3; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
     const FORMAS = { I: [[0, 1], [1, 1], [2, 1], [3, 1]], O: [[1, 0], [2, 0], [1, 1], [2, 1]], T: [[1, 0], [0, 1], [1, 1], [2, 1]],
       S: [[1, 0], [2, 0], [0, 1], [1, 1]], Z: [[0, 0], [1, 0], [1, 1], [2, 1]], J: [[0, 0], [0, 1], [1, 1], [2, 1]], L: [[2, 0], [0, 1], [1, 1], [2, 1]] };
@@ -6346,12 +6348,26 @@ class Game extends Phaser.Scene {
     const celdas = P => gira(FORMAS[P.t], P.r).map(([x, y]) => [x + P.x, y + P.y]);
     const cabe = (P, tab = M.tab) => celdas(P).every(([x, y]) => x >= 0 && x < COLS && y < FIL && (y < 0 || !tab[y][x]));
     const g = sf(this.add.graphics().setDepth(D + 3));
-    const info = sf(this.add.text(s(296), s(300), '', { fontFamily: TITLE_FONT, fontSize: s(12) + 'px', color: '#fff1b0', fontStyle: 'bold', align: 'center', stroke: '#2a1430', strokeThickness: s(3) }).setOrigin(0.5).setDepth(D + 5));
-    sf(this.add.text(s(296), s(212), 'Siguiente', { fontFamily: FONT, fontSize: s(10) + 'px', color: '#fbe9c6', fontStyle: 'bold', stroke: '#2a1430', strokeThickness: s(2.5) }).setOrigin(0.5).setDepth(D + 5));
+    const PX = arte ? 278 : 296, info = sf(this.add.text(s(PX), s(arte ? 360 : 300), '', { fontFamily: TITLE_FONT, fontSize: s(13) + 'px', color: arte ? '#6a2f7a' : '#fff1b0', fontStyle: 'bold', align: 'center', ...(arte ? {} : { stroke: '#2a1430', strokeThickness: s(3) }) }).setOrigin(0.5).setDepth(D + 5));
+    sf(this.add.text(s(PX), s(arte ? 256 : 212), 'Siguiente', { fontFamily: FONT, fontSize: s(10.5) + 'px', color: arte ? '#6a2f7a' : '#fbe9c6', fontStyle: 'bold', ...(arte ? {} : { stroke: '#2a1430', strokeThickness: s(2.5) }) }).setOrigin(0.5).setDepth(D + 5));
+    // con el arte de Yesli: cada cuadrito es su casilla de tela (vacía, o la crema teñida del color de la pieza)
+    const rejilla = arte ? Array.from({ length: FIL * COLS }, (_, i) => { const o = sf(this.add.image(s(x0 + (i % COLS + 0.5) * cel), s(y0 + (Math.floor(i / COLS) + 0.5) * cel), 'a/acertijos/numeros_casilla_vacia').setDepth(D + 3)); o.setScale(s(cel) / o.height); return o; }) : null;
+    const prev = arte ? Array.from({ length: 8 }, (_, i) => { const o = sf(this.add.image(s(PX - 27 + (i % 4 + 0.5) * 13.5), s(276 + (Math.floor(i / 4) + 0.5) * 13.5), 'a/acertijos/numeros_casilla').setDepth(D + 4)); o.setScale(s(13.5) / o.height); return o; }) : null;
+    const pinta = (o, c, a = 1) => { if (c) { o.setTexture('a/acertijos/numeros_casilla').setTint(c).setAlpha(a); } else { o.setTexture('a/acertijos/numeros_casilla_vacia').clearTint().setAlpha(0.45); } };
     const cuadro = (px, py, c, a = 1) => { g.fillStyle(0x2a1430, 0.5 * a); g.fillRoundedRect(s(px + 1), s(py + 1.5), s(cel - 1.5), s(cel - 1.5), s(3));
       g.fillStyle(c, a); g.fillRoundedRect(s(px + 0.5), s(py + 0.5), s(cel - 1.5), s(cel - 1.5), s(3));
       g.lineStyle(s(0.8), 0xffffff, 0.55 * a); g.strokeRoundedRect(s(px + 2.5), s(py + 2.5), s(cel - 5.5), s(cel - 5.5), s(2)); };   // costurita
+    const dibujaArte = () => {
+      const ver = M.tab.map(f => f.slice()), alfa = M.tab.map(f => f.map(() => 1));
+      if (M.p) { let f = { ...M.p }; while (cabe({ ...f, y: f.y + 1 })) f.y++;
+        celdas(f).forEach(([x, y]) => { if (y >= 0 && !ver[y][x]) { ver[y][x] = COLOR[M.p.t]; alfa[y][x] = 0.35; } });
+        celdas(M.p).forEach(([x, y]) => { if (y >= 0) { ver[y][x] = COLOR[M.p.t]; alfa[y][x] = 1; } }); }
+      rejilla.forEach((o, i) => { const y = Math.floor(i / COLS), x = i % COLS; pinta(o, ver[y][x], alfa[y][x]); });
+      const fs = gira(FORMAS[M.sig], 0); prev.forEach((o, i) => { const on = fs.some(([x, y]) => x === i % 4 && y === Math.floor(i / 4)); o.setVisible(on); if (on) o.setTint(COLOR[M.sig]); });
+      info.setText(`Filas\n${M.lineas} / ${META}`);
+    };
     const dibuja = () => {
+      if (arte) return dibujaArte();
       g.clear(); g.fillStyle(0x3a1a40, 0.95); g.fillRoundedRect(s(x0 - 6), s(y0 - 6), s(COLS * cel + 12), s(FIL * cel + 12), s(8));
       g.fillStyle(0xf3e3c3, 0.14); for (let y = 0; y < FIL; y++) for (let x = 0; x < COLS; x++) if ((x + y) % 2) g.fillRect(s(x0 + x * cel), s(y0 + y * cel), s(cel), s(cel));
       M.tab.forEach((fila, y) => fila.forEach((c, x) => { if (c) cuadro(x0 + x * cel, y0 + y * cel, c); }));
@@ -6378,14 +6394,15 @@ class Game extends Phaser.Scene {
     const paso = () => { if (!M.p || M.resuelto || this.mini !== M) return; const q = { ...M.p, y: M.p.y + 1 }; if (cabe(q)) M.p = q; else fijar(); dibuja(); };
     let reloj = null; const ritmo = () => { if (reloj) reloj.remove(); reloj = this.time.addEvent({ delay: Math.max(260, (A.velocidad || 720) - M.lineas * 50), loop: true, callback: () => { paso(); if (reloj && reloj.delay !== Math.max(260, (A.velocidad || 720) - M.lineas * 50)) ritmo(); } }); };
     // botones grandes para el dedo
-    const bot = (x, txt_, cb) => { const c = sf(this.add.circle(s(x), s(540), s(24), 0x5a2f6e).setStrokeStyle(s(2.5), 0xf2c94c).setDepth(D + 5));
+    const bot = (x, txt_, cb) => { const c = arte ? sf(this.add.image(s(x), s(540), 'a/acertijos/numeros_mas').setDepth(D + 5)) : sf(this.add.circle(s(x), s(540), s(24), 0x5a2f6e).setStrokeStyle(s(2.5), 0xf2c94c).setDepth(D + 5));
+      if (arte) c.setScale(s(52) / c.height); const e0 = c.scale;
       sf(this.add.text(s(x), s(540), txt_, { fontFamily: FONT, fontSize: s(20) + 'px', color: '#fff1b0', fontStyle: 'bold' }).setOrigin(0.5).setDepth(D + 6));
-      const z = sf(this.add.zone(s(x), s(540), s(54), s(54)).setInteractive().setDepth(D + 8)); z.on('pointerdown', () => { Sfx.init(); c.setScale(0.92); this.time.delayedCall(90, () => c.scene && c.setScale(1)); cb(); }); };
+      const z = sf(this.add.zone(s(x), s(540), s(54), s(54)).setInteractive().setDepth(D + 8)); z.on('pointerdown', () => { Sfx.init(); c.setScale(e0 * 0.92); this.time.delayedCall(90, () => c.scene && c.setScale(e0)); cb(); }); };
     bot(62, '◀', () => M.mover(-1)); bot(132, '⟳', () => M.girar()); bot(202, '▶', () => M.mover(1)); bot(286, '▼', () => M.bajar());
     const teclas = e => { if (this.mini !== M) return; if (e.code === 'ArrowLeft') M.mover(-1); else if (e.code === 'ArrowRight') M.mover(1); else if (e.code === 'ArrowUp') M.girar(); else if (e.code === 'ArrowDown' || e.code === 'Space') M.bajar(); };
     this.input.keyboard && this.input.keyboard.on('keydown', teclas);
     const limpiarV = M.limpiar; M.limpiar = () => { if (reloj) reloj.remove(); this.input.keyboard && this.input.keyboard.off('keydown', teclas); if (limpiarV) limpiarV(); };
-    M.msg.setY(s(484));
+    M.msg.setY(s(arte ? 500 : 484));
     M.reiniciar = () => { seed = A.semilla || 3; bolsa = []; M.tab = Array.from({ length: FIL }, () => new Array(COLS).fill(0)); M.lineas = 0; M.sig = sacar(); nueva(); ritmo(); dibuja(); };
     // para las pruebas (y una futura pista): la mejor jugada para la pieza actual (filas hechas, huecos, altura)
     M.mejorJugada = () => { let mejor = null;
