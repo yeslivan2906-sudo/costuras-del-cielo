@@ -3784,7 +3784,7 @@ const KITS = {"kit_2_1": {"tronco": [254, 804], "copa": [405, 285], "raices": [4
 const ARBOLES = {"manzano": {"raices": [296, 352], "tronco": [294, 782], "copa": [323, 747], "puerta": [182, 334]}, "cerezo": {"raices": [281, 345], "tronco": [306, 781], "copa": [316, 759], "puerta": [174, 350]}, "celestial": {"raices": [272, 372], "tronco": [318, 782], "copa": [373, 588], "puerta": [199, 350]}, "cocotero": {}};
 // medallones del Capítulo II (ver arriba)
 // paradas del camino del mapa del Capítulo III de Yesli (11 piedras redondas y la gran puerta de arriba)
-const MAPA_CAP3 = [[120, 567], [270, 510], [168, 452], [82, 410], [220, 381], [310, 357], [200, 289], [110, 257], [187, 210], [299, 177], [217, 128], [229, 66]];
+const MAPA_CAP3 = [[45, 530], [161, 470], [87, 424], [243, 400], [318, 360], [263, 320], [147, 294], [73, 254], [193, 224], [297, 189], [230, 156], [233, 92]];
 const MAPA_CAP2 = [[112, 534], [188, 512], [262, 490], [305, 459], [229, 415], [154, 381], [229, 350], [292, 325], [173, 294], [111, 272], [204, 225], [292, 181]];
 const MAPA_CAP1 = [[130, 518], [125, 465], [225, 440], [150, 405], [76, 385], [165, 352], [280, 330], [200, 288], [110, 250], [165, 210], [270, 175], [270, 130]];
 // CAÍDA AL CAPÍTULO: zoom hacia la isla tocada, nubes que pasan hacia arriba (Lumi cae), destello blanco y el mapa
@@ -4011,8 +4011,8 @@ class Capitulo extends Phaser.Scene {
         ctx.drawImage(src, X, Y, Wd, Hd, 0, 0, Wd, Hd); const d = ctx.getImageData(0, 0, Wd, Hd), a = d.data;
         for (let i = 0; i < a.length; i += 4) { const r = a[i], g = a[i + 1], b = a[i + 2]; a[i + 3] = (b > 150 && b >= r + 12 && g > 120) ? 255 : 0; }
         ctx.putImageData(d, 0, 0); tx.refresh(); } return key; };
-    const CAJAS = [[313, 93, 36, 62, 1], [93, 218, 42, 50, 1], [108, 292, 44, 58, 1], [10, 398, 46, 112, 1], [311, 325, 48, 50, 1],
-                   [272, 490, 50, 46, 1], [178, 556, 52, 84, 1], [78, 174, 98, 26, 0], [186, 498, 130, 32, 0], [230, 300, 100, 28, 0]];
+    const CAJAS = [[42, 162, 46, 80, 1], [214, 222, 32, 68, 1], [84, 298, 36, 76, 1], [218, 462, 58, 94, 1], [10, 156, 20, 28, 1],
+                   [118, 418, 166, 64, 0], [96, 530, 130, 100, 0]];
     this.aguaMapa = CAJAS.map(([x, y, w, h, cae], i) => {
       const ts = this.add.tileSprite(s(x), s(y), Math.round(px(w)), Math.round(px(h)), agua(i, x, y, w, h)).setOrigin(0).setScale(k).setDepth(0.6).setAlpha(0.6);
       this.tweens.add({ targets: ts, alpha: 0.38, duration: 1200 + i * 90, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
@@ -4022,10 +4022,10 @@ class Capitulo extends Phaser.Scene {
     });
     this.events.on('update', (t, dt) => this.aguaMapa.forEach(A => { if (A.cae) A.ts.tilePositionY -= A.v * dt / 1000; else A.ts.tilePositionX -= A.v * dt / 1000; }));
     // la grulla de luz de arriba brilla
-    const gl = this.add.circle(s(102), s(36), s(34), 0xffd36a, 0.18).setDepth(0.9).setBlendMode(Phaser.BlendModes.ADD);
+    const gl = this.add.circle(s(80), s(78), s(30), 0xffd36a, 0.18).setDepth(0.9).setBlendMode(Phaser.BlendModes.ADD);
     this.tweens.add({ targets: gl, alpha: 0.04, scale: 1.25, duration: 1500, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     // destellos que suben de la gran puerta
-    this.time.addEvent({ delay: 380, loop: true, callback: () => { const d = this.add.circle(s(200 + Math.random() * 60), s(80 + Math.random() * 20), s(1.6 + Math.random() * 1.6), 0xfff1b0, 0.9).setDepth(1).setBlendMode(Phaser.BlendModes.ADD);
+    this.time.addEvent({ delay: 380, loop: true, callback: () => { const d = this.add.circle(s(210 + Math.random() * 50), s(85 + Math.random() * 20), s(1.6 + Math.random() * 1.6), 0xfff1b0, 0.9).setDepth(1).setBlendMode(Phaser.BlendModes.ADD);
       this.tweens.add({ targets: d, y: d.y - s(40 + Math.random() * 30), alpha: 0, duration: 1800, onComplete: () => d.destroy() }); } });
   }
 
@@ -4040,7 +4040,17 @@ class Capitulo extends Phaser.Scene {
     this.casillas = pos.map(([cx, cy], i) => {
       const L = LISTA[i], existe = !!L, abierto = existe && (i === 0 || !!comp[LISTA[i - 1].key] || !!comp[L.key]), hecho = existe && !!comp[L.key], toca = abierto && L.id === sig && !hecho;
       const tipoM = !abierto ? 'cerrado' : toca ? 'actual' : 'abierto', Md = MEDALLON[tipoM], kA = 'a/interfaz2/medallon_' + tipoM, k = 70 / 274;
-      if (this.textures.exists(kA)) {
+      const kE = 'a/interfaz2/emblema_' + pre;   // EMBLEMA BORDADO de Yesli del capítulo (bosque, ruinas…)
+      if (this.textures.exists(kE)) {
+        const o = this.add.image(s(cx), s(cy), kE).setDepth(5); o.setScale(s(86) / o.width);
+        if (!abierto) o.setTint(0xb4a4c4).setAlpha(existe ? 0.95 : 0.6);
+        if (toca) { this.tweens.add({ targets: o, scale: o.scale * 1.07, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+          const halo = this.add.image(s(cx), s(cy), 'spark').setScale(5).setTint(C.gold).setAlpha(0.35).setDepth(4.9); this.tweens.add({ targets: halo, alpha: 0.7, scale: 6.5, duration: 900, yoyo: true, repeat: -1 }); }
+        if (abierto) { const n = txt(this, cx, cy + 2, pre + '-' + (i + 1), 15, '#ffffff', 7, true, TITLE_FONT); n.setStroke('#4a1a4a', s(4));
+          for (let e = 0; e < 3; e++) { const ke = (est[L.key] || 0) > e ? 'a/ui/estrella_llena' : null;
+            if (ke && this.textures.exists(ke)) { const st = this.add.image(s(cx - 15 + e * 15), s(cy + 31), ke).setDepth(8); st.setScale(s(14) / st.width); } } }
+        else if (this.textures.exists('a/menus/mapa_candado')) this.add.image(s(cx), s(cy), 'a/menus/mapa_candado').setScale(s(0.42)).setDepth(7);
+      } else if (this.textures.exists(kA)) {
         const o = this.add.image(s(cx), s(cy), kA).setDepth(5); o.setScale(s(k)); if (!existe) o.setAlpha(0.6);
         const px = (x, y) => [cx + (x - Md.w / 2) * k, cy + (y - Md.h / 2) * k];
         if (toca) this.tweens.add({ targets: o, scale: o.scale * 1.05, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
