@@ -3835,7 +3835,7 @@ class Capitulo extends Phaser.Scene {
   capitulo2(volver) {
     this.aguas = [];
     const mapa = this.textures.exists('a/menus/mapa_capitulo2');   // el mapa de Yesli (árbol con camino); si falta, el fondo del bosque
-    if (mapa) this.add.image(0, 0, 'a/menus/mapa_capitulo2').setOrigin(0).setDisplaySize(s(W), s(H)).setDepth(0);
+    if (mapa) { this.add.image(0, 0, 'a/menus/mapa_capitulo2').setOrigin(0).setDisplaySize(s(W), s(H)).setDepth(0); try { this.mapa2Vivo(); } catch (e) { console.warn('mapa2', e); } }
     else this.fondoBosqueCap2();
     const comp = Save.data.completados || {}, est = Save.data.estrellas || {}, sig = (CAP2.find(l => !comp[l.key]) || {}).id;
     const estTot = CAP2.reduce((a, l) => a + (est[l.key] || 0), 0);
@@ -3852,6 +3852,56 @@ class Capitulo extends Phaser.Scene {
     if (!mapa) { const camino = this.add.graphics().setDepth(4); camino.lineStyle(s(3), 0xfff0c8, 0.55);
       for (let i = 1; i < pos.length; i++) { const [a, b] = pos[i - 1], [c, d] = pos[i]; for (let k = 0; k < 6; k += 2) camino.lineBetween(s(a + (c - a) * k / 6), s(b + (d - b) * k / 6), s(a + (c - a) * (k + 1) / 6), s(b + (d - b) * (k + 1) / 6)); } }
     this.medallonesCap2(pos, comp, est, sig);
+  }
+
+  // MAPA DEL CAPÍTULO II EN MOVIMIENTO (pedido de Yesli): todo sale de su mismo mapa. Las grullas de origami son piezas
+  // sueltas (herramientas/mapa_capitulo/preparar_mapa2_movimiento.py) que flotan; el agua de las cascadas y del río corre
+  // (recortes del mapa que se deslizan, solo donde hay agua); las flores laten, el farol brilla y caen hojas del árbol.
+  mapa2Vivo() {
+    const src = this.textures.get('a/menus/mapa_capitulo2').getSourceImage(), k = s(W) / src.width, P = v => v * k;   // px del mapa → pantalla
+    const recorte = (nombre, x, y, w, h, soloAgua) => { const key = 'mapa2_' + nombre; if (!this.textures.exists(key)) {
+        const tx = this.textures.createCanvas(key, w, h), ctx = tx.getContext(); ctx.drawImage(src, x, y, w, h, 0, 0, w, h);
+        if (soloAgua) { const d = ctx.getImageData(0, 0, w, h), a = d.data; for (let i = 0; i < a.length; i += 4) { const r = a[i], g = a[i + 1], b = a[i + 2];
+          const agua = b > 150 && b >= r + 12 && g > 120; a[i + 3] = agua ? 255 : 0; } ctx.putImageData(d, 0, 0); }
+        tx.refresh(); } return key; };
+    // grullas de origami: flotan, se inclinan y respiran
+    [['a/menus/mapa2_grulla_a', 588, 88, 132, 102, 0], ['a/menus/mapa2_grulla_b', 0, 386, 84, 110, 1.3]].forEach(([kk, x, y, w, h, f]) => {
+      if (!this.textures.exists(kk)) return; const o = this.add.image(P(x + w / 2), P(y + h / 2), kk).setDepth(1).setScale(k);
+      this.tweens.add({ targets: o, y: o.y - P(9), duration: 1900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut', delay: f * 700 });
+      this.tweens.add({ targets: o, angle: { from: -5, to: 5 }, duration: 2600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut', delay: f * 500 });
+      this.tweens.add({ targets: o, x: o.x + P(f ? 6 : -6), duration: 3300, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    });
+    // agua: dos copias del agua que se deslizan (cascadas hacia abajo, río de lado) y se funden, así parece que corre
+    this.aguaMapa = [];
+    [['cascada_i', 4, 612, 136, 280, 0, 1], ['cascada_d', 636, 490, 52, 112, 0, 1], ['rio', 380, 1108, 270, 96, 1, 0]].forEach(([n, x, y, w, h, dx, dy]) => {
+      const key = recorte(n, x, y, w, h, true);
+      const ts = this.add.tileSprite(P(x), P(y), w, h, key).setOrigin(0).setScale(k).setDepth(0.6).setAlpha(0.55);
+      this.aguaMapa.push({ ts, dx, dy, v: dy ? 55 : 22 });
+      this.tweens.add({ targets: ts, alpha: 0.35, duration: 1300, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    });
+    this.events.on('update', (t, dt) => this.aguaMapa.forEach(A => { if (A.dy) A.ts.tilePositionY -= A.v * dt / 1000; else A.ts.tilePositionX -= A.v * dt / 1000; }));
+    // espuma al pie de la cascada grande
+    for (let i = 0; i < 5; i++) { const sp = this.add.circle(P(30 + i * 22), P(890), P(6), 0xffffff, 0.55).setDepth(0.7);
+      this.tweens.add({ targets: sp, scale: 1.8, alpha: 0, duration: 1300, repeat: -1, delay: i * 260 }); }
+    // flores que laten (recortes del mismo mapa)
+    [[0, 1145, 64, 96], [658, 1145, 62, 88], [200, 822, 136, 76], [186, 590, 78, 48], [334, 338, 68, 52], [380, 790, 90, 60]].forEach(([x, y, w, h], i) => {
+      const o = this.add.image(P(x + w / 2), P(y + h / 2), recorte('flor' + i, x, y, w, h)).setScale(k).setDepth(0.8);
+      this.tweens.add({ targets: o, scale: k * 1.045, angle: { from: -1.5, to: 1.5 }, duration: 1500 + i * 170, yoyo: true, repeat: -1, ease: 'Sine.easeInOut', delay: i * 230 });
+    });
+    // farol: luz que respira
+    const luz = this.add.circle(P(114), P(418), P(40), 0xffd36a, 0.25).setDepth(0.9).setBlendMode(Phaser.BlendModes.ADD);
+    this.tweens.add({ targets: luz, alpha: 0.08, scale: 0.8, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    // hojas que caen del árbol (las hojitas de papel de Yesli del Capítulo II)
+    const hojas = [1, 2, 3, 4, 5, 6].map(n => 'a/bosque2/hoja' + n).filter(kk => this.textures.exists(kk));
+    if (hojas.length) this.time.addEvent({ delay: 650, loop: true, callback: () => {
+      const h = this.add.image(P(60 + Math.random() * 600), P(200 + Math.random() * 120), Phaser.Utils.Array.GetRandom(hojas)).setDepth(4).setAlpha(0);
+      h.setScale(P(26) / h.width); const dur = 6000 + Math.random() * 3000, lado = Math.random() < 0.5 ? -1 : 1;
+      this.tweens.add({ targets: h, alpha: 0.95, duration: 600 });
+      this.tweens.add({ targets: h, y: h.y + P(650 + Math.random() * 250), duration: dur, ease: 'Sine.easeIn', onComplete: () => h.destroy() });
+      this.tweens.add({ targets: h, x: h.x + lado * P(40), duration: dur / 3, yoyo: true, repeat: 2, ease: 'Sine.easeInOut' });
+      this.tweens.add({ targets: h, angle: lado * 300, duration: dur });
+      this.tweens.add({ targets: h, alpha: 0, delay: dur - 900, duration: 800 });
+    } });
   }
 
   fondoBosqueCap2() {
