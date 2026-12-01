@@ -40,3 +40,18 @@ out = np.concatenate([mez, im[R:h - R]], 0)
 Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), 'RGBA').quantize(colors=256, method=Image.Quantize.FASTOCTREE).save(os.path.join(OUT, 'kit_2_8_tronco_rep.png'), optimize=True)
 d['tronco_rep'] = [out.shape[1], out.shape[0]]
 print(json.dumps({'kit_2_8': d}))
+
+# TRONCOS NUEVOS SIN HUECO (Yesli, dic 2026): se usa la parte recta de arriba (sin la base ensanchada) y se alternan los dos
+# para que no se note la repetición. Mismo ancho que el tronco del kit y bordes fundidos para que no se vea la costura.
+def crudo(fuente, box):
+    t = pieza(fuente, box, todo=True); t = t.resize((d['tronco'][0], round(t.height * d['tronco'][0] / t.width)), Image.LANCZOS)
+    return np.array(t).astype(np.float32)
+A_, B_ = crudo('tronco_2_8_a.png', (150, 140, 920, 1010)), crudo('tronco_2_8_b.png', (200, 110, 900, 940))
+R = 60; w = np.linspace(0, 1, R)[:, None, None]; w = w * w * (3 - 2 * w)
+def mezcla(abajo, arriba):
+    m = pm(abajo) * (1 - w) + pm(arriba) * w; al = m[..., 3:4]; m[..., :3] = np.where(al > 0, m[..., :3] * 255 / np.maximum(al, 1), 0); return m
+# A, fundido A→B, B, fundido B→A: al repetirse, el final empalma con el principio sin costura
+out = np.concatenate([A_[R:-R], mezcla(A_[-R:], B_[:R]), B_[R:-R], mezcla(B_[-R:], A_[:R])], 0)
+Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), 'RGBA').quantize(colors=256, method=Image.Quantize.FASTOCTREE).save(os.path.join(OUT, 'kit_2_8_tronco_rep.png'), optimize=True)
+d['tronco_rep'] = [out.shape[1], out.shape[0]]
+print(json.dumps({'kit_2_8': d}))
