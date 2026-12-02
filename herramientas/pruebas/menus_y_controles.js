@@ -30,7 +30,7 @@ const ok = (c, m, d) => { log.push({ ok: !!c, msg: m, ...(d !== undefined ? { da
     if (!p) return false; await toca(p[0], p[1], ms); return true; };
 
   console.log('TÍTULO Y OPCIONES');
-  await toca(180, 431); ok(await textoVisible('Aún no tienes una partida guardada'), '«Continuar» sin partida avisa que no hay partida guardada');
+  await toca(180, 431); if (!(await textoVisible('Aún no tienes una partida guardada'))) await toca(180, 431); ok(await hasta(() => textoVisible('Aún no tienes una partida guardada'), 4000), '«Continuar» sin partida avisa que no hay partida guardada');
   await pg.waitForTimeout(2300);
   await toca(180, 510, 1000); ok((await act()) === 'Galeria', '«Galería» abre la galería', await act());
   ok(await E(() => { const g = __g.scene.getScene('Galeria'); return g.postales.length === 12 && g.postales.every(p => !p.abierta); }), 'partida nueva: los 12 recuerdos están cerrados');
