@@ -1,4 +1,4 @@
-// PRUEBA DEL 3-1 «La Puerta de las Ruinas» (bloques que caen, estatua búho; 3-1 como base) (hongos que lanzan, corriente, grulla, plegables, espinas, viento): se juega entero con las MISMAS entradas que un jugador (◀ ▶ ↑, carrete, aguja),
+// PRUEBA DEL 3-1 «La Puerta de las Ruinas», NIVEL DE BAJADA (zigzag hacia abajo, piedras que se desmoronan, estatua búho, grulla de lado, espinas, gran grieta sobre el vacío): se juega entero con las MISMAS entradas que un jugador (◀ ▶ ↑, carrete, aguja),
 // a 60 Hz exactos. Los minijuegos se resuelven con sus propias funciones de toque (las mismas que llaman los dedos).
 // Uso: node nivel_ruinas3_1.js <phaser.min.js | -> <carpeta del juego> <salida>
 const { chromium } = require('playwright'); const fs = require('fs');
@@ -77,6 +77,11 @@ const EXTRA = () => {
       if (fuera && J.pie() && k > 10) break;
       const xx = fuera ? xt : xh; J.keys(xx - x > 3 ? { R: true } : xx - x < -3 ? { L: true } : {}); J.st(1); }
     J.keys(); J.st(6); return { ...J.est(), w: Math.round(minPie) }; };
+  // BAJADA: camina hacia xt (también en el aire) y acaba de pie más abajo que donde empezó
+  J.bajar = (xt, max = 600) => { const p0 = S().player.body.bottom / 2;
+    for (let k = 0; k < max; k++) { const b = S().player.body, x = b.center.x / 2, dx = xt - x;
+      if (J.pie() && b.bottom / 2 > p0 + 20 && Math.abs(dx) < 4) break; J.keys(dx > 3 ? { R: true } : dx < -3 ? { L: true } : {}); J.st(1); }
+    J.keys(); J.st(6); return J.est(); };
   J.esperaEstatua = (i, ms, max = 900) => { for (let k = 0; k < max; k++) { let ok = true; for (let d = 0; d <= ms; d += 50) if (S().estatuaEstado(i, d) !== 'libre') { ok = false; break; } if (ok) return true; J.st(1); } return false; };
   J.movil = i => { const m = S().moviles[i]; return { x: Math.round(m.o.body.x / 2), top: Math.round(m.o.body.y / 2) }; };
   // pelea con una criatura concreta: se acerca, se aparta de los avisos y golpea cuando puede
@@ -122,40 +127,37 @@ const EXTRA = () => {
   ok(i.nivel === 'ruinas3_1', 'abre el 3-1 La Puerta de las Ruinas'); ok(i.texturasFaltantes === 0, 'todas las texturas existen', i.texturasFaltantes);
   const U = o => ({ x: Math.round(o.x / 2), pie: Math.round(o.pie / 2), suelo: o.suelo, puente: o.puente });
   const P = async f => U(await E(f));
-  ok(e.suelo && Math.round(e.pie / 2) === 4900 && Math.round(e.x / 2) > 320, 'Lumi aparece de pie en la isla de inicio', U(e));
+  ok(e.suelo && Math.round(e.pie / 2) === 1950 && Math.round(e.x / 2) < 50, 'Lumi aparece ARRIBA, en el piso 0', U(e));
   await foto('01_inicio');
   const snap = () => E(() => { const s = __J.S(); return { corazones: s.hearts, vivos: s.criaturas.map(c => c.vivo ? 1 : 0).join(''), enl: s.L.links.map(l => l.done ? 1 : 0).join(''),
-    mision: s.quest.tasks.map(t => t.n).join(''), mini: !!s.mini, control: s.control && s.control.x, corazonSecreto: s.collected.heart, cristal: s.collected.crystal,
-    chase: s.descose && s.descose.estado }; });
+    mision: s.quest.tasks.map(t => t.n).join(''), mini: !!s.mini }; });
   const pasos = [
-    ['espera a que la estatua búho se apague y va a la corriente hasta la isla A', () => { const c0 = __J.S().hearts; __J.esperaEstatua(0, 1300); __J.ir(376); const r = __J.subir(188, 4590, 90); return { ...r, w: 'golpes ' + (c0 - __J.S().hearts) }; }, (r, z) => r.pie === 4600 && r.w === 'golpes 0', '02_corriente'],
-    ['1.er hongo saltarín hasta la isla B', () => __J.rebota(140, 4425, 262), (r, z) => r.pie === 4430 && z.mision[1] === '1', '03_hongo'],
-    ['remienda a la 1.ª ardilla', () => { __J.st(20); return __J.pelear(0, 212); }, (r, z) => z.vivos[0] === '0'],
-    ['2.º cristal hasta la isla C: se abre la Memoria', () => { const r = __J.rebota(322, 4250, 200); __J.ir(280); __J.esperar(() => !!__J.S().mini, 300); const M = __J.S().mini;
-      return { ...r, tipo: M && M.A.tipo }; }, (r, z) => r.tipo === 'memoria', '04_memoria'],
-    ['encuentra las parejas de botones', () => { const ok = __J.resolver(); return { ...__J.est(), ok }; }, (r, z) => r.ok && z.mision[2] === '1'],
-    ['repisas hasta la isla D', () => { __J.ir(250); const tr = [[85, 14], [155, 14], [225, 14], [300, 16]].map(([x, h]) => { const e = __J.saltarA(x, h); return [Math.round(e.x / 2), Math.round(e.pie / 2)]; });
-      __J.st(10); return { ...__J.est(), tr }; }, (r, z) => r.pie === 4035, '05_repisas'],
-    ['3.er hongo hasta la isla E', () => __J.rebota(330, 3855, 232), (r, z) => r.pie === 3860],
-    ['cose la gran grieta: el puente colgante', () => { __J.ir(336); __J.pulsar('T'); __J.st(90); return __J.est(); }, (r, z) => z.enl === '1' && z.mision[3] === '1', '06_puente'],
-    ['cruza a la isla F: se abren los Botones Encendidos', () => { __J.ir(64); __J.esperar(() => !!__J.S().mini, 300); const M = __J.S().mini; return { ...__J.est(), tipo: M && M.A.tipo }; }, (r, z) => r.tipo === 'luces', '07_luces'],
-    ['enciende los 16 botones', () => { const ok = __J.resolver(); __J.st(20); return { ...__J.est(), ok }; }, (r, z) => z.mision[4] === '1'],
-    ['grulla ascensor hasta la isla G', () => { const s = __J.S(), M = s.moviles[0]; __J.ir(180);
-      __J.esperar(() => M.o.body.y / 2 > 3856 && M.o.body.velocity.y <= 0, 900); __J.keys({ R: true }); __J.st(16); __J.keys();
-      __J.montada(0, () => M.o.body.y / 2 < 3660); __J.keys({ R: true }); __J.st(30); __J.keys(); __J.st(10); return __J.est(); }, (r, z) => r.pie === 3660, '08_grulla'],
-    ['remienda a la 2.ª ardilla', () => { __J.st(20); return __J.pelear(1, 178); }, (r, z) => z.vivos === '001'],
-    ['4.º hongo hasta la isla H', () => __J.rebota(288, 3480, 200), (r, z) => r.pie === 3485, '09_hongo4'],
-    ['hojas plegables con viento hasta la isla I', () => { __J.ir(250); const tr = []; const sal = (x, h) => { const e = __J.saltarA(x, h); tr.push([Math.round(e.x / 2), Math.round(e.pie / 2)]); };
-      __J.calma(2000); __J.abierta(0, 1700); sal(85, 14); __J.abierta(1, 800); sal(135, 14); __J.abierta(2, 800); sal(125, 14); sal(195, 16); __J.ir(380); __J.st(10); return { ...__J.est(), tr }; },
-      (r, z) => r.pie === 3265, '10_plegables'],
-    ['salta las espinas y sube a la repisa secreta (el corazón)', () => { __J.calma(1500); __J.saltarA(262, 16); __J.saltarA(323, 16); __J.st(20); return { ...__J.est(), w: __J.S().collected.heart }; },
-      (r, z) => r.pie === 3210 && r.w && z.corazones >= 5, '11_secreto'],
-    ['baja al 5.º hongo y sube a la isla J', () => { __J.calma(1800); return __J.rebota(285, 3085, 175); }, (r, z) => r.pie === 3090, '12_hongo5'],
-    ['remienda a la 3.ª ardilla', () => { __J.st(20); return __J.pelear(2, 180); }, (r, z) => z.vivos === '000' && z.mision[0] === '3'],
-    ['6.º hongo hasta la isla de la puerta', () => { __J.calma(1800); return __J.rebota(245, 2910, 120); }, (r, z) => r.pie === 2915, '13_isla_puerta'],
-    ['abre la Puntada a Tiempo', () => { __J.ir(200); __J.esperar(() => !!__J.S().mini, 300); const M = __J.S().mini; return { ...__J.est(), tipo: M && M.A.tipo }; }, (r, z) => r.tipo === 'puntada', '14_puntada'],
-    ['cose 8 puntadas a tiempo: la puerta brilla', () => { const ok = __J.resolver(); __J.st(30); return { ...__J.est(), ok, w: __J.S().door.texture.key }; }, (r, z) => r.ok && /a\/puertas\/(brilla|abre|abierta)/.test(r.w), '15_puerta'],
-    ['cruza la puerta', () => { __J.ir(200); __J.keys(); __J.st(150); return { ...__J.info(), w: __J.S().door.texture.key }; }, (r, z) => r.ganado && r.misionCompleta && r.w === 'a/puertas/abierta', '16_completado'],
+    ['salta las espinas y se deja caer al piso 1', () => { __J.ir(270); __J.saltarA(205, 16); return __J.bajar(330); }, (r, z) => r.pie === 2120 && z.corazones === 5, '02_piso1'],
+    ['remienda a la 1.ª ardilla', () => { __J.st(20); return __J.pelear(0, 300); }, (r, z) => z.vivos[0] === '0'],
+    ['baja al piso 2 y llega a la cesta: se abre la Memoria', () => { __J.bajar(35); __J.ir(240); __J.esperar(() => !!__J.S().mini, 300); const M = __J.S().mini;
+      return { ...__J.est(), tipo: M && M.A.tipo }; }, (r, z) => r.tipo === 'memoria', '03_memoria'],
+    ['encuentra las parejas de botones', () => { const ok = __J.resolver(); return { ...__J.est(), ok }; }, (r, z) => r.ok && z.mision[1] === '1'],
+    ['salta las espinas y baja a la repisa de las piedras', () => { __J.ir(380); __J.saltarA(252, 16); return __J.bajar(320); }, (r, z) => r.pie === 2460, '04_piedras'],
+    ['cruza las piedras que se desmoronan', () => { const tr = []; __J.keys({ L: true }); __J.esperar(() => __J.S().player.body.center.x / 2 < 212, 200);
+      let e = __J.saltarA(150, 9); tr.push([Math.round(e.x / 2), Math.round(e.pie / 2)]); e = __J.saltarA(82, 10); tr.push([Math.round(e.x / 2), Math.round(e.pie / 2)]);
+      return { ...e, tr }; }, (r, z) => r.pie === 2460 && r.x < 106 && z.corazones === 5, '05_cruzo'],
+    ['baja al piso 4: se abren los Botones Encendidos', () => { __J.bajar(35); __J.ir(190); __J.esperar(() => !!__J.S().mini, 300); const M = __J.S().mini; return { ...__J.est(), tipo: M && M.A.tipo }; },
+      (r, z) => r.tipo === 'luces', '06_luces'],
+    ['enciende los 16 botones', () => { const ok = __J.resolver(); __J.st(20); return { ...__J.est(), ok }; }, (r, z) => z.mision[2] === '1'],
+    ['salta las dos espinas y baja al piso de la estatua', () => { __J.ir(260); __J.saltarA(205, 16); __J.saltarA(292, 16); return __J.bajar(330); }, (r, z) => r.pie === 2810 && z.corazones === 5, '07_estatua'],
+    ['espera a que el búho se apague y pasa por debajo de su rayo', () => { const c0 = __J.S().hearts; __J.ir(560); __J.esperaEstatua(0, 1900); const e = __J.bajar(35); return { ...e, w: 'golpes ' + (c0 - __J.S().hearts) }; },
+      (r, z) => r.pie === 2980 && r.w === 'golpes 0', '08_piso6'],
+    ['remienda a la 2.ª ardilla', () => { __J.st(20); return __J.pelear(1, 60); }, (r, z) => z.vivos === '001'],
+    ['baja al piso de la grulla', () => __J.bajar(330), (r, z) => r.pie === 3150, '09_grulla'],
+    ['cruza el foso montada en la grulla', () => { const s = __J.S(), M = s.moviles[0]; __J.ir(560);
+      __J.esperar(() => M.o.body.x / 2 > 197, 900); __J.keys({ L: true }); __J.st(22); __J.keys();
+      const tr = []; const T = () => tr.push([Math.round(__J.S().player.body.center.x / 2), Math.round(__J.S().player.body.bottom / 2), Math.round(M.o.body.x / 2)]); T(); __J.montada(0, () => { if (__J.S().time.now % 300 < 17) T(); return M.o.body.x / 2 < 132; }); T(); __J.keys({ L: true }); __J.st(30); __J.keys(); __J.st(10); T(); return { ...__J.est(), tr }; }, (r, z) => r.pie === 3150 && r.x < 240, '10_cruzo_grulla'],
+    ['baja al piso 8 y remienda a la 3.ª ardilla', () => { __J.bajar(35); __J.st(20); return __J.pelear(2, 40); }, (r, z) => z.vivos === '000' && z.mision[0] === '3'],
+    ['salta las espinas y baja al borde de la gran grieta', () => { __J.ir(430); __J.saltarA(290, 16); return __J.bajar(330); }, (r, z) => r.pie === 3500, '11_grieta'],
+    ['cose la gran grieta: el puente colgante', () => { __J.ir(476); __J.pulsar('T'); __J.st(90); return __J.est(); }, (r, z) => z.enl === '1' && z.mision[3] === '1', '12_puente'],
+    ['cruza el puente: se abre la Puntada a Tiempo', () => { __J.ir(96); __J.esperar(() => !!__J.S().mini, 300); const M = __J.S().mini; return { ...__J.est(), tipo: M && M.A.tipo }; }, (r, z) => r.tipo === 'puntada', '13_puntada'],
+    ['cose 8 puntadas a tiempo: la puerta brilla', () => { const ok = __J.resolver(); __J.st(30); return { ...__J.est(), ok, w: __J.S().door.texture.key }; }, (r, z) => r.ok && /a\/puertas\/(brilla|abre|abierta)/.test(r.w), '14_puerta'],
+    ['cruza la puerta', () => { __J.ir(100); __J.keys(); __J.st(150); return { ...__J.info(), w: __J.S().door.texture.key }; }, (r, z) => r.ganado && r.misionCompleta && r.w === 'a/puertas/abierta', '15_completado'],
   ];
   for (const [n, f, chk, cap] of pasos) {
     let r = await E(f); if (r && r.pie !== undefined) r = { ...r, ...U(r) };
@@ -163,6 +165,17 @@ const EXTRA = () => {
     ok(chk(r, z), n, { ...(r.pie !== undefined ? { x: r.x, pie: r.pie } : {}), ...(r.tr ? { tr: JSON.stringify(r.tr) } : {}), ...(r.w !== undefined ? { w: r.w } : {}), corazones: z.corazones, mision: z.mision, ...(r.msg ? { msg: r.msg } : {}) });
     if (cap) await foto(cap);
   }
+  // 2.ª vuelta: Nube lleva a Lumi al minijuego que falta, y el corazón secreto debajo de la grulla
+  await E(() => { __g.scene.start('Game', { level: 'ruinas3_1' }); }); await E(() => __J.st(120));
+  const lleva = await E(() => { const s = __J.S(); s.player.body.reset(2 * 300, 2 * 3475); __J.st(30);
+    s.L.links[0].done = true; s.tryWin(); __J.st(160); return { ...__J.est(), hint: s.hintText && s.hintText.text }; });
+  ok(Math.round(lleva.pie / 2) === 2290 && Math.abs(lleva.x / 2 - 146) < 6, 'abajo sin la Memoria: Nube sube a Lumi hasta la cesta', U(lleva));
+  await foto('16_nube_lleva');
+  const sec = await E(() => { const s = __J.S(), M = s.moviles[0]; s.player.body.reset(2 * 300, 2 * 3125); __J.st(30);
+    __J.esperar(() => M.o.body.x / 2 > 197, 900); __J.keys({ L: true }); __J.st(16); __J.keys(); __J.esperar(() => M.o.body.x / 2 > 197, 900); __J.bajar(186); __J.st(30);
+    return { ...__J.est(), w: s.collected.heart }; });
+  ok(Math.round(sec.pie / 2) === 3240 && sec.w, 'se deja caer de la grulla a la repisa secreta: el corazón', U(sec));
+  await foto('17_secreto');
   const f2 = await E(() => __J.info());
   ok(f2.texturasFaltantes === 0, 'ninguna textura falta al final', f2.texturasFaltantes);
   const guardado = await E(() => JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k => /costuras/i.test(k)) || 'null')));
