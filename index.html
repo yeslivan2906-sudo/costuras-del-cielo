@@ -5497,6 +5497,9 @@ class Game extends Phaser.Scene {
   }
 
   // aviso grande y corto encima del acertijo
+  // toque → coordenadas del minijuego (si su contenido va escalado/centrado en un contenedor, ver M.cont)
+  pm(p) { const c = this.mini && this.mini.cont; if (!c) return p; return { x: (p.x - c.x) / c.scaleX, y: (p.y - c.y) / c.scaleY, isDown: p.isDown }; }
+
   avisoReloj(M, txt, color) {
     const D = 400, o = this.add.text(s(180), s(M && M.crema ? 214 : 186), txt, { fontFamily: TITLE_FONT, fontSize: s(13) + 'px', color, fontStyle: 'bold', stroke: '#2a1030', strokeThickness: s(4), align: 'center', wordWrap: { width: s(300) } })
       .setOrigin(0.5).setScrollFactor(0).setDepth(D + 40).setScale(0.6).setAlpha(0);
@@ -6840,8 +6843,8 @@ class Game extends Phaser.Scene {
       if (c === N - 1) M.exito();
     };
     let arrastra = false;
-    const down = p => { const c = celda(p.x, p.y); if (c >= 0 && M.camino.includes(c)) { while (M.camino.at(-1) !== c) M.camino.pop(); dibujar(); arrastra = true; } };
-    const move = p => { if (!arrastra || !p.isDown) return; M.paso(celda(p.x, p.y)); };
+    const down = p => { p = this.pm(p); const c = celda(p.x, p.y); if (c >= 0 && M.camino.includes(c)) { while (M.camino.at(-1) !== c) M.camino.pop(); dibujar(); arrastra = true; } };
+    const move = p => { p = this.pm(p); if (!arrastra || !p.isDown) return; M.paso(celda(p.x, p.y)); };
     const up = () => { arrastra = false; };
     this.input.on('pointerdown', down); this.input.on('pointermove', move); this.input.on('pointerup', up);
     M.limpiar = () => { this.input.off('pointerdown', down); this.input.off('pointermove', move); this.input.off('pointerup', up); };
@@ -6977,7 +6980,7 @@ class Game extends Phaser.Scene {
       dibujar();
       if (M.d >= total - 3) { M.d = total; dibujar(); M.exito(); }
     };
-    const mover = p => { if (p.isDown) M.dedo(p.x / s(1), p.y / s(1)); };
+    const mover = p => { p = this.pm(p); if (p.isDown) M.dedo(p.x / s(1), p.y / s(1)); };
     this.input.on('pointermove', mover); this.input.on('pointerdown', mover);
     const tic = this.time.addEvent({ delay: 60, loop: true, callback: () => { if (!M.resuelto) dibujar(); } });
     M.limpiar = () => { this.input.off('pointermove', mover); this.input.off('pointerdown', mover); tic.remove(); };
@@ -7022,7 +7025,7 @@ class Game extends Phaser.Scene {
       return true;
     };
     const z = sf(this.add.zone(s(x0), s(y0), s(lado), s(lado)).setOrigin(0).setInteractive().setDepth(D + 7));
-    z.on('pointerdown', p => { const c = Math.floor((p.x / s(1) - x0) / t), r = Math.floor((p.y / s(1) - y0) / t); if (c >= 0 && c < n && r >= 0 && r < n) M.tocar(r * n + c); });
+    z.on('pointerdown', p => { p = this.pm(p); const c = Math.floor((p.x / s(1) - x0) / t), r = Math.floor((p.y / s(1) - y0) / t); if (c >= 0 && c < n && r >= 0 && r < n) M.tocar(r * n + c); });
     M.reiniciar = () => {};   // la mezcla no se repite: mover piezas siempre se puede deshacer
   }
 
@@ -7155,7 +7158,7 @@ class Game extends Phaser.Scene {
     };
     // toque en el tablero
     const zona = sf(this.add.zone(s(xc), s(yTop + alto / 2), s(COLS * 32 + 10), s(alto + 10)).setInteractive().setDepth(D + 5));
-    zona.on('pointerdown', p => { const { cel, xx } = M.geo, c = Math.floor((p.x / s(1) - xx) / cel), r = Math.floor((p.y / s(1) - yTop) / cel);
+    zona.on('pointerdown', p => { p = this.pm(p); const { cel, xx } = M.geo, c = Math.floor((p.x / s(1) - xx) / cel), r = Math.floor((p.y / s(1) - yTop) / cel);
       if (c < 0 || c >= COLS || r < 0) return; const i = r * COLS + c; if (i < M.celdas.length) M.tocar(i); });
     M.tocar = i => {
       if (M.resuelto || libre(i)) return;
@@ -7292,7 +7295,7 @@ class Game extends Phaser.Scene {
         g.fillStyle(on ? 0x8a5a10 : 0x3a2440); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => g.fillCircle(s(cx + a * r * 0.28), s(cy + b * r * 0.28), s(r * 0.12))); });   // los 4 agujeritos
       info.setText(`Encendidos: ${M.on.filter(Boolean).length} / ${N_ * N_}`); };
     const zona = sf(this.add.zone(s(180), s(330), s(N_ * cel), s(N_ * cel)).setInteractive().setDepth(D + 6));
-    zona.on('pointerdown', p => { const c = Math.floor((p.x / s(1) - x0) / cel), r = Math.floor((p.y / s(1) - y0) / cel); if (c >= 0 && r >= 0 && c < N_ && r < N_) M.tocar(r * N_ + c); });
+    zona.on('pointerdown', p => { p = this.pm(p); const c = Math.floor((p.x / s(1) - x0) / cel), r = Math.floor((p.y / s(1) - y0) / cel); if (c >= 0 && r >= 0 && c < N_ && r < N_) M.tocar(r * N_ + c); });
     M.tocar = i => { if (M.resuelto) return; vec(i).forEach(j => M.on[j] = !M.on[j]); M.toques++; Sfx.tone(M.on[i] ? 660 : 440, 0.05, 'triangle', 0.04); dibuja();
       if (M.on.every(Boolean)) M.exito(); };
     M.reiniciar = () => { seed = A.semilla || 6; M.on = new Array(N_ * N_).fill(true); M.toques = 0; const veces = A.toques || 7, hechos = new Set();
@@ -7618,7 +7621,7 @@ class Game extends Phaser.Scene {
     for (let v = 1; v <= n; v++) { const x = bx0 + (v - 1) * 46; ficha(v, x, by, 38);
       const z = sf(this.add.zone(s(x), s(by), s(42), s(44)).setInteractive().setDepth(D + 6)); z.on('pointerdown', () => M.poner(v)); }
     const zt = sf(this.add.zone(s(x0), s(y0), s(lado), s(lado)).setOrigin(0).setInteractive().setDepth(D + 6));
-    zt.on('pointerdown', p => { const c = Math.floor((p.x / s(1) - x0) / cel), r = Math.floor((p.y / s(1) - y0) / cel); if (r >= 0 && c >= 0 && r < n && c < n) M.elegir(r * n + c); });
+    zt.on('pointerdown', p => { p = this.pm(p); const c = Math.floor((p.x / s(1) - x0) / cel), r = Math.floor((p.y / s(1) - y0) / cel); if (r >= 0 && c >= 0 && r < n && c < n) M.elegir(r * n + c); });
     M.elegir = i => { if (M.resuelto) return; const r = Math.floor(i / n), c = i % n; if (PIS[r][c]) return;
       if (M.sel === i && M.tab[r][c]) { M.tab[r][c] = 0; Sfx.tone(300, 0.05, 'triangle', 0.03); } M.sel = i; pintar(); };
     M.poner = v => { if (M.resuelto || M.sel === null) { if (!M.resuelto) M.fallo('Primero toca una casilla vacía.'); return; }
@@ -7727,7 +7730,7 @@ class Game extends Phaser.Scene {
       Sfx.tone(M.tab[r][c] ? 600 : 380, 0.04, 'triangle', 0.03); pintar();
       if (M.tab.every((f, r2) => f.every((v, c2) => v === F[r2][c2]))) { pintar(); M.exito(); } };
     let arrastra = null; const visit = new Set();
-    const celda = p => { const px = p.x / s(1), py = p.y / s(1), c = LX.findIndex((v, i) => i < Cn && px >= v && px < LX[i + 1]), r = LY.findIndex((v, i) => i < R && py >= v && py < LY[i + 1]); return r >= 0 && c >= 0 ? r * Cn + c : -1; };
+    const celda = p => { p = this.pm(p); const px = p.x / s(1), py = p.y / s(1), c = LX.findIndex((v, i) => i < Cn && px >= v && px < LX[i + 1]), r = LY.findIndex((v, i) => i < R && py >= v && py < LY[i + 1]); return r >= 0 && c >= 0 ? r * Cn + c : -1; };
     const down = p => { const i = celda(p); if (i < 0) return; arrastra = !M.tab[Math.floor(i / Cn)][i % Cn]; visit.clear(); visit.add(i); M.tocar(i); };
     const move = p => { if (arrastra === null || !p.isDown) return; const i = celda(p); if (i < 0 || visit.has(i)) return; visit.add(i);
       if (M.tab[Math.floor(i / Cn)][i % Cn] !== arrastra) M.tocar(i); };   // arrastrar borda (o descose) varios seguidos
@@ -7803,8 +7806,8 @@ class Game extends Phaser.Scene {
     };
     M.soltar = () => { activo = null; };
     let arrastra = false;
-    const down = p => { arrastra = M.empezar(celda(p.x, p.y)); };
-    const move = p => { if (arrastra && p.isDown) M.paso(celda(p.x, p.y)); };
+    const down = p => { p = this.pm(p); arrastra = M.empezar(celda(p.x, p.y)); };
+    const move = p => { p = this.pm(p); if (arrastra && p.isDown) M.paso(celda(p.x, p.y)); };
     const up = () => { arrastra = false; M.soltar(); };
     this.input.on('pointerdown', down); this.input.on('pointermove', move); this.input.on('pointerup', up);
     M.limpiar = () => { this.input.off('pointerdown', down); this.input.off('pointermove', move); this.input.off('pointerup', up); };
@@ -7913,9 +7916,9 @@ class Game extends Phaser.Scene {
       man.lineStyle(s(1.4), 0xe8b44a); man.lineBetween(s(cx), s(cy), s(cx + Math.cos(am) * 86), s(cy + Math.sin(am) * 86)); man.lineBetween(s(cx), s(cy), s(cx + Math.cos(ah) * 52), s(cy + Math.sin(ah) * 52));
       man.fillStyle(C.gold); man.fillCircle(s(cx), s(cy), s(8)); };
     dibujar();
-    const angulo = p => { let a = Math.atan2(p.y / s(1) - cy, p.x / s(1) - cx) + Math.PI / 2; if (a < 0) a += Math.PI * 2; return a; };
+    const angulo = p => { p = this.pm(p); let a = Math.atan2(p.y / s(1) - cy, p.x / s(1) - cx) + Math.PI / 2; if (a < 0) a += Math.PI * 2; return a; };
     let cual = null;
-    const down = p => { if (M.resuelto) return; const d = Math.hypot(p.x / s(1) - cx, p.y / s(1) - cy); if (d > R + 10) return;
+    const down = p => { p = this.pm(p); if (M.resuelto) return; const d = Math.hypot(p.x / s(1) - cx, p.y / s(1) - cy); if (d > R + 10) return;
       const a = angulo(p), ah = ((M.h % 12 + M.m / 12) / 12) * Math.PI * 2, am = M.m / 12 * Math.PI * 2;
       const dif = (x, y) => { const d = Math.abs(x - y) % (Math.PI * 2); return Math.min(d, Math.PI * 2 - d); };
       cual = d < R * 0.6 && dif(a, ah) <= dif(a, am) + 0.3 ? 'h' : 'm'; mover(p); };
