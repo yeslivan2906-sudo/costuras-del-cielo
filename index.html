@@ -1831,8 +1831,8 @@ const LEVEL_BOSQUE2_10 = {
     { id: 'codigo', tipo: 'codigo', colores: 5, intentos: 8, semilla: 31, objeto: 'cesta', arte: 'cesta', alto: 30, x: 32, y: 5550, titulo: 'Adivina los Carretes', tiempo: 180,
       texto: 'Nube escondió 4 carretes. Pon 4 colores y toca Probar: bolita dorada = en su sitio; plateada = está, pero en otro sitio.',
       premio: [['coin', -16, -24], ['coin', 16, -24], ['coin', 0, -36]] },
-    { id: 'laberinto', tipo: 'laberinto', cols: 7, filas: 8, semilla: 41, objeto: 'pedestal', arte: 'pedestal_telar', alto: 40, x: 330, y: 4395, titulo: 'Laberinto del Hilo', tiempo: 120,
-      texto: 'Arrastra el hilo desde el carrete hasta la aguja sin cruzar las costuras.',
+    { id: 'laberinto', tipo: 'laberinto', cols: 15, filas: 15, niebla: true, vision: 2, semilla: 41, objeto: 'pedestal', arte: 'pedestal_telar', alto: 40, x: 330, y: 4395, titulo: 'Laberinto en la Niebla', tiempo: 180,
+      texto: 'Solo ves cerca del hilo. Llévalo hasta la aguja, que brilla al fondo.',
       premio: [['crystal', 0, -40], ['coin', -16, -26], ['coin', 16, -26]] },
     { id: 'tangram', tipo: 'tangram', semilla: 7, objeto: 'costurero', arte: 'costurero', alto: 30, x: 330, y: 3890, titulo: 'Tangram de Retazos', tiempo: 150,
       texto: 'Arrastra cada retazo a su sitio en la silueta. Tócalo sin arrastrar para girarlo.',
@@ -2236,8 +2236,8 @@ const LEVEL_RUINAS3_2 = {
     { id: 'codigo', tipo: 'codigo', colores: 5, intentos: 8, semilla: 34, objeto: 'cesta', arte: 'cesta', alto: 30, x: 600, y: 3300, titulo: 'Adivina los Carretes', tiempo: 180,
       texto: 'Nube escondió 4 carretes. Pon 4 colores y toca Probar: bolita dorada = en su sitio; plateada = está, pero en otro sitio.',
       premio: [['crystal', 0, -40], ['coin', -16, -26], ['coin', 16, -26]] },
-    { id: 'laberinto', tipo: 'laberinto', cols: 8, filas: 8, semilla: 42, objeto: 'pedestal', arte: 'pedestal_telar', alto: 40, x: 240, y: 3020, titulo: 'Laberinto del Hilo', tiempo: 120,
-      texto: 'Arrastra el hilo desde el carrete hasta la aguja sin cruzar las costuras.',
+    { id: 'laberinto', tipo: 'laberinto', cols: 16, filas: 16, niebla: true, vision: 2, semilla: 42, objeto: 'pedestal', arte: 'pedestal_telar', alto: 40, x: 240, y: 3020, titulo: 'Laberinto en la Niebla', tiempo: 170,
+      texto: 'Solo ves cerca del hilo. Llévalo hasta la aguja, que brilla al fondo.',
       premio: [['coin', -16, -24], ['coin', 16, -24], ['coin', 0, -36]] },
     { id: 'suma10', tipo: 'numeros', objeto: 'costurero', arte: 'costurero', alto: 30, x: 300, y: 2740, titulo: 'Suma 10', parejas: 28, mas: 2, semilla: 313, tiempo: 200,
       texto: 'Toca dos números que sumen 10 (1+9, 2+8, 3+7, 4+6, 5+5). Se unen si no hay números en medio: en fila, columna, diagonal o seguidos al cambiar de fila. ¡Vacía el tablero!',
@@ -6759,7 +6759,7 @@ class Game extends Phaser.Scene {
       engranajes: () => this.miniEngranajes(M), nudos: () => this.miniNudos(M), sudoku: () => this.miniSudoku(M), picross: () => this.miniPicross(M), patron: () => this.miniPatron(M), deslizante: () => this.miniDeslizante(M), numeros: () => this.miniNumeros(M), tetris: () => this.miniTetris(M), luces: () => this.miniLuces(M), tenir: () => this.miniTenir(M), codigo: () => this.miniCodigo(M), puntada: () => this.miniPuntada(M) }[A.tipo];
     // CENTRADO en el tablero crema (centro 180,370): c = centro vertical del contenido en su diseño original, k = escala
     if (M.crema && !['numeros', 'tetris', 'puntada', 'codigo'].includes(A.tipo)) {
-      const C = { memoria: [330, 1], luces: [320, 1], laberinto: [330, 0.87], tenir: [316, 0.8, 362], tubos: [330, 1], sudoku: [345, 0.88], secuencia: [335, 0.96] }[A.tipo] || [330, 0.85, 370];
+      const C = { memoria: [330, 1], luces: [320, 1], laberinto: [330, 0.9], tenir: [316, 0.8, 362], tubos: [330, 1], sudoku: [345, 0.88], secuencia: [335, 0.96] }[A.tipo] || [330, 0.85, 370];
       const [c, k, ty = 370] = C;
       M.cont = this.add.container(s(180 * (1 - k)), s(ty - c * k)).setScrollFactor(0).setDepth(D + 3).setScale(k); parts.push(M.cont);
       M.mapY = y => (ty - c * k) + y * k;
@@ -6780,12 +6780,17 @@ class Game extends Phaser.Scene {
     const { sf, D, A } = M, cols = A.cols || 6, rows = A.filas || 7, conTablero = this.textures.exists('a/acertijos/laberinto_tablero');
     // tablero de Yesli: 236 de lado sobre el marco; su lienzo de tela va de 7,7 % a 90,8 % (preparar_acertijos.py)
     // más grande que el marco (pedido de Yesli: casillas más fáciles de tocar); el mensaje baja para no taparlo
-    const TB = A.tablero || 300, tbx = M.zona.cx - TB / 2, tby = M.zona.cy - TB / 2, lz = [0.077, 0.075, 0.908, 0.908];
-    M.msg.setY(s(M.zona.cy + TB / 2 + 14));
-    const cel = conTablero ? Math.min((lz[2] - lz[0]) * TB / cols, (lz[3] - lz[1]) * TB / rows) - 0.6 : 46;
-    const x0 = conTablero ? tbx + (lz[0] + lz[2]) / 2 * TB - cols * cel / 2 : 180 - cols * cel / 2;
-    const y0 = conTablero ? tby + (lz[1] + lz[3]) / 2 * TB - rows * cel / 2 : 204;
-    if (conTablero) sf(this.add.image(s(M.zona.cx), s(M.zona.cy), 'a/acertijos/laberinto_tablero').setDisplaySize(s(TB), s(TB)).setDepth(D + 2));
+    // ARTE NUEVO de Yesli (herramientas/laberinto): marco de fieltro con lazo (720×665; la tela lisa va de 12,5 % a 87 % de ancho
+    // y de 20 % a 86,5 % de alto), paredes de costura, botones en las uniones, hilo dorado con nuditos y punta, carrete y aguja
+    const nuevo = this.textures.exists('a/acertijos/lab_tablero');
+    const TB = nuevo ? 344 : A.tablero || 300, TBh = nuevo ? TB * 665 / 720 : TB, tbx = M.zona.cx - TB / 2, tby = M.zona.cy - TBh / 2;
+    const lz = nuevo ? [0.125, 0.2, 0.87, 0.865] : [0.077, 0.075, 0.908, 0.908];
+    M.msg.setY(s(M.zona.cy + TBh / 2 + 14));
+    const cel = conTablero || nuevo ? Math.min((lz[2] - lz[0]) * TB / cols, (lz[3] - lz[1]) * TBh / rows) - 0.6 : 46;
+    const x0 = conTablero || nuevo ? tbx + (lz[0] + lz[2]) / 2 * TB - cols * cel / 2 : 180 - cols * cel / 2;
+    const y0 = conTablero || nuevo ? tby + (lz[1] + lz[3]) / 2 * TBh - rows * cel / 2 : 204;
+    if (nuevo) sf(this.add.image(s(M.zona.cx), s(M.zona.cy), 'a/acertijos/lab_tablero').setDisplaySize(s(TB), s(TBh)).setDepth(D + 2));
+    else if (conTablero) sf(this.add.image(s(M.zona.cx), s(M.zona.cy), 'a/acertijos/laberinto_tablero').setDisplaySize(s(TB), s(TB)).setDepth(D + 2));
     let seed = A.semilla || 7; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
     const N = cols * rows, muro = Array.from({ length: N }, () => [true, true, true, true]), vec = [[0, -1], [1, 0], [0, 1], [-1, 0]];
     const vis = new Array(N).fill(false), pila = [0]; vis[0] = true;
@@ -6802,15 +6807,28 @@ class Game extends Phaser.Scene {
     if (!conTablero) { g.fillStyle(0xf6e7c8, 0.95); g.fillRoundedRect(s(x0 - 6), s(y0 - 6), s(cols * cel + 12), s(rows * cel + 12), s(10));
       g.fillStyle(0xe8d4ad); for (let i = 0; i < N; i++) if ((i + Math.floor(i / cols)) % 2) { const q = cc(i); g.fillRect(s(q.x - cel / 2), s(q.y - cel / 2), s(cel), s(cel)); } }
     // costuras (paredes): línea marrón con puntadas
-    const pared = (xa, ya, xb, yb) => { g.lineStyle(s(cel < 40 ? 3.4 : 4), 0x6a3a1a, 1); g.lineBetween(s(xa), s(ya), s(xb), s(yb));
+    const pared0 = (xa, ya, xb, yb) => { g.lineStyle(s(cel < 40 ? 3.4 : 4), 0x6a3a1a, 1); g.lineBetween(s(xa), s(ya), s(xb), s(yb));
       g.lineStyle(s(1.4), 0xe8b44a, 0.9); const n = Math.max(1, Math.round(Math.hypot(xb - xa, yb - ya) / 9));
       for (let k = 0; k < n; k++) { const t0 = (k + 0.25) / n, t1 = (k + 0.6) / n; g.lineBetween(s(xa + (xb - xa) * t0), s(ya + (yb - ya) * t0), s(xa + (xb - xa) * t1), s(ya + (yb - ya) * t1)); } };
+    const grosor = Math.max(5, cel * 0.2), uniones = new Map();
+    const paredArte = (xa, ya, xb, yb) => { const o = sf(this.add.image(s((xa + xb) / 2), s((ya + yb) / 2), 'a/acertijos/lab_pared').setDepth(D + 2.6));
+      o.setDisplaySize(s(cel + grosor * 0.4), s(grosor)); if (xa === xb) o.setAngle(90);
+      [[xa, ya], [xb, yb]].forEach(([x, y]) => { const k = Math.round(x * 10) + ',' + Math.round(y * 10); uniones.set(k, [x, y]); }); };
+    const pared = nuevo ? paredArte : pared0;
     for (let i = 0; i < N; i++) { const q = cc(i), L = q.x - cel / 2, T = q.y - cel / 2;
       if (muro[i][0]) pared(L, T, L + cel, T); if (muro[i][3]) pared(L, T, L, T + cel);
       if (i % cols === cols - 1 && muro[i][1]) pared(L + cel, T, L + cel, T + cel); if (Math.floor(i / cols) === rows - 1 && muro[i][2]) pared(L, T + cel, L + cel, T + cel); }
+    if (nuevo) uniones.forEach(([x, y]) => { const o = sf(this.add.image(s(x), s(y), 'a/acertijos/lab_nudo').setDepth(D + 2.7)); o.setScale(s(grosor * 1.55) / o.width); });
     const q0 = cc(0), qf = cc(N - 1);
-    sf(this.add.image(s(q0.x), s(q0.y), 'spool_big').setScale(cel / 42).setDepth(D + 4));
-    if (this.textures.exists('a/acertijos/aguja')) { const ag = sf(this.add.image(s(qf.x), s(qf.y), 'a/acertijos/aguja').setDepth(D + 4)); ag.setScale(s(cel * 1.05) / ag.height);
+    if (nuevo) {   // brillo en la meta, carrete de salida y aguja de meta de Yesli
+      const br = sf(this.add.image(s(qf.x), s(qf.y), 'a/acertijos/lab_brillo').setDepth(D + 2.4)); br.setScale(s(cel * 0.96) / br.width);
+      this.tweens.add({ targets: br, alpha: 0.55, duration: 800, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      const ca = sf(this.add.image(s(q0.x), s(q0.y), 'a/acertijos/lab_carrete').setDepth(D + 4)); ca.setScale(s(cel * 0.82) / ca.height);
+      const me = sf(this.add.image(s(qf.x), s(qf.y), 'a/acertijos/lab_meta').setDepth(D + 4)); me.setScale(s(cel * 0.92) / me.height);
+      this.tweens.add({ targets: me, scale: me.scale * 1.08, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    } else sf(this.add.image(s(q0.x), s(q0.y), 'spool_big').setScale(cel / 42).setDepth(D + 4));
+    if (nuevo) { /* aguja ya puesta */ }
+    else if (this.textures.exists('a/acertijos/aguja')) { const ag = sf(this.add.image(s(qf.x), s(qf.y), 'a/acertijos/aguja').setDepth(D + 4)); ag.setScale(s(cel * 1.05) / ag.height);
       this.tweens.add({ targets: ag, scale: ag.scale * 1.08, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' }); }
     else { const ag = sf(this.add.graphics().setDepth(D + 4));   // aguja (provisional)
       ag.lineStyle(s(3), 0xd8d8e8); ag.lineBetween(s(qf.x - 12), s(qf.y + 12), s(qf.x + 12), s(qf.y - 12));
@@ -6822,8 +6840,22 @@ class Game extends Phaser.Scene {
     const pintarNiebla = () => { if (!niebla) return; niebla.clear(); const u = M.camino.at(-1), ux = u % cols, uy = Math.floor(u / cols);
       for (let i = 0; i < N; i++) { const ix = i % cols, iy = Math.floor(i / cols), d = Math.abs(ix - ux) + Math.abs(iy - uy);
         if (M.camino.includes(i) || d <= (A.vision || 2) || i === N - 1) continue;
-        const q = cc(i); niebla.fillStyle(0x3a2456, d <= (A.vision || 2) + 1 ? 0.78 : 0.96); niebla.fillRect(s(q.x - cel / 2 - 0.5), s(q.y - cel / 2 - 0.5), s(cel + 1), s(cel + 1)); } };
-    const dibujar = () => { pintarNiebla(); hilo.clear(); const pts = M.camino.map(cc);
+        const q = cc(i); niebla.fillStyle(0x3a2456, d <= (A.vision || 2) + 1 ? 0.78 : 0.96); niebla.fillRect(s(q.x - cel / 2 - 0.5), s(q.y - cel / 2 - 0.5), s(cel + 1), s(cel + 1)); }
+      if (M.nubes) M.nubes.forEach((o, i) => { const ix = i % cols, iy = Math.floor(i / cols), d = Math.abs(ix - ux) + Math.abs(iy - uy);
+        o.setVisible(!(M.camino.includes(i) || d <= (A.vision || 2) || i === N - 1)); }); };
+    if (niebla && nuevo) { niebla.setAlpha(0.55); M.nubes = [...Array(N)].map((_, i) => { const q = cc(i), o = sf(this.add.image(s(q.x), s(q.y), 'a/acertijos/lab_niebla').setDepth(D + 3.6));
+      o.setScale(s(cel * 1.25) / o.width); o.setAngle((i * 47) % 20 - 10); return o; }); }
+    // hilo con las piezas de Yesli: tramos dorados entre casillas, nuditos en las vueltas y la punta brillante
+    const pool = { hilo: [], nudo: [] }, pieza = (tipo, i) => { const P = pool[tipo]; if (!P[i]) P[i] = sf(this.add.image(0, 0, tipo === 'hilo' ? 'a/acertijos/lab_hilo' : 'a/acertijos/lab_hilo_nudo').setDepth(D + (tipo === 'hilo' ? 3.1 : 3.2))); return P[i]; };
+    const punta = nuevo ? sf(this.add.image(0, 0, 'a/acertijos/lab_punta').setDepth(D + 3.3)) : null;
+    if (punta) { punta.setScale(s(cel * 0.95) / punta.width); punta.base = punta.scale; this.tweens.add({ targets: punta, scale: punta.scale * 1.12, duration: 520, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' }); }
+    const dibujarArte = pts => { let h = 0, n = 0;
+      for (let k = 1; k < pts.length; k++) { const a = pts[k - 1], b = pts[k], o = pieza('hilo', h++).setVisible(true);
+        o.setPosition(s((a.x + b.x) / 2), s((a.y + b.y) / 2)).setDisplaySize(s(cel + 2), s(cel * 0.26)).setAngle(a.x === b.x ? 90 : 0);
+        if (k < pts.length - 1) { const c = pts[k + 1]; if ((a.x === b.x) !== (b.x === c.x)) { const nn = pieza('nudo', n++).setVisible(true); nn.setPosition(s(b.x), s(b.y)); nn.setScale(s(cel * 0.36) / nn.width); } } }
+      pool.hilo.forEach((o, i) => i >= h && o.setVisible(false)); pool.nudo.forEach((o, i) => i >= n && o.setVisible(false));
+      const u = pts.at(-1), pr = pts.at(-2); punta.setPosition(s(u.x), s(u.y)); punta.setFlipX(!!pr && pr.x > u.x); };
+    const dibujar = () => { pintarNiebla(); hilo.clear(); const pts = M.camino.map(cc); if (nuevo) return dibujarArte(pts);
       hilo.lineStyle(s(8), 0xffd76a, 0.25); for (let k = 1; k < pts.length; k++) hilo.lineBetween(s(pts[k - 1].x), s(pts[k - 1].y), s(pts[k].x), s(pts[k].y));
       hilo.lineStyle(s(3.4), 0xf2b630, 1); for (let k = 1; k < pts.length; k++) hilo.lineBetween(s(pts[k - 1].x), s(pts[k - 1].y), s(pts[k].x), s(pts[k].y));
       const u = pts.at(-1); hilo.fillStyle(0xfff1b0); hilo.fillCircle(s(u.x), s(u.y), s(5)); };
