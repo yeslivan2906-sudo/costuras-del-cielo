@@ -5498,7 +5498,7 @@ class Game extends Phaser.Scene {
 
   // aviso grande y corto encima del acertijo
   avisoReloj(M, txt, color) {
-    const D = 400, o = this.add.text(s(180), s(186), txt, { fontFamily: TITLE_FONT, fontSize: s(13) + 'px', color, fontStyle: 'bold', stroke: '#2a1030', strokeThickness: s(4), align: 'center', wordWrap: { width: s(300) } })
+    const D = 400, o = this.add.text(s(180), s(M && M.crema ? 214 : 186), txt, { fontFamily: TITLE_FONT, fontSize: s(13) + 'px', color, fontStyle: 'bold', stroke: '#2a1030', strokeThickness: s(4), align: 'center', wordWrap: { width: s(300) } })
       .setOrigin(0.5).setScrollFactor(0).setDepth(D + 40).setScale(0.6).setAlpha(0);
     this.tweens.add({ targets: o, scale: 1, alpha: 1, duration: 180, ease: 'Back.easeOut' });
     this.tweens.add({ targets: o, alpha: 0, delay: 2200, duration: 400, onComplete: () => o.destroy() });
@@ -6704,7 +6704,8 @@ class Game extends Phaser.Scene {
   // Base de todos los minijuegos: velo + tablero (provisional o a/menus/<tipo>_fondo de Yesli), título, explicación,
   // pista, botones de Yesli (Restablecer / Resolver / cerrar) y un mensaje para los errores.
   minijuego(A, alResolver, alCerrar, seg) {
-    const D = 340, parts = [], sf = o => { o.setScrollFactor(0); parts.push(o); return o; };
+    // M.cont: en el fondo del Suma 10, el contenido de los minijuegos hechos para el fondo común va en un contenedor que lo centra en el tablero crema
+    const D = 340, parts = [], sf = o => { o.setScrollFactor(0); parts.push(o); if (M.cont && M.enCont && o !== M.cont) { M.cont.add(o); M.cont.sort('depth'); } return o; };
     this.talking = true; this.player.body.setVelocity(0, 0); this.hideHint();
     this.controls.forEach(o => o.setVisible(false)); this.actBtn.setVisible(false);
     const M = this.mini = { A, parts, sf, D, resuelto: false };
@@ -6712,7 +6713,10 @@ class Game extends Phaser.Scene {
     M.cerrar = cerrar; this.talkNext = cerrar;
     sf(this.add.rectangle(0, 0, s(W), s(H), 0x140b1e, 0.82).setOrigin(0).setDepth(D).setInteractive());
     // fondo propio del minijuego si existe; si no, el fondo común de Yesli (marco cuadrado vacío: centro 180,330 · interior 216)
-    const tf = { tetris: 'numeros', puntada: 'numeros', codigo: 'numeros' }[A.tipo] || A.tipo;   // Tetris, Puntada y Adivina los Carretes usan el fondo del Suma 10 (pedido de Yesli)
+    // Tetris, Puntada y Adivina los Carretes usan el fondo del Suma 10 (pedido de Yesli); desde el Capítulo III, TODOS los minijuegos
+    const cremaCap = /Capítulo III/.test((this.L && this.L.world) || '');
+    const tf = cremaCap ? 'numeros' : { tetris: 'numeros', puntada: 'numeros', codigo: 'numeros' }[A.tipo] || A.tipo;
+    M.crema = tf === 'numeros';
     const kf = this.textures.exists('a/menus/' + tf + '_fondo') ? 'a/menus/' + tf + '_fondo' : 'a/menus/minijuego_fondo';
     M.zona = { cx: 180, cy: 330, lado: 216 };
     if (this.textures.exists(kf)) sf(this.add.image(0, 0, kf).setOrigin(0).setDisplaySize(s(W), s(H)).setDepth(D + 1));
@@ -6750,9 +6754,20 @@ class Game extends Phaser.Scene {
     const juego = { laberinto: () => this.miniLaberinto(M), rompecabezas: () => this.miniRompecabezas(M), reloj: () => this.miniReloj(M),
       hilos: () => this.miniHilos(M), tubos: () => this.miniTubos(M), balanza: () => this.miniBalanza(M), bordado: () => this.miniBordado(M), memoria: () => this.miniMemoria(M), tangram: () => this.miniTangram(M), secuencia: () => this.miniSecuencia(M),
       engranajes: () => this.miniEngranajes(M), nudos: () => this.miniNudos(M), sudoku: () => this.miniSudoku(M), picross: () => this.miniPicross(M), patron: () => this.miniPatron(M), deslizante: () => this.miniDeslizante(M), numeros: () => this.miniNumeros(M), tetris: () => this.miniTetris(M), luces: () => this.miniLuces(M), tenir: () => this.miniTenir(M), codigo: () => this.miniCodigo(M), puntada: () => this.miniPuntada(M) }[A.tipo];
+    // CENTRADO en el tablero crema (centro 180,370): c = centro vertical del contenido en su diseño original, k = escala
+    if (M.crema && !['numeros', 'tetris', 'puntada', 'codigo'].includes(A.tipo)) {
+      const C = { memoria: [330, 1], luces: [320, 1], laberinto: [330, 0.87], tenir: [316, 0.8, 362], tubos: [330, 1], sudoku: [345, 0.88], secuencia: [335, 0.96] }[A.tipo] || [330, 0.85, 370];
+      const [c, k, ty = 370] = C;
+      M.cont = this.add.container(s(180 * (1 - k)), s(ty - c * k)).setScrollFactor(0).setDepth(D + 3).setScale(k); parts.push(M.cont);
+      M.mapY = y => (ty - c * k) + y * k;
+    }
+    M.enCont = true;
     if (juego) juego();
+    M.enCont = false;
+    if (M.cont) M.msg.setY(s(Math.min(512, M.mapY(M.msg.y / s(1)))));
     M.bRest = boton(M.comprobar ? 96 : 180, 594, 'a/menus/boton_restablecer', () => { M.msg.setText(''); M.reiniciar && M.reiniciar(); });
     if (M.comprobar) { M.bOk = boton(266, 594, 'a/menus/boton_resolver_apagado', () => M.comprobar()); M.listo(M.estaListo ? M.estaListo() : true); }
+    M.enCont = true;   // lo que el minijuego cree después (piezas nuevas) también va centrado
     return M;
   }
 
