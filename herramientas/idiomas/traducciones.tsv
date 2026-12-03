@@ -648,3 +648,12 @@ Nube: una compuerta de hilos cierra el paso. Busca la palanca que la abre: ¡exp
 Encuentra las 2 palancas	Find the 2 levers	Encontre as 2 alavancas
 Junta los números que suman 10	Match the numbers that add up to 10	Junte os números que somam 10
 El Laberinto de las Ruinas	The Maze of the Ruins	O Labirinto das Ruínas
+Escapa de los 3 derrumbes	Escape the 3 collapses	Escape dos 3 desabamentos
+El Derrumbe de las Ruinas	The Collapse of the Ruins	O Desabamento das Ruínas
+Sudoku de las Ruinas	Sudoku of the Ruins	Sudoku das Ruínas
+Secuencia de las Ruinas	Sequence of the Ruins	Sequência das Ruínas
+Cada fila, columna y cuadro de 2 × 2 lleva un carrete de cada color.	Each row, column and 2 × 2 box has one spool of each color.	Cada linha, coluna e quadrado 2 × 2 tem um carretel de cada cor.
+Mira el orden en que se encienden las luces y repítelo. Son 3 rondas, de 6 a 8 luces.	Watch the order the lights turn on and repeat it. There are 3 rounds, from 6 to 8 lights.	Observe a ordem em que as luzes acendem e repita. São 3 rodadas, de 6 a 8 luzes.
+¡Las ruinas se derrumban!\n¡Sube rápido!	The ruins are collapsing!\nClimb fast!	As ruínas estão desabando!\nSuba rápido!
+Nube: ¡uf, a salvo! Las ruinas dejaron de caer.	Nube: phew, safe! The ruins stopped falling.	Nube: ufa, a salvo! As ruínas pararam de cair.
+Nube: ¡el derrumbe te alcanzó! Vuelve a intentarlo. ¡Sube sin parar!	Nube: the collapse caught you! Try again. Keep climbing!	Nube: o desabamento te alcançou! Tente de novo. Suba sem parar!
