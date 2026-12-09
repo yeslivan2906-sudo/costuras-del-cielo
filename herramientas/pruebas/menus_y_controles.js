@@ -16,7 +16,7 @@ const ok = (c, m, d) => { log.push({ ok: !!c, msg: m, ...(d !== undefined ? { da
   if (PH !== '-') await pg.route('**/phaser.min.js', r => r.fulfill({ path: PH, contentType: 'application/javascript' }));
   const URL = 'file://' + JUEGO + '/index.html';
   await pg.addInitScript(() => { window.__sinViento = true; });   // el viento del fondo (shader) hace muy lento el navegador sin GPU de las pruebas
-  await pg.goto(URL); await pg.evaluate(() => localStorage.clear()); await pg.reload(); await pg.waitForTimeout(3000);
+  await pg.goto(URL); await pg.evaluate(() => localStorage.clear()); await pg.reload(); await pg.waitForFunction(() => window.__g && __g.scene.isActive('Title'), null, { timeout: 30000 }); await pg.waitForTimeout(1500);
   const E = (f, a) => pg.evaluate(f, a);
   const act = () => E(() => __g.scene.getScenes(true).map(s => s.sys.settings.key).join(','));
   const toca = async (x, y, ms = 600) => { await pg.mouse.click(x * 2, y * 2); await pg.waitForTimeout(ms); };   // unidades base 360 × 640
@@ -131,7 +131,7 @@ const ok = (c, m, d) => { log.push({ ok: !!c, msg: m, ...(d !== undefined ? { da
 
   console.log('GUARDADO Y RECARGA');
   await E(() => { Save.data.completados['1-1'] = true; Save.data.hojas['1-1'] = 6; Save.data.secretos['1-1'] = 1; Save.save(); });
-  await pg.reload(); await pg.waitForTimeout(3000);
+  await pg.reload(); await pg.waitForFunction(() => window.__g && __g.scene.isActive('Title'), null, { timeout: 30000 }); await pg.waitForTimeout(1500);
   await toca(180, 431, 1200); ok((await act()) === 'Mundos', 'tras recargar, «Continuar» abre el mapa de la partida guardada', await act());
   await foto('07_mapa_continuar');
   ok(await textoVisible('%'), 'el panel muestra progreso, tiempo y fecha');

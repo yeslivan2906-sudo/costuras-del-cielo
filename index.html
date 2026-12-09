@@ -3597,9 +3597,26 @@ function cieloDeFondo(scene, seed = 3) {
 // =========================================================
 class Boot extends Phaser.Scene {
   constructor() { super('Boot'); }
-  preload() { this.load.image('title_bg', TITLE_BG); this.load.image('map_bg', MAP_BG); this.load.image('map_cont_bg', MAP_CONT_BG); this.load.image('opt_bg', OPT_BG);
-    const A = window.ASSETS || {};
-    for (const k in A) this.load.image('a/' + k, A[k]);
+  // MARCA DEL ESTUDIO al abrir la app: el logo de Estrella Errante Games aparece mientras carga el juego (fondo morado
+  // noche, brillo suave y una barrita de carga) y se desvanece antes de la portada. Tocar la pantalla lo salta.
+  preload() {
+    this.tInicio = Date.now(); this.cameras.main.setBackgroundColor('#120a1c');
+    const A = window.ASSETS || {}, LOGO = 'estudio/logo_estrella_errante';
+    if (A[LOGO]) {
+      this.load.image('a/' + LOGO, A[LOGO]);
+      this.load.once('filecomplete-image-a/' + LOGO, () => {
+        const halo = this.add.circle(s(180), s(300), s(150), 0x8a4ad8, 0.0).setBlendMode(Phaser.BlendModes.ADD);
+        const o = this.logo = this.add.image(s(180), s(300), 'a/' + LOGO).setAlpha(0); o.setScale(s(290) / o.width * 0.94);
+        this.tweens.add({ targets: o, alpha: 1, scale: s(290) / o.width, duration: 900, ease: 'Sine.easeOut' });
+        this.tweens.add({ targets: halo, fillAlpha: 0.16, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+        this.marca = [o, halo];
+      });
+    }
+    const barra = this.add.rectangle(s(110), s(470), 0, s(3), 0xd9b8ff, 0.8).setOrigin(0, 0.5);
+    this.load.on('progress', p => { barra.width = s(140) * p; });
+    this.marcaBarra = barra;
+    this.load.image('title_bg', TITLE_BG); this.load.image('map_bg', MAP_BG); this.load.image('map_cont_bg', MAP_CONT_BG); this.load.image('opt_bg', OPT_BG);
+    for (const k in A) if (k !== LOGO) this.load.image('a/' + k, A[k]);
   }
   create() {
     Save.load(); Sfx.on = Save.data.sonido; makeTextures(this);
@@ -3613,7 +3630,14 @@ class Boot extends Phaser.Scene {
       if (this.textures.exists(key)) this.textures.remove(key);
       this.textures.addImage(key, this.textures.get(k).getSourceImage());
     }
-    this.scene.start('Title');
+    // la marca se queda al menos 2,4 s en total y luego se desvanece hacia la portada (tocar la pantalla la salta)
+    let ido = false;
+    const ir = () => { if (ido) return; ido = true; const t = [...(this.marca || []), this.marcaBarra].filter(Boolean);
+      this.tweens.add({ targets: t, alpha: 0, duration: 450, onComplete: () => this.scene.start('Title') }); };
+    if (!this.marca || window.__sinMarca) return this.scene.start('Title');
+    this.marcaBarra.width = s(140);
+    this.time.delayedCall(Math.max(300, 2400 - (Date.now() - this.tInicio)), ir);
+    this.input.once('pointerdown', ir);
   }
 }
 
