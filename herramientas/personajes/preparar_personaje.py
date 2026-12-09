@@ -37,6 +37,11 @@ def cuadros(y0, y1, n):
     segs.append([s0, prev + 1])
     while len(segs) > n:                                         # une los huecos más chicos (hilos, chispas sueltas)
         g = [segs[i + 1][0] - segs[i][1] for i in range(len(segs) - 1)]; i = int(np.argmin(g)); segs[i:i + 2] = [[segs[i][0], segs[i + 1][1]]]
+    if len(segs) < n:                                            # cuadros pegados: se reparte la fila en n partes iguales
+        a_, b = segs[0][0], segs[-1][1]; w = (b - a_) / n; cuenta = keep.sum(0); cortes = []
+        for j in range(1, n):
+            c = int(a_ + w * j); lo, hi = int(c - w / 4), int(c + w / 4); cortes.append(lo + int(np.argmin(cuenta[lo:hi])))
+        segs = [[p_, q] for p_, q in zip([a_] + cortes, cortes + [b])]
     assert len(segs) == n, (y0, len(segs))
     out = []
     for sx0, sx1 in segs:
@@ -48,17 +53,21 @@ def cuadros(y0, y1, n):
         ys, xs2 = np.nonzero(sel)
         top = ys.min(); fr = RGBA[y0:y1, X0 + sx0:X0 + sx1].copy(); fr[..., 3] = np.where(sel, fr[..., 3], 0)
         cab = bxs[bys < bys.min() + (fondo - bys.min()) * 0.35].mean()   # centro de la cabeza (cuerpo principal)
-        out.append((Image.fromarray(fr), fondo, cab, fondo - bys.min()))
+        top_ = bys < bys.min() + (fondo - bys.min()) * 0.3; cabw = bxs[top_].max() - bxs[top_].min()   # ancho de la cabeza
+        out.append((Image.fromarray(fr), fondo, cab, fondo - bys.min(), cabw))
     return out
 
 filas = [tuple(map(int, f.split(','))) for f in FILAS.split(';')]
 todos = {clave: cuadros(y0, y1, n) for (clave, n), (y0, y1) in zip(ANIM, filas)}
-G = ALTO / np.median([alto for (_, _, _, alto) in todos['idle']])
+G = ALTO / np.median([alto for (_, _, _, alto, _) in todos['idle']])
+# POR_CABEZA=1: si Yesli dibujó unas filas más grandes que otras, cada fila se escala para que la cabeza mida lo mismo que en «quieto»
+CAB0 = np.median([c for *_, c in todos['idle']]); POR_CABEZA = os.environ.get('POR_CABEZA') == '1'
 for clave, lista in todos.items():
-    for i, (im, fondo, cab, _) in enumerate(lista, 1):
-        w, h = round(im.width * G), round(im.height * G); r = im.resize((w, h), Image.LANCZOS)
-        o = Image.new('RGBA', (W, H), (0, 0, 0, 0)); o.alpha_composite(r, (int(round(CX - cab * G)), int(round(PIE - fondo * G)))) if False else None
-        o.paste(r, (int(round(CX - cab * G)), int(round(PIE - fondo * G))), r)
+    Gf = G * (CAB0 / np.median([c for *_, c in lista]) if POR_CABEZA else 1)
+    for i, (im, fondo, cab, _, _) in enumerate(lista, 1):
+        w, h = round(im.width * Gf), round(im.height * Gf); r = im.resize((w, h), Image.LANCZOS)
+        o = Image.new('RGBA', (W, H), (0, 0, 0, 0)); None
+        o.paste(r, (int(round(CX - cab * Gf)), int(round(PIE - fondo * Gf))), r)
         o.save(os.path.join(OUT, f'lumi_{ID}_{clave}{i}.png'))
 for clave, i in {'idle': 1, 'jump': 2, 'sew': 2, 'attack': 2}.items():
     Image.open(os.path.join(OUT, f'lumi_{ID}_{clave}{i}.png')).save(os.path.join(OUT, f'lumi_{ID}_{clave}.png'))
