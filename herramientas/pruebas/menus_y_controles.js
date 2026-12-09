@@ -123,9 +123,9 @@ const ok = (c, m, d) => { log.push({ ok: !!c, msg: m, ...(d !== undefined ? { da
   ok(await textoVisible('Personajes') && await textoVisible('Lumi') && await textoVisible('Noct'), 'el Taller abre en Personajes (Lumi y Noct)');
   await toca(136, 604, 900); ok(await E(() => __g.scene.getScene('Tienda').tab === 'capuchas'), 'pestaña Capuchas');
   ok(!(await textoVisible('Aurora')) && await textoVisible('Silvestre'), 'las capuchas viejas ya no salen; están las especiales');
-  await toca(82, 246, 1200); ok(await E(() => __g.scene.getScene('Tienda').tab === 'tienda') && await textoVisible('Necesitas 15 diamantes'), 'capucha Silvestre sin diamantes: lleva a la Tienda y dice cuántos faltan');
+  await toca(180, 246, 1200); ok(await E(() => __g.scene.getScene('Tienda').tab === 'tienda') && await textoVisible('Necesitas 15 diamantes'), 'capucha Silvestre sin diamantes: lleva a la Tienda y dice cuántos faltan');
   await pg.waitForTimeout(2300);
-  await E(() => { Save.data.cristales = 15; Save.save(); }); await toca(136, 604, 900); await toca(82, 246, 1500);
+  await E(() => { Save.data.cristales = 15; Save.save(); }); await toca(136, 604, 900); await toca(180, 246, 1500);
   ok(await E(() => Save.data.owned.silvestre && Save.data.skin === 'silvestre' && Save.data.cristales === 0), 'comprar la capucha Silvestre con 15 diamantes y ponérsela');
   await pg.waitForTimeout(2300);
   await toca(225, 604, 900); await toca(180, 246, 1500);
