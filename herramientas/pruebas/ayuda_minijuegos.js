@@ -42,6 +42,9 @@ const res = [], ok = (c, m, d) => { res.push({ ok: !!c, msg: m, d }); console.lo
   ok(pago.n === 1 && pago.mon === 70 && pago.cri === 0, 'pagar: 30 monedas dan la pista; sin diamantes no', pago);
   const cap = await E(() => { const a = capAbierto(2); Save.data.cristales = 40; Pago.con(__g.scene.getScene('Game'), { tipo: 'cristales', n: ECONOMIA.capCristales }, () => abrirCapitulo(2)); return { antes: a, despues: capAbierto(2), cri: Save.data.cristales, uno: capAbierto(1) }; });
   ok(!cap.antes && cap.despues && cap.cri === 0 && cap.uno, 'el Capítulo II empieza cerrado y se abre con 40 diamantes; el I siempre abierto', cap);
+  const ag = await E(() => { Save.data.aguja = 'estrella'; const sin = agujaActual().id; Save.data.owned.aguja_estrella = true; const con = agujaActual().id;
+    const s = __g.scene.getScene('Game'); s.attack(); st(3); return { sin, con, dmg: agujaActual().dmg }; });
+  ok(ag.sin === 'madera' && ag.con === 'estrella' && ag.dmg === 2, 'agujas: solo se usa la que es tuya; la de estrella pega doble', ag);
   ok(!errs.length, 'sin errores', errs.slice(0, 5));
   console.log(res.every(r => r.ok) ? 'TODO CORRECTO' : res.filter(r => !r.ok).length + ' FALLOS');
   await b.close();
