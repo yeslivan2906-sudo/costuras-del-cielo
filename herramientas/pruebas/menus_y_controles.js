@@ -108,12 +108,14 @@ const ok = (c, m, d) => { log.push({ ok: !!c, msg: m, ...(d !== undefined ? { da
 
   console.log('MAPA, COMPRA Y TALLER');
   await foto('05_mapa');
-  await toca(275, 178, 900); ok(await textoVisible('Solo para adultos'), 'capítulo bloqueado → puerta para adultos antes de comprar');
+  ok(await textoVisible('Abrir el Capítulo II'), 'el botón del mapa ofrece abrir el próximo capítulo (uno por uno)');
+  await toca(180, 615, 900); ok(await textoVisible('Con anuncios: 0 de 15') && await textoVisible('Comprar · US$0,99'), 'panel del Capítulo II: anuncios opcionales, diamantes o comprar solo ese capítulo');
+  await tocaTexto('Comprar · US$0,99', 900); ok(await textoVisible('Solo para adultos'), 'comprar un capítulo → puerta para adultos antes de comprar');
   const resp = await E(() => { const s = __g.scene.getScene('Mundos'); const q = s.children.list.find(o => o.type === 'Text' && /Cuánto es/.test(o.text)).text.match(/(\d+) × (\d+)/); return String(q[1] * q[2]); });
   await tocaTexto(resp, 1400);
-  ok(await E(() => Save.data.owned.cielo_completo === true), 'respuesta correcta → compra de prueba «Cielo completo» (modo prueba, sin cobro)');
+  ok(await E(() => Save.data.owned.capitulo_2 === true && capAbierto(2) && !capAbierto(3)), 'respuesta correcta → compra de prueba del Capítulo II (solo ese; el III sigue cerrado)');
   await pg.waitForTimeout(600);
-  await toca(275, 178, 700); ok(await textoVisible('llegará en una actualización'), 'capítulo IV comprado pero sin niveles: «llegará en una actualización» (no programado)');
+  await toca(275, 178, 700); ok(await textoVisible('llegará en una actualización'), 'capítulo IV sin niveles: «llegará en una actualización»');
   await pg.waitForTimeout(2300);
   await toca(277, 425, 900); ok((await act()) === 'Tienda', 'Taller de Nube abre la tienda', await act());
   await foto('06_taller');
@@ -144,7 +146,7 @@ const ok = (c, m, d) => { log.push({ ok: !!c, msg: m, ...(d !== undefined ? { da
   await toca(338, 23); await toca(180, 474, 1200); await toca(28, 30, 1200);
   await toca(244, 570, 900); ok(await textoVisible('¿Eliminar partida?'), '«Borrar» pide confirmación');
   await tocaTexto('Eliminar', 2200);
-  ok(await E(() => !Object.keys(Save.data.completados).length && Save.data.owned.aurora && Save.data.owned.cielo_completo), 'borrar partida quita el progreso pero conserva compras y capuchas');
+  ok(await E(() => !Object.keys(Save.data.completados).length && Save.data.owned.aurora && Save.data.owned.capitulo_2), 'borrar partida quita el progreso pero conserva compras y capuchas');
   ok((await act()) === 'Title', 'tras borrar vuelve al título', await act());
 
   // IDIOMAS: Opciones → Idioma → English / Português / Español; todo el texto cambia y queda guardado

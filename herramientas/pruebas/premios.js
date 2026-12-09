@@ -13,7 +13,7 @@ const ok = (c, m, d) => { if (!c) fallos.push(m); console.log((c ? '  ✓ ' : ' 
   if (PH !== '-') await pg.route('**/phaser.min.js', r => r.fulfill({ path: PH, contentType: 'application/javascript' }));
   await pg.addInitScript(() => { window.__sinViento = true; });
   await pg.goto('file://' + JUEGO + '/index.html'); await pg.evaluate(() => localStorage.clear()); await pg.reload();
-  await pg.waitForFunction(() => typeof Save !== 'undefined' && !!Save.data && !!window.__g, null, { timeout: 30000 }); await pg.waitForTimeout(1500);
+  await pg.waitForFunction(() => typeof Save !== 'undefined' && !!Save.data && !!window.__g && __g.scene.isActive('Title'), null, { timeout: 30000 }); await pg.waitForTimeout(1500);
   const E = (f, a) => pg.evaluate(f, a);
   const toca = async (x, y, ms = 700) => { await pg.mouse.click(x * 2, y * 2); await pg.waitForTimeout(ms); };
   const foto = n => pg.screenshot({ path: `${OUT}/capturas/${n}.png` });
