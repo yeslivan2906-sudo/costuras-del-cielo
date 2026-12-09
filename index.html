@@ -4654,10 +4654,11 @@ class Tienda_ extends Phaser.Scene {
     const fo = this.add.image(s(180), s(38), K('fondo')).setOrigin(0.5, 0).setDepth(1); fo.setScale(s(408) / fo.width);
     const tt = txt(this, 180, 137, 'Taller de Nube', 17, '#fff1d6', 5, true, TITLE_FONT); tt.setStroke('#5a2a1a', s(3.5));
     // volver
-    const g = this.add.graphics().setDepth(5);
-    g.fillStyle(0x2a1420, 0.4); g.fillCircle(s(24), s(23), s(17)); g.fillStyle(C.goldDark); g.fillCircle(s(24), s(21), s(17));
-    g.fillStyle(0x6a2f86); g.fillCircle(s(24), s(21), s(14)); g.fillStyle(0xfbe9c6); g.fillTriangle(s(17), s(21), s(28), s(14), s(28), s(28));
-    hotspot(this, 24, 21, 40, 40, volver, 30, 20);
+    if (this.textures.exists('a/interfaz2/cap_volver')) { const vb = this.add.image(s(26), s(26), 'a/interfaz2/cap_volver').setDepth(5); vb.setScale(s(42) / vb.width); }
+    else { const g = this.add.graphics().setDepth(5);
+      g.fillStyle(0x2a1420, 0.4); g.fillCircle(s(24), s(23), s(17)); g.fillStyle(C.goldDark); g.fillCircle(s(24), s(21), s(17));
+      g.fillStyle(0x6a2f86); g.fillCircle(s(24), s(21), s(14)); g.fillStyle(0xfbe9c6); g.fillTriangle(s(17), s(21), s(28), s(14), s(28), s(28)); }
+    hotspot(this, 26, 26, 44, 44, volver, 30, 20);
     // monedero
     this.monedero(); 
     // pestañas
@@ -4677,16 +4678,28 @@ class Tienda_ extends Phaser.Scene {
   }
 
   monedero() {
-    const g = this.add.graphics().setDepth(5);
-    const pill = (x, w) => { g.fillStyle(0x1a0f0a, 0.35); g.fillRoundedRect(s(x), s(9), s(w), s(26), s(13)); g.fillStyle(C.goldDark); g.fillRoundedRect(s(x), s(7), s(w), s(26), s(13));
-      g.fillStyle(0x3a2419); g.fillRoundedRect(s(x + 2), s(9), s(w - 4), s(22), s(11)); };
-    pill(196, 70); pill(272, 80);
-    this.add.image(s(211), s(20), 'coin').setScale(0.85).setDepth(6);
-    txt(this, 238, 20, String(Save.data.monedas || 0), 12.5, '#fbe9c6', 6, true);
-    this.add.image(s(287), s(20), 'crystal').setScale(0.5).setDepth(6);
-    txt(this, 310, 20, String(Save.data.cristales || 0), 12.5, '#fbe9c6', 6, true);
-    g.fillStyle(0x2f9a4a); g.fillCircle(s(342), s(20), s(9)); txt(this, 342, 19, '+', 14, '#ffffff', 6, true);
-    hotspot(this, 312, 20, 84, 30, () => { if (this.tab !== 'tienda') this.scene.restart(Object.assign({}, this.args, { tab: 'tienda', aviso: null })); }, 30, 14);
+    // contadores de fieltro de Yesli (los mismos del nivel), un poco más grandes
+    const est = { fontFamily: FONT, fontSize: s(13) + 'px', color: '#fff3d6', fontStyle: 'bold', stroke: '#2a1030', strokeThickness: s(3) };
+    if (uiK(this, 'hud_contador_moneda') && uiK(this, 'hud_contador_cristal')) {
+      [[222, 'moneda'], [298, 'cristal']].forEach(([x, k]) => { const im = this.add.image(s(x), s(24), uiK(this, 'hud_contador_' + k)).setDepth(5); im.setScale(s(72) / im.width); });
+      this.add.text(s(251), s(24), String(Save.data.monedas || 0), est).setOrigin(1, 0.5).setDepth(6);
+      this.add.text(s(327), s(24), String(Save.data.cristales || 0), est).setOrigin(1, 0.5).setDepth(6);
+    } else {
+      const g = this.add.graphics().setDepth(5);
+      const pill = (x, w) => { g.fillStyle(C.goldDark); g.fillRoundedRect(s(x), s(11), s(w), s(26), s(13)); g.fillStyle(0x3a2419); g.fillRoundedRect(s(x + 2), s(13), s(w - 4), s(22), s(11)); };
+      pill(186, 72); pill(262, 72);
+      this.add.image(s(200), s(24), 'coin').setScale(0.85).setDepth(6); this.add.image(s(276), s(24), 'crystal').setScale(0.5).setDepth(6);
+      this.add.text(s(251), s(24), String(Save.data.monedas || 0), est).setOrigin(1, 0.5).setDepth(6);
+      this.add.text(s(327), s(24), String(Save.data.cristales || 0), est).setOrigin(1, 0.5).setDepth(6);
+    }
+    // botón «+» de fieltro verde con puntadas
+    const g = this.add.graphics().setDepth(7), px = 344, py = 24;
+    g.fillStyle(0x1a0f0a, 0.35); g.fillCircle(s(px), s(py + 1.5), s(10.5));
+    g.fillStyle(0xf2c14e); g.fillCircle(s(px), s(py), s(10.5)); g.fillStyle(0x3f9a4c); g.fillCircle(s(px), s(py), s(8.5));
+    g.fillStyle(0xffffff, 0.2); g.fillEllipse(s(px - 2), s(py - 4), s(10), s(5));
+    for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6; g.fillStyle(0xfff3d6, 0.85); g.fillCircle(s(px + Math.cos(a) * 6.6), s(py + Math.sin(a) * 6.6), s(0.7)); }
+    g.fillStyle(0xfff8ea); g.fillRoundedRect(s(px - 4.5), s(py - 1.3), s(9), s(2.6), s(1.3)); g.fillRoundedRect(s(px - 1.3), s(py - 4.5), s(2.6), s(9), s(1.3));
+    hotspot(this, 310, 24, 90, 34, () => { if (this.tab !== 'tienda') this.scene.restart(Object.assign({}, this.args, { tab: 'tienda', aviso: null })); }, 30, 14);
   }
 
   // una tarjeta: marco (estrella/luna/carrete), dibujo (key o función que dibuja), nombre, texto y botón
