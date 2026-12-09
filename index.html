@@ -4920,14 +4920,13 @@ class Tienda_ extends Phaser.Scene {
       [[0, -6, 13], [-20, 8, 7], [20, 8, 7], [-11, -22, 5], [12, -22, 5]].forEach(([dx, dy, r]) => { g.fillStyle(0xf2c14e); const p = [];
         for (let k = 0; k < 10; k++) { const rr = k % 2 ? r * 0.42 : r, a = -Math.PI / 2 + k * Math.PI / 5; p.push({ x: s(cx + dx + Math.cos(a) * rr), y: s(cy + dy + Math.sin(a) * rr) }); }
         g.fillPoints(p, true); }); },
-      full ? 'Capítulos' : `Capítulo ${sig.roman}`, full ? 'Ya tienes todos los capítulos que hay.' : `${sig.name}. Pago único, para siempre.`,
+      full ? 'Capítulos' : `Capítulo ${sig.roman}`, full ? 'Ya tienes todos los capítulos que hay.' : sig.name,
       full ? { tipo: 'usando', label: '✓ Abiertos' } : { tipo: 'precio', label: PRODUCTS['capitulo_' + sig.n].price },
       () => { if (!full) comprarFlujo(this, 'capitulo_' + sig.n, () => this.scene.restart(this.args)); });
     // restaurar compras + nota
     const [x2, y2] = pos(i);
-    const nota = txt(this, x2 + 49, y2 - 16, 'Los diamantes también se ganan jugando: secretos, jefes y regalos de Nube.\nCompras solo con un adulto.', 8.5, '#5a3420', 12, true, FONT, 170);
     this.fondoLista = Math.max(this.fondoLista, y2 + 50);
-    const rt = txt(this, x2 + 49, y2 + 34, '↻ Restaurar compras' + (Tienda.modoPrueba ? '\n(modo prueba)' : ''), 9.5, '#6a2f86', 12, true, FONT);
+    const rt = txt(this, x2 + 49, y2, '↻ Restaurar compras' + (Tienda.modoPrueba ? '\n(modo prueba)' : ''), 9.5, '#6a2f86', 12, true, FONT);
     const zr = this.add.zone(rt.x, rt.y, s(170), s(30)).setInteractive().setDepth(14);
     zr.on('pointerdown', async () => { Sfx.init(); Sfx.click(); const list = await Tienda.restaurar(); aviso(this, list.length ? 'Compras restauradas' : 'No hay compras para restaurar'); });
   }
