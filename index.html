@@ -161,6 +161,8 @@ const AGUJAS = [
     fx: { hilo: 0x5a4ac8, chispa: [0xffe27a, 0xd8c8ff, 0x9fe8ff, 0xff9be3], estrellas: 2, aro: 0xd8c8ff, temblor: 2, doble: 1 } }
 ];
 const VIEJAS = ['clasica', 'estrella', 'aurora', 'hoja', 'noche'];
+// quien tenía puesta una capucha vieja vuelve a la Clásica (esas ya no se venden)
+const sinCapuchaVieja = () => { if (Save.data && ['estrella', 'aurora', 'hoja', 'noche'].includes(Save.data.skin)) { Save.data.skin = 'clasica'; Save.data.capucha = 'clasica'; } };
 // CAPUCHAS DE CADA PERSONAJE: una capucha con «de: '<personaje>'» es de ese personaje (sin «de», es de Lumi).
 // personajeDe(skin) dice quién es el que se ve ahora; capuchaPuesta(personaje) la última capucha que eligió.
 const personajeDe = id => { const k = SKINS.find(q => q.id === id); return !k ? 'lumi' : k.personaje ? k.id : (k.de || 'lumi'); };
@@ -214,6 +216,7 @@ const Save = {
     try { d = JSON.parse(localStorage.getItem(this.key)); } catch (e) {}
     this.data = Object.assign({ owned: {}, skin: 'clasica', secretos: {}, hojas: {}, completados: {}, misiones: {}, monedas: 0, cristales: 0, nivel: 1, ads: { fecha: '', n: 0 }, sonido: true, tiempo: 0, guardado: 0 }, d || {});
     try { Idioma.elegir(this.data); } catch (e) {}
+    try { sinCapuchaVieja(); } catch (e) {}
     return this.data;
   },
   AJUSTES: { musica: 80, efectos: 100, voces: 75, vibracion: true, tutoriales: true, pistas: 1, nube: false },
