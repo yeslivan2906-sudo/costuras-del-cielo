@@ -1,0 +1,5 @@
+TOMI - Costuras del Cielo
+
+Cada carpeta contiene fotogramas PNG numerados. Los spritesheets horizontales están en la carpeta raíz. Tamaño de celda: 160x180 px. El retrato es una referencia independiente.
+
+Importante: estos son recortes iniciales de la hoja generada y requieren revisión visual antes de producción.

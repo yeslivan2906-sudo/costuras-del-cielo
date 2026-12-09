@@ -1,0 +1,16 @@
+{
+  "personaje": "Tomi",
+  "frame_size": [
+    160,
+    180
+  ],
+  "orientacion": "mirando hacia la derecha",
+  "animaciones": {
+    "quieto": 6,
+    "caminar": 8,
+    "saltar": 3,
+    "atacar": 3,
+    "coser": 4
+  },
+  "nota": "Recortes iniciales de la lámina generada; revisar visualmente los bordes antes de integrar. Fondo magenta eliminado por clave de color."
+}

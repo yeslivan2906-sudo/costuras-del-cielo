@@ -73,3 +73,22 @@ el = ['madera2', 'plata2', 'dorada2', 'estrella2', 'hoja', 'hielo', 'fuego', 'ag
 for k, p in enumerate(piezas(hoja('agujas12.png'), juntar=6)[:12]):
     if k >= 4: guarda(p, 'aguja_' + el[k], 200)
 for k, p in enumerate(piezas(hoja('paquetes.png'), juntar=14, filas=1)[:3]): guarda(p, 'paquete_' + str(k + 1), 260)
+
+# HOJA «Agujas especiales (10)» y «Capuchas especiales (10)» (fuentes/especiales.png): se recorta por zonas para no
+# llevarse las etiquetas de abajo de cada dibujo.
+E = hoja('especiales.png'); Eh = hoja('especiales.png', halo=True)   # las agujas tienen brillo sobre el magenta
+ag = ['fuego', 'hielo', 'viento', 'rayo', 'flor', 'luna', 'sol', 'sombra', 'agua', 'estelar']
+def sin_rosado(p):   # quita el brillo rosado que dejó el magenta alrededor (no toca morados ni rosas de verdad)
+    r, g, b = [p[..., i].astype(int) for i in range(3)]
+    m = (r > 150) & (b > 150) & (g < np.minimum(r, b) - 60); p = p.copy(); p[..., 3] = np.where(m, p[..., 3] * 0.12, p[..., 3]).astype(np.uint8); return p
+brillo = {'fuego', 'rayo', 'sol'}
+for k, (p, q) in enumerate(zip(piezas(E[90:368, 15:1515], juntar=4, filas=1, minimo=3000)[:10], piezas(Eh[90:368, 15:1515], juntar=4, filas=1, minimo=3000)[:10])):
+    guarda(sin_rosado(q if ag[k] in brillo else p), 'aguja_' + ag[k], 220)
+ca = ['ignea', 'invernal', 'alada', 'lunar', 'solar', 'silvestre', 'marina', 'dragon', 'zorro', 'estelar']
+def mayor(arr):   # la pieza más grande de un recorte (sin bordes punteados ni restos)
+    arr = arr.copy(); arr[:8, :, 3] = 0   # la raya del título de arriba
+    for y in range(8, 30):                 # y cualquier raya larga que quede arriba
+        if (arr[y, :, 3] > 40).sum() > arr.shape[1] * 0.6: arr[:y + 3, :, 3] = 0
+    ps = piezas(arr, juntar=3, filas=1, minimo=1500); return max(ps, key=lambda q: (q[..., 3] > 40).sum())
+cajas = [(x - 150, 516, x + 150, 690) for x in (175, 480, 760, 1065, 1345)] + [(x - 155, 738, x + 155, 942) for x in (190, 495, 770, 1075, min(1375, 1350))]
+for k, (x0, y0, x1, y1) in enumerate(cajas): guarda(sin_rosado(mayor(E[y0:y1, x0:x1])), 'capucha_' + ca[k], 240)

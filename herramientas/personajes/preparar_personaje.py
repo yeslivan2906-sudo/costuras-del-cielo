@@ -35,6 +35,7 @@ def cuadros(y0, y1, n):
         if x - prev > 6: segs.append([s0, prev + 1]); s0 = x
         prev = x
     segs.append([s0, prev + 1])
+    sums = [keep[:, p:q].sum() for p, q in segs]; segs = [sg for sg, t in zip(segs, sums) if t > 0.08 * max(sums)]   # restos de etiquetas/bordes
     while len(segs) > n:                                         # une los huecos más chicos (hilos, chispas sueltas)
         g = [segs[i + 1][0] - segs[i][1] for i in range(len(segs) - 1)]; i = int(np.argmin(g)); segs[i:i + 2] = [[segs[i][0], segs[i + 1][1]]]
     if len(segs) < n:                                            # cuadros pegados: se reparte la fila en n partes iguales
@@ -43,6 +44,7 @@ def cuadros(y0, y1, n):
             c = int(a_ + w * j); lo, hi = int(c - w / 4), int(c + w / 4); cortes.append(lo + int(np.argmin(cuenta[lo:hi])))
         segs = [[p_, q] for p_, q in zip([a_] + cortes, cortes + [b])]
     assert len(segs) == n, (y0, len(segs))
+    if os.environ.get('DEP'): print(y0, segs, [int(keep[:, p:q].sum()) for p, q in segs])
     out = []
     for sx0, sx1 in segs:
         sub = keep[:, sx0:sx1]; lab2, k2 = ndimage.label(sub); tam2 = ndimage.sum(sub, lab2, range(1, k2 + 1)); big = np.argmax(tam2) + 1
