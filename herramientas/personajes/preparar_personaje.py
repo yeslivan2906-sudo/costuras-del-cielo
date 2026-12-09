@@ -71,6 +71,9 @@ for clave, lista in todos.items():
         o = Image.new('RGBA', (W, H), (0, 0, 0, 0)); None
         o.paste(r, (int(round(CX - cab * Gf)), int(round(PIE - fondo * Gf))), r)
         o.save(os.path.join(OUT, f'lumi_{ID}_{clave}{i}.png'))
+# carta del Taller: el primer cuadro de «quieto» a su tamaño original, recortado justo (se ve grande y nítido en la tarjeta)
+im0 = todos['idle'][0][0]; bb = im0.getbbox(); c = im0.crop(bb); c.thumbnail((220, 220), Image.LANCZOS)
+c.save(os.path.join(OUT, '..', 'taller', f'carta_{ID}.png'))
 for clave, i in {'idle': 1, 'jump': 2, 'sew': 2, 'attack': 2}.items():
     Image.open(os.path.join(OUT, f'lumi_{ID}_{clave}{i}.png')).save(os.path.join(OUT, f'lumi_{ID}_{clave}.png'))
 x0, y0, x1, y1 = map(int, RET.split(','))

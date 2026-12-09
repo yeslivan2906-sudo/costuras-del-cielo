@@ -17,8 +17,15 @@ for carpeta in sorted(os.listdir(ROOT)):
         if f'{carpeta}/{f.rsplit(".", 1)[0]}' in fuera: continue
         data = base64.b64encode(open(os.path.join(d, f), 'rb').read()).decode()
         out[f'{carpeta}/{f.rsplit(".", 1)[0]}'] = f'data:{mime};base64,{data}'
-js = ('// GENERADO por herramientas/empaquetar_assets.py — no editar a mano.\n'
-      '// Recursos PROVISIONALES (ver assets/REGISTRO_ASSETS.md).\n'
-      'window.ASSETS = ' + json.dumps(out, separators=(',', ':')) + ';\n')
-open(os.path.join(ROOT, 'paquete_assets.js'), 'w').write(js)
-print(len(out), 'recursos (', len(fuera), 'sin usar fuera del paquete ),', round(len(js) / 1024), 'KB')
+# En 3 partes (GitHub no acepta archivos de más de 100 MB): paquete_assets.js, paquete_assets2.js, paquete_assets3.js.
+# index.html carga las tres; la 1.ª crea window.ASSETS y las otras le suman lo suyo.
+N = 3; tot = sum(len(k) + len(v) for k, v in out.items()); partes = [{} for _ in range(N)]; acc = 0
+for k, v in out.items():
+    partes[min(N - 1, int(acc / (tot / N)))][k] = v; acc += len(k) + len(v)
+total = 0
+for i, P in enumerate(partes):
+    js = ('// GENERADO por herramientas/empaquetar_assets.py — no editar a mano.\n'
+          '// Recursos PROVISIONALES (ver assets/REGISTRO_ASSETS.md).\n' +
+          (('window.ASSETS = ' if i == 0 else 'Object.assign(window.ASSETS, ') + json.dumps(P, separators=(',', ':')) + (';\n' if i == 0 else ');\n')))
+    open(os.path.join(ROOT, 'paquete_assets.js' if i == 0 else f'paquete_assets{i + 1}.js'), 'w').write(js); total += len(js)
+print(len(out), 'recursos (', len(fuera), 'sin usar fuera del paquete ),', round(total / 1024), 'KB en', N, 'partes')

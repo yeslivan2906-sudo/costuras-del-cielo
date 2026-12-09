@@ -10,7 +10,8 @@ fuera = set(l.strip() for l in open(lista) if l.strip() and not l.startswith('#'
 out, antes, despues = {}, 0, 0
 import re
 CAL = int(sys.argv[2]) if len(sys.argv) > 2 else 84
-normal = set(re.findall(r'"([a-z0-9_]+/[^"]+)":"data:', open(os.path.join(ROOT, 'paquete_assets.js')).read()))
+normal = set(k for f in ('paquete_assets.js', 'paquete_assets2.js', 'paquete_assets3.js') if os.path.exists(os.path.join(ROOT, f))
+             for k in re.findall(r'"([a-z0-9_]+/[^"]+)":"data:', open(os.path.join(ROOT, f)).read()))
 for carpeta in sorted(os.listdir(ROOT)):
     d = os.path.join(ROOT, carpeta)
     if not os.path.isdir(d): continue

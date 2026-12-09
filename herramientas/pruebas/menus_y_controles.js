@@ -122,15 +122,14 @@ const ok = (c, m, d) => { log.push({ ok: !!c, msg: m, ...(d !== undefined ? { da
   await E(() => { Save.data.monedas = 650; Save.data.cristales = 0; Save.save(); }); await toca(24, 21, 900); await toca(277, 425, 900);
   ok(await textoVisible('Personajes') && await textoVisible('Lumi') && await textoVisible('Noct'), 'el Taller abre en Personajes (Lumi y Noct)');
   await toca(136, 604, 900); ok(await E(() => __g.scene.getScene('Tienda').tab === 'capuchas'), 'pestaña Capuchas');
-  await toca(278, 246, 1500);
-  ok(await E(() => Save.data.owned.aurora && Save.data.skin === 'aurora' && Save.data.monedas === 400), 'comprar la capucha Aurora con 250 monedas y ponérsela');
-  await toca(82, 246, 900); ok(await E(() => Save.data.skin === 'clasica'), 'volver a la capucha Clásica');
-  await toca(180, 246, 900); ok(await textoVisible('Encuentra los secretos'), 'capucha Estrella sin ganar: explica cómo ganarla');
+  ok(!(await textoVisible('Aurora')) && await textoVisible('Silvestre'), 'las capuchas viejas ya no salen; están las especiales');
+  await toca(82, 246, 1200); ok(await E(() => __g.scene.getScene('Tienda').tab === 'tienda') && await textoVisible('Necesitas 15 diamantes'), 'capucha Silvestre sin diamantes: lleva a la Tienda y dice cuántos faltan');
   await pg.waitForTimeout(2300);
-  await toca(180, 410, 1200); ok(await E(() => __g.scene.getScene('Tienda').tab === 'tienda') && await textoVisible('Necesitas 12 diamantes'), 'capucha Noche sin diamantes: lleva a la Tienda y dice cuántos faltan');
+  await E(() => { Save.data.cristales = 15; Save.save(); }); await toca(136, 604, 900); await toca(82, 246, 1500);
+  ok(await E(() => Save.data.owned.silvestre && Save.data.skin === 'silvestre' && Save.data.cristales === 0), 'comprar la capucha Silvestre con 15 diamantes y ponérsela');
   await pg.waitForTimeout(2300);
   await toca(225, 604, 900); await toca(180, 246, 1500);
-  ok(await E(() => Save.data.owned.aguja_plata && agujaActual().id === 'plata' && Save.data.monedas === 150), 'Agujas: la de plata se compra con 250 monedas y se equipa');
+  ok(await E(() => Save.data.owned.aguja_plata && agujaActual().id === 'plata' && Save.data.monedas === 400), 'Agujas: la de plata se compra con 250 monedas y se equipa');
   await toca(82, 246, 900); ok(await E(() => agujaActual().id === 'madera'), 'volver a la aguja de madera');
   await toca(24, 21, 900); ok((await act()) === 'Mundos', '«Volver» regresa al mapa');
   await toca(95, 367, 2600); ok((await act()) === 'Capitulo', 'capítulo I en el mapa abre la lista de sus 12 niveles', await act());
@@ -146,7 +145,7 @@ const ok = (c, m, d) => { log.push({ ok: !!c, msg: m, ...(d !== undefined ? { da
   await toca(338, 23); await toca(180, 474, 1200); await toca(28, 30, 1200);
   await toca(244, 570, 900); ok(await textoVisible('¿Eliminar partida?'), '«Borrar» pide confirmación');
   await tocaTexto('Eliminar', 2200);
-  ok(await E(() => !Object.keys(Save.data.completados).length && Save.data.owned.aurora && Save.data.owned.capitulo_2), 'borrar partida quita el progreso pero conserva compras y capuchas');
+  ok(await E(() => !Object.keys(Save.data.completados).length && Save.data.owned.silvestre && Save.data.owned.capitulo_2), 'borrar partida quita el progreso pero conserva compras y capuchas');
   ok((await act()) === 'Title', 'tras borrar vuelve al título', await act());
 
   // IDIOMAS: Opciones → Idioma → English / Português / Español; todo el texto cambia y queda guardado

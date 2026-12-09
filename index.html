@@ -57,6 +57,8 @@ function T(s) { return Idioma.t(s); }
 <!-- /IDIOMAS -->
 <!-- Recursos de assets/ empaquetados (herramientas/empaquetar_assets.py). Si falta, el juego usa el arte dibujado por código. -->
 <script src="assets/paquete_assets.js"></script>
+<script src="assets/paquete_assets2.js"></script>
+<script src="assets/paquete_assets3.js"></script>
 </head>
 <body>
 <div id="game"></div>
@@ -158,6 +160,7 @@ const AGUJAS = [
   { id: 'estelar', name: 'Aguja estelar', desc: 'Quema, congela y golpe doble', dmg: 2, alc: 24, tinte: 0xd8c8ff, cost: 45, hab: 'todo',
     fx: { hilo: 0x5a4ac8, chispa: [0xffe27a, 0xd8c8ff, 0x9fe8ff, 0xff9be3], estrellas: 2, aro: 0xd8c8ff, temblor: 2, doble: 1 } }
 ];
+const VIEJAS = ['clasica', 'estrella', 'aurora', 'hoja', 'noche'];
 const CAPUCHAS_PRONTO = [['invernal', 'Invernal'], ['lunar', 'Lunar'], ['solar', 'Solar'], ['estelar', 'Estelar']];   // falta la hoja de Lumi con cada una
 const agujaActual = () => AGUJAS.find(a => !a.pronto && a.id === (Save.data && Save.data.aguja) && (a.id === 'madera' || Save.data.owned['aguja_' + a.id])) || AGUJAS[0];
 const lk = pose => 'lumi_' + (Save.data ? Save.data.skin : 'clasica') + '_' + pose;
@@ -4787,7 +4790,7 @@ class Tienda_ extends Phaser.Scene {
     let im = null;
     if (typeof dibujo === 'function') dibujo(cx, fy(0.445));
     else if (dibujo && this.textures.exists(dibujo)) { im = this.add.image(s(cx), s(fy(0.445)), dibujo).setDepth(11);
-      im.setScale(Math.min(s(70) / im.width, s(64) / im.height)); if (estado.tipo === 'gris' || estado.bloq) im.setTint(0xcfc3d3); }
+      im.setScale(Math.min(s(76) / im.width, s(72) / im.height)); if (estado.tipo === 'gris' || estado.bloq) im.setTint(0xcfc3d3); }
     const nm = txt(this, cx, fy(0.708), nombre, nombre.length > 12 ? 8 : 9.5, '#fff4dc', 12, true, TITLE_FONT); if (nm.width > s(70)) nm.setScale(s(70) / nm.width);
     const ds = txt(this, cx, fy(0.82), desc, 7.6, '#5a3420', 12, true, FONT, 78); ds.setLineSpacing(s(-1.5)); if (ds.height > s(32)) ds.setScale(s(32) / ds.height);
     // botón amarillo: tapa la X del dibujo con el texto
@@ -4829,7 +4832,7 @@ class Tienda_ extends Phaser.Scene {
     this.time.delayedCall(900, () => this.scene.restart(this.args));
   }
 
-  figura(id) { return this.textures.exists('a/menus/capucha_' + id) ? 'a/menus/capucha_' + id : 'lumi_' + id + '_idle'; }
+  figura(id) { if (this.textures.exists('a/taller/carta_' + id)) return 'a/taller/carta_' + id; return this.textures.exists('a/menus/capucha_' + id) ? 'a/menus/capucha_' + id : 'lumi_' + id + '_idle'; }
 
   verPersonajes(pos) {
     const capu = Save.data.capucha || (SKINS.find(k => k.id === Save.data.skin && !k.personaje) ? Save.data.skin : 'clasica');
@@ -4852,7 +4855,10 @@ class Tienda_ extends Phaser.Scene {
   }
 
   verCapuchas(pos) {
-    SKINS.filter(k => !k.personaje).forEach((sk, i) => { const [x, y] = pos(i);
+    // las 5 capuchas pintadas del principio ya no se venden (Yesli: no combinan con las nuevas); Clásica sigue siendo
+    // la Lumi de siempre cuando no lleva capucha especial
+    const lista = SKINS.filter(k => !k.personaje && !VIEJAS.includes(k.id));
+    lista.forEach((sk, i) => { const [x, y] = pos(i);
       const owned = Tienda.skinOwned(sk), using = Save.data.skin === sk.id;
       const desc = sk.desc || (sk.earn ? 'Encuentra los secretos del Capítulo I' : sk.cost ? 'Capucha especial' : sk.id === 'clasica' ? 'La capucha de siempre' : 'Capucha de fieltro');
       const t = this.tarjeta2(x, y, 'luna', this.figura(sk.id), sk.name, desc, this.estadoDe(owned, using, sk), () => {
@@ -4863,7 +4869,7 @@ class Tienda_ extends Phaser.Scene {
       if (t.im && !owned) t.im.setTint(0xd9cfd6);
     });
     // capuchas especiales de Yesli: ya tienen dibujo; falta Lumi con cada una puesta (sus 24 cuadros) para poder usarlas
-    const base = SKINS.filter(k => !k.personaje).length;
+    const base = lista.length;
     CAPUCHAS_PRONTO.forEach(([id, nombre], j) => { const [x, y] = pos(base + j);
       this.tarjeta2(x, y, 'luna', 'a/taller/capucha_' + id, nombre, 'Llegará pronto', { tipo: 'gris', label: 'Pronto' }, () => aviso(this, 'Esta capucha llegará en una actualización.')); });
   }
