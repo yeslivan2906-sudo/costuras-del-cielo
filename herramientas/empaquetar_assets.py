@@ -1,7 +1,8 @@
 """Empaqueta assets/ en assets/paquete_assets.js para que index.html funcione con doble clic
 (sin servidor). Cada recurso queda disponible en Phaser con la clave 'a/<carpeta>/<nombre>'.
 Correr de nuevo cada vez que se agregue o reemplace una imagen en assets/."""
-import os, base64, json
+import os, io, base64, json
+from PIL import Image
 ROOT = os.path.join(os.path.dirname(__file__), '..', 'assets')
 out = {}
 # assets/no_empaquetar.txt: claves '<carpeta>/<nombre>' que el juego no usa; se quedan en su carpeta pero no se empaquetan
@@ -15,7 +16,13 @@ for carpeta in sorted(os.listdir(ROOT)):
         if ext not in ('png', 'jpg', 'jpeg', 'webp'): continue
         mime = 'image/png' if ext == 'png' else 'image/webp' if ext == 'webp' else 'image/jpeg'
         if f'{carpeta}/{f.rsplit(".", 1)[0]}' in fuera: continue
-        data = base64.b64encode(open(os.path.join(d, f), 'rb').read()).decode()
+        raw = open(os.path.join(d, f), 'rb').read()
+        # imágenes de más de 6 KB en WebP (calidad 86, con transparencia): con tanto arte el paquete pasaba de 100 MB
+        # y el celular no alcanzaba a cargarlo (salía el juego sin dibujos). Los archivos de assets/ no se tocan.
+        if len(raw) > 6 * 1024 and ext != 'webp':
+            im = Image.open(io.BytesIO(raw)); bb = io.BytesIO(); im.save(bb, 'WEBP', quality=86, method=4)
+            if bb.tell() < len(raw): raw, mime = bb.getvalue(), 'image/webp'
+        data = base64.b64encode(raw).decode()
         out[f'{carpeta}/{f.rsplit(".", 1)[0]}'] = f'data:{mime};base64,{data}'
 # En 3 partes (GitHub no acepta archivos de más de 100 MB): paquete_assets.js, paquete_assets2.js, paquete_assets3.js.
 # index.html carga las tres; la 1.ª crea window.ASSETS y las otras le suman lo suyo.
