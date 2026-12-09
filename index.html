@@ -3601,22 +3601,59 @@ class Boot extends Phaser.Scene {
   // noche, brillo suave y una barrita de carga) y se desvanece antes de la portada. Tocar la pantalla lo salta.
   preload() {
     this.tInicio = Date.now(); this.cameras.main.setBackgroundColor('#120a1c');
-    const A = window.ASSETS || {}, LOGO = 'estudio/logo_estrella_errante';
-    if (A[LOGO]) {
+    const A = window.ASSETS || {}, LOGO = 'estudio/logo_estrella_errante', PZ = ['estudio/logo_resto', 'estudio/logo_estrella'];
+    if (A[PZ[0]] && A[PZ[1]]) {
+      // ANIMACIÓN: la estrella del logo cae del cielo como estrella fugaz (con estela de chispas), al llegar destella y desde
+      // ella se abre en círculo el resto del logo (el nombre, los arcos y el control). Piezas: herramientas/estudio/partir_logo.py
+      let listas = 0;
+      PZ.forEach(k => { this.load.image('a/' + k, A[k]); this.load.once('filecomplete-image-a/' + k, () => { if (++listas === 2) this.animarMarca(); }); });
+    } else if (A[LOGO]) {
       this.load.image('a/' + LOGO, A[LOGO]);
       this.load.once('filecomplete-image-a/' + LOGO, () => {
-        const halo = this.add.circle(s(180), s(300), s(150), 0x8a4ad8, 0.0).setBlendMode(Phaser.BlendModes.ADD);
-        const o = this.logo = this.add.image(s(180), s(300), 'a/' + LOGO).setAlpha(0); o.setScale(s(290) / o.width * 0.94);
-        this.tweens.add({ targets: o, alpha: 1, scale: s(290) / o.width, duration: 900, ease: 'Sine.easeOut' });
-        this.tweens.add({ targets: halo, fillAlpha: 0.16, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-        this.marca = [o, halo];
+        const o = this.logo = this.add.image(s(180), s(300), 'a/' + LOGO).setAlpha(0); o.setScale(s(290) / o.width);
+        this.tweens.add({ targets: o, alpha: 1, duration: 900 }); this.marca = [o];
       });
     }
     const barra = this.add.rectangle(s(110), s(470), 0, s(3), 0xd9b8ff, 0.8).setOrigin(0, 0.5);
     this.load.on('progress', p => { barra.width = s(140) * p; });
     this.marcaBarra = barra;
     this.load.image('title_bg', TITLE_BG); this.load.image('map_bg', MAP_BG); this.load.image('map_cont_bg', MAP_CONT_BG); this.load.image('opt_bg', OPT_BG);
-    for (const k in A) if (k !== LOGO) this.load.image('a/' + k, A[k]);
+    for (const k in A) if (k !== LOGO && !PZ.includes(k)) this.load.image('a/' + k, A[k]);
+  }
+
+  animarMarca() {
+    const LW = 290, k = s(LW) / 640, cx = 180, cy = 300, u = (x, y) => [cx + (x - 320) * LW / 640, cy + (y - 318) * LW / 640];
+    const [ex, ey] = u(328, 150.5), lila = 0xd9a8ff;
+    // chispa redonda suave (se dibuja una vez)
+    if (!this.textures.exists('marca_chispa')) { const g = this.make.graphics({ add: false });
+      for (let r = 16; r > 0; r -= 2) { g.fillStyle(0xffffff, 0.08 + (16 - r) * 0.05); g.fillCircle(16, 16, r); } g.generateTexture('marca_chispa', 32, 32); g.destroy(); }
+    if (!this.textures.exists('marca_chispa')) { const g = this.make.graphics({ add: false });
+      for (let r = 16; r > 0; r -= 2) { g.fillStyle(0xffffff, 0.08 + (16 - r) * 0.05); g.fillCircle(16, 16, r); } g.generateTexture('marca_chispa', 32, 32); g.destroy(); }
+    const halo = this.add.image(s(cx), s(cy - 10), 'marca_chispa').setTint(0x8a4ad8).setBlendMode(Phaser.BlendModes.ADD).setScale(s(340) / 32).setAlpha(0);
+    const resto = this.add.image(s(cx), s(cy), 'a/estudio/logo_resto').setScale(k);
+    const mas = this.make.graphics({ add: false }); resto.setMask(mas.createGeometryMask());
+    const estrella = this.add.image(s(ex + 70), s(-60), 'a/estudio/logo_estrella').setScale(k * 0.55).setAngle(-40).setDepth(2);
+    this.logo = estrella; this.marca = [resto, estrella, halo];
+    // 1) cae como estrella fugaz, con estela
+    const estela = this.time.addEvent({ delay: 16, loop: true, callback: () => {
+      const c = this.add.image(estrella.x + Phaser.Math.Between(-6, 6), estrella.y + Phaser.Math.Between(-6, 6), 'marca_chispa').setTint(lila).setBlendMode(Phaser.BlendModes.ADD).setScale(Phaser.Math.FloatBetween(0.5, 1.2));
+      this.tweens.add({ targets: c, alpha: 0, scale: 0.1, duration: 600, onComplete: () => c.destroy() }); } });
+    this.tweens.add({ targets: estrella, x: s(ex), y: s(ey), angle: 0, scale: k, duration: 1100, ease: 'Cubic.easeIn', onComplete: () => {
+      estela.remove();
+      // 2) destello al llegar
+      const fl = this.add.image(s(ex), s(ey), 'marca_chispa').setBlendMode(Phaser.BlendModes.ADD).setScale(1).setDepth(3);
+      this.tweens.add({ targets: fl, scale: 9, alpha: 0, duration: 650, ease: 'Cubic.easeOut', onComplete: () => fl.destroy() });
+      this.tweens.add({ targets: estrella, scale: k * 1.18, duration: 160, yoyo: true });
+      const aro = this.add.circle(s(ex), s(ey), s(10)).setStrokeStyle(s(2), lila, 0.9).setDepth(1);
+      this.tweens.add({ targets: aro, radius: s(260), alpha: 0, duration: 1000, ease: 'Cubic.easeOut', onComplete: () => aro.destroy() });
+      // 3) desde la estrella se abre el resto del logo
+      this.tweens.addCounter({ from: 0, to: 1, duration: 1000, ease: 'Sine.easeInOut', onUpdate: tw => { mas.clear(); mas.fillStyle(0xffffff); mas.fillCircle(s(ex), s(ey), s(330 * tw.getValue())); } });
+      this.tweens.add({ targets: halo, alpha: { from: 0.25, to: 0.5 }, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      // 4) las estrellitas del logo titilan
+      this.time.delayedCall(900, () => [[513, 232], [128, 442], [463, 460]].forEach(([x, y], i) => { const [px, py] = u(x, y);
+        const c = this.add.image(s(px), s(py), 'marca_chispa').setTint(0xffffff).setBlendMode(Phaser.BlendModes.ADD).setScale(0).setDepth(3); this.marca.push(c);
+        this.tweens.add({ targets: c, scale: 1.3, duration: 380, yoyo: true, repeat: -1, repeatDelay: 500 + i * 230, delay: i * 180 }); }));
+    } });
   }
   create() {
     Save.load(); Sfx.on = Save.data.sonido; makeTextures(this);
@@ -3636,7 +3673,7 @@ class Boot extends Phaser.Scene {
       this.tweens.add({ targets: t, alpha: 0, duration: 450, onComplete: () => this.scene.start('Title') }); };
     if (!this.marca || window.__sinMarca) return this.scene.start('Title');
     this.marcaBarra.width = s(140);
-    this.time.delayedCall(Math.max(300, 2400 - (Date.now() - this.tInicio)), ir);
+    this.time.delayedCall(Math.max(300, 3400 - (Date.now() - this.tInicio)), ir);
     this.input.once('pointerdown', ir);
   }
 }
