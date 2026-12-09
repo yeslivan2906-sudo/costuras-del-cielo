@@ -130,7 +130,7 @@ const ok = (c, m, d) => { log.push({ ok: !!c, msg: m, ...(d !== undefined ? { da
   await toca(180, 410, 1200); ok(await E(() => __g.scene.getScene('Tienda').tab === 'tienda') && await textoVisible('Necesitas 12 diamantes'), 'capucha Noche sin diamantes: lleva a la Tienda y dice cuántos faltan');
   await pg.waitForTimeout(2300);
   await toca(225, 604, 900); await toca(180, 246, 1500);
-  ok(await E(() => Save.data.owned.aguja_plata && agujaActual().id === 'plata' && Save.data.monedas === 0), 'Agujas: la de plata se compra con 400 monedas y se equipa');
+  ok(await E(() => Save.data.owned.aguja_plata && agujaActual().id === 'plata' && Save.data.monedas === 150), 'Agujas: la de plata se compra con 250 monedas y se equipa');
   await toca(82, 246, 900); ok(await E(() => agujaActual().id === 'madera'), 'volver a la aguja de madera');
   await toca(24, 21, 900); ok((await act()) === 'Mundos', '«Volver» regresa al mapa');
   await toca(95, 367, 2600); ok((await act()) === 'Capitulo', 'capítulo I en el mapa abre la lista de sus 12 niveles', await act());
