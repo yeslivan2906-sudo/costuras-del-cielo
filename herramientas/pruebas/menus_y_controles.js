@@ -94,7 +94,7 @@ const ok = (c, m, d) => { log.push({ ok: !!c, msg: m, ...(d !== undefined ? { da
   const fx = await E(() => __g.scene.getScene('Game').player.x); await pg.waitForTimeout(500);
   ok((await E(() => __g.scene.getScene('Game').player.x)) === fx && await E(() => __g.scene.getScene('Game').physics.world.isPaused), 'en pausa el juego se detiene');
   await toca(180, 362); ok((await E(() => Save.data.sonido)) === false, '«Sonido» se apaga y se guarda'); await toca(180, 362);
-  await toca(180, 416, 800); ok(await textoVisible('Anuncio de prueba'), '«Pista de Nube» muestra el anuncio de prueba (simulado)');
+  await toca(180, 416, 600); await toca(80, 410, 800); ok(await textoVisible('Anuncio de prueba'), '«Pista de Nube» deja elegir y el anuncio (opcional) se muestra');
   ok(await hasta(() => textoVisible('Recibir premio')), 'tras la cuenta atrás de 5 s aparece «Recibir premio»');
   await tocaTexto('Recibir premio', 900); await hasta(() => E(() => !__g.scene.getScene('Game').paused), 5000);
   ok(!(await E(() => __g.scene.getScene('Game').paused)) && (await E(() => Save.data.ads.n)) === 1, 'el premio cierra la pausa, guía con puntos y descuenta un anuncio del día');
@@ -117,13 +117,13 @@ const ok = (c, m, d) => { log.push({ ok: !!c, msg: m, ...(d !== undefined ? { da
   await pg.waitForTimeout(2300);
   await toca(277, 425, 900); ok((await act()) === 'Tienda', 'Taller de Nube abre la tienda', await act());
   await foto('06_taller');
-  await E(() => { Save.data.cristales = 3; Save.save(); }); await tocaTexto('Volver', 900); await toca(277, 425, 900);
+  await E(() => { Save.data.monedas = 250; Save.data.cristales = 0; Save.save(); }); await tocaTexto('Volver', 900); await toca(277, 425, 900);
   await toca(294, 305, 1500);
-  ok(await E(() => Save.data.owned.aurora && Save.data.skin === 'aurora' && Save.data.cristales === 0), 'comprar la capucha Aurora con 3 cristales y ponérsela');
+  ok(await E(() => Save.data.owned.aurora && Save.data.skin === 'aurora' && Save.data.monedas === 0), 'comprar la capucha Aurora con 250 monedas y ponérsela');
   await toca(66, 305, 900); ok(await E(() => Save.data.skin === 'clasica'), 'volver a la capucha Clásica');
   await toca(180, 305, 900); ok(await textoVisible('Encuentra todos los secretos'), 'capucha Estrella sin ganar: explica cómo ganarla');
   await pg.waitForTimeout(2300);
-  await toca(180, 447, 900); ok(await textoVisible('Necesitas 5 cristales'), 'capucha Noche sin cristales suficientes: avisa cuántos faltan');
+  await toca(180, 447, 900); ok(await textoVisible('Necesitas 12 diamantes'), 'capucha Noche sin diamantes suficientes: avisa y ofrece los paquetes'); await tocaTexto('Cerrar', 600);
   await pg.waitForTimeout(2300);
   await tocaTexto('Volver', 900); ok((await act()) === 'Mundos', '«Volver» regresa al mapa');
   await toca(95, 367, 2600); ok((await act()) === 'Capitulo', 'capítulo I en el mapa abre la lista de sus 12 niveles', await act());

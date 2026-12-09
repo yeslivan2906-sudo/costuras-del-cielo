@@ -41,7 +41,7 @@ const ok = (c, m, d) => { if (!c) fallos.push(m); console.log((c ? '  ✓ ' : ' 
   ok(await textoVisible('¡Medalla de Fundador!'), 'al recibir el día 14 aparece la celebración de la medalla');
   await tocaTexto('¡Genial!', 800); await tocaTexto('Cerrar');
   ok(await E(() => Save.data.premios.medallas.fundador && Save.data.premios.dias === 14), 'al día 14 se gana la Medalla de Fundador');
-  ok(await E(c0 => Save.data.cristales - c0, c0) === 10, 'cristales de la temporada (días 3, 6, 7, 9, 12, 14) = 10', await E(c0 => Save.data.cristales - c0, c0));
+  ok(await E(c0 => Save.data.cristales - c0, c0) === 5, 'diamantes de la temporada: solo los días grandes (7 y 14) = 5', await E(c0 => Save.data.cristales - c0, c0));
   await E(() => { Save.data.premios.ultimo = '2000-01-01'; }); await toca(37, 93, 1000); await foto('03_semana');
   ok(await textoVisible('Regalos de la semana') && await textoVisible('Medalla de Fundador'), 'después de la temporada: regalos de la semana y la medalla a la vista');
   await tocaTexto('Cerrar');
@@ -67,7 +67,7 @@ const ok = (c, m, d) => { if (!c) fallos.push(m); console.log((c ? '  ✓ ' : ' 
   ok(await E(m1 => Save.data.monedas === m1 + 120, m1), 'cobrar los 3 retos da sus monedas', await E(m1 => Save.data.monedas - m1, m1));
   await foto('06_retos_cobrados');
   const cr = await E(() => Save.data.cristales);
-  ok(await tocaTexto('Cobrar el bono de los 3', 900) && await E(cr => Save.data.cristales === cr + 1, cr), 'el bono de los 3 da +1 cristal');
+  ok(await tocaTexto('Cobrar el bono de los 3', 900) && await E(cr => Save.data.cristales === cr, cr), 'el bono de los 3 da monedas (no diamantes)');
   ok(await textoVisible('Bono del día cobrado'), 'el bono no se cobra dos veces');
   await tocaTexto('Cerrar');
   await capitulo(2); await foto('07_cap2_botones');

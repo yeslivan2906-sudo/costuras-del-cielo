@@ -35,6 +35,13 @@ const res = [], ok = (c, m, d) => { res.push({ ok: !!c, msg: m, d }); console.lo
     ok(r3.res || r3.ya, t + ': saltar lo resuelve', r3); if (errs.length) console.log('   errores tras', t, errs);
     await E(() => { const s = __g.scene.getScene('Game'); if (s.mini) { s.mini.parts.forEach(o => o.destroy()); s.mini = null; s.talking = false; } st(5); });
   }
+  // pagar con monedas / diamantes: cobra y da la pista; si no alcanza, no la da
+  const pago = await E(() => { const s = __g.scene.getScene('Game'); Save.data.monedas = 100; Save.data.cristales = 0; s.coinsGot = 0; s.cristalesExtra = 0;
+    let n = 0; Pago.con(s, { tipo: 'monedas', n: 30 }, () => n++); Pago.con(s, { tipo: 'cristales', n: 1 }, () => n++); st(5);
+    return { n, mon: Save.data.monedas, cri: Save.data.cristales }; });
+  ok(pago.n === 1 && pago.mon === 70 && pago.cri === 0, 'pagar: 30 monedas dan la pista; sin diamantes no', pago);
+  const cap = await E(() => { const a = capAbierto(2); Save.data.cristales = 40; Pago.con(__g.scene.getScene('Game'), { tipo: 'cristales', n: ECONOMIA.capCristales }, () => abrirCapitulo(2)); return { antes: a, despues: capAbierto(2), cri: Save.data.cristales, uno: capAbierto(1) }; });
+  ok(!cap.antes && cap.despues && cap.cri === 0 && cap.uno, 'el Capítulo II empieza cerrado y se abre con 40 diamantes; el I siempre abierto', cap);
   ok(!errs.length, 'sin errores', errs.slice(0, 5));
   console.log(res.every(r => r.ok) ? 'TODO CORRECTO' : res.filter(r => !r.ok).length + ' FALLOS');
   await b.close();

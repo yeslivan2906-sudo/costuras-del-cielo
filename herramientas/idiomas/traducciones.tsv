@@ -210,7 +210,7 @@ Tus corazones ya están llenos.	Your hearts are already full.	Seus corações j�
 No tienes pociones. Búscalas por las islas: curan un corazón.	You have no potions. Look for them on the islands: they heal one heart.	Você não tem poções. Procure nas ilhas: elas curam um coração.
 Hilo dorado: acércate a un anclaje ✦ y toca el botón del carrete para reparar.	Golden thread: go near an anchor ✦ and tap the spool button to repair.	Fio dourado: chegue perto de uma âncora ✦ e toque no botão do carretel para consertar.
 No tienes hilo dorado. ¡Búscalo brillando por las islas!	You have no golden thread. Look for it shining on the islands!	Você não tem fio dourado. Procure-o brilhando pelas ilhas!
-Cristales: se ganan en secretos, misiones y jefes. Úsalos en el Taller de Nube.	Crystals: earn them from secrets, quests and bosses. Use them in Nube's Workshop.	Cristais: ganhe em segredos, missões e chefes. Use-os na Oficina da Nube.
+Diamantes: unos pocos se ganan en secretos y jefes; los demás, en el Taller de Nube. Sirven para personajes, capuchas, pistas y capítulos.	Diamonds: you earn a few from secrets and bosses; the rest are in Nube's Workshop. Use them for characters, hoods, hints and chapters.	Diamantes: você ganha alguns em segredos e chefes; os outros, na Oficina da Nube. Servem para personagens, capuzes, dicas e capítulos.
 Hojas doradas: {0} de {1} en este nivel.	Golden leaves: {0} of {1} in this level.	Folhas douradas: {0} de {1} nesta fase.
 ¡Misión completada!	Quest complete!	Missão concluída!
 +{0} monedas	+{0} coins	+{0} moedas
@@ -250,7 +250,7 @@ Nube: con la aguja te defenderás de las criaturas de papel. ¡Pronto las conoce
 ¡Una hoja dorada! Hay {0} escondidas en este nivel.	A golden leaf! There are {0} hidden in this level.	Uma folha dourada! Há {0} escondidas nesta fase.
 ¡Un carrete de hilo dorado!	A spool of golden thread!	Um carretel de fio dourado!
 Con él podemos coser el puente roto. Está al otro lado de esta isla, ¡vamos!	With it we can sew the broken bridge. It's on the other side of this island, let's go!	Com ele podemos costurar a ponte quebrada. Fica do outro lado desta ilha, vamos!
-¡Cristal de hilo! Úsalos en el Taller de Nube para nuevas capuchas.	Thread crystal! Use them in Nube's Workshop for new hoods.	Cristal de fio! Use-os na Oficina da Nube para novos capuzes.
+¡Un diamante! Úsalos en el Taller de Nube para personajes y capuchas.	A diamond! Use them in Nube's Workshop for characters and hoods.	Um diamante! Use-os na Oficina da Nube para personagens e capuzes.
 ¡Una poción! Tócala en la barra de abajo para curar un corazón.	A potion! Tap it in the bottom bar to heal a heart.	Uma poção! Toque nela na barra de baixo para curar um coração.
 ¡Corazón de cartón! Ganas una vida extra.	Cardboard heart! You get an extra life.	Coração de papelão! Você ganha uma vida extra.
 Nube: Eryndor no nos dejará pasar mientras siga descosido.	Nube: Eryndor won't let us through while he's still unstitched.	Nube: o Eryndor não vai nos deixar passar enquanto estiver descosturado.
@@ -314,10 +314,10 @@ Nube: ¡el telar se abrió! Ya puedes cruzar la puerta.	Nube: the loom opened! N
 Nube: ¡el cofre se abrió! Recoge lo que había dentro.	Nube: the chest opened! Grab what was inside.	Nube: o baú se abriu! Pegue o que tinha dentro.
 Nube: ¡el reloj vuelve a andar! Mira lo que dejó.	Nube: the clock is running again! Look what it left.	Nube: o relógio voltou a funcionar! Veja o que ele deixou.
 Nube: ¡hilos en su sitio! La caja de costura te dejó un regalo.	Nube: threads in place! The sewing box left you a gift.	Nube: fios no lugar! A caixa de costura deixou um presente.
-Nube: ¡qué flor tan bonita! El bastidor dejó un cristal.	Nube: what a pretty flower! The hoop left a crystal.	Nube: que flor bonita! O bastidor deixou um cristal.
+Nube: ¡qué flor tan bonita! El bastidor dejó un diamante.	Nube: what a pretty flower! The hoop left a diamond.	Nube: que flor bonita! O bastidor deixou um diamante.
 Nube: ¡carretes en orden! El baúl te dejó un regalo.	Nube: spools in order! The trunk left you a gift.	Nube: carretéis em ordem! O baú deixou um presente.
 Nube: ¡qué bordado tan bonito! Mira lo que dejó.	Nube: what lovely embroidery! Look what it left.	Nube: que bordado bonito! Veja o que deixou.
-Nube: ¡cucú! El reloj vuelve a andar y te dejó un cristal.	Nube: cuckoo! The clock is running again and left you a crystal.	Nube: cuco! O relógio voltou a funcionar e deixou um cristal.
+Nube: ¡cucú! El reloj vuelve a andar y te dejó un diamante.	Nube: cuckoo! The clock is running again and left you a diamond.	Nube: cuco! O relógio voltou a funcionar e deixou um diamante.
 Nube: ¡la bailarina vuelve a girar! Mira lo que dejó la caja de música.	Nube: the dancer spins again! Look what the music box left.	Nube: a bailarina voltou a girar! Veja o que a caixinha de música deixou.
 Nube: ¡lo lograste! Mira lo que dejó.	Nube: you did it! Look what it left.	Nube: você conseguiu! Veja o que deixou.
 Acertijo	Puzzle	Enigma
@@ -685,3 +685,35 @@ Nube llevó el hilo un poquito	Nube carried the thread a little	A Nube levou o f
 Nube puso el primer carrete en su sitio	Nube put the first spool in place	A Nube colocou o primeiro carretel no lugar
 Nube puso los primeros {0} carretes en su sitio	Nube put the first {0} spools in place	A Nube colocou os primeiros {0} carretéis no lugar
 Nube hizo que la aguja vaya más despacio	Nube made the needle go slower	A Nube fez a agulha ir mais devagar
+
++{0} diamante	+{0} diamond	+{0} diamante
++{0} diamantes	+{0} diamonds	+{0} diamantes
++1 diamante	+1 diamond	+1 diamante
+Diamantes +{0}	Diamonds +{0}	Diamantes +{0}
+Diamantes	Diamonds	Diamantes
+¡Fruta de cristal! +1 diamante	Crystal fruit! +1 diamond	Fruta de cristal! +1 diamante
+Anuncio	Ad	Anúncio
+▶ Anuncio	▶ Ad	▶ Anúncio
+Gratis	Free	Grátis
+Tienes {0} monedas y {1} diamantes	You have {0} coins and {1} diamonds	Você tem {0} moedas e {1} diamantes
+Tienes {0} monedas y {1} diamantes\nAnuncios de ayuda que quedan hoy: {2}	You have {0} coins and {1} diamonds\nHelp ads left today: {2}	Você tem {0} moedas e {1} diamantes\nAnúncios de ajuda restantes hoje: {2}
+Vuelve mañana: se acabaron los anuncios de ayuda de hoy	Come back tomorrow: no more help ads today	Volte amanhã: os anúncios de ajuda de hoje acabaram
+Te faltan monedas: tienes {0}.	Not enough coins: you have {0}.	Faltam moedas: você tem {0}.
+Te faltan diamantes: tienes {0}. Consíguelos en el Taller de Nube.	Not enough diamonds: you have {0}. Get them in Nube's Workshop.	Faltam diamantes: você tem {0}. Consiga na Oficina da Nube.
+Nube te marca el camino	Nube shows you the way	A Nube mostra o caminho
+Ahora no	Not now	Agora não
+Capítulo {0}	Chapter {0}	Capítulo {0}
+Ábrelo como prefieras. Tú decides.	Open it however you like. It's up to you.	Abra como preferir. Você decide.
+Con anuncios: {0} de {1}	With ads: {0} of {1}	Com anúncios: {0} de {1}
+Con diamantes (tienes {0})	With diamonds (you have {0})	Com diamantes (você tem {0})
+O todos los capítulos para siempre	Or every chapter forever	Ou todos os capítulos para sempre
+Cielo completo · {0}	Full Sky · {0}	Céu completo · {0}
+¡Capítulo {0} abierto!	Chapter {0} unlocked!	Capítulo {0} aberto!
+Necesitas {0} diamantes (tienes {1}).	You need {0} diamonds (you have {1}).	Você precisa de {0} diamantes (tem {1}).
+Necesitas {0} monedas (tienes {1}). Las ganas jugando los niveles.	You need {0} coins (you have {1}). You earn them by playing levels.	Você precisa de {0} moedas (tem {1}). Você ganha jogando as fases.
+Para personajes, capuchas especiales, pistas y abrir capítulos.	For characters, special hoods, hints and unlocking chapters.	Para personagens, capuzes especiais, dicas e abrir capítulos.
+{0} diamantes	{0} diamonds	{0} diamantes
+Bolsita de diamantes	Little bag of diamonds	Saquinho de diamantes
+Cofre de diamantes	Chest of diamonds	Baú de diamantes
+Baúl de diamantes	Trunk of diamonds	Arca de diamantes
+También ganas unos pocos jugando: secretos, jefes y regalos de Nube.	You also earn a few by playing: secrets, bosses and Nube's gifts.	Você também ganha alguns jogando: segredos, chefes e presentes da Nube.
