@@ -7,7 +7,7 @@ const res = [], ok = (c, m, d) => { res.push({ ok: !!c, msg: m, d }); console.lo
 (async () => {
   const b = await chromium.launch(); const pg = await (await b.newContext({ viewport: { width: 720, height: 1280 } })).newPage();
   const errs = []; pg.on('pageerror', e => errs.push(e.message));
-  await pg.goto('file://' + JUEGO + '/index.html'); await pg.evaluate(() => localStorage.clear()); await pg.reload(); await pg.waitForTimeout(3000);
+  await pg.goto('file://' + JUEGO + '/index.html'); await pg.evaluate(() => localStorage.clear()); await pg.reload(); await pg.waitForFunction(() => window.__g && __g.scene.isActive('Title'), null, { timeout: 20000 });
   await pg.evaluate(() => __g.scene.getScene('Title').scene.start('Game', { level: 'aldea' })); await pg.waitForTimeout(2500);
   const E = (f, a) => pg.evaluate(f, a);
   await E(() => { __g.loop.sleep(); window.T = performance.now(); window.tick = () => { T += 16.667; __g.loop.now = T; __g.loop.delta = 16.667; __g.loop.rawDelta = 16.667; __g.headlessStep(T, 16.667); }; const s = __g.scene.getScene('Game'); s.tweens.getDelta = () => 16.667;

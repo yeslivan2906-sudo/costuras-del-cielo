@@ -2,7 +2,7 @@
 const { chromium } = require('playwright'); const fs = require('fs');
 const [, , J, OUT] = process.argv; fs.mkdirSync(OUT, { recursive: true });
 (async () => { const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 720, height: 1280 } });
-  await pg.goto('file://' + J + '/index.html'); await pg.evaluate(() => localStorage.clear()); await pg.reload(); await pg.waitForTimeout(3000);
+  await pg.goto('file://' + J + '/index.html'); await pg.evaluate(() => localStorage.clear()); await pg.reload(); await pg.waitForFunction(() => window.__g && __g.scene.isActive('Title'), null, { timeout: 20000 });
   await pg.evaluate(() => { Save.load(); __g.scene.getScenes(true).forEach(s => __g.scene.stop(s.sys.settings.key)); __g.scene.start('Game', { level: 'puntada' }); });
   await pg.waitForTimeout(2500);
   await pg.evaluate(() => { const g = __g, s = g.scene.getScene('Game'); g.loop.sleep(); let T = performance.now(); s.tweens.getDelta = () => 16.667;
