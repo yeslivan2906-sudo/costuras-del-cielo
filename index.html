@@ -6804,7 +6804,7 @@ class Game extends Phaser.Scene {
     // fondo propio del minijuego si existe; si no, el fondo común de Yesli (marco cuadrado vacío: centro 180,330 · interior 216)
     // Tetris, Puntada y Adivina los Carretes usan el fondo del Suma 10 (pedido de Yesli); desde el Capítulo III, TODOS los minijuegos
     const cremaCap = /Capítulo III/.test((this.L && this.L.world) || '');
-    const tf = cremaCap ? 'numeros' : { tetris: 'numeros', puntada: 'numeros', codigo: 'numeros' }[A.tipo] || A.tipo;
+    const tf = cremaCap ? 'numeros' : { tetris: 'numeros', puntada: 'numeros', codigo: 'numeros', bordado: this.textures.exists('a/acertijos/bordado_aro_vacio') ? 'numeros' : null }[A.tipo] || A.tipo;
     M.crema = tf === 'numeros';
     const kf = this.textures.exists('a/menus/' + tf + '_fondo') ? 'a/menus/' + tf + '_fondo' : 'a/menus/minijuego_fondo';
     M.zona = { cx: 180, cy: 330, lado: 216 };
@@ -6844,7 +6844,7 @@ class Game extends Phaser.Scene {
       hilos: () => this.miniHilos(M), tubos: () => this.miniTubos(M), balanza: () => this.miniBalanza(M), bordado: () => this.miniBordado(M), memoria: () => this.miniMemoria(M), tangram: () => this.miniTangram(M), secuencia: () => this.miniSecuencia(M),
       engranajes: () => this.miniEngranajes(M), nudos: () => this.miniNudos(M), sudoku: () => this.miniSudoku(M), picross: () => this.miniPicross(M), patron: () => this.miniPatron(M), deslizante: () => this.miniDeslizante(M), numeros: () => this.miniNumeros(M), tetris: () => this.miniTetris(M), luces: () => this.miniLuces(M), tenir: () => this.miniTenir(M), codigo: () => this.miniCodigo(M), puntada: () => this.miniPuntada(M) }[A.tipo];
     // CENTRADO en el tablero crema (centro 180,370): c = centro vertical del contenido en su diseño original, k = escala
-    if (M.crema && !['numeros', 'tetris', 'puntada', 'codigo'].includes(A.tipo)) {
+    if (M.crema && !['numeros', 'tetris', 'puntada', 'codigo', 'bordado'].includes(A.tipo)) {
       const C = { memoria: [330, 1], luces: [320, 1], laberinto: [330, 0.9], tenir: [316, 0.8, 362], tubos: [330, 1], sudoku: [345, 0.88], secuencia: [335, 0.96], picross: [364, 0.85], deslizante: [313, 0.9], tangram: [315, 0.7] }[A.tipo] || [330, 0.85, 370];
       const [c, k, ty = 370] = C;
       M.caja = this.add.container(s(180 * (1 - k)), s(ty - c * k)).setScrollFactor(0).setDepth(D + 3).setScale(k); parts.push(M.caja);
@@ -7944,6 +7944,7 @@ class Game extends Phaser.Scene {
   // PATRÓN DE BORDADO (bastidor y flor de Yesli): Nube enseña una fila de puntadas (los botones se iluminan) y hay que
   // repetirla. 3 rondas (3, 4 y 5 puntadas); cada ronda acertada borda un tercio de la flor dorada. Un error repite la ronda.
   miniBordado(M) {
+    if (this.textures.exists('a/acertijos/bordado_aro_vacio')) return this.miniBordadoArte(M);
     const { sf, D, A } = M, sec = A.secuencia || ['curva', 'recta', 'contorno', 'cruce', 'curva'], largos = A.rondas || [3, 4, 5];
     const BW = 178, BH = BW * 505 / 440, bx = M.zona.cx, by = 276;
     const arte = this.textures.exists('a/acertijos/bordado_bastidor');
@@ -7998,6 +7999,56 @@ class Game extends Phaser.Scene {
     };
     M.reiniciar = () => { if (M.mostrando) return; M.msg.setText(''); mostrar(); };
     M.limpiar = () => { if (mascara) { flor && flor.clearMask(); mascara.destroy(); } };
+    mostrar();
+  }
+
+  // PATRÓN DE BORDADO con el arte de Yesli (herramientas/bordado): en el fondo del Suma 10, el bastidor con la flor punteada;
+  // cada ronda acertada descubre (en abanico) el mismo bastidor con la flor ya bordada. Botones-flor de las 4 puntadas,
+  // que se encienden (su versión _luz) cuando Nube los enseña o el jugador los toca.
+  miniBordadoArte(M) {
+    const { sf, D, A } = M, sec = A.secuencia || ['curva', 'recta', 'contorno', 'cruce', 'curva'], largos = A.rondas || [3, 4, 5];
+    const AH = 222, AW = AH * 560 / 542, bx = 180, by = 358;
+    sf(this.add.image(s(bx), s(by), 'a/acertijos/bordado_aro_vacio').setDisplaySize(s(AW), s(AH)).setDepth(D + 2));
+    const flor = sf(this.add.image(s(bx), s(by), 'a/acertijos/bordado_aro_lleno').setDisplaySize(s(AW), s(AH)).setDepth(D + 3));
+    const mascara = this.make.graphics({ add: false }); mascara.setScrollFactor(0); flor.setMask(mascara.createGeometryMask());
+    const pintarFlor = frac => { mascara.clear(); if (frac <= 0) return; mascara.fillStyle(0xffffff);
+      mascara.slice(s(bx), s(by + 6), s(AW), -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, frac), false); mascara.fillPath(); };
+    pintarFlor(0);
+    const nombres = ['recta', 'curva', 'cruce', 'contorno'], botones = {}, TAM = 64;
+    nombres.forEach((nm, i) => {
+      const x = 180 + (i - 1.5) * 76, y = 548, kk = 'a/acertijos/bordado_' + nm;
+      const luz = sf(this.add.image(s(x), s(y), kk + '_luz').setDepth(D + 4).setAlpha(0)); luz.setScale(s(TAM * 190 / 160) / luz.width);
+      const im = sf(this.add.image(s(x), s(y), kk).setDepth(D + 4.5)); im.setScale(s(TAM) / im.width);
+      const z = sf(this.add.zone(s(x), s(y), s(TAM + 8), s(TAM + 8)).setInteractive().setDepth(D + 7));
+      z.on('pointerdown', () => M.tocar(nm));
+      botones[nm] = { im, luz, esc: im.scale, escL: luz.scale };
+    });
+    const encender = (nm, ms = 380) => { const b = botones[nm];
+      b.im.setAlpha(0); b.luz.setAlpha(1); this.tweens.add({ targets: b.luz, scale: b.escL * 1.1, duration: 120, yoyo: true });
+      Sfx.tone({ recta: 523, curva: 659, cruce: 784, contorno: 988 }[nm], 0.18, 'triangle', 0.05);
+      this.time.delayedCall(ms, () => { if (b.im.active) { b.im.setAlpha(1); b.luz.setAlpha(0); } }); };
+    M.ronda = 0; M.entrada = []; M.mostrando = false; M.secuencia = sec; M.msg.setY(s(230));
+    const estado = sf(this.add.text(s(180), s(490), '', { fontFamily: TITLE_FONT, fontSize: s(13) + 'px', color: '#6a2f7a', fontStyle: 'bold' }).setOrigin(0.5).setDepth(D + 6));
+    const mostrar = () => {
+      M.mostrando = true; M.entrada = []; const n = largos[M.ronda];
+      estado.setText(`Ronda ${M.ronda + 1} de ${largos.length} · Mira a Nube…`);
+      for (let i = 0; i < n; i++) this.time.delayedCall(500 + i * 620, () => { if (!M.resuelto && this.mini === M) encender(sec[i]); });
+      this.time.delayedCall(500 + n * 620, () => { if (this.mini !== M) return; M.mostrando = false; estado.setText(`Ronda ${M.ronda + 1} de ${largos.length} · ¡Tu turno!`); });
+    };
+    M.tocar = nm => {
+      if (M.resuelto || M.mostrando) return;
+      encender(nm, 220);
+      const i = M.entrada.length;
+      if (sec[i] !== nm) { M.fallo('Esa no era la puntada. Nube te la enseña otra vez.'); this.time.delayedCall(900, () => { if (this.mini === M && !M.resuelto) { M.msg.setText(''); mostrar(); } }); M.mostrando = true; return; }
+      M.entrada.push(nm);
+      if (M.entrada.length === largos[M.ronda]) {
+        M.ronda++; this.tweens.addCounter({ from: (M.ronda - 1) / largos.length, to: M.ronda / largos.length, duration: 600, onUpdate: tw => pintarFlor(tw.getValue()) }); Sfx.stitch();
+        if (M.ronda >= largos.length) { estado.setText('¡Flor bordada!'); M.exito(); }
+        else { M.mostrando = true; this.time.delayedCall(700, () => { if (this.mini === M && !M.resuelto) mostrar(); }); }
+      }
+    };
+    M.reiniciar = () => { if (M.mostrando) return; M.msg.setText(''); mostrar(); };
+    M.limpiar = () => { flor.clearMask(); mascara.destroy(); };
     mostrar();
   }
 
