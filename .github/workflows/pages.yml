@@ -25,13 +25,15 @@ jobs:
         with:
           python-version: '3.12'
       - name: Armar el paquete de imágenes
-        run: python3 herramientas/empaquetar_assets.py
+        run: |
+          pip install pillow
+          python3 herramientas/empaquetar_assets.py
       - name: Preparar la página
         run: |
           mkdir -p sitio/lib sitio/assets/menus
           cp index.html sitio/
           cp lib/phaser.min.js sitio/lib/
-          cp assets/paquete_assets.js sitio/assets/
+          cp assets/paquete_assets*.js sitio/assets/   # el paquete va en 3 partes
           cp assets/menus/titulo_video.mp4 sitio/assets/menus/
           touch sitio/.nojekyll
       - uses: actions/configure-pages@v5
