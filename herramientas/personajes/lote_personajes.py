@@ -35,6 +35,9 @@ def hoja(pid, ruta):
         if y - p > 8: bandas.append([s0, p]); s0 = y
         p = y
     bandas.append([s0, p]); bandas = [b for b in bandas if b[1] - b[0] > 40]
+    while len(bandas) < 5:   # dos filas casi pegadas: se parte la banda más alta por su fila más vacía
+        i = int(np.argmax([b1 - b0 for b0, b1 in bandas])); b0, b1 = bandas[i]; m = (b1 - b0) // 4
+        c = b0 + m + int(np.argmin(perfil[b0 + m:b1 - m])); bandas[i:i + 1] = [[b0, c], [c + 1, b1]]
     assert len(bandas) == 5, (pid, bandas)
     # etiquetas: la mancha que cruza el centro de cada banda entre x = 0.28 y 0.43 del ancho
     # etiquetas: la mancha que cruza el centro de cada banda hacia el 37 % del ancho (dentro de la etiqueta, a la derecha
@@ -57,7 +60,8 @@ def hoja(pid, ruta):
     retrato(org.crop((cx - lado // 2, y0r, cx + lado // 2, y0r + lado)), os.path.join(OUT, f'portrait_{pid}.png'))
     a[:, :XR] = [255, 0, 255]
     limpia = os.path.join(TMP, pid + '.png'); Image.fromarray(a.astype(np.uint8)).save(limpia)
-    filas = ';'.join(f'{max(0, y0 - 6)},{min(H_, y1 + 6)}' for y0, y1 in bandas)
+    lim = [0] + [(bandas[i][1] + bandas[i + 1][0]) // 2 for i in range(4)] + [H_]   # sin pisar la fila vecina
+    filas = ';'.join(f'{max(lim[i], y0 - 6)},{min(lim[i + 1], y1 + 6)}' for i, (y0, y1) in enumerate(bandas))
     subprocess.run([sys.executable, '-I', os.path.join(R, 'preparar_personaje.py'), limpia, pid, filas, str(XR), '0,0,8,8'], check=True, env=dict(os.environ, POR_CABEZA='1'))
     retrato(org.crop((cx - lado // 2, y0r, cx + lado // 2, y0r + lado)), os.path.join(OUT, f'portrait_{pid}.png'))   # (preparar_personaje lo pisa)
 
