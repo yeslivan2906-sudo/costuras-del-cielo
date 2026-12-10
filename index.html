@@ -4238,18 +4238,19 @@ class Mundos extends Phaser.Scene {
     }
     // carteles de fieltro con el nombre (y candado o ✓)
     MUNDOS.forEach(m => {
-      const I = ISLA[m.n], [cx, cy] = I.cartel, open = capAbierto(m.n), w = 116, hh = 30, g = this.add.graphics().setDepth(6);
-      g.fillStyle(0x1a0f0a, 0.4); g.fillRoundedRect(s(cx - w / 2), s(cy - hh / 2 + 2), s(w), s(hh), s(9));
-      g.fillStyle(0xc9963e); g.fillRoundedRect(s(cx - w / 2), s(cy - hh / 2), s(w), s(hh), s(9));
-      g.fillStyle(open ? 0xfbecd0 : 0xd9cbbb); g.fillRoundedRect(s(cx - w / 2 + 2), s(cy - hh / 2 + 2), s(w - 4), s(hh - 4), s(7.5));
-      g.lineStyle(s(0.9), 0xb07a3a, 0.9); for (let x = cx - w / 2 + 6; x < cx + w / 2 - 8; x += 5) { g.lineBetween(s(x), s(cy - hh / 2 + 4), s(x + 2.6), s(cy - hh / 2 + 4)); g.lineBetween(s(x), s(cy + hh / 2 - 4), s(x + 2.6), s(cy + hh / 2 - 4)); }
-      this.add.text(s(cx), s(cy - 6), `Capítulo ${m.roman}`, { fontFamily: FONT, fontSize: s(7.5) + 'px', color: '#7a4a3a', fontStyle: 'bold' }).setOrigin(0.5).setDepth(7);
-      const nm = this.add.text(s(cx), s(cy + 5), m.name, { fontFamily: TITLE_FONT, fontSize: s(10.5) + 'px', color: open ? '#3a1e14' : '#6a5a50', fontStyle: 'bold' }).setOrigin(0.5).setDepth(7);
-      if (nm.width > s(w - 12)) nm.setScale(s(w - 12) / nm.width);
-      const bx = cx + w / 2 - 2, by = cy - hh / 2 + 1;
-      if (!open && this.textures.exists('a/menus/mapa_candado')) { const k = this.add.image(s(bx), s(by), 'a/menus/mapa_candado').setDepth(8); k.setScale(s(18) / k.width); }
-      else if (open && m.n > 1) { const gg = this.add.graphics().setDepth(8); gg.fillStyle(C.goldDark); gg.fillCircle(s(bx), s(by), s(8)); gg.fillStyle(0x3a7a3a); gg.fillCircle(s(bx), s(by), s(6.5));
-        gg.lineStyle(s(1.8), 0xffffff); gg.lineBetween(s(bx - 3), s(by), s(bx - 0.5), s(by + 2.5)); gg.lineBetween(s(bx - 0.5), s(by + 2.5), s(bx + 3.5), s(by - 2.5)); }
+      const I = ISLA[m.n], [cx, cy] = I.cartel, open = capAbierto(m.n), w = 122, hh = 36;
+      const kc = 'a/menus/mp_cartel' + (open ? '' : '_cerrado');
+      if (this.textures.exists(kc)) { const c = this.add.image(s(cx), s(cy), kc).setDepth(6); c.setScale(s(w) / c.width); }
+      else { const g = this.add.graphics().setDepth(6); g.fillStyle(0xc9963e); g.fillRoundedRect(s(cx - w / 2), s(cy - hh / 2), s(w), s(hh), s(9));
+        g.fillStyle(open ? 0xfbecd0 : 0xd9cbbb); g.fillRoundedRect(s(cx - w / 2 + 2), s(cy - hh / 2 + 2), s(w - 4), s(hh - 4), s(7.5)); }
+      this.add.text(s(cx), s(cy - 5), `Capítulo ${m.roman}`, { fontFamily: FONT, fontSize: s(7) + 'px', color: '#7a4a3a', fontStyle: 'bold' }).setOrigin(0.5).setDepth(7);
+      const nm = this.add.text(s(cx), s(cy + 5), m.name, { fontFamily: TITLE_FONT, fontSize: s(10) + 'px', color: open ? '#3a1e14' : '#2e2622', fontStyle: 'bold' }).setOrigin(0.5).setDepth(7);
+      if (nm.width > s(w * 0.62)) nm.setScale(s(w * 0.62) / nm.width);
+      const bx = cx + w / 2 - 6, by = cy - hh / 2 + 2;
+      if (!open) { const kk = this.textures.exists('a/menus/mp_candado') ? 'a/menus/mp_candado' : 'a/menus/mapa_candado';
+        if (this.textures.exists(kk)) { const k = this.add.image(s(bx), s(by), kk).setDepth(8); k.setScale(s(20) / k.height); } }
+      else if (m.n > 1) { if (this.textures.exists('a/menus/mp_abierto')) { const k = this.add.image(s(bx), s(by), 'a/menus/mp_abierto').setDepth(8); k.setScale(s(26) / k.width); }
+        else { const gg = this.add.graphics().setDepth(8); gg.fillStyle(0x3a7a3a); gg.fillCircle(s(bx), s(by), s(7)); } }
       const [x, y, ww, h2] = I.c;
       hotspot(this, x, y, ww, h2, () => {
         if (m.ready && open) { if (!this.cayendo) caerAlCapitulo(this, x, y, m.n); }
@@ -4263,13 +4264,20 @@ class Mundos extends Phaser.Scene {
     hotspot(this, 26, 28, 44, 44, () => this.scene.start('Title'), 30, 10);
     // Exploración (abajo a la izquierda del dibujo) y Taller de Nube (abajo a la derecha)
     const capPct = progresoCap1(), pct = Math.round(capPct / MUNDOS.length);
-    const ex = this.add.image(s(12), s(392), 'a/interfaz2/mapa_exploracion_normal').setOrigin(0).setDepth(6); ex.setScale(s(100) / ex.width);
-    const eh = ex.height * s(100) / ex.width / s(1);
-    this.add.text(s(12 + 100 * 0.62), s(392 + eh * 0.42), pct + '%', { fontFamily: TITLE_FONT, fontSize: s(13) + 'px', color: '#4a1e1e', fontStyle: 'bold' }).setOrigin(0.5).setDepth(7);
-    const bar = this.add.graphics().setDepth(7), bx = 12 + 100 * 0.115, bw = 100 * 0.77, by = 392 + eh * 0.74;
+    const nueva = this.textures.exists('a/menus/mp_exploracion'), EW = nueva ? 112 : 100;
+    const ex = this.add.image(s(10), s(392), nueva ? 'a/menus/mp_exploracion' : 'a/interfaz2/mapa_exploracion_normal').setOrigin(0).setDepth(6); ex.setScale(s(EW) / ex.width);
+    const eh = ex.height * s(EW) / ex.width / s(1);
+    const NP = nueva ? [0.72, 0.3] : [0.62, 0.42], BP = nueva ? [0.44, 0.47, 0.715] : [0.115, 0.77, 0.74];
+    this.add.text(s(10 + EW * NP[0]), s(392 + eh * NP[1]), pct + '%', { fontFamily: TITLE_FONT, fontSize: s(12) + 'px', color: '#4a1e1e', fontStyle: 'bold' }).setOrigin(0.5).setDepth(7);
+    if (nueva) this.add.text(s(10 + EW * NP[0]), s(392 + eh * 0.12), 'Exploración', { fontFamily: FONT, fontSize: s(6.5) + 'px', color: '#7a4a3a', fontStyle: 'bold' }).setOrigin(0.5).setDepth(7).setVisible(false);
+    const bar = this.add.graphics().setDepth(7), bx = 10 + EW * BP[0], bw = EW * BP[1], by = 392 + eh * BP[2] - 3;
     bar.fillStyle(0x4b2a19); bar.fillRoundedRect(s(bx), s(by), s(bw), s(7), s(3.5));
     if (pct > 0) { bar.fillStyle(0xf5b938); bar.fillRoundedRect(s(bx), s(by), s(Math.max(7, bw * pct / 100)), s(7), s(3.5)); }
-    { const x = 296, y = 418, g = this.add.graphics().setDepth(6);
+    if (this.textures.exists('a/menus/mp_taller')) { const x = 290, y = 416, t = this.add.image(s(x), s(y), 'a/menus/mp_taller').setDepth(6); t.setScale(s(124) / t.width);
+      const tt = this.add.text(s(x + 10), s(y + 2), 'Taller de Nube', { fontFamily: TITLE_FONT, fontSize: s(10.5) + 'px', color: '#fff4dc', fontStyle: 'bold', stroke: '#3a1450', strokeThickness: s(3) }).setOrigin(0.5).setDepth(7);
+      if (tt.width > s(56)) tt.setScale(s(56) / tt.width);
+      hotspot(this, x, y, 124, 38, () => this.scene.start('Tienda', { from: 'Mundos', back: this.args }), 30, 24); }
+    else { const x = 296, y = 418, g = this.add.graphics().setDepth(6);
       g.fillStyle(0x1a0f0a, 0.4); g.fillRoundedRect(s(x - 54), s(y - 17), s(108), s(36), s(18));
       g.fillStyle(C.gold); g.fillRoundedRect(s(x - 54), s(y - 19), s(108), s(36), s(18)); g.fillStyle(0x6a2f86); g.fillRoundedRect(s(x - 51), s(y - 16), s(102), s(30), s(15));
       g.lineStyle(s(0.9), 0xf2c14e, 0.9); for (let xx = x - 44; xx < x + 44; xx += 5) { g.lineBetween(s(xx), s(y - 13), s(xx + 2.6), s(y - 13)); g.lineBetween(s(xx), s(y + 11), s(xx + 2.6), s(y + 11)); }
@@ -4285,10 +4293,13 @@ class Mundos extends Phaser.Scene {
     // abrir el próximo capítulo
     const sig = capPorAbrir(), uy = cont ? 622 : 588, uw = cont ? 240 : 270, uh = cont ? 27 : 40;
     const g = this.add.graphics().setDepth(6);
+    if (this.textures.exists('a/menus/mp_boton')) { const b = this.add.image(s(180), s(uy), 'a/menus/mp_boton').setDepth(6); b.setScale(s(uw + 20) / b.width); }
+    else {
     g.fillStyle(0x1a0f0a, 0.4); g.fillRoundedRect(s(180 - uw / 2), s(uy - uh / 2 + 2), s(uw), s(uh), s(uh / 2));
     g.fillStyle(C.gold); g.fillRoundedRect(s(180 - uw / 2), s(uy - uh / 2), s(uw), s(uh), s(uh / 2));
     g.fillStyle(0x4a2448); g.fillRoundedRect(s(180 - uw / 2 + 3), s(uy - uh / 2 + 3), s(uw - 6), s(uh - 6), s(uh / 2 - 3));
     g.lineStyle(s(0.9), 0xf2c14e, 0.9); for (let x = 180 - uw / 2 + 14; x < 180 + uw / 2 - 14; x += 6) { g.lineBetween(s(x), s(uy - uh / 2 + 6), s(x + 3), s(uy - uh / 2 + 6)); g.lineBetween(s(x), s(uy + uh / 2 - 6), s(x + 3), s(uy + uh / 2 - 6)); }
+    }
     this.add.text(s(180), s(uy), sig ? `Abrir el Capítulo ${sig.roman}` : '✓ Capítulos abiertos', { fontFamily: TITLE_FONT, fontSize: s(cont ? 13 : 15) + 'px', color: '#fbe9c6', fontStyle: 'bold' }).setOrigin(0.5).setDepth(7);
     hotspot(this, 180, uy, uw, uh, () => sig ? this.abrirCap(sig) : aviso(this, 'Los próximos capítulos llegarán en una actualización'), 30, 20);
   }
