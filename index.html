@@ -5779,6 +5779,14 @@ class Game extends Phaser.Scene {
     b.add(this.add.text(0, s(11), `${hechas}/${todas.length}`, { fontFamily: FONT, fontSize: s(8) + 'px', color: done ? '#ffe08a' : '#fff3d6', fontStyle: 'bold', stroke: '#2a1030', strokeThickness: s(2.5) }).setOrigin(0.5));
   }
 
+  // TAREAS SIN SPOILERS (Yesli): lo que aún no se ha descubierto sale como «???»; se ve el nombre cuando ya se empezó
+  // o se cumplió. Quien quiera saber qué falta usa la Pista de Nube. En el 1-1 (la aldea, el tutorial) se ve todo.
+  textoTarea(t) {
+    const visto = this.L.id === 'aldea' || t.n > 0 || t.revelada;
+    if (!visto) return '???';
+    return t.of > 1 || t.id === 'hilo' ? `${t.text} (${Math.min(t.n, t.of)}/${t.of})` : t.text;
+  }
+
   drawQuest() {
     this.botonMision();
     const c = this.questBox; c.removeAll(true);
@@ -5803,7 +5811,7 @@ class Game extends Phaser.Scene {
       cb.fillStyle(done ? C.gold : 0xfbf3e2); cb.fillRoundedRect(s(x + 9), s(ty - 4), s(8), s(8), s(1.5));
       if (done) { cb.lineStyle(s(1.6), 0x3a2419); cb.lineBetween(s(x + 10.5), s(ty), s(x + 12.5), s(ty + 2.5)); cb.lineBetween(s(x + 12.5), s(ty + 2.5), s(x + 16), s(ty - 2.5)); }
       c.add(cb);
-      const label = t.of > 1 || t.id === 'hilo' ? `${t.text} (${Math.min(t.n, t.of)}/${t.of})` : t.text;
+      const label = this.textoTarea(t);
       c.add(this.add.text(s(x + 22), s(ty), label, { fontFamily: FONT, fontSize: s(9) + 'px', color: done ? '#8a7a6a' : '#3d2a20', wordWrap: { width: s(w - 28) } }).setOrigin(0, 0.5));
     });
   }
@@ -5812,7 +5820,7 @@ class Game extends Phaser.Scene {
   // PANEL DE MISIÓN COMPACTO (a Yesli le parecía grande y no se leía): solo las 3 tareas que faltan, letra clara con
   // borde oscuro sobre la cinta morada, y en el pie cuántas van hechas
   drawQuestBordado(c, tasks) {
-    const x = 210, y = 40, w = 146, fh = 18, todas = this.quest.tasks;
+    const x = 172, y = 40, w = 146, fh = 18, todas = this.quest.tasks;   // (a la izquierda del botoncito de la misión)
     const hechas = todas.filter(t => t.n >= t.of).length, faltan = tasks.filter(t => t.n < t.of);
     const ver = (faltan.length ? faltan : tasks.slice(-1)).slice(0, 3);
     const tit = this.add.image(s(x + w / 2), s(y), uiK(this, 'mision_titulo')).setOrigin(0.5, 0); tit.setScale(s(w) / tit.width); c.add(tit);
@@ -5823,7 +5831,7 @@ class Game extends Phaser.Scene {
       const f = this.add.nineslice(s(x + w / 2), s(ty), uiK(this, 'mision_fila'), null, s(w - 4), s(fh), 34, 34, 12, 12); c.add(f);
       const kc = uiK(this, done ? 'casilla_marcada' : 'casilla_vacia');
       if (kc) { const cb = this.add.image(s(x + 13), s(ty), kc); cb.setScale(s(13) / cb.width); c.add(cb); }
-      const label = t.of > 1 || t.id === 'hilo' ? `${t.text} (${Math.min(t.n, t.of)}/${t.of})` : t.text;
+      const label = this.textoTarea(t);
       const tx = this.add.text(s(x + 23), s(ty), label, { fontFamily: FONT, fontSize: s(9) + 'px', color: done ? '#d9c9b0' : '#fff3d6', fontStyle: 'bold', stroke: '#2a1030', strokeThickness: s(2.5) }).setOrigin(0, 0.5);
       const max = s(w - 30); if (tx.width > max) tx.setScale(max / tx.width, 1);   // las largas se aprietan un poco, no se salen
       c.add(tx);
@@ -6811,6 +6819,9 @@ class Game extends Phaser.Scene {
 
   // Premio del anuncio: Nube marca hacia dónde ir
   showGuide() {
+    // la Pista de Nube también destapa la siguiente tarea escondida («???») de la misión
+    const oc = this.quest && this.quest.tasks.find(t => t.shown && t.n < t.of && !t.n && !t.revelada);
+    if (oc) { oc.revelada = true; this.drawQuest(); this.mostrarMision(4500); }
     let A, B;
     const spool = this.items.find(o => o.active && o.type_ === 'spool');
     const link = this.L.links.find(l => !l.done);
