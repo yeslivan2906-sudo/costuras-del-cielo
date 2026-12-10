@@ -5459,8 +5459,14 @@ class Game extends Phaser.Scene {
     gear.on('pointerdown', () => { Sfx.init(); Sfx.click(); if (kga) { gear.setTexture(kga); this.time.delayedCall(150, () => gear.active && gear.setTexture(kgp)); } this.togglePause(); });
 
     // misión
-    this.questBox = this.add.container(0, 0).setScrollFactor(0).setDepth(D);
+    // MISIÓN ESCONDIDA (pedido de los jugadores: el panel tapaba el nivel). Queda un botoncito con la lista y cuántas van;
+    // al tocarlo se abre el panel unos segundos. También se asoma solo al empezar y cuando se cumple una tarea.
+    this.questBox = this.add.container(0, 0).setScrollFactor(0).setDepth(D).setAlpha(0).setVisible(false);
+    this.questBtn = this.add.container(s(338), s(62)).setScrollFactor(0).setDepth(D);
     this.drawQuest();
+    { const z = this.add.zone(s(338), s(62), s(40), s(40)).setScrollFactor(0).setDepth(D + 1).setInteractive(); sf(z);
+      z.on('pointerdown', () => { Sfx.init(); Sfx.click(); this.questBox.visible && this.questBox.alpha > 0.5 ? this.ocultarMision() : this.mostrarMision(4000); }); }
+    this.time.delayedCall(600, () => this.mostrarMision(3000));
 
     // pistas de Nube: ARRIBA, debajo de los corazones y encima del panel de misión (pedido de Yesli: en el medio tapaban a
     // Lumi y el camino). Se cierran solas o tocándolas; al pausar se esconden.
@@ -5583,7 +5589,32 @@ class Game extends Phaser.Scene {
     this.hint(msg, 3500, true);
   }
 
+  mostrarMision(ms) {
+    const c = this.questBox; if (!c || !this.quest.tasks.some(t => t.shown)) return;
+    this.tweens.killTweensOf(c); c.setVisible(true); this.tweens.add({ targets: c, alpha: 1, duration: 200 });
+    if (this.misionT) this.misionT.remove(); this.misionT = this.time.delayedCall(ms, () => this.ocultarMision());
+  }
+  ocultarMision() {
+    const c = this.questBox; if (!c) return; if (this.misionT) { this.misionT.remove(); this.misionT = null; }
+    this.tweens.killTweensOf(c); this.tweens.add({ targets: c, alpha: 0, duration: 300, onComplete: () => c.setVisible(false) });
+  }
+  // botoncito de la misión: carta de fieltro con una lista y «hechas/total»
+  botonMision() {
+    const b = this.questBtn; if (!b) return; b.removeAll(true);
+    const todas = this.quest.tasks, hechas = todas.filter(t => t.n >= t.of).length;
+    if (!todas.some(t => t.shown)) return;
+    const g = this.add.graphics();
+    g.fillStyle(0x1a0f0a, 0.35); g.fillCircle(0, s(2), s(17));
+    g.fillStyle(C.gold); g.fillCircle(0, 0, s(17)); g.fillStyle(0x6a2f86); g.fillCircle(0, 0, s(14.5));
+    g.fillStyle(0xfbe9c6); g.fillRoundedRect(-s(7), -s(9), s(14), s(15), s(2));
+    g.lineStyle(s(1.2), 0x6a2f86); for (let k = 0; k < 3; k++) g.lineBetween(-s(4), -s(5) + k * s(4), s(4.5), -s(5) + k * s(4));
+    b.add(g);
+    const done = hechas >= todas.length;
+    b.add(this.add.text(0, s(11), `${hechas}/${todas.length}`, { fontFamily: FONT, fontSize: s(8) + 'px', color: done ? '#ffe08a' : '#fff3d6', fontStyle: 'bold', stroke: '#2a1030', strokeThickness: s(2.5) }).setOrigin(0.5));
+  }
+
   drawQuest() {
+    this.botonMision();
     const c = this.questBox; c.removeAll(true);
     const tasks = this.quest.tasks.filter(t => t.shown);
     if (!tasks.length) return;
@@ -5644,7 +5675,7 @@ class Game extends Phaser.Scene {
     });
     if (!changed) return;
     Sfx.tap();
-    this.drawQuest();
+    this.drawQuest(); this.mostrarMision(2500);
     if (this.quest.tasks.every(t => t.n >= t.of)) this.time.delayedCall(ev === 'door' ? 0 : 400, () => this.questDone());
   }
 
@@ -5707,11 +5738,11 @@ class Game extends Phaser.Scene {
     this.tweens.killTweensOf(this.hintBox);
     const hy = HINT_Y;   // siempre arriba (antes iba en el medio y tapaba el juego)
     this.hintBox.setAlpha(0).setY(s(hy - 6));
-    if (this.questBox) this.tweens.add({ targets: this.questBox, alpha: 0, duration: 200 });   // la pista va encima de la misión: la misión se aparta
+    this.ocultarMision();   // la pista va encima de la misión: la misión se aparta
     this.tweens.add({ targets: this.hintBox, alpha: 1, y: s(hy), duration: 250, ease: 'Back.easeOut' });
     this.hintTimer = this.time.delayedCall(ms || 7000, () => this.hideHint());   // ninguna pista se queda para siempre tapando la misión
   }
-  hideHint() { this.tweens.add({ targets: this.hintBox, alpha: 0, duration: 300 }); if (this.questBox) this.tweens.add({ targets: this.questBox, alpha: 1, duration: 300, delay: 150 }); }
+  hideHint() { this.tweens.add({ targets: this.hintBox, alpha: 0, duration: 300 }); }   // (la misión ya no vuelve sola: está en su botoncito)
 
   showTitleCard() {
     const t1 = this.add.text(s(180), s(220), this.L.world + (numNivel(this.L) ? ' · Nivel ' + numNivel(this.L) : ''), { fontFamily: FONT, fontSize: s(14) + 'px', color: '#ffffff' })
