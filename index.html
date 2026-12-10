@@ -4108,6 +4108,7 @@ function capituloActual() {
 class Mundos extends Phaser.Scene {
   constructor() { super('Mundos'); }
   create(data) {
+    this.panelCap = null;
     this.args = data || {};
     const Ly = this.args.cont && Save.data.jugado ? MAP_LAYOUTS.continuar : MAP_LAYOUTS.normal;
     this.add.image(0, 0, Ly.bg).setOrigin(0).setDisplaySize(s(W), s(H)).setDepth(0);
@@ -6059,7 +6060,7 @@ class Game extends Phaser.Scene {
       g.fillStyle(0xffffff); g.fillPoints(p, true); g.generateTexture('fx_estrella', R * 2, R * 2); g.clear();
       for (let r = 8; r > 0; r--) { g.fillStyle(0xffffff, 0.16 + (8 - r) * 0.1); g.fillCircle(8, 8, r); } g.generateTexture('fx_bola', 16, 16); g.destroy();
     }
-    if (!this.fxEst) {
+    if (!this.fxEst || !this.fxEst.scene || !this.fxEst.ops) {   // (al reiniciar el nivel la escena destruye los emisores viejos: se crean otra vez)
       const base = { lifespan: 650, scale: { start: 1.35, end: 0 }, alpha: { start: 1, end: 0 }, rotate: { min: 0, max: 360 }, emitting: false };
       this.fxEst = this.add.particles(0, 0, 'fx_estrella', Object.assign({}, base, { speed: { min: s(40), max: s(130) }, gravityY: s(60) })).setDepth(D);
       this.fxBol = this.add.particles(0, 0, 'fx_bola', Object.assign({}, base, { speed: { min: s(15), max: s(55) }, scale: { start: 2.4, end: 0.6 }, alpha: { start: 0.95, end: 0 }, lifespan: 750 })).setDepth(D);
@@ -8944,6 +8945,7 @@ class Game extends Phaser.Scene {
       return { e, im, subida: false };
     });
     // PINCHOS QUE SUBEN Y BAJAN (1-10)
+    this.fxEst = null; this.llevando = false; this.pistaElegir = null;   // (la escena se reutiliza al reiniciar: nada viejo debe quedar)
     this.vientoE = null; this.hojasViento = null; this.corrienteUsada = false; this.aplastada = false; this.hongoUsado = false; this.saltoHongo = 0;
     // CORRIENTES DE AIRE (Capítulo II): columnas donde el aire sube y levanta a Lumi; arriba la deja flotando. Se ven por las
     // hojas de Yesli que suben girando dentro de la columna.
