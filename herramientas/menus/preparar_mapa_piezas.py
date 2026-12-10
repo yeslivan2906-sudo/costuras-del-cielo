@@ -52,8 +52,8 @@ if os.path.exists(fp):
     d = np.sqrt((255 - r) ** 2 + g ** 2 * 1.6 + (255 - b) ** 2); lab, _ = ndimage.label(d < 70)
     bordes = set(np.unique(np.r_[lab[0], lab[-1], lab[:, 0], lab[:, -1]])) - {0}; fuera = np.isin(lab, list(bordes))
     al = np.where(fuera, 0.0, 1.0); al = ndimage.gaussian_filter(al, 1)
-    pn = Image.fromarray(np.dstack([a, al * 255]).clip(0, 255).astype(np.uint8), 'RGBA').resize((720, 360), Image.LANCZOS)
+    pn = Image.fromarray(np.dstack([a, al * 255]).clip(0, 255).astype(np.uint8), 'RGBA').resize((720, 1280 - mapa.height + 12), Image.LANCZOS)   # justo debajo del mapa (sin franja lisa entre los dos)
     out = Image.new('RGB', (720, 1280), (60, 30, 110)); out.paste(mapa, (0, 0))
-    out.paste(Image.new('RGB', (720, 1280 - mapa.height + 14), (62, 32, 112)), (0, mapa.height - 14))
-    out.paste(pn, (0, 1280 - 360), pn)
+    out.paste(mapa.crop((0, mapa.height - 40, 720, mapa.height)).transpose(Image.FLIP_TOP_BOTTOM), (0, mapa.height))   # debajo de las esquinas redondas
+    out.paste(pn, (0, mapa.height - 12), pn)
     out.save(os.path.join(A, 'mapa_costura.jpg'), quality=88); print('mapa_costura con parche nuevo')
