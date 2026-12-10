@@ -3850,9 +3850,16 @@ class Boot extends Phaser.Scene {
   }
 }
 
+const PRUEBA_NIVEL = () => { try { const q = new URLSearchParams(location.search).get('nivel'); if (!q) return null;
+  if (LEVELS[q]) return q; const L = Object.values(LEVELS).find(l => l.key === q || ('1-' + l.key) === q); if (L) return L.id;
+  const m = /^(\d)-(\d+)$/.exec(q); const caps = { 1: CAP1, 2: CAP2, 3: CAP3 }; return m && caps[m[1]] && caps[m[1]][m[2] - 1] ? caps[m[1]][m[2] - 1].id : null; } catch (e) { return null; } };
 class Title extends Phaser.Scene {
   constructor() { super('Title'); }
   create() {
+    // PRUEBA DE UN NIVEL: con «?nivel=engranajes» en el enlace, el juego entra directo a ese nivel (una vez) y muestra
+    // arriba los cuadros por segundo, para revisar en el celular dónde se pone lento o se congela.
+    const qn = PRUEBA_NIVEL();
+    if (qn && !window.__nivelUsado) { window.__nivelUsado = true; return this.scene.start('Game', { level: qn }); }
     this.add.image(0, 0, 'title_bg').setOrigin(0).setDisplaySize(s(W), s(H)).setDepth(0);
     // PORTADA EN MOVIMIENTO: video de Yesli (Gemini) en bucle continuo, sin sonido; se ve encima de la imagen fija en cuanto
     // empieza a reproducirse (si el teléfono no puede, queda la imagen). herramientas/videos: titulo_video.mp4
@@ -5458,6 +5465,11 @@ class Game extends Phaser.Scene {
     if (kgp) gear.setTexture(kgp).setScale(s(38) / gear.width);
     gear.on('pointerdown', () => { Sfx.init(); Sfx.click(); if (kga) { gear.setTexture(kga); this.time.delayedCall(150, () => gear.active && gear.setTexture(kgp)); } this.togglePause(); });
 
+    // contador de cuadros por segundo (solo en la prueba de un nivel: «?nivel=…» en el enlace)
+    if (PRUEBA_NIVEL()) { const t = sf(this.add.text(s(180), s(6), '', { fontFamily: 'monospace', fontSize: s(9) + 'px', color: '#fff', backgroundColor: '#000a' }).setOrigin(0.5, 0)).setDepth(D + 50);
+      let peor = 99; const t0 = Date.now(); const iv = setInterval(() => { if (!t.active) return clearInterval(iv); const f = Math.round(this.game.loop.actualFps); if (Date.now() - t0 > 3000) peor = Math.min(peor, f);
+        t.setText(`${f} cps · peor ${peor} · ${(Date.now() - t0) / 1000 | 0}s`); t.setColor(f < 25 ? '#ff8080' : f < 45 ? '#ffe08a' : '#a0ffa0'); }, 500);
+      this.events.once('shutdown', () => clearInterval(iv)); }
     // misión
     // MISIÓN ESCONDIDA (pedido de los jugadores: el panel tapaba el nivel). Queda un botoncito con la lista y cuántas van;
     // al tocarlo se abre el panel unos segundos. También se asoma solo al empezar y cuando se cumple una tarea.
