@@ -4324,9 +4324,9 @@ class Mundos extends Phaser.Scene {
   // PANEL «CONTINUAR» NUEVO de Yesli (assets/menus/mp_continuar.png, 1774 × 887): cinta del título, hueco de la foto del
   // nivel, zona de datos, botón amarillo (continuar), rojo (eliminar) y el morado grande de abajo (abrir capítulo).
   panelContinuarArte(capPct, sig, abrirSig) {
-    const k = 0.238, X0 = 180 - 887 * k, Y0 = 640 - 868 * k, P = (px, py) => [X0 + px * k, Y0 + py * k];
+    const k = 0.2, X0 = 180 - 887 * k, Y0 = 634 - 868 * k, P = (px, py) => [X0 + px * k, Y0 + py * k], f = k / 0.238;   // más pequeño: cabe entero bajo el mapa
     const pan = this.add.image(s(X0), s(Y0), 'a/menus/mp_continuar').setOrigin(0).setDepth(5); pan.setScale(s(k));
-    const t = (px, py, str, tam, col, font = FONT, borde, origen = 0.5) => { const [x, y] = P(px, py); const q = this.add.text(s(x), s(y), str, { fontFamily: font, fontSize: s(tam) + 'px', color: col, fontStyle: 'bold' }).setOrigin(origen, 0.5).setDepth(7); if (borde) q.setStroke(borde, s(3)); return q; };
+    const t = (px, py, str, tam, col, font = FONT, borde, origen = 0.5) => { const [x, y] = P(px, py); const q = this.add.text(s(x), s(y), str, { fontFamily: font, fontSize: s(tam * f) + 'px', color: col, fontStyle: 'bold' }).setOrigin(origen, 0.5).setDepth(7); if (borde) q.setStroke(borde, s(3 * f)); return q; };
     t(885, 77, 'Continuar', 14, '#3a1e14', TITLE_FONT);
     const L = LEVELS[nivelSiguiente()] || CAP1[0], caps = [CAP1, CAP2, CAP3], ci = Math.max(0, caps.findIndex(c => c.includes(L))), n = Math.max(0, caps[ci].indexOf(L)) + 1;
     const kr = 'a/galeria/recuerdo_' + (ci + 1) + '-' + n, [fx, fy] = P(475, 318);
@@ -4334,7 +4334,7 @@ class Mundos extends Phaser.Scene {
     else { const g = this.add.graphics().setDepth(4); g.fillStyle(0x6a2f86); g.fillRect(s(fx - 150 * k), s(fy - 140 * k), s(300 * k), s(280 * k));
       this.add.text(s(fx), s(fy), `${ci + 1}-${n}`, { fontFamily: TITLE_FONT, fontSize: s(18) + 'px', color: '#fff4dc', fontStyle: 'bold' }).setOrigin(0.5).setDepth(4.5); }
     t(735, 225, ['Capítulo I', 'Capítulo II', 'Capítulo III'][ci], 8.5, '#7a4a3a', FONT, null, 0);
-    const nom = t(735, 280, `${ci + 1}-${n} · ${L.name}`, 11, '#3a1e14', TITLE_FONT, null, 0); if (nom.width > s(185)) nom.setScale(s(185) / nom.width);
+    const nom = t(735, 280, `${ci + 1}-${n} · ${L.name}`, 11, '#3a1e14', TITLE_FONT, null, 0); if (nom.width > s(185 * f)) nom.setScale(s(185 * f) / nom.width);
     t(735, 340, `Progreso: ${capPct}%`, 8.5, '#3a1e14', FONT, null, 0);
     t(735, 385, `Tiempo: ${fmtTiempo(Save.data.tiempo || 0)}`, 8.5, '#3a1e14', FONT, null, 0);
     t(735, 430, `Guardado: ${fmtFecha(Save.data.guardado)}`, 8.5, '#3a1e14', FONT, null, 0);
