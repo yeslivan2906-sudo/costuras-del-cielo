@@ -4285,13 +4285,16 @@ class Mundos extends Phaser.Scene {
       this.add.text(s(x + 8), s(y - 1), 'Taller de Nube', { fontFamily: TITLE_FONT, fontSize: s(11) + 'px', color: '#fff4dc', fontStyle: 'bold' }).setOrigin(0.5).setDepth(7);
       hotspot(this, x, y, 108, 38, () => this.scene.start('Tienda', { from: 'Mundos', back: this.args }), 30, 24); }
     // parche de abajo
+    const sig0 = capPorAbrir(), abrirSig = () => sig0 ? this.abrirCap(sig0) : aviso(this, 'Los próximos capítulos llegarán en una actualización');
+    if (cont && this.textures.exists('a/menus/mp_continuar')) return this.panelContinuarArte(capPct, sig0, abrirSig);
     if (cont) { this.panelContinuarEn(capPct, 449); }
     else {
-      const t = txt(this, 180, 482, 'Mapa del Mundo', 20, '#fff4dc', 6, true, TITLE_FONT); t.setStroke('#3a1450', s(4));
-      txt(this, 180, 510, 'Toca una isla para entrar', 11, '#e8d8ff', 6, true);
+      if (this.textures.exists('a/menus/mp_marco')) { const mk = this.add.image(s(180), s(536), 'a/menus/mp_marco').setDepth(5); mk.setScale(s(262) / mk.width); }
+      const t = txt(this, 180, 486, 'Mapa del Mundo', 19, '#fff4dc', 6, true, TITLE_FONT); t.setStroke('#3a1450', s(4));
+      txt(this, 180, 512, 'Toca una isla para entrar', 11, '#e8d8ff', 6, true);
     }
     // abrir el próximo capítulo
-    const sig = capPorAbrir(), uy = cont ? 622 : 588, uw = cont ? 240 : 270, uh = cont ? 27 : 40;
+    const sig = capPorAbrir(), uy = cont ? 622 : 580, uw = cont ? 240 : 220, uh = cont ? 27 : 36;
     const g = this.add.graphics().setDepth(6);
     if (this.textures.exists('a/menus/mp_boton')) { const b = this.add.image(s(180), s(uy), 'a/menus/mp_boton').setDepth(6); b.setScale(s(uw + 20) / b.width); }
     else {
@@ -4302,6 +4305,32 @@ class Mundos extends Phaser.Scene {
     }
     this.add.text(s(180), s(uy), sig ? `Abrir el Capítulo ${sig.roman}` : '✓ Capítulos abiertos', { fontFamily: TITLE_FONT, fontSize: s(cont ? 13 : 15) + 'px', color: '#fbe9c6', fontStyle: 'bold' }).setOrigin(0.5).setDepth(7);
     hotspot(this, 180, uy, uw, uh, () => sig ? this.abrirCap(sig) : aviso(this, 'Los próximos capítulos llegarán en una actualización'), 30, 20);
+  }
+
+  // PANEL «CONTINUAR» NUEVO de Yesli (assets/menus/mp_continuar.png, 1774 × 887): cinta del título, hueco de la foto del
+  // nivel, zona de datos, botón amarillo (continuar), rojo (eliminar) y el morado grande de abajo (abrir capítulo).
+  panelContinuarArte(capPct, sig, abrirSig) {
+    const k = 0.238, X0 = 180 - 887 * k, Y0 = 640 - 868 * k, P = (px, py) => [X0 + px * k, Y0 + py * k];
+    const pan = this.add.image(s(X0), s(Y0), 'a/menus/mp_continuar').setOrigin(0).setDepth(5); pan.setScale(s(k));
+    const t = (px, py, str, tam, col, font = FONT, borde, origen = 0.5) => { const [x, y] = P(px, py); const q = this.add.text(s(x), s(y), str, { fontFamily: font, fontSize: s(tam) + 'px', color: col, fontStyle: 'bold' }).setOrigin(origen, 0.5).setDepth(7); if (borde) q.setStroke(borde, s(3)); return q; };
+    t(885, 77, 'Continuar', 14, '#3a1e14', TITLE_FONT);
+    const L = LEVELS[nivelSiguiente()] || CAP1[0], caps = [CAP1, CAP2, CAP3], ci = Math.max(0, caps.findIndex(c => c.includes(L))), n = Math.max(0, caps[ci].indexOf(L)) + 1;
+    const kr = 'a/galeria/recuerdo_' + (ci + 1) + '-' + n, [fx, fy] = P(475, 318);
+    if (this.textures.exists(kr)) { const r = this.add.image(s(fx), s(fy), kr).setDepth(4); r.setScale(Math.max(s(300 * k) / r.width, s(280 * k) / r.height)); }
+    else { const g = this.add.graphics().setDepth(4); g.fillStyle(0x6a2f86); g.fillRect(s(fx - 150 * k), s(fy - 140 * k), s(300 * k), s(280 * k));
+      this.add.text(s(fx), s(fy), `${ci + 1}-${n}`, { fontFamily: TITLE_FONT, fontSize: s(18) + 'px', color: '#fff4dc', fontStyle: 'bold' }).setOrigin(0.5).setDepth(4.5); }
+    t(735, 225, ['Capítulo I', 'Capítulo II', 'Capítulo III'][ci], 8.5, '#7a4a3a', FONT, null, 0);
+    const nom = t(735, 280, `${ci + 1}-${n} · ${L.name}`, 11, '#3a1e14', TITLE_FONT, null, 0); if (nom.width > s(185)) nom.setScale(s(185) / nom.width);
+    t(735, 340, `Progreso: ${capPct}%`, 8.5, '#3a1e14', FONT, null, 0);
+    t(735, 385, `Tiempo: ${fmtTiempo(Save.data.tiempo || 0)}`, 8.5, '#3a1e14', FONT, null, 0);
+    t(735, 430, `Guardado: ${fmtFecha(Save.data.guardado)}`, 8.5, '#3a1e14', FONT, null, 0);
+    const zona = (px, py, pw, ph, fn) => { const [x, y] = P(px, py); hotspot(this, x, y, pw * k, ph * k, fn, 30, 12); };
+    t(605, 562, 'Continuar', 12, '#5a2a10', TITLE_FONT);
+    zona(605, 562, 590, 110, () => this.scene.start('Game', { level: nivelSiguiente() }));
+    t(1213, 562, 'Eliminar partida', 10.5, '#ffffff', TITLE_FONT, '#6a1010');
+    zona(1213, 562, 490, 110, () => this.confirmarBorrar());
+    t(885, 745, sig ? `Abrir el Capítulo ${sig.roman}` : '✓ Capítulos abiertos', 14, '#fbe9c6', TITLE_FONT, '#2a0a3a');
+    zona(885, 745, 1000, 160, abrirSig);
   }
 
   // panel «Continuar» (dibujo de Yesli) en el parche de abajo del mapa de costura
