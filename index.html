@@ -10428,6 +10428,29 @@ window.__g = new Phaser.Game({
   pipeline: { Viento }
 });
 
+// ---------- SI ALGO FALLA (para encontrar congelamientos en el teléfono) ----------
+// · Un error del juego se muestra abajo en una franja roja con su texto (Yesli puede mandar captura) y se guarda en
+//   localStorage «costuras_ultimo_error». El juego sigue andando si puede.
+// · Si el teléfono se queda sin memoria gráfica (WebGL «context lost», la pantalla se congela), sale un aviso para
+//   recargar; el progreso guardado no se pierde.
+(() => {
+  const aviso = (txt, recargar) => { let d = document.getElementById('aviso_error');
+    if (!d) { d = document.createElement('div'); d.id = 'aviso_error';
+      d.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#7a1a2a;color:#fff;font:13px sans-serif;padding:10px 12px;border-radius:10px;box-shadow:0 2px 8px #0008;white-space:pre-wrap';
+      document.body.appendChild(d); }
+    d.textContent = txt; d.onclick = () => recargar ? location.reload() : d.remove(); };
+  let n = 0;
+  const anotar = (m) => { try { localStorage.setItem('costuras_ultimo_error', new Date().toISOString() + ' ' + m); } catch (e) {}
+    if (n++ < 3) aviso('Error del juego (toca para cerrar):\n' + String(m).slice(0, 300)); };
+  window.addEventListener('error', e => anotar((e.message || '') + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno));
+  window.addEventListener('unhandledrejection', e => anotar('promesa: ' + (e.reason && (e.reason.stack || e.reason.message) || e.reason)));
+  const cv = () => __g && __g.canvas;
+  const engancha = () => { const c = cv(); if (!c) return setTimeout(engancha, 500);
+    c.addEventListener('webglcontextlost', ev => { try { Save.save(); } catch (e) {} anotar('webglcontextlost');
+      aviso('El celular se quedó sin memoria para los dibujos y el juego se detuvo.\nToca aquí para volver a cargarlo (tu progreso guardado no se pierde).', true); }); };
+  engancha();
+})();
+
 // ---------- Android (app con Capacitor) ----------
 // · Botón «atrás» del teléfono: en el juego abre/cierra la pausa (o avanza el diálogo); en Opciones, Taller y Mapa
 //   vuelve a la pantalla anterior; en el título cierra la app. Si hay un panel encima (reparar, anuncio, compra), no hace nada.
