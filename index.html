@@ -4264,6 +4264,16 @@ class Mundos extends Phaser.Scene {
     hotspot(this, 26, 28, 44, 44, () => this.scene.start('Title'), 30, 10);
     // Exploración (abajo a la izquierda del dibujo) y Taller de Nube (abajo a la derecha)
     const capPct = progresoCap1(), pct = Math.round(capPct / MUNDOS.length);
+    if (this.textures.exists('a/menus/mp_exploracion2')) {   // cuadro nuevo de Yesli (libro y brújula a la izquierda, zona lisa a la derecha)
+      const k = 120 / 1774, X0 = 6, Y0 = 386, P = (px, py) => [X0 + px * k, Y0 + py * k];
+      const ex = this.add.image(s(X0), s(Y0), 'a/menus/mp_exploracion2').setOrigin(0).setDepth(6); ex.setScale(s(k));
+      let [x, y] = P(1275, 255); this.add.text(s(x), s(y), 'Exploración', { fontFamily: TITLE_FONT, fontSize: s(7.5) + 'px', color: '#6a3a2a', fontStyle: 'bold' }).setOrigin(0.5).setDepth(7);
+      [x, y] = P(1275, 420); this.add.text(s(x), s(y), pct + '%', { fontFamily: TITLE_FONT, fontSize: s(14) + 'px', color: '#4a1e1e', fontStyle: 'bold' }).setOrigin(0.5).setDepth(7);
+      const [bx0, by] = P(990, 590), [bx1] = P(1570, 590), bw = bx1 - bx0, g = this.add.graphics().setDepth(7);
+      g.fillStyle(0x8a5a3a); g.fillRoundedRect(s(bx0 - 1), s(by - 4), s(bw + 2), s(8), s(4));
+      g.fillStyle(0x4b2a19); g.fillRoundedRect(s(bx0), s(by - 3), s(bw), s(6), s(3));
+      if (pct > 0) { g.fillStyle(0xf5b938); g.fillRoundedRect(s(bx0), s(by - 3), s(Math.max(6, bw * pct / 100)), s(6), s(3)); }
+    } else {
     const nueva = this.textures.exists('a/menus/mp_exploracion'), EW = nueva ? 112 : 100;
     const ex = this.add.image(s(10), s(392), nueva ? 'a/menus/mp_exploracion' : 'a/interfaz2/mapa_exploracion_normal').setOrigin(0).setDepth(6); ex.setScale(s(EW) / ex.width);
     const eh = ex.height * s(EW) / ex.width / s(1);
@@ -4273,6 +4283,7 @@ class Mundos extends Phaser.Scene {
     const bar = this.add.graphics().setDepth(7), bx = 10 + EW * BP[0], bw = EW * BP[1], by = 392 + eh * BP[2] - 3;
     bar.fillStyle(0x4b2a19); bar.fillRoundedRect(s(bx), s(by), s(bw), s(7), s(3.5));
     if (pct > 0) { bar.fillStyle(0xf5b938); bar.fillRoundedRect(s(bx), s(by), s(Math.max(7, bw * pct / 100)), s(7), s(3.5)); }
+    }
     if (this.textures.exists('a/menus/mp_taller')) { const x = 290, y = 416, t = this.add.image(s(x), s(y), 'a/menus/mp_taller').setDepth(6); t.setScale(s(124) / t.width);
       const tt = this.add.text(s(x + 10), s(y + 2), 'Taller de Nube', { fontFamily: TITLE_FONT, fontSize: s(10.5) + 'px', color: '#fff4dc', fontStyle: 'bold', stroke: '#3a1450', strokeThickness: s(3) }).setOrigin(0.5).setDepth(7);
       if (tt.width > s(56)) tt.setScale(s(56) / tt.width);
@@ -4289,9 +4300,12 @@ class Mundos extends Phaser.Scene {
     if (cont && this.textures.exists('a/menus/mp_continuar')) return this.panelContinuarArte(capPct, sig0, abrirSig);
     if (cont) { this.panelContinuarEn(capPct, 449); }
     else {
-      if (this.textures.exists('a/menus/mp_marco')) { const mk = this.add.image(s(180), s(536), 'a/menus/mp_marco').setDepth(5); mk.setScale(s(262) / mk.width); }
-      const t = txt(this, 180, 486, 'Mapa del Mundo', 19, '#fff4dc', 6, true, TITLE_FONT); t.setStroke('#3a1450', s(4));
-      txt(this, 180, 512, 'Toca una isla para entrar', 11, '#e8d8ff', 6, true);
+      // el parche de abajo ya trae el botón cosido (dibujo de Yesli): solo el texto encima
+      const t = txt(this, 180, 505, 'Mapa del Mundo', 19, '#fff4dc', 6, true, TITLE_FONT); t.setStroke('#3a1450', s(4));
+      txt(this, 180, 531, 'Toca una isla para entrar', 11, '#e8d8ff', 6, true);
+      const b = txt(this, 180, 592, sig0 ? `Abrir el Capítulo ${sig0.roman}` : '✓ Capítulos abiertos', 14.5, '#fbe9c6', 7, true, TITLE_FONT); b.setStroke('#2a0a3a', s(3));
+      hotspot(this, 180, 592, 225, 40, abrirSig, 30, 20);
+      return;
     }
     // abrir el próximo capítulo
     const sig = capPorAbrir(), uy = cont ? 622 : 580, uw = cont ? 240 : 220, uh = cont ? 27 : 36;

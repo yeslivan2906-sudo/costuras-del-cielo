@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage
 R = os.path.dirname(os.path.abspath(__file__)); A = os.path.join(R, '..', '..', 'assets', 'menus')
-for f, nom in (('panel_continuar2.png', 'mp_continuar'), ('marco_morado.png', 'mp_marco')):
+for f, nom in (('panel_continuar2.png', 'mp_continuar'), ('marco_morado.png', 'mp_marco'), ('exploracion.png', 'mp_exploracion2')):
     a = np.array(Image.open(os.path.join(R, 'fuentes', f)).convert('RGB')).astype(float); r, g, b = a[..., 0], a[..., 1], a[..., 2]
     d = np.sqrt((255 - r) ** 2 + g ** 2 * 1.6 + (255 - b) ** 2)
     lab, n = ndimage.label(d < 70); tam = ndimage.sum(np.ones_like(d), lab, range(1, n + 1))

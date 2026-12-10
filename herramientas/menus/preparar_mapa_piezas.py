@@ -43,3 +43,17 @@ out = Image.new('RGB', (720, 1280), (60, 30, 110)); out.paste(mapa, (0, 0))
 fondo = Image.new('RGBA', (720, 1280 - mapa.height + 14), (62, 32, 112, 255)); out.paste(fondo, (0, mapa.height - 14))
 y = 1280 - parche.height; out.paste(parche, (0, max(mapa.height - 14, y)), parche)
 out.save(os.path.join(A, 'mapa_costura.jpg'), quality=88); print('mapa_costura', out.size, 'parche', parche.size)
+
+# PARCHE NUEVO de Yesli (fuentes/parche_mapa.png, 1774 × 887, con su botón cosido): reemplaza el alargado de arriba.
+# Va a lo ancho (720 × 360) pegado abajo; el botón queda en (359, 1184) px de la pantalla, ancho ~442.
+fp = os.path.join(R, 'fuentes', 'parche_mapa.png')
+if os.path.exists(fp):
+    a = np.array(Image.open(fp).convert('RGB')).astype(float); r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    d = np.sqrt((255 - r) ** 2 + g ** 2 * 1.6 + (255 - b) ** 2); lab, _ = ndimage.label(d < 70)
+    bordes = set(np.unique(np.r_[lab[0], lab[-1], lab[:, 0], lab[:, -1]])) - {0}; fuera = np.isin(lab, list(bordes))
+    al = np.where(fuera, 0.0, 1.0); al = ndimage.gaussian_filter(al, 1)
+    pn = Image.fromarray(np.dstack([a, al * 255]).clip(0, 255).astype(np.uint8), 'RGBA').resize((720, 360), Image.LANCZOS)
+    out = Image.new('RGB', (720, 1280), (60, 30, 110)); out.paste(mapa, (0, 0))
+    out.paste(Image.new('RGB', (720, 1280 - mapa.height + 14), (62, 32, 112)), (0, mapa.height - 14))
+    out.paste(pn, (0, 1280 - 360), pn)
+    out.save(os.path.join(A, 'mapa_costura.jpg'), quality=88); print('mapa_costura con parche nuevo')
