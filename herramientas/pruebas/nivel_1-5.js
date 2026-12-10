@@ -67,9 +67,9 @@ const EXTRA = () => {
         else if (s.time.now > s.attackUntil + 150) { s.facing = Math.sign(d) || 1; k = { N: true }; } }
       else if (tipo === 'arana') {   // atraerla (pasar por debajo), apartarse durante el aviso y golpearla cuando está abajo
         const lado = Math.sign(-d) || -1;
-        if (e.estado === 'abajo') { if (Math.abs(d) > 52) k = d > 0 ? { R: true } : { L: true }; else if (s.time.now > s.attackUntil + 150) { s.facing = Math.sign(d) || 1; k = { N: true }; } }
+        if (e.estado === 'abajo' || e.estado === 'resubir') { if (Math.abs(d) > 52) k = d > 0 ? { R: true } : { L: true }; else if (s.time.now > s.attackUntil + 150) { s.facing = Math.sign(d) || 1; k = { N: true }; } }
         else if (e.estado === 'aviso' || e.estado === 'bajar') { if (Math.abs(d) < 44) k = lado > 0 ? { R: true } : { L: true }; }
-        else if (e.estado === 'colgar' && s.time.now > (e.calma || 0)) { if (Math.abs(d) > 26) k = d > 0 ? { R: true } : { L: true }; }
+        else if ((e.estado === 'colgar' || e.estado === 'apuntar') && s.time.now > (e.calma || 0)) { if (Math.abs(d) > 26) k = d > 0 ? { R: true } : { L: true }; }
         else if (Math.abs(d) < 44) k = lado > 0 ? { R: true } : { L: true }; }
       else {   // murciélago: esperar en un sitio fijo (lejos de los alfileres) y golpear cuando baja en picada
         const dy = (e.o.y - s.player.body.center.y) / 2, quieto = tipo === 'tijeras' ? Math.min(335, e.c.hasta + 10) : 300;

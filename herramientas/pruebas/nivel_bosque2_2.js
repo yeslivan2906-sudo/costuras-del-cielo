@@ -135,7 +135,7 @@ const EXTRA = () => {
       __J.aguanta(285, () => M.o.body.y / 2 > 1655 && M.o.body.velocity.y <= 0, 900); __J.saltarA(328, 8); const enG = __J.est();
       __J.montada(2, () => M.o.body.y / 2 < 1490); __J.saltarA(255, 12); __J.st(10); return { ...__J.est(), w: Math.round(enG.pie / 2) }; },
       (r, z) => r.pie === 1440, '10_ascensor2'],
-    ['zigzag final con viento: hojas, tablón y hojas hasta la isla J', () => { __J.calma(1200); __J.ir(360); __J.calma(2300);
+    ['zigzag final con viento: hojas, tablón y hojas hasta la isla J', () => { __J.esperar(() => __J.S().time.now > (__J.S().enredadaHasta || 0), 200); __J.calma(1200); __J.ir(360); __J.calma(2300);
       const tr = []; for (const [x, h] of [[135, 14], [65, 14], [135, 14]]) { const e = __J.saltarA(x, h); tr.push([Math.round(e.x / 2), Math.round(e.pie / 2)]); }
       __J.calma(2000); for (const [x, h] of [[65, 14], [135, 14], [195, 16]]) { const e = __J.saltarA(x, h); tr.push([Math.round(e.x / 2), Math.round(e.pie / 2)]); }
       __J.st(10); return { ...__J.est(), tr }; }, (r, z) => r.pie === 1145, '11_zigzag'],
