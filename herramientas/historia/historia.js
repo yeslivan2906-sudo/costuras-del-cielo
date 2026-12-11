@@ -1,0 +1,459 @@
+// ---------- HISTORIA DE LOS CAPÍTULOS (Capítulo I) ----------
+// Fuente: herramientas/historia/historia.js → la mete en index.html herramientas/historia/aplicar_historia.py (NO editar en index.html).
+// Es una capa HTML encima del juego (no una escena de Phaser): imágenes de Yesli (assets/historia), personajes recortados que
+// respiran y se mueven, partículas, texto letra a letra en el panel de lienzo (assets/ui/dialogo), una tela de lienzo que pasa
+// entre escenas y música de cajita sintetizada. verHistoria(1, alTerminar) la muestra; tocar avanza, «Saltar» va al título.
+// Guion aprobado por Yesli el 11 dic 2026 (8 escenas). Animaciones y fotogramas: herramientas/historia/LEEME.md
+//
+// «ALGUIEN» (el que corta los hilos, sin nombre): dibujos de Yesli (3 poses, 11 dic 2026) recortados con
+// herramientas/historia/recortar_personajes.py → assets/historia/alguien_llega, alguien_corta, alguien_huye.
+// Si alguna imagen faltara, se dibuja en su lugar una sombra con capucha y tijeras hecha con código (sombra()), para no romper la escena.
+const HISTORIAS = {
+  1: { titulo: 'El Lienzo Inicial', romano: 'I', escenas: [
+    { img: 'cap1_1', pan: [0, -10], t: 'Hace mucho tiempo, el cielo fue cosido a mano. Cada isla estaba unida a las demás con hilo dorado, y mientras los hilos brillaban, las islas tenían color y vida.' },
+    { img: 'cap1_2', pan: [0, 10], triste: 1, actores: ['nube_nubecita_dormida', 'alguien_llega', 'alguien_corta'], t: 'Pero una noche, mientras todos dormían, llegó alguien que no quería ver el cielo unido. En silencio, con unas tijeras enormes, cortó las costuras una por una…' },
+    { img: 'cap1_2', pan: [-14, -8], zoom: 1.12, origen: '50% 30%', triste: 1, actores: ['alguien_huye'], t: '…y se llevó los carretes de hilo dorado para esconderlos por todo el cielo. Sin ellos, las islas se separaron y empezaron a perder su color.' },
+    { img: 'cap1_3', pan: [-8, 0], actores: ['lumi_bostezo', 'lumi_sentada_feliz', 'nube_feliz'], t: 'En la Aldea Inicial, una pequeña costurera despertó con la luz de la mañana. Su nombre era Lumi. A su lado, como siempre, estaba Nube.' },
+    { img: 'cap1_4', pan: [8, 0], q: 'Tilo', actores: ['tilo_corre', 'tilo_senala', 'lumi_escucha', 'nube_preocupado'], t: '¡Lumi! Alguien cortó los hilos dorados. El puente del este se rompió y la aldea quedó separada del resto del cielo.' },
+    { img: 'cap1_4', pan: [-10, -4], zoom: 1.3, origen: '80% 68%', q: 'Lumi', actores: ['lumi_escucha', 'lumi_asombro', 'nube_feliz'], t: 'Si los hilos se perdieron… ¡tenemos que encontrarlos!' },
+    { img: 'cap1_5', pan: [0, -6], actores: ['lumi_asombro', 'tilo_senala', 'nube_feliz'], t: 'Tilo encontró un carrete brillando sobre las hojas de papel. Es el primero… pero faltan muchos más, escondidos en cada isla.' },
+    { img: 'cap1_6', pan: [0, -12], q: 'Nube', actores: ['lumi_espalda_aguja', 'nube_habla'], t: 'Busquemos cada hilo dorado y cosamos las islas otra vez. Y quizá así descubramos quién quiso separar el cielo.' }
+  ] }
+};
+const historiaVista = cap => !!(Save.data && (Save.data.historias || {})[cap]);
+// la primera vez que se entra a un capítulo con historia, se ve antes; luego sigue lo que iba a pasar
+function conHistoria(cap, luego) { if (HISTORIAS[cap] && !historiaVista(cap)) verHistoria(cap, luego); else luego(); }
+
+function verHistoria(cap, alTerminar) {
+  const H = HISTORIAS[cap]; if (!H || document.getElementById('hist_capa')) { if (alTerminar) alTerminar(); return; }
+  try { (Save.data.historias = Save.data.historias || {})[cap] = true; Save.save(); } catch (e) {}
+  const A = k => (window.ASSETS || {})[k] || '';
+  const E = H.escenas.map(e => Object.assign({}, e, { t: T(e.t), q: e.q ? T(e.q) : '' }));
+  const R = Math.random, TAU = Math.PI * 2;
+
+  // ---------- estilos (una sola vez) ----------
+  if (!document.getElementById('hist_css')) {
+    const st = document.createElement('style'); st.id = 'hist_css';
+    st.textContent = `
+@font-face{font-family:HCuento;src:url(__F_NUNITO__) format('woff2');font-weight:700}
+@font-face{font-family:HTitulo;src:url(__F_FREDOKA__) format('woff2');font-weight:600}
+#hist_capa{position:fixed;z-index:50;overflow:hidden;background:#1b1430;opacity:0;transition:opacity .5s;touch-action:none}
+#hist_capa.on{opacity:1}
+#hist_marco{position:absolute;left:0;top:0;width:360px;height:640px;overflow:hidden;transform-origin:0 0;user-select:none;-webkit-user-select:none;cursor:pointer;font-family:HCuento,sans-serif}
+#hist_marco .esc{position:absolute;inset:0;opacity:0;overflow:hidden}
+#hist_marco .cam{position:absolute;inset:0;transform-origin:50% 35%;will-change:transform,filter}
+#hist_marco .cam img{position:absolute;left:0;top:0;width:100%;display:block}
+#hist_marco .cam .pj{position:absolute;left:0;top:0;width:auto;transform-origin:50% 100%;filter:drop-shadow(0 5px 5px rgba(40,10,50,.45));will-change:transform,opacity;opacity:0}
+#hist_marco .cam .pj.alguien{filter:brightness(.88) drop-shadow(0 0 9px rgba(60,10,90,.85))}
+#hist_marco .cam canvas{position:absolute;left:0;top:0;width:360px;height:640px;pointer-events:none}
+#hist_marco .velo{-webkit-mask-image:linear-gradient(to bottom,transparent 0%,transparent var(--m),#000 calc(var(--m) + 18%));mask-image:linear-gradient(to bottom,transparent 0%,transparent var(--m),#000 calc(var(--m) + 18%))}
+#hist_panel{position:absolute;left:5px;width:350px;top:458px;height:156px;box-sizing:border-box;border-style:solid;border-width:55px 50px 45px 30px;
+  border-image:url(${A('ui/dialogo')}) 110 100 90 60 fill / 55px 50px 45px 30px stretch;filter:drop-shadow(0 6px 8px rgba(30,5,40,.55));
+  transform:translateY(12px);opacity:0;transition:transform .45s cubic-bezier(.2,1.5,.4,1),opacity .3s}
+#hist_panel.on{transform:none;opacity:1}
+#hist_linea{position:absolute;left:-2px;right:-13px;top:-15px;bottom:-9px;display:flex;align-items:center;justify-content:center;text-align:center;color:#4a2412;font:700 14.6px/1.28 HCuento,sans-serif}
+#hist_txt span{opacity:0;animation:histAparece .25s forwards}
+@keyframes histAparece{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+#hist_quien{position:absolute;left:10px;top:-48px;width:100px;height:23px;display:flex;align-items:center;justify-content:center;color:#6b2f8c;font:600 15px HTitulo,sans-serif}
+#hist_quien.pop{animation:histPop .35s cubic-bezier(.2,1.8,.4,1)}
+@keyframes histPop{from{transform:scale(.3)}to{transform:none}}
+#hist_sigue{position:absolute;right:-22px;bottom:-8px;width:20px;opacity:0;animation:histLat 1s infinite}
+@keyframes histLat{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+#hist_marco .boton{position:absolute;top:10px;z-index:5;transition:transform .1s}
+#hist_marco .boton:active{transform:scale(.92)}
+#hist_saltar{right:8px;width:128px;height:30px;background:url(${A('ui/boton_ancho')}) center/100% 100% no-repeat;display:flex;align-items:center;justify-content:center;color:#6b2f8c;font:600 14px HTitulo,sans-serif;filter:drop-shadow(0 3px 3px rgba(30,5,40,.5))}
+#hist_saltar:active{background-image:url(${A('ui/boton_ancho_apretado')});color:#fff}
+#hist_sonido{left:8px;width:36px;height:33px;background:url(${A('ui/icono_sonido_si')}) center/contain no-repeat;filter:drop-shadow(0 3px 3px rgba(30,5,40,.5))}
+#hist_sonido.no{background-image:url(${A('ui/icono_sonido_no')})}
+#hist_puntos{position:absolute;left:0;right:0;top:620px;text-align:center;z-index:5}
+#hist_puntos i{display:inline-block;width:8px;height:8px;margin:0 3px;border-radius:50%;background:#7b4b98;border:1.5px dashed #c79ae0;box-sizing:border-box;transition:all .4s}
+#hist_puntos i.on{background:#ffd36b;border-color:#fff3cf;width:18px;border-radius:5px}
+#hist_costura{position:absolute;inset:0;width:360px;height:640px;pointer-events:none;z-index:4}
+#hist_titulo{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:6;text-align:center;background:rgba(30,10,45,.5)}
+#hist_titulo .cinta{width:300px;height:70px;background:url(${A('ui/premio_cinta')}) center/100% 100% no-repeat;display:flex;align-items:center;justify-content:center;padding-bottom:8px;box-sizing:border-box;
+  color:#fff3cf;font:600 21px HTitulo,sans-serif;letter-spacing:2px;text-shadow:0 2px 0 #4a1660;filter:drop-shadow(0 5px 6px rgba(20,0,30,.5))}
+#hist_titulo .grande{font:600 36px/1.1 HTitulo,sans-serif;color:#fff6e6;margin-top:10px;max-width:330px;text-shadow:0 3px 0 #6b2f8c,0 -2px 0 #6b2f8c,2px 0 0 #6b2f8c,-2px 0 0 #6b2f8c,0 6px 10px rgba(0,0,0,.5)}
+#hist_titulo .todo{display:flex;flex-direction:column;align-items:center;transform:scale(.2) rotate(-8deg);opacity:0;transition:all .8s cubic-bezier(.2,1.6,.4,1)}
+#hist_titulo.on .todo{transform:none;opacity:1}
+#hist_titulo .btn{margin-top:28px;width:210px;height:46px;background:url(${A('ui/boton_ancho')}) center/100% 100% no-repeat;display:flex;align-items:center;justify-content:center;color:#6b2f8c;font:600 18px HTitulo,sans-serif;
+  filter:drop-shadow(0 4px 4px rgba(20,0,30,.5));animation:histLat 1.4s infinite;opacity:0;transition:opacity .5s 1.2s}
+#hist_titulo.on .btn{opacity:1}`;
+    document.head.appendChild(st);
+  }
+
+  // ---------- la capa encima del lienzo del juego ----------
+  const capa = document.createElement('div'); capa.id = 'hist_capa';
+  capa.innerHTML = `<div id="hist_marco"><div id="hist_capas"></div>
+    <div id="hist_panel"><div id="hist_quien"></div><div id="hist_linea"><div id="hist_txt"></div></div><img id="hist_sigue" src="${A('ui/icono_seguir')}"></div>
+    <canvas id="hist_costura" width="720" height="1280"></canvas>
+    <div id="hist_sonido" class="boton"></div><div id="hist_saltar" class="boton"></div><div id="hist_puntos"></div>
+    <div id="hist_titulo"><div class="todo"><div class="cinta"></div><div class="grande"></div></div><div class="btn"></div></div></div>`;
+  document.body.appendChild(capa);
+  // los toques en la historia no deben llegar al juego (Phaser escucha el «soltar» en toda la ventana y apretaría el botón de abajo)
+  ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'click'].forEach(ev => capa.addEventListener(ev, e => e.stopPropagation()));
+  const $ = id => document.getElementById('hist_' + id), marco = $('marco');
+  $('saltar').textContent = T('Saltar ▸▸');
+  capa.querySelector('.cinta').textContent = T('Capítulo ' + H.romano).toUpperCase();
+  capa.querySelector('.grande').textContent = T(H.titulo);
+  capa.querySelector('#hist_titulo .btn').textContent = T('¡A coser!');
+  const juego = window.__g, lienzoJuego = (juego && juego.canvas) || document.querySelector('canvas');
+  function ajustar() {   // la capa calza justo encima del lienzo del juego (mismo tamaño y lugar)
+    const r = lienzoJuego ? lienzoJuego.getBoundingClientRect() : { left: 0, top: 0, width: innerWidth, height: innerHeight };
+    const k = Math.min(r.width / 360, r.height / 640);
+    Object.assign(capa.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+    marco.style.transform = `translate(${(r.width - 360 * k) / 2}px,${(r.height - 640 * k) / 2}px) scale(${k})`;
+  }
+  addEventListener('resize', ajustar); ajustar();
+  requestAnimationFrame(() => capa.classList.add('on'));
+  try { if (juego && juego.loop) setTimeout(() => { if (document.getElementById('hist_capa')) juego.loop.sleep(); }, 550); } catch (e) {}   // el juego descansa mientras tanto
+
+  // ---------- escenas ----------
+  const ES = E.map((e, i) => {
+    const d = document.createElement('div'); d.className = 'esc';
+    const cam = document.createElement('div'); cam.className = 'cam'; cam.innerHTML = `<img src="${A('historia/' + e.img)}">`;
+    if (e.origen) cam.style.transformOrigin = e.origen;
+    if (i === 1) { const v = document.createElement('img'); v.src = A('historia/' + E[0].img); v.className = 'velo'; cam.appendChild(v); d.velo = v; }
+    d.pj = {}; (e.actores || []).forEach(k => { const src = A('historia/' + k); if (!src) return;   // «alguien» sin dibujo aún → sombra provisional
+      const im = document.createElement('img'); im.src = src; im.className = 'pj' + (k.startsWith('alguien') ? ' alguien' : ''); cam.appendChild(im); d.pj[k] = im; });
+    const cv = document.createElement('canvas'); cv.width = 720; cv.height = 1280; cam.appendChild(cv);
+    d.appendChild(cam); $('capas').appendChild(d); d.cam = cam; d.ctx = cv.getContext('2d'); return d;
+  });
+  E.forEach(() => $('puntos').appendChild(document.createElement('i')));
+  const CARRETE = new Image(); CARRETE.src = A('collectibles/carrete_hilo');   // el carrete dorado del juego
+
+  // ---------- sonido: cajita de música con eco (sintetizado, sin archivos), con los volúmenes de Ajustes ----------
+  let AC = null, mute = false, musica = null, MUS, FX, ECO;
+  try {
+    Sfx.init(); AC = Sfx.ctx;
+    const aj = Save.aj(), vm = (aj.musica ?? 80) / 100, ve = (aj.efectos ?? 100) / 100;
+    MUS = AC.createGain(); MUS.gain.value = 0; MUS.gain.setTargetAtTime(.9 * vm, AC.currentTime, .3); MUS.connect(AC.destination);
+    FX = AC.createGain(); FX.gain.value = Sfx.on === false ? 0 : .9 * ve; FX.connect(AC.destination);
+    ECO = AC.createConvolver(); const L = Math.floor(AC.sampleRate * 2.6), ir = AC.createBuffer(2, L, AC.sampleRate);   // sala con eco suave
+    for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < L; i++) d[i] = (R() * 2 - 1) * Math.pow(1 - i / L, 3.2); }
+    ECO.buffer = ir;
+  } catch (e) { AC = null; }
+  const ecoDe = bus => { if (!bus.eco) { bus.eco = AC.createGain(); bus.eco.gain.value = .45; ECO.connect(bus.eco); bus.eco.connect(bus); } return bus.eco; };
+  const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+  function salida(g, eco = .6, bus = FX) { const s = AC.createGain(); s.gain.value = .8; g.connect(s).connect(bus); const e = AC.createGain(); e.gain.value = eco; g.connect(e).connect(ECO); ecoDe(bus); }
+  function cajita(m, cuando, vol = .07, dur = 2.2, bus = FX) {   // nota de cajita: fundamental + armónicos que se apagan rápido
+    if (!AC) return; const t = cuando, g = AC.createGain();
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + dur); salida(g, .7, bus);
+    [[1, 1], [2.01, .35], [3, .12], [4.2, .06]].forEach(([k, v]) => { const o = AC.createOscillator(), gg = AC.createGain(); o.type = 'sine'; o.frequency.value = hz(m) * k;
+      gg.gain.setValueAtTime(v, t); gg.gain.exponentialRampToValueAtTime(.0001, t + dur / (k * k * .6 + .4)); o.connect(gg).connect(g); o.start(t); o.stop(t + dur); });
+  }
+  function colchon(m, cuando, dur, vol = .022) {
+    if (!AC) return; const t = cuando, g = AC.createGain(), f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 900;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + dur * .3); g.gain.linearRampToValueAtTime(0, t + dur); f.connect(g); salida(g, .9, MUS);
+    [0, 7, 12].forEach(iv => { const o = AC.createOscillator(); o.type = 'triangle'; o.frequency.value = hz(m + iv); o.detune.value = (R() - .5) * 8; o.connect(f); o.start(t); o.stop(t + dur + .1); });
+  }
+  function ruidoSuave(dur, vol, f1, f2, tipo = 'bandpass', cuando = 0, eco = .3) {
+    if (!AC || mute) return; const n = Math.floor(AC.sampleRate * dur), b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = R() * 2 - 1;
+    const s = AC.createBufferSource(), fl = AC.createBiquadFilter(), g = AC.createGain(), t = AC.currentTime + cuando; s.buffer = b; fl.type = tipo; fl.Q.value = .8;
+    fl.frequency.setValueAtTime(f1, t); fl.frequency.exponentialRampToValueAtTime(f2, t + dur * .5); fl.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + dur * .45); g.gain.linearRampToValueAtTime(0, t + dur); s.connect(fl).connect(g); salida(g, eco); s.start(t);
+  }
+  const nota = (m, cuando = 0, vol = .06, dur = 1.2) => { if (AC && !mute) cajita(m, AC.currentTime + cuando, vol, dur); };
+  const sTic = () => ruidoSuave(.035, .035, 3200, 2600, 'bandpass', 0, .1);                  // toquecito de tela al escribir
+  const sTela = () => ruidoSuave(1.1, .16, 350, 1400, 'lowpass', 0, .4);                      // la tela que pasa
+  const sPuntada = () => { ruidoSuave(.07, .07, 5000, 3500, 'highpass', 0, .15); ruidoSuave(.12, .05, 900, 600, 'bandpass', .05, .1); };   // la aguja entra y sale
+  const sBrillo = () => { if (!AC || mute) return; const t = AC.currentTime; [84, 88, 91, 96].forEach((m, j) => cajita(m, t + j * .09, .045, 2.5)); };
+  const sRompe = () => { if (!AC || mute) return; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.type = 'triangle';   // hilo que se revienta
+    o.frequency.setValueAtTime(660, t); o.frequency.exponentialRampToValueAtTime(140, t + .25); g.gain.setValueAtTime(.08, t); g.gain.exponentialRampToValueAtTime(.0001, t + .3);
+    o.connect(g); salida(g, .5); o.start(t); o.stop(t + .35); ruidoSuave(.15, .08, 2500, 1200, 'bandpass', 0, .2); };
+  const sTijera = () => { ruidoSuave(.05, .09, 6500, 4200, 'highpass', 0, .2); ruidoSuave(.06, .07, 5200, 3800, 'highpass', .09, .2); };   // ris-ras de tijera
+  const sVuelo = () => ruidoSuave(.9, .1, 300, 1800, 'bandpass', 0, .5);                       // algo que sale volando
+  const sFrena = () => ruidoSuave(.25, .12, 600, 200, 'lowpass');
+  // canción de cuna propia en 3/4: [nota midi, tiempos]; en las escenas de la noche va más lenta, más grave y en menor
+  const MELODIA = [[76, 1], [79, 1], [84, 1], [83, 2], [81, 1], [77, 1], [81, 1], [84, 1], [83, 3], [76, 1], [79, 1], [84, 1], [88, 2], [84, 1], [81, 1], [79, 1], [77, 1], [74, 1], [79, 2]];
+  const ACORDES = [[48, 0], [45, 3], [41, 6], [43, 9], [48, 12], [45, 15], [41, 18], [43, 21]];          // C Am F G (bajo, tiempo)
+  const ACORDES_TRISTES = [[45, 0], [41, 3], [38, 6], [40, 9], [45, 12], [41, 15], [38, 18], [40, 21]];  // Am F Dm E
+  if (AC) { let prox = AC.currentTime + .3;
+    musica = setInterval(() => { if (prox > AC.currentTime + 1.5) return; const triste = !!(E[n] && E[n].triste), tb = 60 / (triste ? 62 : 80), baja = triste ? -12 : 0;
+      if (!mute) { let tt = 0; MELODIA.forEach(([m, d]) => { cajita(m + baja, prox + tt * tb, triste ? .055 : .065, 2.4, MUS); tt += d; });
+        (triste ? ACORDES_TRISTES : ACORDES).forEach(([m, b]) => { cajita(m + 12, prox + b * tb, .04, 3, MUS); colchon(m + (triste ? 0 : 12), prox + b * tb, 3 * tb); }); }
+      prox += 24 * tb; }, 300); }
+  $('sonido').onclick = ev => { ev.stopPropagation(); mute = !mute; $('sonido').classList.toggle('no', mute);
+    if (AC) [MUS, FX].forEach(b => b.gain.setTargetAtTime(mute ? 0 : b === MUS ? .9 * (Save.aj().musica ?? 80) / 100 : .9 * (Save.aj().efectos ?? 100) / 100, AC.currentTime, .1)); };
+
+  // ---------- utilidades de dibujo ----------
+  function curva(pts, paso = 6) {   // Catmull-Rom → puntos densos
+    const out = []; for (let i = 0; i < pts.length - 1; i++) { const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+      const L = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]), m = Math.max(2, Math.round(L / paso));
+      for (let j = 0; j < m; j++) { const t = j / m, t2 = t * t, t3 = t2 * t; out.push([0, 1].map(k => .5 * ((2 * p1[k]) + (-p0[k] + p2[k]) * t + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t2 + (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * t3))); } }
+    out.push(pts[pts.length - 1]); return out;
+  }
+  function brillo(c, x, y, r, col, a) { if (a <= 0) return; const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(1, `rgba(${col},0)`); c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); }
+  function destello(c, x, y, s, a) { c.strokeStyle = `rgba(255,250,215,${a})`; c.lineWidth = 2; c.beginPath(); c.moveTo(x - s, y); c.lineTo(x + s, y); c.moveTo(x, y - s); c.lineTo(x, y + s); c.stroke(); brillo(c, x, y, s * .8, '255,230,150', a); }
+  function hilo(c, ps, k, a, ancho = 5) { const m = Math.max(1, Math.floor(ps.length * k)); c.save(); c.strokeStyle = `rgba(255,214,110,${a})`; c.lineWidth = ancho; c.lineCap = 'round'; c.setLineDash([12, 8]);
+    c.shadowColor = 'rgba(255,200,80,.9)'; c.shadowBlur = 14; c.beginPath(); c.moveTo(...ps[0]); for (let i = 1; i < m; i++) c.lineTo(...ps[i]); c.stroke(); c.restore(); return ps[m - 1]; }
+  function aguja(c, x, y, ang) { c.save(); c.translate(x, y); c.rotate(ang); c.fillStyle = '#eef0f8'; c.strokeStyle = '#8a8aa0'; c.lineWidth = 1.5;
+    c.beginPath(); c.moveTo(26, 0); c.lineTo(-18, -4); c.lineTo(-22, 0); c.lineTo(-18, 4); c.closePath(); c.fill(); c.stroke(); c.fillStyle = '#8a8aa0'; c.fillRect(-17, -1.2, 7, 2.4); c.restore(); }
+  function carrete(c, x, y, h, rot, a) { if (!CARRETE.complete || !CARRETE.naturalWidth || a <= 0) return; const w = h * CARRETE.naturalWidth / CARRETE.naturalHeight;
+    c.save(); c.globalAlpha = a; c.translate(x, y); c.rotate(rot); c.drawImage(CARRETE, -w / 2, -h / 2, w, h); c.restore(); }
+  // SOMBRA PROVISIONAL de «alguien» (hasta que Yesli lo dibuje): capa con capucha, sin cara, hilos deshilachados abajo y
+  // unas tijeras enormes. (x, y) = punta de las tijeras; abre = 0..1 (tijeras cerradas..abiertas); lado = 1 mira a la izquierda.
+  function sombra(c, x, y, abre, a, lado = 1, t = 0) {
+    if (a <= 0) return; c.save(); c.globalAlpha = a; c.translate(x, y); c.scale(lado, 1);
+    const bx = 70, by = -150;   // el cuerpo queda arriba a la derecha de la punta
+    brillo(c, bx, by + 20, 160, '60,10,90', .45);
+    c.fillStyle = 'rgba(22,10,34,.92)'; c.beginPath();
+    c.moveTo(bx, by - 120); c.bezierCurveTo(bx + 60, by - 118, bx + 70, by - 40, bx + 62, by + 10);
+    c.bezierCurveTo(bx + 80, by + 80, bx + 95, by + 140, bx + 80, by + 190);
+    for (let i = 0; i <= 8; i++) { const fx = bx + 80 - i * 22, fy = by + 190 + (i % 2 ? 16 : 0) + 6 * Math.sin(t / 300 + i); c.lineTo(fx, fy); }   // borde deshilachado
+    c.bezierCurveTo(bx - 110, by + 120, bx - 80, by + 40, bx - 52, by + 6);
+    c.bezierCurveTo(bx - 62, by - 50, bx - 50, by - 118, bx, by - 120); c.fill();
+    c.fillStyle = 'rgba(8,2,14,.95)'; c.beginPath(); c.ellipse(bx - 6, by - 52, 30, 36, 0, 0, TAU); c.fill();   // hueco de la capucha (sin cara)
+    c.strokeStyle = 'rgba(150,120,190,.45)'; c.lineWidth = 2; c.setLineDash([6, 6]);                              // costura de la capa
+    c.beginPath(); c.moveTo(bx - 40, by - 20); c.bezierCurveTo(bx - 70, by + 60, bx - 60, by + 140, bx - 70, by + 180); c.stroke(); c.setLineDash([]);
+    for (let i = 0; i < 5; i++) { c.strokeStyle = 'rgba(40,20,60,.8)'; c.lineWidth = 2; c.beginPath(); const hx = bx - 60 + i * 30; c.moveTo(hx, by + 196); c.quadraticCurveTo(hx + 8 * Math.sin(t / 250 + i), by + 220, hx - 4, by + 240); c.stroke(); }
+    // brazo hacia las tijeras
+    c.strokeStyle = 'rgba(22,10,34,.95)'; c.lineWidth = 22; c.lineCap = 'round'; c.beginPath(); c.moveTo(bx - 30, by + 10); c.quadraticCurveTo(bx - 40, by + 80, 30, -30); c.stroke();
+    // tijeras: dos hojas que giran en el tornillo
+    const ang = .08 + .42 * abre; c.translate(36, -38);
+    [ang, -ang].forEach((g, j) => { c.save(); c.rotate(Math.PI * .75 + g);
+      c.fillStyle = 'rgba(205,210,225,.95)'; c.strokeStyle = 'rgba(80,80,110,.9)'; c.lineWidth = 2;
+      c.beginPath(); c.moveTo(0, -4); c.lineTo(78, j ? 3 : -3); c.lineTo(0, 6); c.closePath(); c.fill(); c.stroke();
+      c.lineWidth = 6; c.strokeStyle = 'rgba(70,40,90,.95)'; c.beginPath(); c.ellipse(-26, 0, 15, 10, 0, 0, TAU); c.stroke(); c.restore(); });
+    c.fillStyle = '#c9a83a'; c.beginPath(); c.arc(0, 0, 4, 0, TAU); c.fill();
+    c.restore();
+  }
+  const ease = k => k < 0 ? 0 : k > 1 ? 1 : k * k * (3 - 2 * k);
+  let P = [];
+  const part = o => P.push(Object.assign({ v: 0, max: 120, vx: 0, vy: 0, s: 3, c: '255,215,110', g: 0 }, o));
+  function moverParticulas(c) {
+    P = P.filter(p => { p.v++; p.vy += p.g; p.x += p.vx + (p.ondea ? Math.sin((p.v + p.f) / 18) * 1.3 : 0); p.y += p.vy; p.a = (p.a || 0) + (p.giro || 0);
+      const al = Math.min(1, p.v / 20, (p.max - p.v) / 25); if (al <= 0 || p.y > 880) return false;
+      if (p.tipo === 'hoja') { c.save(); c.globalAlpha = al; c.translate(p.x, p.y); c.rotate(p.a); c.fillStyle = `rgb(${p.c})`; c.beginPath(); c.ellipse(0, 0, p.s, p.s / 2.3, 0, 0, TAU); c.fill();
+        c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 1.5; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(-p.s, 0); c.lineTo(p.s, 0); c.stroke(); c.restore(); }
+      else if (p.tipo === 'astilla') { c.save(); c.globalAlpha = al; c.translate(p.x, p.y); c.rotate(p.a); c.fillStyle = '#9a5a2a'; c.fillRect(-p.s, -p.s / 3, p.s * 2, p.s / 1.5); c.restore(); }
+      else if (p.tipo === 'destello') destello(c, p.x, p.y, p.s * (.6 + .4 * Math.sin(p.v / 6)), al);
+      else brillo(c, p.x, p.y, p.s * 2.5, p.c, al);
+      return true; });
+  }
+  // pon un personaje: x = centro, y = pies, h = alto (px de la imagen de 720), o = {flip, a, rot, sx, sy}
+  function pon(k, x, y, h, o = {}) { const im = ES[n].pj[k]; if (!im) return; const w = h * ((im.naturalWidth / im.naturalHeight) || .7);
+    im.style.width = w / 2 + 'px'; im.style.height = h / 2 + 'px'; im.style.left = (x - w / 2) / 2 + 'px'; im.style.top = (y - h) / 2 + 'px';
+    im.style.opacity = o.a === undefined ? 1 : o.a; im.style.transform = `scale(${(o.flip ? -1 : 1) * (o.sx || 1)},${o.sy || 1}) rotate(${o.rot || 0}deg)`; }
+  const ocultar = (...ks) => ks.forEach(k => { const im = ES[n].pj[k]; if (im) im.style.opacity = 0; });
+  const dibujado = k => !!ES[n].pj[k];   // ¿ya está el dibujo de Yesli?
+  const resp = (t, v = 1) => 1 + .018 * v * Math.sin(t / 420);                                                            // respiración
+  const salto = (t, t1) => { const k = (t - t1) / 420; return k > 0 && k < 1 ? Math.sin(k * Math.PI) * 28 : 0; };           // saltito al hablar
+  const rebote = (t, t1) => { const k = (t - t1) / 500; return k > 0 && k < 1 ? Math.sin(k * Math.PI * 3) * (1 - k) * .12 : 0; };   // aplastar de peluche
+  const interp = (W, t) => {   // recorrido por puntos [x, y, ms de llegada]; devuelve [x, y, índice del tramo]
+    if (t <= W[0][2]) return [W[0][0], W[0][1], -1];
+    for (let i = 1; i < W.length; i++) if (t <= W[i][2]) { const k = ease((t - W[i - 1][2]) / (W[i][2] - W[i - 1][2])); return [W[i - 1][0] + (W[i][0] - W[i - 1][0]) * k, W[i - 1][1] + (W[i][1] - W[i - 1][1]) * k, i - 1]; }
+    const u = W[W.length - 1]; return [u[0], u[1], W.length - 1];
+  };
+
+  // ---------- coreografía de cada escena (coordenadas en la imagen de 720 px) ----------
+  const HILOS1 = [[[150, 335], [215, 302], [300, 322], [372, 292]], [[238, 446], [315, 378], [440, 402], [570, 412]], [[315, 378], [345, 470], [380, 535], [445, 578]], [[380, 535], [470, 470], [570, 412]], [[465, 322], [530, 268], [580, 230]]].map(p => curva(p));
+  const MOÑOS1 = [[215, 302], [315, 378], [570, 412], [380, 535], [580, 230]];
+  const ESTRELLAS1 = [[182, 212], [545, 56], [620, 97], [375, 268]];
+  // escena 2: «alguien» entra por la derecha y corta los hilos uno por uno (cada punto = un corte; se queda un momento)
+  const CORTES2 = [[548, 292], [560, 410], [322, 402], [208, 322], [262, 452], [345, 526], [318, 598]];
+  const RUTA2 = (() => { const W = [[860, 150, 0], [760, 220, 900]]; let t = 1500; CORTES2.forEach(p => { W.push([p[0], p[1], t]); W.push([p[0], p[1], t + 380]); t += 1050; }); W.push([-200, 520, t + 900]); return W; })();
+  // escena 3: los carretes que estaban en cada isla se levantan y salen volando a todas partes; «alguien» se va con algunos
+  const ISLAS3 = [[110, 370], [240, 350], [290, 470], [420, 255], [620, 190], [610, 375], [525, 480]];
+  const DESTINO3 = [[-120, 120], [180, -160], [-140, 640], [420, -180], [860, 40], [870, 520], [760, -140]];
+  const ISLAS8 = [[110, 370], [240, 350], [290, 470], [420, 255], [620, 190], [610, 375], [525, 480]];
+  const CAMINO8 = curva([[475, 570], [545, 560], [585, 500], [540, 445], [460, 420], [410, 360], [420, 300]]);
+  const DIRIGE = [
+    (c, t, d) => {   // 1 · armonía: los hilos se cosen solos y la luz corre por ellos
+      brillo(c, 375, 108, 150, '255,235,160', .25 + .12 * Math.sin(t / 700));
+      HILOS1.forEach((ps, i) => { const ini = 600 + i * 700, k = ease((t - ini) / 900); if (k <= 0) return;
+        const pt = hilo(c, ps, k, .95);
+        if (k < 1) { const q = ps[Math.max(0, Math.floor(ps.length * k) - 3)]; aguja(c, pt[0], pt[1], Math.atan2(pt[1] - q[1], pt[0] - q[0])); if (!d['p' + i]) { d['p' + i] = 1; sPuntada(); } }
+        else for (let j = 0; j < 2; j++) { const f = ((t / 2600 + i * .23 + j * .5) % 1), q = ps[Math.floor(f * (ps.length - 1))]; brillo(c, q[0], q[1], 16, '255,240,180', .9); } });
+      MOÑOS1.forEach((m, i) => { if (t <= 600 + i * 700 + 900) return;
+        if (!d['m' + i]) { d['m' + i] = 1; sBrillo(); for (let j = 0; j < 10; j++) part({ x: m[0], y: m[1], vx: (R() - .5) * 4, vy: (R() - .5) * 4, max: 40, s: 3 }); }
+        brillo(c, m[0], m[1], 34 + 6 * Math.sin(t / 400 + i), '255,220,120', .55); });
+      ESTRELLAS1.forEach((s, i) => destello(c, s[0], s[1], 14 + 8 * Math.sin(t / 500 + i * 1.7), .5 + .5 * Math.sin(t / 500 + i * 1.7)));
+      if (R() < .25) part({ x: R() * 720, y: R() * 760, vy: -.3 - R() * .4, vx: (R() - .5) * .3, s: 2 + R() * 3, max: 140, tipo: R() < .3 ? 'destello' : '' });
+    },
+    (c, t, d) => {   // 2 · la noche: llega «alguien» con unas tijeras enormes y corta las costuras una por una; el color se apaga
+      pon('nube_nubecita_dormida', 175, 250 + 8 * Math.sin(t / 900), 165, { a: ease((t - 300) / 1200) * .95, rot: 3 * Math.sin(t / 1300) });
+      const m = -20 + 140 * ease((t - 1400) / (RUTA2[RUTA2.length - 2][2] - 1400)); ES[1].velo.style.setProperty('--m', m + '%'); ES[1].velo.style.display = m >= 118 ? 'none' : '';
+      const [x, y, tramo] = interp(RUTA2, t), quieto = tramo >= 2 && tramo % 2 === 0, cerca = tramo >= 1 && tramo % 2 === 1;   // tramos pares (desde el 2) = cortando
+      const abre = quieto ? .5 + .5 * Math.cos((t % 380) / 380 * TAU) : cerca ? .9 : .3;
+      const a = ease(t / 900) * (t > RUTA2[RUTA2.length - 2][2] ? 1 - ease((t - RUTA2[RUTA2.length - 2][2]) / 900) : 1);
+      if (dibujado('alguien_llega')) {   // con el dibujo de Yesli: «llega» mientras viaja, «corta» al cortar
+        const cortando = quieto && dibujado('alguien_corta');
+        // el punto de corte (x, y) cae entre las hojas de las tijeras: en «corta» está a +85 px del centro y 58 px sobre los pies
+        const bam = cortando ? 1 + .04 * Math.sin((t % 380) / 380 * TAU) : 1;
+        pon(cortando ? 'alguien_corta' : 'alguien_llega', x - 85, y + 58 + 6 * Math.sin(t / 300), 280, { a, rot: cortando ? -3 : 3 * Math.sin(t / 600), sx: bam }); ocultar(cortando ? 'alguien_llega' : 'alguien_corta');
+      } else sombra(c, x, y, abre, a * .92, 1, t);
+      CORTES2.forEach((r, i) => { const tr = RUTA2[2 + i * 2][2] + 190; if (t < tr) {   // el hilo aún entero, brillando
+          brillo(c, r[0], r[1], 22, '255,215,110', .55 + .2 * Math.sin(t / 300 + i)); return; }
+        if (!d['r' + i]) { d['r' + i] = 1; sTijera(); setTimeout(sRompe, 70); ES[1].sacudir = performance.now();
+          for (let j = 0; j < 16; j++) part({ x: r[0], y: r[1], vx: (R() - .5) * 7, vy: (R() - .8) * 6, g: .15, max: 50, s: 2 + R() * 2 });
+          for (let j = 0; j < 2; j++) part({ x: r[0], y: r[1], vx: (R() - .5) * 1.5, vy: .5, g: .02, max: 200, s: 9, tipo: 'hoja', c: '190,170,200', giro: .04 }); }
+        brillo(c, r[0], r[1], 40 * (1 - ease((t - tr) / 900)), '255,210,120', .9 * (1 - ease((t - tr) / 900))); });
+      if (R() < .05) part({ x: R() * 720, y: -10, vx: (R() - .5), vy: .8 + R(), max: 600, s: 8 + R() * 5, tipo: 'hoja', c: '170,150,185', giro: .03, ondea: 1, f: R() * 99 });
+    },
+    (c, t, d) => {   // 3 · los carretes dorados se levantan de cada isla y salen volando a todas partes; «alguien» se va con algunos
+      const sale = 900;
+      ISLAS3.forEach((s, i) => { const t1 = sale + i * 260, k = ease((t - t1) / 1700), dx = DESTINO3[i][0] - s[0], dy = DESTINO3[i][1] - s[1];
+        const x = s[0] + dx * k + Math.sin(k * Math.PI) * 60 * (i % 2 ? 1 : -1), y = s[1] - 40 * ease((t - t1 + 500) / 500) + dy * k;
+        if (t > t1 - 500 && !d['s' + i]) { d['s' + i] = 1; nota([88, 86, 84, 81, 79, 76, 74][i], 0, .045); }
+        if (t > t1 && !d['v' + i]) { d['v' + i] = 1; sVuelo(); }
+        if (k < 1) { brillo(c, x, y, 46, '255,210,100', .55 * (1 - k * .5)); carrete(c, x, y, 58, t / 260 + i, 1);
+          if (k > 0 && R() < .7) part({ x, y, vx: (R() - .5) * .8, vy: (R() - .5) * .8, s: 2 + R() * 2, max: 45, tipo: R() < .3 ? 'destello' : '' }); }
+        if (k > 0) brillo(c, s[0], s[1], 50, '120,100,150', .18 * k);   // donde estaba el carrete queda un hueco apagado
+      });
+      const ti = 600, kh = ease((t - ti) / 4200), hx = 150 + 830 * kh, hy = 620 - 560 * kh;   // «alguien» corre hacia arriba a la derecha con el saco
+      const ah = ease((t - 200) / 700) * (1 - ease((t - 4000) / 900));
+      if (dibujado('alguien_huye')) pon('alguien_huye', hx, hy + 140 - Math.abs(Math.sin(t / 140)) * 18, 280, { a: ah, rot: -4 + 4 * Math.sin(t / 140) });   // trotecito
+      else { sombra(c, hx, hy, .15, ah * .9, 1, t); [0, 1, 2].forEach(j => carrete(c, hx + 120 + j * 26, hy - 110 + 18 * Math.sin(t / 300 + j), 40, t / 400 + j, ah)); }
+      if (R() < .08) part({ x: R() * 720, y: -10, vx: (R() - .5), vy: .8 + R(), max: 600, s: 8 + R() * 5, tipo: 'hoja', c: '150,135,165', giro: .03, ondea: 1, f: R() * 99 });
+    },
+    (c, t, d) => {   // 4 · amanece en el cuarto de Lumi: bosteza, despierta y Nube entra por la ventana
+      const despierta = 2900;
+      if (t < despierta) { const est = Math.max(0, Math.sin(Math.min(1, t / despierta) * Math.PI)); pon('lumi_bostezo', 175, 650, 330 * (1 + .05 * est), { a: ease(t / 600), sy: 1 + .03 * est }); ocultar('lumi_sentada_feliz'); }
+      else { const r = rebote(t, despierta); pon('lumi_sentada_feliz', 175, 650, 330, { sx: 1 + r, sy: (1 - r) * resp(t) }); ocultar('lumi_bostezo'); if (!d.lv) { d.lv = 1; nota(81, 0, .05); nota(86, .08, .05); } }
+      const tn = 3600; if (t > tn) { const k = ease((t - tn) / 1300); pon('nube_feliz', 560 - 60 * (1 - k), 220 + 300 * k + 10 * Math.sin(t / 500), 90 + 150 * k, { flip: 1, a: k, rot: -8 * (1 - k) }); }
+      const sol = ease(t / 2500);
+      c.save(); c.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 4; i++) { const w = .5 + .5 * Math.sin(t / 900 + i * 1.3); c.fillStyle = `rgba(255,220,150,${(.06 + .05 * w) * sol})`; c.beginPath();
+        const ox = 470 + i * 30, oy = 200 + i * 30; c.moveTo(ox, oy); c.lineTo(ox + 60, oy + 20); c.lineTo(120 + i * 70, 860); c.lineTo(20 + i * 70, 860); c.closePath(); c.fill(); }
+      c.restore();
+      brillo(c, 342, 108, 90, '255,225,120', (.45 + .15 * Math.sin(t / 350)) * sol); brillo(c, 252, 195, 55, '255,220,120', (.35 + .2 * Math.sin(t / 260)) * sol);
+      brillo(c, 612, 440, 50, '255,215,100', .3 * sol + .15 * Math.sin(t / 500));
+      if (R() < .4) part({ x: 150 + R() * 400, y: 300 + R() * 500, vx: -.15 + R() * .3, vy: -.15 - R() * .15, s: 1.5 + R() * 2.5, max: 200, c: '255,245,210' });
+    },
+    (c, t, d) => {   // 5 · el puente roto: Tilo llega corriendo y avisa, viento, astillas
+      const llega = 1500;
+      if (t < llega) { const k = Math.max(0, (t - 250) / (llega - 250)); pon('tilo_corre', -160 + 340 * ease(k), 880 - Math.abs(Math.sin(t / 110)) * 26, 330, { rot: -4 + 4 * Math.sin(t / 110) }); ocultar('tilo_senala'); }
+      else { const r = rebote(t, llega); pon('tilo_senala', 180, 880 - salto(t, tHabla), 330, { sx: 1 + r, sy: (1 - r) * resp(t, 1.5) }); ocultar('tilo_corre'); if (!d.fr) { d.fr = 1; sFrena(); } }
+      pon('lumi_escucha', 590, 885, 320, { flip: 1, a: ease((t - 200) / 700), sy: resp(t) });
+      pon('nube_preocupado', 455, 620 + 12 * Math.sin(t / 450), 175, { flip: 1, a: ease((t - 600) / 800), rot: 4 * Math.sin(t / 700) });
+      if (t > 300 && !d.s) { d.s = 1; ES[4].sacudir = performance.now(); sRompe(); }
+      if (R() < .12) part({ x: -20, y: R() * 800, vx: 3 + R() * 3, vy: .5 + R(), max: 300, s: 8 + R() * 6, tipo: 'hoja', c: R() < .5 ? '170,200,80' : '190,90,200', giro: .08, ondea: 1, f: R() * 99 });
+      if (R() < .06) part({ x: 420 + R() * 110, y: 720 + R() * 60, vx: (R() - .5) * .6, vy: .5, g: .08, max: 90, s: 4 + R() * 4, tipo: 'astilla', giro: .1 });
+      for (let i = 0; i < 3; i++) { const y = (t / 6 + i * 90) % 380; brillo(c, 398, 400 + y, 10, '220,240,255', .6); }
+    },
+    (c, t, d) => {   // 6 · Lumi decide: de cerca junto al puente, piensa… y salta decidida cuando habla; Nube la anima
+      const decide = Math.min(tHabla + 250, 1e9);
+      if (t < decide) { pon('lumi_escucha', 560, 890, 330, { flip: 1, a: ease(t / 600), sy: resp(t) }); ocultar('lumi_asombro'); }
+      else { const r = rebote(t, decide); pon('lumi_asombro', 560, 890 - salto(t, decide), 330, { sx: 1 + r, sy: (1 - r) * resp(t) }); ocultar('lumi_escucha');
+        if (!d.dec) { d.dec = 1; sBrillo(); for (let j = 0; j < 24; j++) part({ x: 560 + (R() - .5) * 140, y: 640 + (R() - .5) * 160, vx: (R() - .5) * 4, vy: -1 - R() * 3, g: .05, max: 60, s: 2 + R() * 2, tipo: R() < .4 ? 'destello' : '' }); } }
+      const kn = ease((t - 500) / 900); pon('nube_feliz', 380, 660 + 12 * Math.sin(t / 470) + 60 * (1 - kn), 190, { a: kn, rot: 5 * Math.sin(t / 600) });
+      if (R() < .06) part({ x: -20, y: R() * 800, vx: 2 + R() * 2, vy: .3 + R() * .5, max: 300, s: 8 + R() * 6, tipo: 'hoja', c: R() < .5 ? '170,200,80' : '190,90,200', giro: .06, ondea: 1, f: R() * 99 });
+    },
+    (c, t, d) => {   // 7 · el primer carrete: brilla sobre las hojas de papel; Tilo lo señala; Lumi se asombra
+      const k = ease((t - 300) / 700); pon('lumi_asombro', 140, 885 + 40 * (1 - k), 320, { a: k, sy: resp(t) });
+      const kt = ease((t - 700) / 700); pon('tilo_senala', 600, 905 + 40 * (1 - kt), 290, { flip: 1, a: kt, sy: resp(t, 1.5) });
+      const k2 = ease((t - 1100) / 900); pon('nube_feliz', 615, 430 - 60 * (1 - k2) + 12 * Math.sin(t / 480), 170, { flip: 1, a: k2, rot: 5 * Math.sin(t / 600) });
+      const cx = 380, cy = 470, pul = .5 + .5 * Math.sin(t / 380);
+      c.save(); c.globalCompositeOperation = 'lighter'; c.translate(cx, cy); c.rotate(t / 4000);
+      for (let i = 0; i < 10; i++) { c.rotate(TAU / 10); c.fillStyle = `rgba(255,215,120,${.05 + .04 * pul})`; c.beginPath(); c.moveTo(0, 0); c.lineTo(-30, -420); c.lineTo(30, -420); c.closePath(); c.fill(); }
+      c.restore();
+      brillo(c, cx, cy, 190, '255,210,100', .3 + .2 * pul);
+      for (let j = 0; j < 3; j++) { const a = t / 700 + j * TAU / 3, x = cx + Math.cos(a) * 230, y = cy + Math.sin(a) * 70; brillo(c, x, y, 22, '255,240,170', Math.sin(a) > 0 ? 1 : .45);
+        if (R() < .3) part({ x, y, vx: (R() - .5), vy: -.5 - R(), s: 2 + R() * 2, max: 50 }); }
+      if (t > 200 && !d.b) { d.b = 1; sBrillo(); }
+      brillo(c, 100, 215, 80, '255,220,120', .35 + .15 * Math.sin(t / 300)); brillo(c, 622, 372, 60, '255,220,120', .3 + .15 * Math.sin(t / 330));
+      if (R() < .3) part({ x: 250 + R() * 260, y: 350 + R() * 250, vy: -.6 - R() * .8, vx: (R() - .5) * .4, s: 2 + R() * 2, max: 90, tipo: R() < .3 ? 'destello' : '' });
+    },
+    (c, t, d) => {   // 8 · la misión: las islas se encienden una a una (allí esperan los hilos) y la aguja de Lumi cose el camino
+      pon('lumi_espalda_aguja', 350, 890, 400, { a: ease(t / 900), sy: resp(t) });
+      const kn = ease((t - 600) / 900); pon('nube_habla', 175, 590 - salto(t, tHabla) + 12 * Math.sin(t / 450) + 80 * (1 - kn), 215, { a: kn, rot: 4 * Math.sin(t / 650) });
+      brillo(c, 172, 228, 90, '255,220,120', .45 + .15 * Math.sin(t / 320));
+      ISLAS8.forEach((s, i) => { const ti = 700 + i * 450; if (t < ti) return; const k = ease((t - ti) / 500);
+        if (!d['i' + i]) { d['i' + i] = 1; nota([84, 86, 88, 91, 93, 96][i % 6], 0, .05); for (let j = 0; j < 8; j++) part({ x: s[0], y: s[1], vx: (R() - .5) * 3, vy: -R() * 3, max: 45, s: 2.5 }); }
+        brillo(c, s[0], s[1], 60 + 10 * Math.sin(t / 500 + i), '255,235,160', .35 * k + .1 * Math.sin(t / 500 + i)); destello(c, s[0], s[1] - 30, 10 * k, .8 * k); });
+      const k = ease((t - 700 - ISLAS8.length * 450) / 1800);
+      if (k > 0) { const pt = hilo(c, CAMINO8, k, .95, 6); if (k < 1) { const q = CAMINO8[Math.max(0, Math.floor(CAMINO8.length * k) - 3)]; aguja(c, pt[0], pt[1], Math.atan2(pt[1] - q[1], pt[0] - q[0])); if (!d.c) { d.c = 1; sPuntada(); } } }
+      if (R() < .2) part({ x: R() * 720, y: R() * 760, vy: -.3, vx: .2, s: 2 + R() * 2, max: 140 });
+    }
+  ];
+
+  // ---------- cámara y bucle ----------
+  let n = -1, t0 = 0, datos = {}, tHabla = 1e9, vivo = true;
+  function frame(now) {
+    if (!vivo) return;
+    if (n >= 0 && n < E.length) { const e = E[n], es = ES[n], t = now - t0, k = ease(t / 10000);
+      let tx = e.pan[0] * k, ty = e.pan[1] * k; const s = (e.zoom || 1) * (1 + .07 * k + .004 * Math.sin(t / 1600));
+      if (es.sacudir && now - es.sacudir < 350) { const f = 1 - (now - es.sacudir) / 350; tx += Math.sin(now / 18) * 5 * f; ty += Math.cos(now / 23) * 3 * f; }
+      es.cam.style.transform = `translate(${tx}px,${ty}px) scale(${s})`;
+      if (n === 3) es.cam.style.filter = `brightness(${.55 + .45 * ease(t / 2500)}) saturate(${.7 + .3 * ease(t / 2500)})`;   // amanece
+      if (n === 2) es.cam.style.filter = `brightness(${1 - .25 * ease((t - 1500) / 4000)}) saturate(${1 - .45 * ease((t - 1500) / 4000)})`;   // el cielo pierde el color
+      const c = es.ctx; c.clearRect(0, 0, 720, 1280); (DIRIGE[n] || (() => {}))(c, t, datos); moverParticulas(c); }
+    requestAnimationFrame(frame);
+  }
+
+  // ---------- entre escenas: una tela de lienzo pasa ondeando y la aguja borda una estrella ----------
+  const cs = $('costura').getContext('2d');
+  const LIENZO = (() => { const c = document.createElement('canvas'); c.width = 900; c.height = 1280; const g = c.getContext('2d');
+    g.fillStyle = '#efd9b4'; g.fillRect(0, 0, 900, 1280);
+    for (let y = 0; y < 1280; y += 2 + R() * 2) { g.fillStyle = `rgba(${R() < .5 ? '120,80,40' : '255,250,235'},${.015 + R() * .035})`; g.fillRect(0, y, 900, 1 + R()); }   // hilos de la trama
+    for (let x = 0; x < 900; x += 2 + R() * 2) { g.fillStyle = `rgba(${R() < .5 ? '120,80,40' : '255,250,235'},${.012 + R() * .03})`; g.fillRect(x, 0, 1 + R(), 1280); }  // hilos de la urdimbre
+    for (let i = 0; i < 60; i++) { const x = R() * 900, y = R() * 1280, r = 40 + R() * 160, gr = g.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, `rgba(${R() < .5 ? '150,105,55' : '255,248,225'},.035)`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
+    for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(110,70,30,${R() * .12})`; g.fillRect(R() * 900, R() * 1280, 1 + R() * 2, 1); }   // motas del tejido
+    return c; })();
+  const ESTRELLA = (() => { const p = []; for (let i = 0; i <= 10; i++) { const r = i % 2 ? 52 : 120, a = -Math.PI / 2 + i * Math.PI / 5; p.push([Math.cos(a) * r, Math.sin(a) * r]); } return curva(p, 5); })();
+  const onda = (y, t, s) => 22 * Math.sin(y / 95 + t * 9 * s) + 9 * Math.sin(y / 37 - t * 6);
+  const borde = (x0, t, s) => { const ps = []; for (let y = -20; y <= 1300; y += 16) ps.push([x0 + onda(y, t, s), y]); return ps; };
+  function costura(alCerrar) { sTela(); return new Promise(res => { const TT = 1400, ini = performance.now(); let hecho = false, pun = 0;
+    (function paso(now) { if (!vivo) return res(); const k = Math.min(1, (now - ini) / TT), tt = (now - ini) / 1000; cs.clearRect(0, 0, 720, 1280);
+      let L = -80, Rr = 2200, off = 0;
+      if (k < .38) { const e = 1 - Math.pow(1 - k / .38, 3); L = 820 - 900 * e; off = L + 80; }            // entra desde la derecha
+      else if (k > .66) { const e = Math.pow((k - .66) / .34, 2.2); Rr = 800 - 900 * e; off = Rr - 800; }  // sale por la izquierda
+      const bl = borde(L, tt, 1), br = borde(Math.min(Rr, 2200), tt, -1);
+      cs.save(); cs.beginPath(); cs.moveTo(...bl[0]); bl.forEach(p => cs.lineTo(...p)); br.slice().reverse().forEach(p => cs.lineTo(...p)); cs.closePath();
+      cs.shadowColor = 'rgba(30,5,40,.55)'; cs.shadowBlur = 40; cs.shadowOffsetX = k < .5 ? -14 : 14; cs.fillStyle = '#efd9b4'; cs.fill(); cs.shadowColor = 'transparent';
+      cs.clip(); cs.drawImage(LIENZO, off - 90, 0);
+      for (let x = -60; x < 800; x += 30) { const v = Math.sin((x - off) / 70 + tt * 3); cs.fillStyle = v > 0 ? `rgba(255,250,235,${.10 * v})` : `rgba(90,50,20,${-.10 * v})`; cs.fillRect(x, 0, 30, 1280); }   // pliegues
+      [[bl, 1], [br, -1]].forEach(([ps, s]) => { if (ps[0][0] > 1500 || ps[0][0] < -140) return;   // dobladillo cosido
+        cs.strokeStyle = 'rgba(90,50,20,.35)'; cs.lineWidth = 3; cs.setLineDash([]); cs.beginPath(); ps.forEach((p, i) => i ? cs.lineTo(p[0] + 8 * s, p[1]) : cs.moveTo(p[0] + 8 * s, p[1])); cs.stroke();
+        cs.strokeStyle = '#e9a82a'; cs.lineWidth = 5; cs.setLineDash([16, 10]); cs.beginPath(); ps.forEach((p, i) => i ? cs.lineTo(p[0] + 22 * s, p[1]) : cs.moveTo(p[0] + 22 * s, p[1])); cs.stroke(); });
+      const ke = (k - .3) / .36;
+      if (ke > 0) { const m = Math.max(1, Math.floor(ESTRELLA.length * Math.min(1, ke)));
+        cs.translate(360 + off, 560); cs.strokeStyle = '#e9a82a'; cs.lineWidth = 7; cs.lineCap = 'round'; cs.setLineDash([14, 9]); cs.shadowColor = 'rgba(255,200,80,.8)'; cs.shadowBlur = ke >= 1 ? 18 : 6;
+        cs.beginPath(); cs.moveTo(...ESTRELLA[0]); for (let i = 1; i < m; i++) cs.lineTo(...ESTRELLA[i]); cs.stroke(); cs.shadowColor = 'transparent'; cs.setLineDash([]);
+        if (ke < 1) { const p = ESTRELLA[m - 1], q = ESTRELLA[Math.max(0, m - 4)]; aguja(cs, p[0], p[1], Math.atan2(p[1] - q[1], p[0] - q[0])); const np = Math.floor(ke * 10); if (np > pun) { pun = np; sPuntada(); } }
+        else if (!hecho) sBrillo(); }
+      cs.restore();
+      if (k >= .6 && !hecho) { hecho = true; alCerrar(); }
+      if (k < 1) requestAnimationFrame(paso); else { cs.clearRect(0, 0, 720, 1280); res(); } })(ini); }); }
+
+  // ---------- texto letra a letra (la letra se achica sola si el texto, o su traducción, no cabe en el panel) ----------
+  const linea = $('txt'), caja = $('linea'), quien = $('quien'), sigue = $('sigue'); let timerTxt, escribiendo = false, ocupado = false;
+  function medirLetra(texto) { let f = 14.6; linea.style.visibility = 'hidden'; linea.textContent = texto;
+    while (f > 11.5) { caja.style.fontSize = f + 'px'; if (linea.offsetHeight <= caja.clientHeight - 2) break; f -= .4; }
+    linea.textContent = ''; linea.style.visibility = ''; }
+  function escribir(e) { tHabla = performance.now() - t0; clearInterval(timerTxt); escribiendo = true; let i = 0; sigue.style.opacity = 0;
+    $('panel').classList.add('on'); medirLetra(e.t); quien.textContent = e.q || '✦ ✦ ✦'; quien.classList.remove('pop'); void quien.offsetWidth; quien.classList.add('pop');
+    timerTxt = setInterval(() => { const ch = e.t[i], sp = document.createElement('span'); sp.textContent = ch; linea.appendChild(sp); if (i % 3 === 0 && ch !== ' ') sTic();
+      i++; if (i >= e.t.length) terminar(); }, 38); }
+  function terminar() { clearInterval(timerTxt); if (!escribiendo) return; escribiendo = false;
+    [...E[n].t.slice(linea.children.length)].forEach(ch => { const sp = document.createElement('span'); sp.textContent = ch; linea.appendChild(sp); });
+    linea.querySelectorAll('span').forEach(s => { s.style.animation = 'none'; s.style.opacity = 1; }); sigue.style.opacity = 1; }
+  async function ir(i) { if (ocupado) return; ocupado = true;
+    const cambio = () => { ES.forEach((d, j) => d.style.opacity = j === i ? 1 : 0); n = i; t0 = performance.now(); datos = {}; tHabla = 1e9; P = []; linea.innerHTML = ''; quien.textContent = '';
+      $('panel').classList.remove('on'); sigue.style.opacity = 0; [...$('puntos').children].forEach((p, j) => p.className = j <= i ? 'on' : ''); };
+    if (i === 0) { cambio(); ES[0].style.opacity = 0; ES[0].style.transition = 'opacity 1.4s'; requestAnimationFrame(() => ES[0].style.opacity = 1); }
+    else await costura(cambio);
+    setTimeout(() => { if (vivo) { escribir(E[i]); ocupado = false; } }, i === 0 ? 1000 : 300); }
+  function final() { terminar(); const t = $('titulo'); if (t.classList.contains('on')) return;
+    $('panel').classList.remove('on'); $('saltar').style.display = 'none'; t.style.display = 'flex'; requestAnimationFrame(() => t.classList.add('on'));
+    [79, 83, 86, 91].forEach((m, j) => nota(m, j * .12, .07, 1.6));
+    for (let i = 0; i < 70; i++) part({ x: 360 + (R() - .5) * 300, y: 520, vx: (R() - .5) * 6, vy: -2 - R() * 5, g: .08, max: 90, s: 2 + R() * 3, tipo: R() < .3 ? 'destello' : '' }); }
+  function cerrar() { if (!vivo) return; vivo = false; clearInterval(timerTxt); clearInterval(musica);
+    try { if (AC) [MUS, FX].forEach(b => b.gain.setTargetAtTime(0, AC.currentTime, .15)); setTimeout(() => { try { MUS.disconnect(); FX.disconnect(); } catch (e) {} }, 900); } catch (e) {}
+    try { if (juego && juego.loop) juego.loop.wake(); } catch (e) {}
+    removeEventListener('resize', ajustar); capa.classList.remove('on');
+    setTimeout(() => { capa.remove(); if (alTerminar) alTerminar(); }, 500); }
+  marco.addEventListener('pointerup', ev => {
+    if (!vivo) return;
+    if (ev.target.id === 'hist_saltar') return final();
+    if (ev.target.id === 'hist_sonido') return;
+    if ($('titulo').classList.contains('on')) return cerrar();
+    if (ocupado || n < 0) return;
+    if (escribiendo) return terminar();
+    if (n < E.length - 1) ir(n + 1); else final(); });
+  $('sonido').onpointerup = ev => ev.stopPropagation();
+  window.__historia = { ir: i => { ocupado = false; ir(i); }, terminar, final, escena: () => n };   // para las pruebas automáticas
+  requestAnimationFrame(frame); ir(0);
+}
