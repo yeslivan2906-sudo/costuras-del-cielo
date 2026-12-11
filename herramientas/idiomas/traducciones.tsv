@@ -1035,3 +1035,11 @@ Casillas cubiertas: {0} / {1}	Squares covered: {0} / {1}	Casas cobertas: {0} / {
 Ese retazo no tiene ningún número	That patch has no number	Esse retalho não tem nenhum número
 Un retazo lleva un solo número	A patch has only one number	Um retalho tem um só número
 Ese retazo debe tener {0} casillas	That patch must have {0} squares	Esse retalho deve ter {0} casas
+Debajo del fieltro duermen 18 polillas. Cada número dice cuántas hay alrededor. Con «Destapar» abres una casilla y con «Alfiler» marcas una polilla. ¡Destapa todo lo que no tiene polilla!	18 moths are sleeping under the felt. Each number tells how many are around it. With “Uncover” you open a square and with “Pin” you mark a moth. Uncover everything that has no moth!	Debaixo do feltro dormem 18 traças. Cada número diz quantas há ao redor. Com “Destampar” você abre uma casa e com “Alfinete” marca uma traça. Destampe tudo o que não tem traça!
+Los Parches de la Fisura	The Rift Patches	Os Remendos da Fenda
+Tapa los botones repetidos	Cover the repeated buttons	Cubra os botões repetidos
+Los Parches Repetidos	The Repeated Patches	Os Remendos Repetidos
+Tapa botones con parches hasta que ningún número se repita en una fila ni en una columna. Dos parches nunca se tocan de lado (en diagonal sí) y los botones sin parche deben quedar todos unidos. Un toque pone un parche, otro un aro de «este se queda» y otro lo deja como estaba.	Cover buttons with patches until no number repeats in a row or a column. Two patches never touch side by side (diagonally is fine) and all the uncovered buttons must stay connected. One tap puts a patch, another a “this one stays” ring, and another leaves it as it was.	Cubra botões com remendos até que nenhum número se repita numa linha ou coluna. Dois remendos nunca se tocam de lado (na diagonal pode) e os botões sem remendo devem ficar todos unidos. Um toque põe um remendo, outro um aro de “este fica” e outro deixa como estava.
+Dos parches no pueden tocarse de lado	Two patches can't touch side by side	Dois remendos não podem se tocar de lado
+Dos botones que se quedan tienen el mismo número	Two buttons that stay have the same number	Dois botões que ficam têm o mesmo número
+Los botones sin parche deben quedar unidos	The uncovered buttons must stay connected	Os botões sem remendo devem ficar unidos
