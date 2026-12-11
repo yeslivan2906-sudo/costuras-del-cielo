@@ -1,5 +1,5 @@
 // REVISIÓN SIN NAVEGADOR de los niveles-torre del Capítulo III con compuertas y palancas (3-6 «La Torre de las Palancas»,
-// 3-7 «Los Puentes del Torreón»…): lee el nivel de index.html, comprueba que cada cosa está sobre su
+// 3-7 «Los Puentes del Torreón», 3-8 «La Escalera del Búho»…): lee el nivel de index.html, comprueba que cada cosa está sobre su
 // isla y que la torre se puede subir con la física del juego (saltos, hongos, caídas y las tres compuertas con sus palancas).
 // Hace un recorrido de "a dónde se puede llegar" abriendo cada compuerta solo cuando su palanca ya está al alcance, y comprueba
 // que las compuertas de verdad cierran el paso (que no se puedan rodear). No juega el nivel.
@@ -8,7 +8,8 @@ const fs = require('fs'), NV = process.argv[2] || '3_6', src = fs.readFileSync(p
 const t = src.match(new RegExp('const LEVEL_RUINAS' + NV + ' = (\\{[\\s\\S]*?\\n\\});'))[1], L = new Function('return ' + t)();
 // lo que tiene que quedar detrás de cada compuerta, y cuántos minijuegos lleva el nivel (con la Puntada de la puerta)
 const CONF = { '3_6': { detras: { g1: ['luces', 'frascos'], g2: ['botones'], g3: ['tubos'] }, total: 8, antes: '3_5' },
-               '3_7': { detras: { g1: ['tetris'], g2: ['botones'], g3: ['unhilo', 'picross', 'nudos'] }, total: 9, antes: '3_6' } }[NV];
+               '3_7': { detras: { g1: ['tetris'], g2: ['botones'], g3: ['unhilo', 'picross', 'nudos'] }, total: 9, antes: '3_6' },
+               '3_8': { detras: { g1: ['luces'], g2: ['botones'], g3: ['unhilo', 'espejos', 'tubos'], g4: ['alternos'] }, total: 10, antes: '3_7' } }[NV];
 console.log('nivel 3-' + NV.split('_')[1] + ' «' + L.name + '»');
 const fallos = []; const ok = (c, m, x) => { if (!c) fallos.push(m); console.log((c ? '  ✓ ' : '  ✗ ') + m + (x !== undefined ? ' ' + JSON.stringify(x) : '')); };
 const PHYS = { gravity: 1000, speed: 120, jump: 400 }, alto = PHYS.jump ** 2 / (2 * PHYS.gravity), alcance = PHYS.speed * 2 * PHYS.jump / PHYS.gravity;

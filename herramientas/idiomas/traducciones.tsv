@@ -908,3 +908,14 @@ Casillas cosidas: {0} / {1}	Squares sewn: {0} / {1}	Casas costuradas: {0} / {1}
 Ahí hay una piedra: el hilo pasa por las demás casillas	There's a stone there: the thread goes through the other squares	Ali tem uma pedra: o fio passa pelas outras casas
 El hilo avanza a una casilla de al lado, sin saltar	The thread moves to a square next to it, without jumping	O fio avança para uma casa ao lado, sem pular
 La aguja es la última: antes cose todas las demás casillas	The needle comes last: first sew all the other squares	A agulha é a última: antes costure todas as outras casas
+La Escalera del Búho	The Owl's Staircase	A Escada da Coruja
+Remienda a las 5 ardillas	Mend the 5 squirrels	Remende os 5 esquilos
+Encuentra las 4 palancas	Find the 4 levers	Encontre as 4 alavancas
+Cruza los 4 puentes de cuerda	Cross the 4 rope bridges	Atravesse as 4 pontes de corda
+Ordena los carretes rojos y azules	Sort the red and blue spools	Organize os carretéis vermelhos e azuis
+La aguja corre por la costura. Toca «¡Puntada!» cuando esté sobre la marca dorada. Si fallas, se descose una. ¡Haz 15 puntadas!	The needle runs along the seam. Tap «Stitch!» when it's over the gold mark. If you miss, one comes undone. Make 15 stitches!	A agulha corre pela costura. Toque «Ponto!» quando ela estiver sobre a marca dourada. Se errar, um ponto se desfaz. Faça 15 pontos!
+Los Carretes Alternados	The Alternating Spools	Os Carretéis Alternados
+Llena el tablero con carretes rojos y azules. Nunca van tres del mismo color seguidos, y en cada fila y cada columna va la mitad de cada color. Toca una casilla para cambiar su carrete.	Fill the board with red and blue spools. Never three of the same color in a row, and every row and every column has half of each color. Tap a square to change its spool.	Preencha o tabuleiro com carretéis vermelhos e azuis. Nunca ficam três da mesma cor seguidos, e em cada linha e cada coluna vai metade de cada cor. Toque numa casa para trocar o carretel.
+Carretes puestos: {0} / {1}	Spools placed: {0} / {1}	Carretéis colocados: {0} / {1}
+Tres carretes del mismo color seguidos: cambia uno	Three spools of the same color in a row: change one	Três carretéis da mesma cor seguidos: troque um
+En cada fila y cada columna va la mitad de cada color	Every row and every column has half of each color	Em cada linha e cada coluna vai metade de cada cor
