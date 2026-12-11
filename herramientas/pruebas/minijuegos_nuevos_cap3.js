@@ -48,7 +48,7 @@ const metodos = src.slice(src.indexOf('  // LOS CARRETES (nuevo'), src.indexOf('
 const niveles = {}; for (const l of ['3_1', '3_2', '3_3', '3_4']) { const i = src.indexOf('const LEVEL_RUINAS' + l); const j = src.indexOf('\nconst ', i + 10); niveles[l] = src.slice(i, j); }
 const proxy = () => { const st = {}; const f = function () { return proxy(); }; const p = new Proxy(f, { get: (t, k) => k in st ? st[k] : k === 'scale' ? 1 : k === 'width' || k === 'height' ? 100 : k === 'x' || k === 'y' ? 0 : typeof k === 'symbol' ? undefined : p, set: (t, k, v) => { st[k] = v; return true; }, apply: () => proxy() }); return p; };
 const code = `
-const s = v => v, FONT = 'x', Sfx = { tone(){}, click(){}, error(){} };
+const s = v => v, piezaR = (sc, n) => 'a/ruinas/' + n, FONT = 'x', Sfx = { tone(){}, click(){}, error(){} };
 ${puro}
 const obj = { ${metodos.replace(/\n  (mini\w+\(M\) \{)/g, '\n  $1').replace(/\n  \}\n\n/g, '\n  },\n\n')} };
 return { obj, carretesListo, frascosListo };`;

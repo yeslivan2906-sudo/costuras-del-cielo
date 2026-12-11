@@ -8,7 +8,7 @@ const puro = src.slice(src.indexOf('// ALTERNOS-INICIO'), src.indexOf('// ALTERN
 const metodo = src.slice(src.indexOf('  // LOS CARRETES ALTERNADOS (nuevo'), src.indexOf('  // LOS SAQUITOS DE BOTONES (nuevo'));
 const i38 = src.indexOf('const LEVEL_RUINAS3_8'), nivel = src.slice(i38, src.indexOf('\nconst ', i38 + 10));
 const proxy = () => { const st = {}; const f = function () { return proxy(); }; const p = new Proxy(f, { get: (t, k) => k in st ? st[k] : k === 'scale' ? 1 : k === 'width' || k === 'height' ? 100 : k === 'x' || k === 'y' ? 0 : typeof k === 'symbol' ? undefined : p, set: (t, k, v) => { st[k] = v; return true; }, apply: () => proxy() }); return p; };
-const N = new Function(`const s = v => v, FONT = 'x', TITLE_FONT = 'y', Sfx = { tone(){}, click(){}, error(){} };
+const N = new Function(`const s = v => v, piezaR = (sc, n) => 'a/ruinas/' + n, FONT = 'x', TITLE_FONT = 'y', Sfx = { tone(){}, click(){}, error(){} };
 ${nuevos}
 ${puro}
 const obj = { ${metodo.trim()} };

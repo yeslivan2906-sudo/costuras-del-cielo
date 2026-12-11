@@ -1,12 +1,14 @@
 // REVISIÓN SIN NAVEGADOR de los niveles-torre del Capítulo III con compuertas y palancas (3-6 «La Torre de las Palancas»,
 // 3-7 «Los Puentes del Torreón», 3-8 «La Escalera del Búho»,
-// 3-9 «Las Ocho Torres», 3-10 «La Torre del Telar», 3-11 «El Torreón de los Diez Pisos», 3-12 «La Cima del Torreón»): lee el nivel de index.html, comprueba que cada cosa está sobre su
+// 3-9 «Las Ocho Torres», 3-10 «La Torre del Telar», 3-11 «El Torreón de los Diez Pisos», 3-12 «La Cima del Torreón»;
+// y del Capítulo IV: 4-1 «El Borde de la Fisura» …): lee el nivel de index.html, comprueba que cada cosa está sobre su
 // isla y que la torre se puede subir con la física del juego (saltos, hongos, caídas y las tres compuertas con sus palancas).
 // Hace un recorrido de "a dónde se puede llegar" abriendo cada compuerta solo cuando su palanca ya está al alcance, y comprueba
 // que las compuertas de verdad cierran el paso (que no se puedan rodear). No juega el nivel.
-// Uso: node herramientas/pruebas/geometria_torres.js <3_6 | 3_7 | …> [index.html]
+// Uso: node herramientas/pruebas/geometria_torres.js <3_6 | 3_7 | … | 4_1 | …> [index.html]
 const fs = require('fs'), NV = process.argv[2] || '3_6', src = fs.readFileSync(process.argv[3] || __dirname + '/../../index.html', 'utf8');
-const t = src.match(new RegExp('const LEVEL_RUINAS' + NV + ' = (\\{[\\s\\S]*?\\n\\});'))[1], L = new Function('return ' + t)();
+const PRE = n => n.startsWith('4_') ? 'FISURA' : 'RUINAS', pre = n => n.startsWith('4_') ? 'fisura' : 'ruinas';
+const t = src.match(new RegExp('const LEVEL_' + PRE(NV) + NV + ' = (\\{[\\s\\S]*?\\n\\});'))[1], L = new Function('return ' + t)();
 // lo que tiene que quedar detrás de cada compuerta, y cuántos minijuegos lleva el nivel (con la Puntada de la puerta)
 const CONF = { '3_6': { detras: { g1: ['luces', 'frascos'], g2: ['botones'], g3: ['tubos'] }, total: 8, antes: '3_5' },
                '3_7': { detras: { g1: ['tetris'], g2: ['botones'], g3: ['unhilo', 'picross', 'nudos'] }, total: 9, antes: '3_6' },
@@ -14,8 +16,9 @@ const CONF = { '3_6': { detras: { g1: ['luces', 'frascos'], g2: ['botones'], g3:
                '3_9': { detras: { g1: ['tetris'], g2: ['botones'], g3: ['unhilo', 'espejos', 'nudos'], g4: ['alternos'], g5: ['saquitos'] }, total: 11, antes: '3_8' },
                '3_10': { detras: { g1: ['tetris'], g2: ['botones'], g3: ['unhilo', 'espejos', 'nudos'], g4: ['alternos'], g5: ['saquitos'], g6: ['atascados'] }, total: 12, antes: '3_9' },
                '3_11': { detras: { g1: ['tetris'], g2: ['botones'], g3: ['unhilo', 'espejos', 'nudos'], g4: ['alternos'], g5: ['saquitos'], g6: ['atascados'], g7: ['enfila'] }, total: 13, antes: '3_10' },
-               '3_12': { detras: { g1: ['tetris'], g2: ['botones'], g3: ['unhilo', 'espejos', 'nudos'], g4: ['alternos'], g5: ['saquitos'], g6: ['atascados'], g7: ['enfila'], g8: ['trazo'] }, total: 14, antes: '3_11' } }[NV];
-console.log('nivel 3-' + NV.split('_')[1] + ' «' + L.name + '»');
+               '3_12': { detras: { g1: ['tetris'], g2: ['botones'], g3: ['unhilo', 'espejos', 'nudos'], g4: ['alternos'], g5: ['saquitos'], g6: ['atascados'], g7: ['enfila'], g8: ['trazo'] }, total: 14, antes: '3_11' },
+               '4_1': { detras: { g1: ['polillas'], g2: ['luces'] }, total: 4, antes: null, cap: 'CAP4' } }[NV];
+console.log('nivel ' + NV.replace('_', '-') + ' «' + L.name + '»');
 const fallos = []; const ok = (c, m, x) => { if (!c) fallos.push(m); console.log((c ? '  ✓ ' : '  ✗ ') + m + (x !== undefined ? ' ' + JSON.stringify(x) : '')); };
 const PHYS = { gravity: 1000, speed: 120, jump: 400 }, alto = PHYS.jump ** 2 / (2 * PHYS.gravity), alcance = PHYS.speed * 2 * PHYS.jump / PHYS.gravity;
 console.log(`física: salto ≈ ${Math.round(alto)} u de alto y ≈ ${Math.round(alcance)} u de largo en plano`);
@@ -110,8 +113,10 @@ const juego = src.match(/const juego = \{([\s\S]*?)\}\[A\.tipo\]/)[1];
 ok(L.acertijos.length + 1 === CONF.total, `son ${CONF.total} minijuegos contando la Puntada de la puerta (uno más que el nivel anterior)`);
 ok(L.criaturas.length === L.quest.tasks.find(q => q.id === 'ardillas').of, 'hay tantas ardillas como pide la misión');
 ok(L.palancas.length === L.quest.tasks.find(q => q.id === 'palancas').of, 'hay tantas palancas como pide la misión');
-const A_ = 'ruinas' + CONF.antes, B_ = 'ruinas' + NV, LA = 'LEVEL_RUINAS' + CONF.antes, LB = 'LEVEL_RUINAS' + NV;
-ok(src.includes(`${B_}: ${LB}`) && new RegExp(B_ + ': \\[\\d+, \\d+\\]').test(src) && new RegExp(LA + ', ' + LB + '[,\\]]').test(src) && src.includes(`next: '${B_}'`), `el nivel está en el capítulo, en LEVELS, en RELOJ y el anterior lleva a él`);
+const B_ = pre(NV) + NV, LB = 'LEVEL_' + PRE(NV) + NV;
+if (CONF.antes) { const A_ = pre(CONF.antes) + CONF.antes, LA = 'LEVEL_' + PRE(CONF.antes) + CONF.antes;
+  ok(src.includes(`${B_}: ${LB}`) && new RegExp(B_ + ': \\[\\d+, \\d+\\]').test(src) && new RegExp(LA + ', ' + LB + '[,\\]]').test(src) && src.includes(`next: '${B_}'`), `el nivel está en el capítulo, en LEVELS, en RELOJ y el anterior lleva a él`); }
+else ok(src.includes(`${B_}: ${LB}`) && new RegExp(B_ + ': \\[\\d+, \\d+\\]').test(src) && new RegExp('const ' + CONF.cap + ' = \\[' + LB + '[,\\]]').test(src), `el nivel abre su capítulo y está en LEVELS y en RELOJ`);
 // puentes de cuerda: de borde a borde, que se crucen andando antes de romperse (0,9 s)
 L.descosidos.filter(d => d.puente).forEach((d, k) => { const izq = L.islands.find(i => i.top === d.top && Math.abs(i.x + i.w - d.x) < 1), der = L.islands.find(i => i.top === d.top && Math.abs(i.x - (d.x + d.w)) < 1);
   ok(!!izq && !!der, `el puente de cuerda ${k + 1} va de ${izq && izq.id} a ${der && der.id}`); ok(d.w / PHYS.speed < 0.9, `el puente ${k + 1} se cruza andando antes de romperse`, { segundos: +(d.w / PHYS.speed).toFixed(2) }); });

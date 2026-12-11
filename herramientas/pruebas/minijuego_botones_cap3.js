@@ -8,7 +8,7 @@ const puro = src.slice(src.indexOf('// BOTONES-INICIO'), src.indexOf('// BOTONES
 const metodo = src.slice(src.indexOf('  // LOS BOTONES COSIDOS (nuevo'), src.indexOf('  // LA COSTURA DE UN SOLO HILO (nuevo'));
 const i36 = src.indexOf('const LEVEL_RUINAS3_6'), nivel = src.slice(i36, src.indexOf('\nconst ', i36 + 10));
 const proxy = () => { const st = {}; const f = function () { return proxy(); }; const p = new Proxy(f, { get: (t, k) => k in st ? st[k] : k === 'scale' ? 1 : k === 'width' || k === 'height' ? 100 : k === 'x' || k === 'y' ? 0 : typeof k === 'symbol' ? undefined : p, set: (t, k, v) => { st[k] = v; return true; }, apply: () => proxy() }); return p; };
-const N = new Function(`const s = v => v, FONT = 'x', TITLE_FONT = 'y', Sfx = { tone(){}, click(){}, error(){} };
+const N = new Function(`const s = v => v, piezaR = (sc, n) => 'a/ruinas/' + n, FONT = 'x', TITLE_FONT = 'y', Sfx = { tone(){}, click(){}, error(){} };
 ${nuevos}
 ${puro}
 const obj = { ${metodo.trim()} };
