@@ -1026,3 +1026,12 @@ Esa isla tiene más hilos de los que pide	That island has more threads than it a
 Faltan islas por unir: todas deben quedar juntas	Some islands are not joined yet: they must all be connected	Faltam ilhas para unir: todas devem ficar juntas
 Ese hilo cruzaría otro	That thread would cross another one	Esse fio cruzaria outro
 Toca otra isla en línea recta, sin nada en medio	Tap another island in a straight line, with nothing in between	Toque outra ilha em linha reta, sem nada no meio
+Debajo del fieltro duermen 17 polillas. Cada número dice cuántas hay alrededor. Con «Destapar» abres una casilla y con «Alfiler» marcas una polilla. ¡Destapa todo lo que no tiene polilla!	17 moths are sleeping under the felt. Each number tells how many are around it. With “Uncover” you open a square and with “Pin” you mark a moth. Uncover everything that has no moth!	Debaixo do feltro dormem 17 traças. Cada número diz quantas há ao redor. Com “Destampar” você abre uma casa e com “Alfinete” marca uma traça. Destampe tudo o que não tem traça!
+La Colcha de la Fisura	The Rift Quilt	A Colcha da Fenda
+Corta la colcha en retazos	Cut the quilt into patches	Corte a colcha em retalhos
+Los Retazos de la Colcha	The Quilt Patches	Os Retalhos da Colcha
+Arrastra el dedo de una esquina a la otra para cortar un retazo. Cada retazo lleva un solo número y tiene justo esa cantidad de casillas, y entre todos cubren la colcha. Toca un retazo para quitarlo.	Drag your finger from one corner to the other to cut a patch. Each patch has exactly one number and exactly that many squares, and together they cover the whole quilt. Tap a patch to remove it.	Arraste o dedo de um canto ao outro para cortar um retalho. Cada retalho tem um só número e exatamente essa quantidade de casas, e juntos cobrem a colcha. Toque num retalho para tirá-lo.
+Casillas cubiertas: {0} / {1}	Squares covered: {0} / {1}	Casas cobertas: {0} / {1}
+Ese retazo no tiene ningún número	That patch has no number	Esse retalho não tem nenhum número
+Un retazo lleva un solo número	A patch has only one number	Um retalho tem um só número
+Ese retazo debe tener {0} casillas	That patch must have {0} squares	Esse retalho deve ter {0} casas
