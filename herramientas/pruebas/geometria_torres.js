@@ -1,6 +1,6 @@
 // REVISIÓN SIN NAVEGADOR de los niveles-torre del Capítulo III con compuertas y palancas (3-6 «La Torre de las Palancas»,
 // 3-7 «Los Puentes del Torreón», 3-8 «La Escalera del Búho»,
-// 3-9 «Las Ocho Torres», 3-10 «La Torre del Telar», 3-11 «El Torreón de los Diez Pisos»…): lee el nivel de index.html, comprueba que cada cosa está sobre su
+// 3-9 «Las Ocho Torres», 3-10 «La Torre del Telar», 3-11 «El Torreón de los Diez Pisos», 3-12 «La Cima del Torreón»): lee el nivel de index.html, comprueba que cada cosa está sobre su
 // isla y que la torre se puede subir con la física del juego (saltos, hongos, caídas y las tres compuertas con sus palancas).
 // Hace un recorrido de "a dónde se puede llegar" abriendo cada compuerta solo cuando su palanca ya está al alcance, y comprueba
 // que las compuertas de verdad cierran el paso (que no se puedan rodear). No juega el nivel.
@@ -13,7 +13,8 @@ const CONF = { '3_6': { detras: { g1: ['luces', 'frascos'], g2: ['botones'], g3:
                '3_8': { detras: { g1: ['luces'], g2: ['botones'], g3: ['unhilo', 'espejos', 'tubos'], g4: ['alternos'] }, total: 10, antes: '3_7' },
                '3_9': { detras: { g1: ['tetris'], g2: ['botones'], g3: ['unhilo', 'espejos', 'nudos'], g4: ['alternos'], g5: ['saquitos'] }, total: 11, antes: '3_8' },
                '3_10': { detras: { g1: ['tetris'], g2: ['botones'], g3: ['unhilo', 'espejos', 'nudos'], g4: ['alternos'], g5: ['saquitos'], g6: ['atascados'] }, total: 12, antes: '3_9' },
-               '3_11': { detras: { g1: ['tetris'], g2: ['botones'], g3: ['unhilo', 'espejos', 'nudos'], g4: ['alternos'], g5: ['saquitos'], g6: ['atascados'], g7: ['enfila'] }, total: 13, antes: '3_10' } }[NV];
+               '3_11': { detras: { g1: ['tetris'], g2: ['botones'], g3: ['unhilo', 'espejos', 'nudos'], g4: ['alternos'], g5: ['saquitos'], g6: ['atascados'], g7: ['enfila'] }, total: 13, antes: '3_10' },
+               '3_12': { detras: { g1: ['tetris'], g2: ['botones'], g3: ['unhilo', 'espejos', 'nudos'], g4: ['alternos'], g5: ['saquitos'], g6: ['atascados'], g7: ['enfila'], g8: ['trazo'] }, total: 14, antes: '3_11' } }[NV];
 console.log('nivel 3-' + NV.split('_')[1] + ' «' + L.name + '»');
 const fallos = []; const ok = (c, m, x) => { if (!c) fallos.push(m); console.log((c ? '  ✓ ' : '  ✗ ') + m + (x !== undefined ? ' ' + JSON.stringify(x) : '')); };
 const PHYS = { gravity: 1000, speed: 120, jump: 400 }, alto = PHYS.jump ** 2 / (2 * PHYS.gravity), alcance = PHYS.speed * 2 * PHYS.jump / PHYS.gravity;
