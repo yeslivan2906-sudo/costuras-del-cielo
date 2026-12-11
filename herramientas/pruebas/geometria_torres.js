@@ -31,7 +31,8 @@ const CONF = { '3_6': { detras: { g1: ['luces', 'frascos'], g2: ['botones'], g3:
                '4_12': { detras: { g1: ['tetris'], g2: ['edredon'], g3: ['dedales', 'islas', 'retazos'], g4: ['parches'], g5: ['borde'], g6: ['sumas'], g7: ['tinta'], g8: ['mayores'] }, total: 15, antes: '4_11' },
                '5_1': { detras: { g1: ['polillas'], g2: ['farolillos'], g3: ['estrellas'] }, total: 5, antes: null, cap: 'CAP5' },
                '5_2': { detras: { g1: ['polillas'], g2: ['estrellas'], g3: ['farolillos'], g4: ['barcos'] }, total: 6, antes: '5_1', cap: 'CAP5' },
-               '5_3': { detras: { g1: ['polillas'], g2: ['estrellas'], g3: ['barcos'], g4: ['farolillos'], g5: ['agujas'] }, total: 7, antes: '5_2', cap: 'CAP5' } }[NV];
+               '5_3': { detras: { g1: ['polillas'], g2: ['estrellas'], g3: ['barcos'], g4: ['farolillos'], g5: ['agujas'] }, total: 7, antes: '5_2', cap: 'CAP5' },
+               '5_4': { detras: { g1: ['estrellas'], g2: ['barcos'], g3: ['agujas'], g4: ['torres'], g5: ['polillas'], g6: ['pares'] }, total: 8, antes: '5_3', cap: 'CAP5' } }[NV];
 console.log('nivel ' + NV.replace('_', '-') + ' «' + L.name + '»');
 const fallos = []; const ok = (c, m, x) => { if (!c) fallos.push(m); console.log((c ? '  ✓ ' : '  ✗ ') + m + (x !== undefined ? ' ' + JSON.stringify(x) : '')); };
 const PHYS = { gravity: 1000, speed: 120, jump: 400 }, alto = PHYS.jump ** 2 / (2 * PHYS.gravity), alcance = PHYS.speed * 2 * PHYS.jump / PHYS.gravity;

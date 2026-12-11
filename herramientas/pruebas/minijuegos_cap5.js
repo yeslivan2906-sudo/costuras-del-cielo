@@ -18,6 +18,8 @@ const N = new Function(`const s = v => v, piezaR = (sc, n) => 'a/tejido/' + n, F
 ${puros}
 return { ${[...usados].filter(Boolean).map(metodo).join(',\n')} };`)();
 let mal = 0; const bien = (c, m) => { if (!c) mal++; console.log((c ? '  ✓ ' : '  ✗ ') + m); };
+{ const nombres = [...src.matchAll(/^const (\w+) =/gm)].map(m => m[1]), rep = nombres.filter((x, i) => nombres.indexOf(x) !== i);
+  bien(!rep.length, 'ningún nombre del juego está repetido' + (rep.length ? ': ' + rep.join(', ') : '')); }
 for (const { k, A } of todos) { console.log(`— Nivel 5-${k} —`);
   for (const a of A) { if (a.tipo === 'puntada') continue;
     try { const on = {}, pend = [], escena = { L: { kit: 'kit_5_1', piezas: 'tejido' }, add: proxy(), tweens: proxy(), cameras: proxy(), sound: proxy(), input: { on: (e, f) => on[e] = f, off: e => delete on[e], keyboard: proxy() }, time: { delayedCall: (t, f) => pend.push(f), addEvent: () => proxy() }, textures: { exists: () => true }, pm: p => p };
