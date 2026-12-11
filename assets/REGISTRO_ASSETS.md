@@ -106,3 +106,6 @@
 | platforms/costura_b.png | 24×44 | Generada por código (herramientas/generar_isla_mediana_prueba.py) | PRUEBA: costura dorada de isla reparada, mismo recorrido que grieta_b |
 | platforms/grieta_c.png | 24×44 | Generada por código (herramientas/generar_isla_mediana_prueba.py) | PRUEBA: marca de isla dañada |
 | platforms/costura_c.png | 24×44 | Generada por código (herramientas/generar_isla_mediana_prueba.py) | PRUEBA: costura dorada de isla reparada, mismo recorrido que grieta_c |
+| acertijos/espejo.png | 256×256 | Yesli, espejos diseño 2 (recorte: herramientas/espejos/preparar_espejos.py) | marco vacío: objeto del nivel 3-5 que abre Los Espejos del Búho |
+| acertijos/espejo_apagado.png | 256×256 | Yesli, espejos diseño 2 | espejo roto: espejo sin encender en el tablero |
+| acertijos/espejo_abierto.png | 256×256 | Yesli, espejos diseño 2 | portal: espejo encendido y objeto del nivel ya resuelto |
