@@ -37,7 +37,8 @@ const CONF = { '3_6': { detras: { g1: ['luces', 'frascos'], g2: ['botones'], g3:
                '5_6': { detras: { g1: ['estrellas'], g2: ['barcos'], g3: ['agujas'], g4: ['pares'], g5: ['hilonum'], g6: ['dedales'], g7: ['islas'], g8: ['cruz'] }, total: 10, antes: '5_5', cap: 'CAP5'  },
                '5_7': { detras: { g1: ['estrellas'], g2: ['barcos'], g3: ['agujas', 'pares'], g4: ['hilonum'], g5: ['cruz'], g6: ['islas'], g7: ['dedales'], g8: ['cuentas'] }, total: 11, antes: '5_6', cap: 'CAP5'  },
                '5_8': { detras: { g1: ['estrellas'], g2: ['barcos'], g3: ['agujas', 'pares'], g4: ['hilonum'], g5: ['cruz'], g6: ['cuentas'], g7: ['islas'], g8: ['retcont'] }, total: 12, antes: '5_7', cap: 'CAP5'  },
-               '5_9': { detras: { g1: ['estrellas'], g2: ['barcos'], g3: ['agujas', 'pares', 'dedales'], g4: ['hilonum'], g5: ['cruz'], g6: ['cuentas'], g7: ['retcont'], g8: ['vista'] }, total: 13, antes: '5_8', cap: 'CAP5' } }[NV];
+               '5_9': { detras: { g1: ['estrellas'], g2: ['barcos'], g3: ['agujas', 'pares', 'dedales'], g4: ['hilonum'], g5: ['cruz'], g6: ['cuentas'], g7: ['retcont'], g8: ['vista'] }, total: 13, antes: '5_8', cap: 'CAP5'  },
+               '5_10': { detras: { g1: ['barcos'], g2: ['agujas'], g3: ['pares', 'dedales', 'hilonum'], g4: ['cruz'], g5: ['cuentas'], g6: ['retcont'], g7: ['vista'], g8: ['cajitas'] }, total: 14, antes: '5_9', cap: 'CAP5' } }[NV];
 console.log('nivel ' + NV.replace('_', '-') + ' «' + L.name + '»');
 const fallos = []; const ok = (c, m, x) => { if (!c) fallos.push(m); console.log((c ? '  ✓ ' : '  ✗ ') + m + (x !== undefined ? ' ' + JSON.stringify(x) : '')); };
 const PHYS = { gravity: 1000, speed: 120, jump: 400 }, alto = PHYS.jump ** 2 / (2 * PHYS.gravity), alcance = PHYS.speed * 2 * PHYS.jump / PHYS.gravity;
