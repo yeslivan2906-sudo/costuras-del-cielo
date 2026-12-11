@@ -984,3 +984,13 @@ Esa casilla tiene un alfiler: quítalo con «Alfiler» si quieres destaparla	Tha
 ¡Una polilla se escapó! Te queda 1 hilo	A moth got away! You have 1 thread left	Uma traça escapou! Resta 1 fio
 ¡Una polilla se escapó! Te quedan {0} hilos	A moth got away! You have {0} threads left	Uma traça escapou! Restam {0} fios
 Se acabaron los hilos: la tela se vuelve a tapar	Out of threads: the cloth covers up again	Acabaram os fios: o tecido se cobre de novo
+Los Puentes de la Fisura	The Bridges of the Rift	As Pontes da Fenda
+Alumbra la fisura con los faroles	Light up the rift with the lanterns	Ilumine a fenda com as lanternas
+La aguja corre por la costura. Toca «¡Puntada!» cuando esté sobre la marca dorada. Si fallas, se descose una. ¡Haz 11 puntadas!	The needle runs along the seam. Tap «Stitch!» when it's over the gold mark. If you miss, one comes undone. Make 11 stitches!	A agulha corre pela costura. Toque «Ponto!» quando ela estiver sobre a marca dourada. Se errar, um ponto se desfaz. Faça 11 pontos!
+Los Faroles de la Fisura	The Lanterns of the Rift	As Lanternas da Fenda
+Toca una casilla para colgar o quitar un farol. Cada farol alumbra su fila y su columna hasta una piedra. Alumbra todo sin que un farol alumbre a otro; cada número pide justo esos faroles pegados a su piedra.	Tap a square to hang or remove a lantern. Each lantern lights its row and column up to a stone. Light everything without one lantern lighting another; each number asks for exactly that many lanterns touching its stone.	Toque uma casa para pendurar ou tirar uma lanterna. Cada lanterna ilumina sua linha e sua coluna até uma pedra. Ilumine tudo sem que uma lanterna ilumine outra; cada número pede exatamente essas lanternas encostadas na sua pedra.
+Queda 1 casilla a oscuras	1 square is still dark	Falta 1 casa no escuro
+Quedan {0} casillas a oscuras	{0} squares are still dark	Faltam {0} casas no escuro
+Todo alumbrado	Everything is lit	Tudo iluminado
+Dos faroles se alumbran entre sí: quita uno	Two lanterns light each other: remove one	Duas lanternas se iluminam: tire uma
+Una piedra tiene más faroles de los que pide su número	A stone has more lanterns than its number asks for	Uma pedra tem mais lanternas do que o seu número pede
