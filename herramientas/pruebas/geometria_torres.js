@@ -1,13 +1,13 @@
 // REVISIÓN SIN NAVEGADOR de los niveles-torre del Capítulo III con compuertas y palancas (3-6 «La Torre de las Palancas»,
 // 3-7 «Los Puentes del Torreón», 3-8 «La Escalera del Búho»,
 // 3-9 «Las Ocho Torres», 3-10 «La Torre del Telar», 3-11 «El Torreón de los Diez Pisos», 3-12 «La Cima del Torreón»;
-// y del Capítulo IV: 4-1 «El Borde de la Fisura» …): lee el nivel de index.html, comprueba que cada cosa está sobre su
+// del Capítulo IV: 4-1 «El Borde de la Fisura» …; y del Capítulo V: 5-1 «El Primer Hilo de Estrellas» …): lee el nivel de index.html, comprueba que cada cosa está sobre su
 // isla y que la torre se puede subir con la física del juego (saltos, hongos, caídas y las tres compuertas con sus palancas).
 // Hace un recorrido de "a dónde se puede llegar" abriendo cada compuerta solo cuando su palanca ya está al alcance, y comprueba
 // que las compuertas de verdad cierran el paso (que no se puedan rodear). No juega el nivel.
 // Uso: node herramientas/pruebas/geometria_torres.js <3_6 | 3_7 | … | 4_1 | …> [index.html]
 const fs = require('fs'), NV = process.argv[2] || '3_6', src = fs.readFileSync(process.argv[3] || __dirname + '/../../index.html', 'utf8');
-const PRE = n => n.startsWith('4_') ? 'FISURA' : 'RUINAS', pre = n => n.startsWith('4_') ? 'fisura' : 'ruinas';
+const PRE = n => n.startsWith('5_') ? 'TEJIDO' : n.startsWith('4_') ? 'FISURA' : 'RUINAS', pre = n => PRE(n).toLowerCase();
 const t = src.match(new RegExp('const LEVEL_' + PRE(NV) + NV + ' = (\\{[\\s\\S]*?\\n\\});'))[1], L = new Function('return ' + t)();
 // lo que tiene que quedar detrás de cada compuerta, y cuántos minijuegos lleva el nivel (con la Puntada de la puerta)
 const CONF = { '3_6': { detras: { g1: ['luces', 'frascos'], g2: ['botones'], g3: ['tubos'] }, total: 8, antes: '3_5' },
@@ -28,7 +28,8 @@ const CONF = { '3_6': { detras: { g1: ['luces', 'frascos'], g2: ['botones'], g3:
                '4_9': { detras: { g1: ['tetris'], g2: ['edredon'], g3: ['farolillos', 'torres'], g4: ['dedales'], g5: ['islas'], g6: ['retazos'], g7: ['parches'], g8: ['borde'] }, total: 12, antes: '4_8' },
                '4_10': { detras: { g1: ['tetris'], g2: ['edredon'], g3: ['farolillos', 'torres', 'dedales'], g4: ['islas'], g5: ['retazos'], g6: ['parches'], g7: ['borde'], g8: ['sumas'] }, total: 13, antes: '4_9' },
                '4_11': { detras: { g1: ['tetris'], g2: ['edredon'], g3: ['torres', 'dedales', 'islas'], g4: ['retazos'], g5: ['parches'], g6: ['borde'], g7: ['sumas'], g8: ['tinta'] }, total: 14, antes: '4_10' },
-               '4_12': { detras: { g1: ['tetris'], g2: ['edredon'], g3: ['dedales', 'islas', 'retazos'], g4: ['parches'], g5: ['borde'], g6: ['sumas'], g7: ['tinta'], g8: ['mayores'] }, total: 15, antes: '4_11' } }[NV];
+               '4_12': { detras: { g1: ['tetris'], g2: ['edredon'], g3: ['dedales', 'islas', 'retazos'], g4: ['parches'], g5: ['borde'], g6: ['sumas'], g7: ['tinta'], g8: ['mayores'] }, total: 15, antes: '4_11' },
+               '5_1': { detras: { g1: ['polillas'], g2: ['farolillos'], g3: ['estrellas'] }, total: 5, antes: null, cap: 'CAP5' } }[NV];
 console.log('nivel ' + NV.replace('_', '-') + ' «' + L.name + '»');
 const fallos = []; const ok = (c, m, x) => { if (!c) fallos.push(m); console.log((c ? '  ✓ ' : '  ✗ ') + m + (x !== undefined ? ' ' + JSON.stringify(x) : '')); };
 const PHYS = { gravity: 1000, speed: 120, jump: 400 }, alto = PHYS.jump ** 2 / (2 * PHYS.gravity), alcance = PHYS.speed * 2 * PHYS.jump / PHYS.gravity;

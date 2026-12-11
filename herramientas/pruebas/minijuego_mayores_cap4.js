@@ -5,7 +5,7 @@
 const fs = require('fs'), src = fs.readFileSync(process.argv[2] || __dirname + '/../../index.html', 'utf8');
 const nuevos = src.slice(src.indexOf('// NUEVOS-INICIO'), src.indexOf('// NUEVOS-FIN'));
 const puro = src.slice(src.indexOf('// MAYORES-INICIO'), src.indexOf('// MAYORES-FIN'));
-const metodo = src.slice(src.indexOf('  // LOS BOTONES MAYORES (nuevo'), src.indexOf('  // TEÑIR LA TELA (nuevo'));
+const metodo = src.slice(src.indexOf('  // LOS BOTONES MAYORES (nuevo'), src.indexOf('  // LAS ESTRELLAS COSIDAS (nuevo'));
 const i = src.indexOf('const LEVEL_FISURA4_12'), nivel = src.slice(i, src.indexOf('\nconst ', i + 10));
 const proxy = () => { const st = {}; const f = function () { return proxy(); }; const p = new Proxy(f, { get: (t, k) => k in st ? st[k] : k === 'scale' ? 1 : k === 'width' || k === 'height' ? 100 : k === 'x' || k === 'y' ? 0 : typeof k === 'symbol' ? undefined : p, set: (t, k, v) => { st[k] = v; return true; }, apply: () => proxy() }); return p; };
 const N = new Function(`const s = v => v, piezaR = (sc, n) => 'a/ruinas/' + n, FONT = 'x', TITLE_FONT = 'y', Sfx = { tone(){}, click(){}, error(){}, init(){} };
