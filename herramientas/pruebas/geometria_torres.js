@@ -20,7 +20,8 @@ const CONF = { '3_6': { detras: { g1: ['luces', 'frascos'], g2: ['botones'], g3:
                '4_1': { detras: { g1: ['polillas'], g2: ['luces'] }, total: 4, antes: null, cap: 'CAP4' },
                '4_2': { detras: { g1: ['tetris'], g2: ['farolillos'], g3: ['nudos'] }, total: 5, antes: '4_1' },
                '4_3': { detras: { g1: ['polillas'], g2: ['farolillos'], g3: ['espejos'], g4: ['edredon'] }, total: 6, antes: '4_2' },
-               '4_4': { detras: { g1: ['tetris'], g2: ['polillas'], g3: ['farolillos'], g4: ['edredon'], g5: ['torres'] }, total: 7, antes: '4_3' } }[NV];
+               '4_4': { detras: { g1: ['tetris'], g2: ['polillas'], g3: ['farolillos'], g4: ['edredon'], g5: ['torres'] }, total: 7, antes: '4_3' },
+               '4_5': { detras: { g1: ['polillas'], g2: ['farolillos'], g3: ['edredon'], g4: ['torres'], g5: ['espejos'], g6: ['dedales'] }, total: 8, antes: '4_4' } }[NV];
 console.log('nivel ' + NV.replace('_', '-') + ' «' + L.name + '»');
 const fallos = []; const ok = (c, m, x) => { if (!c) fallos.push(m); console.log((c ? '  ✓ ' : '  ✗ ') + m + (x !== undefined ? ' ' + JSON.stringify(x) : '')); };
 const PHYS = { gravity: 1000, speed: 120, jump: 400 }, alto = PHYS.jump ** 2 / (2 * PHYS.gravity), alcance = PHYS.speed * 2 * PHYS.jump / PHYS.gravity;
