@@ -854,3 +854,28 @@ El Reloj de la Torre	The Tower Clock	O Relógio da Torre
 Las torres se encienden a las cuatro y media.	The towers light up at half past four.	As torres se acendem às quatro e meia.
 Espejos encendidos: {0} / {1}	Mirrors lit: {0} / {1}	Espelhos acesos: {0} / {1}
 Nube: ¡los puentes de cuerda se rompen al pisarlos! Crúzalos sin pararte.	Nube: the rope bridges break when you step on them! Cross without stopping.	Nube: as pontes de corda se rompem quando você pisa nelas! Atravesse sem parar.
+Los Carretes	The Spools	Os Carretéis
+Pasa la torre de carretes al poste de la derecha. Toca un poste para levantar su carrete de arriba y otro para dejarlo. Un carrete grande nunca va encima de uno más chico.	Move the tower of spools to the right post. Tap a post to lift its top spool and another post to set it down. A big spool never goes on top of a smaller one.	Leve a torre de carretéis para o poste da direita. Toque um poste para levantar o carretel de cima e outro para colocá-lo. Um carretel grande nunca vai em cima de um menor.
+Pasa la torre de carretes	Move the tower of spools	Leve a torre de carretéis
+Movimientos: {0} · mínimo {1}	Moves: {0} · minimum {1}	Movimentos: {0} · mínimo {1}
+Un carrete grande no va encima de uno más chico	A big spool can't go on top of a smaller one	Um carretel grande não vai em cima de um menor
+Los Frascos de Tinta	The Ink Jars	Os Frascos de Tinta
+Toca un frasco y luego otro para verter la tinta de arriba. Solo cae sobre el mismo color o en un frasco vacío. Deja cada frasco de un solo color.	Tap a jar and then another to pour the top ink. It only goes onto the same color or into an empty jar. Leave every jar with a single color.	Toque um frasco e depois outro para despejar a tinta de cima. Ela só cai sobre a mesma cor ou num frasco vazio. Deixe cada frasco com uma só cor.
+Ordena la tinta de los frascos	Sort the ink in the jars	Organize a tinta dos frascos
+Frascos de un solo color: {0} / {1}	Single-color jars: {0} / {1}	Frascos de uma só cor: {0} / {1}
+Solo puedes verter sobre el mismo color o en un frasco vacío	You can only pour onto the same color or into an empty jar	Você só pode despejar sobre a mesma cor ou num frasco vazio
+Así ya no se puede terminar. Toca Restablecer.	It can't be finished like this. Tap Reset.	Assim não dá mais para terminar. Toque em Restaurar.
+Los Alfileres	The Pins	Os Alfinetes
+Toca un alfiler y luego un agujero vacío a dos pasos, en línea recta. El alfiler salta por encima del de en medio y lo saca. Deja un solo alfiler en el cojín.	Tap a pin and then an empty hole two steps away, in a straight line. The pin jumps over the one in the middle and takes it out. Leave a single pin on the cushion.	Toque um alfinete e depois um buraco vazio a dois passos, em linha reta. O alfinete pula por cima do do meio e o tira. Deixe um só alfinete na almofada.
+Deja un solo alfiler en el cojín	Leave a single pin on the cushion	Deixe um só alfinete na almofada
+Alfileres en el cojín: {0} · deja solo 1	Pins on the cushion: {0} · leave just 1	Alfinetes na almofada: {0} · deixe só 1
+Salta en línea recta, por encima de otro alfiler, hasta un agujero vacío	Jump in a straight line, over another pin, into an empty hole	Pule em linha reta, por cima de outro alfinete, até um buraco vazio
+Ya no quedan saltos. Toca Restablecer.	There are no jumps left. Tap Reset.	Não há mais pulos. Toque em Restaurar.
+Los Ovillos al Cesto	Yarn Balls to the Basket	Os Novelos no Cesto
+Toca una casilla para que Nube camine, o el ovillo que tiene al lado para empujarlo. Nube no puede jalarlos. Deja cada ovillo en una cesta.	Tap a square for Nube to walk there, or the yarn ball next to Nube to push it. Nube can't pull them. Leave each yarn ball in a basket.	Toque uma casa para a Nube andar, ou o novelo ao lado dela para empurrá-lo. A Nube não pode puxá-los. Deixe cada novelo num cesto.
+Lleva los ovillos a sus cestas	Take the yarn balls to their baskets	Leve os novelos aos cestos
+Ovillos en su cesta: {0} / {1} · empujes: {2}	Yarn balls in a basket: {0} / {1} · pushes: {2}	Novelos no cesto: {0} / {1} · empurrões: {2}
+Ese ovillo no se puede empujar: hay algo detrás	That yarn ball can't be pushed: something is behind it	Esse novelo não pode ser empurrado: há algo atrás
+Ponte al lado del ovillo para empujarlo	Stand next to the yarn ball to push it	Fique ao lado do novelo para empurrá-lo
+Deshacer empuje	Undo push	Desfazer empurrão
+Así ya no se puede terminar. Toca Deshacer o Restablecer.	It can't be finished like this. Tap Undo or Reset.	Assim não dá mais para terminar. Toque em Desfazer ou Restaurar.
