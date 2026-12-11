@@ -994,3 +994,10 @@ Quedan {0} casillas a oscuras	{0} squares are still dark	Faltam {0} casas no esc
 Todo alumbrado	Everything is lit	Tudo iluminado
 Dos faroles se alumbran entre sí: quita uno	Two lanterns light each other: remove one	Duas lanternas se iluminam: tire uma
 Una piedra tiene más faroles de los que pide su número	A stone has more lanterns than its number asks for	Uma pedra tem mais lanternas do que o seu número pede
+Debajo del fieltro duermen 12 polillas. Cada número dice cuántas hay alrededor. Con «Destapar» abres una casilla y con «Alfiler» marcas una polilla. ¡Destapa todo lo que no tiene polilla!	12 moths are sleeping under the felt. Each number tells how many are around it. With “Uncover” you open a square and with “Pin” you mark a moth. Uncover everything that has no moth!	Debaixo do feltro dormem 12 traças. Cada número diz quantas há ao redor. Com “Destampar” você abre uma casa e com “Alfinete” marca uma traça. Destampe tudo o que não tem traça!
+La Escalera de la Fisura	The Stairway of the Rift	A Escada da Fenda
+Cose los botones del edredón	Sew the buttons on the quilt	Costure os botões da colcha
+Los Botones del Edredón	The Quilt Buttons	Os Botões da Colcha
+Cose un botón dorado en cada fila, en cada columna y en cada retazo de color. Dos botones nunca se tocan, ni en diagonal. Un toque cose un botón, otro deja una crucecita de «aquí no» y otro la quita.	Sew a golden button in every row, every column and every colored patch. Two buttons never touch, not even diagonally. One tap sews a button, another leaves a little «not here» cross, and another removes it.	Costure um botão dourado em cada linha, em cada coluna e em cada retalho de cor. Dois botões nunca se tocam, nem na diagonal. Um toque costura um botão, outro deixa uma cruzinha de «aqui não» e outro a tira.
+Botones: {0} / {1}	Buttons: {0} / {1}	Botões: {0} / {1}
+Dos botones están en la misma fila, columna o retazo, o se tocan	Two buttons share a row, column or patch, or they touch	Dois botões estão na mesma linha, coluna ou retalho, ou se tocam
