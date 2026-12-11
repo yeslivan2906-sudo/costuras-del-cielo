@@ -1,9 +1,16 @@
-// ---------- HISTORIA DE LOS CAPÍTULOS (Capítulo I) ----------
+// ---------- HISTORIA DE LOS CAPÍTULOS (Capítulo I y Capítulo II) ----------
 // Fuente: herramientas/historia/historia.js → la mete en index.html herramientas/historia/aplicar_historia.py (NO editar en index.html).
 // Es una capa HTML encima del juego (no una escena de Phaser): imágenes de Yesli (assets/historia), personajes recortados que
 // respiran y se mueven, partículas, texto letra a letra en el panel de lienzo (assets/ui/dialogo), una tela de lienzo que pasa
 // entre escenas y música de cajita sintetizada. verHistoria(1, alTerminar) la muestra; tocar avanza, «Saltar» va al título.
 // Guion aprobado por Yesli el 11 dic 2026 (8 escenas). Animaciones y fotogramas: herramientas/historia/LEEME.md
+// CAPÍTULO II («Bosque de Papel», guion aprobado por Yesli el 11 dic 2026): HISTORIAS[2] (6 escenas, al entrar al capítulo) y
+// HISTORIAS['2fin'] (2 escenas, al terminar el nivel 12: Yesli, «cuando se todo los 12 niveles se mueste la parte que dices que se cose»).
+// Campos extra por escena (solo los usa el Capítulo II; el I queda igual):
+//   img con «/» = clave completa de un asset del juego (p. ej. 'arboles/kit_2_2_fondo'); sin «/» = assets/historia/<img>
+//   tam: [ancho, alto] de la imagen en px de la escala de 720 (si no es 720 × 1280); base: [x, y] corrimiento fijo de la cámara (px de pantalla)
+//   fijos: personajes que no se mueven con la cámara (misma escala de 720 que pon()); antes: imagen encima que se desvanece (gris → color)
+//   filtro: filtro CSS solo para el fondo (el bosque apagado); cinta/grande/boton (en la historia): textos del título del final
 //
 // «ALGUIEN» (el que corta los hilos, sin nombre): dibujos de Yesli (3 poses, 11 dic 2026) recortados con
 // herramientas/historia/recortar_personajes.py → assets/historia/alguien_llega, alguien_corta, alguien_huye.
@@ -26,6 +33,19 @@ const HISTORIAS = {
     { img: 'cap1_4', pan: [-10, -4], zoom: 1.3, origen: '80% 68%', q: 'Lumi', actores: ['lumi_escucha', 'lumi_asombro', 'nube_feliz'], t: 'Si los hilos se perdieron… ¡tenemos que encontrarlos!' },
     { img: 'cap1_5', pan: [0, -6], actores: ['lumi_asombro', 'tilo_senala', 'nube_feliz'], t: 'Tilo encontró un carrete brillando sobre las hojas de papel. Es el primero… pero faltan muchos más, escondidos en cada isla.' },
     { img: 'cap1_6', pan: [0, -12], q: 'Nube', cierre: TOMA_MUNDOS, actores: ['lumi_espalda_aguja', 'nube_habla'], t: 'Busquemos cada hilo dorado y cosamos las islas otra vez. Y quizá así descubramos quién quiso separar el cielo.' }
+  ] },
+  // ---------- CAPÍTULO II: imágenes de Yesli (11 dic 2026) en herramientas/historia/fuentes/cap2 → recortar_verde.py / preparar_fondos_cap2.py ----------
+  2: { titulo: 'Bosque de Papel', romano: 'II', escenas: [
+    { img: 'cap2_viaje', tam: [853, 1280], pan: [-40, -4], t: 'Con el primer carrete, la aldea volvió a brillar, pero el cielo seguía roto. Sobre una grulla de papel, Lumi y Nube volaron hacia la isla más cercana: el Bosque de Papel.' },
+    { img: 'cap2_isla', tam: [960, 1280], base: [-60, 0], pan: [0, -8], triste: 1, filtro: 'saturate(.55) brightness(.9)', actores: ['cap2_lumi_grulla', 'nube_feliz'], t: 'Pero el bosque estaba apagado. Sin sus hilos dorados, las hojas caían sin parar, el viento cambiaba a cada rato y las luciérnagas ya no brillaban.' },
+    { img: 'cap2_gris', tam: [720, 1599], base: [0, -50], pan: [0, -10], triste: 1, q: 'Eryndor', fijos: ['cap2_eryndor'], t: 'Este bosque tenía cuatro árboles guardianes: el Manzano de los Susurros, el Cerezo de los Vientos, el Cocotero de las Alturas y el Árbol del Fruto Celestial. Cada copa guardaba un carrete.' },
+    { img: 'arboles/kit_2_2_fondo', tam: [720, 1403], pan: [0, -10], triste: 1, filtro: 'saturate(.3) brightness(.8)', q: 'Nube', actores: ['cap2_charco'], fijos: ['nube_preocupado'], t: '¡Mira, Lumi! Charcos de tinta y huellas de botas… Alguien pasó por aquí antes que nosotros.' },
+    { img: 'arboles/kit_2_3_fondo', tam: [720, 1400], pan: [6, -6], triste: 1, filtro: 'saturate(.6) brightness(.75)', q: '???', actores: ['cap2_alguien_rama'], t: 'Que el bosque se apague y los árboles se pierdan. Así nadie podrá coser este cielo.' },
+    { img: 'cap2_gris', tam: [720, 1599], base: [0, -260], zoom: 1.15, origen: '30% 45%', pan: [4, -6], q: 'Lumi', fijos: ['lumi_espalda_aguja', 'nube_feliz'], t: 'Treparé cada árbol hasta su copa. ¡Este bosque volverá a tener color!' }
+  ] },
+  '2fin': { titulo: 'Bosque de Papel', romano: 'II', cinta: 'Capítulo II', grande: '¡Bosque cosido!', boton: 'Continuar', escenas: [
+    { img: 'cap2_color', antes: 'cap2_gris', tam: [720, 1599], base: [0, -50], pan: [0, -10], fijos: ['lumi_espalda_aguja', 'nube_feliz'], t: 'Con los cuatro carretes, Lumi cosió el bosque otra vez. Las hojas volvieron a sus ramas, las luciérnagas se encendieron y el Bosque de Papel regresó al cielo.' },
+    { img: 'cap2_color', tam: [720, 1599], base: [-20, -40], zoom: 1.3, origen: '75% 30%', pan: [0, -6], q: 'Nube', fijos: ['cap2_capa_rama', 'nube_habla'], t: 'Mira, Lumi: un pedazo de su capa, con una estrella bordada. Cada isla que cosemos nos acerca a saber quién es.' }
   ] }
 };
 const historiaVista = cap => !!(Save.data && (Save.data.historias || {})[cap]);
@@ -35,7 +55,7 @@ function conHistoria(cap, luego) { if (HISTORIAS[cap] && !historiaVista(cap)) ve
 function verHistoria(cap, alTerminar) {
   const H = HISTORIAS[cap]; if (!H || document.getElementById('hist_capa')) { if (alTerminar) alTerminar(); return; }
   try { (Save.data.historias = Save.data.historias || {})[cap] = true; Save.save(); } catch (e) {}
-  const A = k => (window.ASSETS || {})[k] || '';
+  const A = k => (window.ASSETS || {})[k] || '', fondo = k => A(k.includes('/') ? k : 'historia/' + k), cap1 = String(cap) === '1';
   const E = H.escenas.map(e => Object.assign({}, e, { t: T(e.t), q: e.q ? T(e.q) : '' }));
   const R = Math.random, TAU = Math.PI * 2;
 
@@ -51,8 +71,9 @@ function verHistoria(cap, alTerminar) {
 #hist_marco .esc{position:absolute;inset:0;opacity:0;overflow:hidden}
 #hist_marco .cam{position:absolute;inset:0;transform-origin:50% 35%;will-change:transform,filter}
 #hist_marco .cam img{position:absolute;left:0;top:0;width:100%;display:block}
-#hist_marco .cam .pj{position:absolute;left:0;top:0;width:auto;transform-origin:50% 100%;filter:drop-shadow(0 5px 5px rgba(40,10,50,.45));will-change:transform,opacity;opacity:0}
-#hist_marco .cam .pj.alguien{filter:brightness(.88) drop-shadow(0 0 9px rgba(60,10,90,.85))}
+#hist_marco .fijo{position:absolute;inset:0;pointer-events:none}
+#hist_marco .cam .pj,#hist_marco .fijo .pj{position:absolute;left:0;top:0;width:auto;transform-origin:50% 100%;filter:drop-shadow(0 5px 5px rgba(40,10,50,.45));will-change:transform,opacity;opacity:0}
+#hist_marco .pj.alguien{filter:brightness(.88) drop-shadow(0 0 9px rgba(60,10,90,.85))}
 #hist_marco .cam canvas{position:absolute;left:0;top:0;width:360px;height:640px;pointer-events:none}
 #hist_marco .toma{position:absolute;left:0;top:0;width:360px;height:640px;overflow:hidden;pointer-events:none;
   -webkit-mask-image:linear-gradient(to bottom,#000 0,#000 430px,transparent 482px);mask-image:linear-gradient(to bottom,#000 0,#000 430px,transparent 482px)}
@@ -106,9 +127,9 @@ function verHistoria(cap, alTerminar) {
   ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'click'].forEach(ev => capa.addEventListener(ev, e => e.stopPropagation()));
   const $ = id => document.getElementById('hist_' + id), marco = $('marco');
   $('saltar').textContent = T('Saltar ▸▸');
-  capa.querySelector('.cinta').textContent = T('Capítulo ' + H.romano).toUpperCase();
-  capa.querySelector('.grande').textContent = T(H.titulo);
-  capa.querySelector('#hist_titulo .btn').textContent = T('¡A coser!');
+  capa.querySelector('.cinta').textContent = T(H.cinta || 'Capítulo ' + H.romano).toUpperCase();
+  capa.querySelector('.grande').textContent = T(H.grande || H.titulo);
+  capa.querySelector('#hist_titulo .btn').textContent = T(H.boton || '¡A coser!');
   const juego = window.__g, lienzoJuego = (juego && juego.canvas) || document.querySelector('canvas');
   function ajustar() {   // la capa calza justo encima del lienzo del juego (mismo tamaño y lugar)
     const r = lienzoJuego ? lienzoJuego.getBoundingClientRect() : { left: 0, top: 0, width: innerWidth, height: innerHeight };
@@ -123,13 +144,18 @@ function verHistoria(cap, alTerminar) {
   // ---------- escenas ----------
   const ES = E.map((e, i) => {
     const d = document.createElement('div'); d.className = 'esc';
-    const cam = document.createElement('div'); cam.className = 'cam'; cam.innerHTML = `<img src="${A('historia/' + e.img)}">`;
+    const cam = document.createElement('div'); cam.className = 'cam'; cam.innerHTML = `<img src="${fondo(e.img)}">`;
+    const [W, Hh] = e.tam || [720, 1280]; if (e.tam) cam.firstChild.style.width = W / 2 + 'px'; if (e.filtro) cam.firstChild.style.filter = e.filtro;
     if (e.origen) cam.style.transformOrigin = e.origen;
-    if (i === 1) { const v = document.createElement('img'); v.src = A('historia/' + E[0].img); v.className = 'velo'; cam.appendChild(v); d.velo = v; }
+    if (e.antes) { const v = document.createElement('img'); v.src = fondo(e.antes); v.style.width = W / 2 + 'px'; cam.appendChild(v); d.antes = v; }
+    if (cap1 && i === 1) { const v = document.createElement('img'); v.src = A('historia/' + E[0].img); v.className = 'velo'; cam.appendChild(v); d.velo = v; }
     d.pj = {}; (e.actores || []).forEach(k => { const src = A('historia/' + k); if (!src) return;   // «alguien» sin dibujo aún → sombra provisional
       const im = document.createElement('img'); im.src = src; im.className = 'pj' + (k.startsWith('alguien') ? ' alguien' : ''); cam.appendChild(im); d.pj[k] = im; });
-    const cv = document.createElement('canvas'); cv.width = 720; cv.height = 1280; cam.appendChild(cv);
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = Hh; if (e.tam) { cv.style.width = W / 2 + 'px'; cv.style.height = Hh / 2 + 'px'; } cam.appendChild(cv);
     d.appendChild(cam);
+    if (e.fijos) { const fj = document.createElement('div'); fj.className = 'fijo';   // personajes quietos respecto a la pantalla
+      e.fijos.forEach(k => { const src = A('historia/' + k); if (!src) return; const im = document.createElement('img'); im.src = src; im.className = 'pj'; fj.appendChild(im); d.pj[k] = im; });
+      d.appendChild(fj); }
     const tom = e.toma || e.cierre;
     if (tom && A('historia/' + tom.img)) { const tm = document.createElement('div'); tm.className = 'toma'; if (e.cierre) tm.style.display = 'none';
       tm.innerHTML = `<div class="tira"><img src="${A('historia/' + tom.img)}">${tom.chispa ? `<div class="chispa" style="left:${tom.chispa[0]}px;top:${tom.chispa[1]}px"></div>` : ''}</div>`;
@@ -241,7 +267,7 @@ function verHistoria(cap, alTerminar) {
   const part = o => P.push(Object.assign({ v: 0, max: 120, vx: 0, vy: 0, s: 3, c: '255,215,110', g: 0 }, o));
   function moverParticulas(c) {
     P = P.filter(p => { p.v++; p.vy += p.g; p.x += p.vx + (p.ondea ? Math.sin((p.v + p.f) / 18) * 1.3 : 0); p.y += p.vy; p.a = (p.a || 0) + (p.giro || 0);
-      const al = Math.min(1, p.v / 20, (p.max - p.v) / 25); if (al <= 0 || p.y > 880) return false;
+      const al = Math.min(1, p.v / 20, (p.max - p.v) / 25); if (al <= 0 || p.y > c.canvas.height - 400) return false;
       if (p.tipo === 'hoja') { c.save(); c.globalAlpha = al; c.translate(p.x, p.y); c.rotate(p.a); c.fillStyle = `rgb(${p.c})`; c.beginPath(); c.ellipse(0, 0, p.s, p.s / 2.3, 0, 0, TAU); c.fill();
         c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 1.5; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(-p.s, 0); c.lineTo(p.s, 0); c.stroke(); c.restore(); }
       else if (p.tipo === 'astilla') { c.save(); c.globalAlpha = al; c.translate(p.x, p.y); c.rotate(p.a); c.fillStyle = '#9a5a2a'; c.fillRect(-p.s, -p.s / 3, p.s * 2, p.s / 1.5); c.restore(); }
@@ -276,7 +302,7 @@ function verHistoria(cap, alTerminar) {
   const DESTINO3 = [[-120, 120], [180, -160], [-140, 640], [420, -180], [860, 40], [870, 520], [760, -140]];
   const ISLAS8 = [[110, 370], [240, 350], [290, 470], [420, 255], [620, 190], [610, 375], [525, 480]];
   const CAMINO8 = curva([[475, 570], [545, 560], [585, 500], [540, 445], [460, 420], [410, 360], [420, 300]]);
-  const DIRIGE = [
+  const DIRIGE1 = [
     (c, t, d) => {   // 1 · armonía: los hilos se cosen solos y la luz corre por ellos
       brillo(c, 375, 108, 150, '255,235,160', .25 + .12 * Math.sin(t / 700));
       HILOS1.forEach((ps, i) => { const ini = 600 + i * 700, k = ease((t - ini) / 900); if (k <= 0) return;
@@ -386,6 +412,107 @@ function verHistoria(cap, alTerminar) {
     }
   ];
 
+  // ---------- CAPÍTULO II: coreografía (coordenadas en la imagen de cada escena; los «fijos» en la pantalla de 720 × 1280) ----------
+  const sViento = () => ruidoSuave(2.4, .1, 180, 650, 'lowpass', 0, .5);   // ráfaga de viento
+  const COPAS2 = [[160, 900], [570, 900], [550, 370], [170, 300]];   // Manzano, Cerezo, Cocotero, Fruto Celestial (en cap2_gris / cap2_color)
+  const NOMBRES2 = [.22, .37, .51, .66];   // en qué parte del texto de Eryndor se nombra cada árbol (fracción del texto)
+  const HILO2 = [[COPAS2[0], [365, 960], COPAS2[1]], [COPAS2[1], [640, 640], COPAS2[2]], [COPAS2[2], [360, 250], COPAS2[3]]].map(p => curva(p));
+  const hojaGris = (x, y, vx = (R() - .5)) => part({ x, y, vx, vy: .6 + R() * .8, max: 500, s: 8 + R() * 5, tipo: 'hoja', c: R() < .5 ? '165,155,175' : '140,130,150', giro: .03, ondea: 1, f: R() * 99 });
+  const luciernaga = (x, y, max = 90, c = '255,235,120') => part({ x, y, vx: (R() - .5) * .5, vy: -.15 - R() * .3, s: 2.5 + R() * 2, max, c });
+  function lluvia(c, t, a = .18) { c.save(); c.strokeStyle = `rgba(200,210,235,${a})`; c.lineWidth = 1.5;
+    for (let i = 0; i < 26; i++) { const x = (i * 97 + t * .05) % 780 - 30, y = (i * 173 + t * .9) % 980 - 60; c.beginPath(); c.moveTo(x, y); c.lineTo(x - 5, y + 24); c.stroke(); } c.restore(); }
+  function rafagas(c, t, y0, dir = -1) { c.save(); c.lineCap = 'round';   // líneas de viento que cruzan
+    for (let i = 0; i < 4; i++) { const f = ((t / 2400 + i * .27) % 1), x = dir < 0 ? 900 - f * 1200 : -300 + f * 1200, y = y0 + i * 150 + 20 * Math.sin(t / 700 + i);
+      c.strokeStyle = `rgba(255,255,255,${.22 * Math.sin(f * Math.PI)})`; c.lineWidth = 3; c.beginPath(); c.moveTo(x, y); c.bezierCurveTo(x + 60, y - 18, x + 140, y + 18, x + 220, y); c.stroke(); }
+    c.restore(); }
+  const DIRIGE2 = [
+    (c, t, d) => {   // 1 · el viaje: la grulla vuela hacia la isla (la imagen de Yesli), estela de destellos y viento
+      if (!d.v) { d.v = 1; sViento(); }
+      rafagas(c, t, 140);
+      brillo(c, 620, 410, 150, '220,200,255', .16 + .06 * Math.sin(t / 800));   // la isla lejana, apenas iluminada
+      brillo(c, 420, 215, 55, '255,240,200', .25 + .15 * Math.sin(t / 400));    // la nubecita
+      if (R() < .5) part({ x: 40 + R() * 120, y: 560 + R() * 80, vx: -1.2 - R(), vy: (R() - .3) * .5, s: 2 + R() * 2, max: 70, tipo: R() < .35 ? 'destello' : '' });
+      if (R() < .12) part({ x: 200 + R() * 400, y: 80 + R() * 300, vy: -.2, vx: -.3, s: 2 + R() * 2, max: 120, tipo: 'destello' });
+    },
+    (c, t, d) => {   // 2 · llegan a la isla apagada: hojas grises que caen, viento que cambia, llovizna y luciérnagas que se apagan
+      const K = ease((t - 300) / 6200), x = -260 + 720 * K, h = 430 - 330 * K, y = 760 - 290 * K + 14 * Math.sin(t / 380) * (1 - .5 * K);
+      pon('cap2_lumi_grulla', x, y, h, { a: ease(t / 500), rot: -4 + 3 * Math.sin(t / 520) });
+      pon('nube_feliz', x - h * .62, y - h * .42 + 10 * Math.sin(t / 330), h * .42, { a: ease((t - 300) / 700), rot: 5 * Math.sin(t / 450) });
+      const viento = Math.sin(t / 1300) > 0 ? 1 : -1; if (d.w !== viento) { if (d.w !== undefined) sViento(); d.w = viento; }
+      rafagas(c, t, 200, viento > 0 ? 1 : -1);
+      if (R() < .18) hojaGris(300 + R() * 620, 430 + R() * 120, viento * (1 + R()));
+      if (R() < .06) luciernaga(300 + R() * 560, 470 + R() * 200, 45);
+      lluvia(c, t, .14);
+    },
+    (c, t, d) => {   // 3 · Eryndor entra volando y nombra a los cuatro árboles guardianes: cada copa se enciende un momento
+      const K = ease((t - 200) / 1400);
+      pon('cap2_eryndor', 380 + 420 * (1 - K), 660 - salto(t, tHabla) * .5 + 14 * Math.sin(t / 480), 320, { a: K, rot: 3 * Math.sin(t / 600) + 8 * (1 - K) });
+      if (t > 300 && !d.al) { d.al = 1; sVuelo(); }
+      const len = (E[n].t || '').length * 38;
+      COPAS2.forEach((p, i) => { const ti = tHabla + NOMBRES2[i] * len; if (t < ti) return; const k = ease((t - ti) / 600);
+        if (!d['c' + i]) { d['c' + i] = 1; nota([79, 83, 86, 91][i], 0, .05); for (let j = 0; j < 12; j++) part({ x: p[0] + (R() - .5) * 160, y: p[1] + (R() - .5) * 100, vx: (R() - .5), vy: -.5 - R(), s: 2 + R() * 2, max: 60, tipo: R() < .4 ? 'destello' : '' }); }
+        brillo(c, p[0], p[1], 120 + 10 * Math.sin(t / 500 + i), '255,215,120', (.22 + .08 * Math.sin(t / 400 + i)) * k); destello(c, p[0], p[1] - 20, 14 * k, .7 * k); });
+      if (R() < .1) hojaGris(R() * 720, 80 + R() * 200);
+    },
+    (c, t, d) => {   // 4 · el charco de tinta con huellas: gotas de tinta que caen y hacen ondas; Nube se asusta
+      pon('cap2_charco', 380, 905, 200, { a: ease(t / 700) });
+      const kn = ease((t - 300) / 900); pon('nube_preocupado', 165 - 120 * (1 - kn), 780 - salto(t, tHabla) + 10 * Math.sin(t / 420), 270, { a: kn, rot: 3 * Math.sin(t / 230) });
+      [[330, 845, 0], [450, 860, 900], [395, 830, 1700]].forEach(([x, y, f], i) => { const ciclo = 2600, u = ((t + f) % ciclo) / ciclo, caida = .45;
+        if (u < caida) { const yy = 260 + (y - 260) * (u / caida) ** 2; c.fillStyle = 'rgba(80,40,120,.9)'; c.beginPath(); c.ellipse(x, yy, 6, 9, 0, 0, TAU); c.fill(); }
+        else { const k = (u - caida) / (1 - caida); if (!d['g' + i] || d['g' + i] < Math.floor((t + f) / ciclo)) { d['g' + i] = Math.floor((t + f) / ciclo); nota(62 + i * 3, 0, .03, .8); }
+          c.strokeStyle = `rgba(200,160,240,${.7 * (1 - k)})`; c.lineWidth = 3; [1, .6].forEach(m => { c.beginPath(); c.ellipse(x, y, 70 * k * m + 4, 20 * k * m + 2, 0, 0, TAU); c.stroke(); }); } });
+      lluvia(c, t, .12);
+      if (R() < .06) hojaGris(R() * 720, -10);
+    },
+    (c, t, d) => {   // 5 · de noche, el encapuchado mira desde una rama alta; los ojos brillan y la capa ondea
+      const h = 430, x = 520, y = 660, a = ease((t - 400) / 1600);
+      pon('cap2_alguien_rama', x, y, h, { a, rot: 1.2 * Math.sin(t / 900), sx: 1 + .012 * Math.sin(t / 650) });
+      const ex = x + .209 * h, ey = y - .823 * h, parpadeo = (t % 3600) < 140 ? .1 : 1;
+      brillo(c, ex, ey, 34, '255,210,90', .5 * a * parpadeo * (.8 + .2 * Math.sin(t / 300)));
+      if (t > 600 && !d.v) { d.v = 1; sViento(); }
+      if (t > tHabla + 200 && !d.h) { d.h = 1; ruidoSuave(1.6, .08, 120, 300, 'lowpass', 0, .7); }
+      if (R() < .05) luciernaga(R() * 720, 300 + R() * 500, 70, '200,220,255');
+      if (R() < .08) part({ x: 760, y: R() * 700, vx: -2 - R() * 2, vy: .5, max: 300, s: 8 + R() * 5, tipo: 'hoja', c: '110,90,150', giro: .05, ondea: 1, f: R() * 99 });
+    },
+    (c, t, d) => {   // 6 · Lumi mira el Manzano, aguja en mano, y decide subir; Nube la anima
+      const ka = ease(t / 900), decide = tHabla + 250;
+      if (t < decide) pon('lumi_espalda_aguja', 430, 930 + 60 * (1 - ka), 440, { a: ka, sy: resp(t) });
+      else { const r = rebote(t, decide); pon('lumi_espalda_aguja', 430, 930 - salto(t, decide), 440, { sx: 1 + r, sy: (1 - r) * resp(t) });
+        if (!d.dec) { d.dec = 1; sBrillo(); for (let j = 0; j < 30; j++) part({ x: 160 + (R() - .5) * 200, y: 900 + (R() - .5) * 140, vx: (R() - .5) * 3, vy: -1 - R() * 2, g: .03, max: 70, s: 2 + R() * 2, tipo: R() < .4 ? 'destello' : '' }); } }
+      const kn = ease((t - 600) / 900); pon('nube_feliz', 640, 660 + 12 * Math.sin(t / 470) + 60 * (1 - kn), 200, { a: kn, rot: 5 * Math.sin(t / 600) });
+      brillo(c, COPAS2[0][0], COPAS2[0][1], 130, '255,215,120', .12 + .08 * Math.sin(t / 500) + (t > decide ? .15 : 0));   // el Manzano «llama»
+      if (R() < .1) hojaGris(R() * 720, 600 + R() * 100);
+    }
+  ];
+  const DIRIGE2F = [
+    (c, t, d) => {   // 7 · el hilo dorado cose las cuatro copas una tras otra; el gris se va y vuelve el color; las luciérnagas se encienden
+      const ini = 900, dur = 5400, k = ease((t - ini) / dur), tc = j => j === 0 ? ini : ini + dur * j / 3;   // tc = cuándo llega el hilo a cada copa
+      HILO2.forEach((ps, s) => { const ks = Math.min(1, Math.max(0, k * 3 - s)); if (ks <= 0) return; const pt = hilo(c, ps, ks, .95, 6);
+        if (ks < 1) { const q = ps[Math.max(0, Math.floor(ps.length * ks) - 3)]; aguja(c, pt[0], pt[1], Math.atan2(pt[1] - q[1], pt[0] - q[0])); if (!d['p' + s]) { d['p' + s] = 1; sPuntada(); } }
+        else for (let j = 0; j < 2; j++) { const f = ((t / 2600 + s * .23 + j * .5) % 1), q = ps[Math.floor(f * (ps.length - 1))]; brillo(c, q[0], q[1], 16, '255,240,180', .9); } });
+      let color = 0;
+      COPAS2.forEach((p, j) => { const tj = tc(j); if (t < tj) return; const kj = ease((t - tj) / 1000); color += kj / 4;
+        if (!d['c' + j]) { d['c' + j] = 1; sBrillo(); for (let i = 0; i < 26; i++) part({ x: p[0], y: p[1], vx: (R() - .5) * 6, vy: (R() - .5) * 5, max: 55, s: 2 + R() * 2, tipo: R() < .4 ? 'destello' : '' }); }
+        brillo(c, p[0], p[1], 140, '255,225,140', .35 * kj * (1 - .5 * ease((t - tj - 1500) / 2000)) + .08); });
+      if (ES[n].antes) ES[n].antes.style.opacity = 1 - color;
+      if (color > .99 && R() < .6) luciernaga(R() * 720, 250 + R() * 900, 140);
+      else if (R() < .1) hojaGris(R() * 720, 100 + R() * 300);
+      pon('lumi_espalda_aguja', 370, 930 + 50 * (1 - ease(t / 900)), 330, { a: ease(t / 900), sy: resp(t) });
+      const kn = ease((t - 500) / 900); pon('nube_feliz', 615, 700 + 12 * Math.sin(t / 470) + 60 * (1 - kn), 180, { flip: 1, a: kn, rot: 5 * Math.sin(t / 600) });
+    },
+    (c, t, d) => {   // 8 · la pista: en una rama cuelga un pedazo de la capa con la estrella bordada; Nube lo señala
+      const cp = ES[n].pj.cap2_capa_rama; if (cp && !d.o) { d.o = 1; cp.style.transformOrigin = '50% 12%'; }
+      const ka = ease((t - 300) / 1200);
+      pon('cap2_capa_rama', 470, 640, 420, { a: ka, rot: 2.5 * Math.sin(t / 700) + 1.2 * Math.sin(t / 290) });
+      if (cp) cp.style.filter = `drop-shadow(0 5px 5px rgba(40,10,50,.45)) drop-shadow(0 0 ${8 + 6 * Math.sin(t / 380)}px rgba(255,215,110,${.35 + .25 * Math.sin(t / 380)}))`;
+      if (t > 600 && !d.b) { d.b = 1; sBrillo(); }
+      const kn = ease((t - 700) / 900); pon('nube_habla', 175, 905 - salto(t, tHabla) + 12 * Math.sin(t / 450) + 80 * (1 - kn), 280, { a: kn, rot: 4 * Math.sin(t / 650) });
+      if (R() < .3) luciernaga(R() * 720, 200 + R() * 900, 140);
+      if (R() < .05) part({ x: -20, y: R() * 600, vx: 1.5 + R(), vy: .3, max: 400, s: 8 + R() * 5, tipo: 'hoja', c: R() < .5 ? '150,200,90' : '240,150,190', giro: .05, ondea: 1, f: R() * 99 });
+    }
+  ];
+  const DIRIGE = cap1 ? DIRIGE1 : String(cap) === '2' ? DIRIGE2 : String(cap) === '2fin' ? DIRIGE2F : [];
+
   // ---------- tomas anchas: quieta 1,7 s → paneo suave 3,6 s (con un poco de acercamiento) → quieta → se desvanece en 0,8 s ----------
   function toma(m, es, t, cierre) {
     if (cierre && t >= m.fin && !datos.cierreFin) { datos.cierreFin = 1; final(); }   // el cierre se queda de fondo del título
@@ -411,12 +538,12 @@ function verHistoria(cap, alTerminar) {
     if (n >= 0 && n < E.length) { const e = E[n], es = ES[n], tr = now - t0, fin = es.toma && e.toma ? e.toma.fin : 0, t = Math.max(0, tr - fin), k = ease(t / 10000);
       if (es.toma && e.toma) toma(e.toma, es, tr);
       if (es.toma && e.cierre && datos.cierre) toma(e.cierre, es, now - datos.cierre, true);
-      let tx = e.pan[0] * k, ty = e.pan[1] * k; const s = (e.zoom || 1) * (1 + .07 * k + .004 * Math.sin(t / 1600));
+      let tx = (e.base ? e.base[0] : 0) + e.pan[0] * k, ty = (e.base ? e.base[1] : 0) + e.pan[1] * k; const s = (e.zoom || 1) * (1 + .07 * k + .004 * Math.sin(t / 1600));
       if (es.sacudir && now - es.sacudir < 350) { const f = 1 - (now - es.sacudir) / 350; tx += Math.sin(now / 18) * 5 * f; ty += Math.cos(now / 23) * 3 * f; }
       es.cam.style.transform = `translate(${tx}px,${ty}px) scale(${s})`;
-      if (n === 3) es.cam.style.filter = `brightness(${.55 + .45 * ease(t / 2500)}) saturate(${.7 + .3 * ease(t / 2500)})`;   // amanece
-      if (n === 2) es.cam.style.filter = `brightness(${1 - .25 * ease((t - 1500) / 4000)}) saturate(${1 - .45 * ease((t - 1500) / 4000)})`;   // el cielo pierde el color
-      const c = es.ctx; c.clearRect(0, 0, 720, 1280); (DIRIGE[n] || (() => {}))(c, t, datos); moverParticulas(c); }
+      if (cap1 && n === 3) es.cam.style.filter = `brightness(${.55 + .45 * ease(t / 2500)}) saturate(${.7 + .3 * ease(t / 2500)})`;   // amanece
+      if (cap1 && n === 2) es.cam.style.filter = `brightness(${1 - .25 * ease((t - 1500) / 4000)}) saturate(${1 - .45 * ease((t - 1500) / 4000)})`;   // el cielo pierde el color
+      const c = es.ctx; c.clearRect(0, 0, c.canvas.width, c.canvas.height); (DIRIGE[n] || (() => {}))(c, t, datos); moverParticulas(c); }
     requestAnimationFrame(frame);
   }
 
