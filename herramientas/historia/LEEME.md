@@ -11,8 +11,8 @@ Capa HTML encima del juego (no es una escena de Phaser). Se ve sola la primera v
 | `aplicar_historia.py` | Mete `historia.js` en `index.html` (bloque `<!-- HISTORIA -->`) con las letras incrustadas. |
 | `recortar_personajes.py` | Quita el fondo magenta de los dibujos de Yesli → `assets/historia/*.webp` (520 px de alto). |
 | `letras/` | Nunito 700 (texto) y Fredoka 600 (títulos), licencia OFL. |
-| `fuentes/` | Originales de Yesli: la historia v5 aprobada y la hoja con las 3 poses de «alguien». |
-| `assets/historia/` | 6 fondos (720 × 1280) y 14 personajes recortados. |
+| `fuentes/` | Originales de Yesli: la historia v5 aprobada, la hoja con las 3 poses de «alguien» y, en `chatgpt/`, las 2 imágenes anchas. |
+| `assets/historia/` | 6 fondos (720 × 1280), 2 tomas anchas (1672 × 941: `cap1_corte`, `cap1_lumi_mundos`) y 14 personajes recortados. |
 
 Después de cambiar algo: `python3 -I herramientas/historia/aplicar_historia.py` y, si cambian dibujos,
 `python3 -I herramientas/empaquetar_assets.py`. Los textos nuevos van en `herramientas/idiomas/traducciones.tsv`
@@ -25,13 +25,18 @@ Tiempos en milisegundos desde que empieza la escena. Coordenadas en px de la ima
 |---|---|---|---|
 | 1 | cap1_1 cielo de colores | — | 5 hilos dorados se cosen solos con aguja (desde 600, uno cada 700); al cerrarse cada uno, un moño brilla; estrellas titilan. |
 | 2 | cap1_2 noche gris | — | La nubecita duerme. **Alguien** entra por la derecha (0–900, pose *llega*) y recorre 7 puntos de corte (desde 1500, uno cada 1050): en cada uno se queda 380 ms con la pose *corta* (las tijeras laten), el hilo se revienta con chispas y la cámara tiembla. El color de la escena 1 se borra de arriba abajo (velo). Sale por la izquierda (hasta ~9750). Música triste. |
-| 3 | cap1_2 (más cerca) | — | De 7 islas suben los carretes dorados y salen volando a todas partes (desde 900, uno cada 260, 1700 cada vuelo). **Alguien** corre con el saco (pose *huye*, trotecito) de abajo a la izquierda hacia arriba a la derecha (600–6400) y se desvanece. El cielo pierde brillo y color. Música triste. |
+| 3 | **toma** cap1_corte, luego cap1_2 (más cerca) | — | Toma ancha (0–7000): las tijeras cortan el hilo (chispa y sonido a los 1000) y la cámara pasa despacio hasta el que huye con el saco (paneo 1700–5300, viento a los 3200); se desvanece 6200–7000. Después, como antes: de 7 islas suben los carretes dorados y salen volando a todas partes (desde 900, uno cada 260, 1700 cada vuelo). **Alguien** corre con el saco (pose *huye*, trotecito) de abajo a la izquierda hacia arriba a la derecha (600–6400) y se desvanece. El cielo pierde brillo y color. Música triste. |
 | 4 | cap1_3 cuarto | — | Amanece (0–2500). Lumi bosteza y a los 2900 se sienta feliz con un rebote; Nube entra por la ventana a los 3600. |
 | 5 | cap1_4 puente | Tilo | Tilo llega corriendo (250–1500) y señala; Lumi escucha; Nube preocupada flota. Viento con hojas y astillas del puente. |
-| 6 | cap1_4 (de cerca) | Lumi | Lumi escucha y, al empezar a hablar, salta asombrada y decidida con chispas; Nube feliz aparece. |
+| 6 | **toma** cap1_lumi_mundos, luego cap1_4 (de cerca) | Lumi | Toma ancha (0–7000): Lumi de espaldas y la cámara pasa despacio a las islas separadas (paneo 1700–5300, notas a los 800, brillo a los 4300); se desvanece 6200–7000. Después: Lumi escucha y, al empezar a hablar, salta asombrada y decidida con chispas; Nube feliz aparece. |
 | 7 | cap1_5 carrete | — | El carrete brilla con rayos que giran; Lumi asombrada, Tilo lo señala, Nube feliz. |
 | 8 | cap1_6 islas | Nube | Lumi de espaldas con la aguja; Nube habla; las islas se encienden una a una (desde 700, cada 450) y la aguja cose el camino. |
 | — | Título | — | Cinta «CAPÍTULO I», «El Lienzo Inicial» y botón «¡A coser!». |
+
+**Tomas anchas** (`TOMA_CORTE`, `TOMA_MUNDOS` en historia.js): la imagen va arriba a 480 px de alto (de 640 de pantalla), con el borde
+de abajo difuminado sobre la escena, para que el panel del texto no la tape. Quieta 0–1700 (la tela de la transición tapa los primeros ~560 ms) → paneo con ease 1700–5300 (de `de` a `a`,
+en px de pantalla) con acercamiento de 1 a 1,06 → quieta → se desvanece en los últimos 800 ms. El reloj de la escena de siempre
+empieza cuando la toma termina (los tiempos de la tabla para esas escenas cuentan desde ahí). El texto sale encima de la toma.
 
 Entre escenas: una tela de lienzo pasa ondeando (1400 ms) y la aguja borda una estrella dorada.
 Todos los personajes respiran (escala ±1,8 %, ciclo de 2,6 s) y saltan 28 px al hablar.

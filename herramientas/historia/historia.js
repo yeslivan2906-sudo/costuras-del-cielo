@@ -8,14 +8,20 @@
 // «ALGUIEN» (el que corta los hilos, sin nombre): dibujos de Yesli (3 poses, 11 dic 2026) recortados con
 // herramientas/historia/recortar_personajes.py → assets/historia/alguien_llega, alguien_corta, alguien_huye.
 // Si alguna imagen faltara, se dibuja en su lugar una sombra con capucha y tijeras hecha con código (sombra()), para no romper la escena.
+// TOMAS: imágenes anchas de Yesli (hechas con ChatGPT, 11 dic 2026) que abren una escena con un paneo lento de lado a lado;
+// al terminar se desvanecen y sigue la escena de siempre. Coordenadas en px de pantalla (360×640): la tira mide 480 de alto.
+//   de/a: dónde empieza y termina el paneo (translateX); chispa: punto del corte (brillo + sonido de tijera); fin: ms que dura.
+//   La tela de la transición tapa los primeros ~560 ms de la escena, por eso la toma se queda quieta hasta los 1700.
+const TOMA_CORTE = { img: 'cap1_corte', de: -60, a: -480, chispa: [367, 352], fin: 7000 };     // de las tijeras al que huye con el saco
+const TOMA_MUNDOS = { img: 'cap1_lumi_mundos', de: 0, a: -430, fin: 7000 };                     // de Lumi de espaldas a las islas separadas
 const HISTORIAS = {
   1: { titulo: 'El Lienzo Inicial', romano: 'I', escenas: [
     { img: 'cap1_1', pan: [0, -10], t: 'Hace mucho tiempo, el cielo fue cosido a mano. Cada isla estaba unida a las demás con hilo dorado, y mientras los hilos brillaban, las islas tenían color y vida.' },
     { img: 'cap1_2', pan: [0, 10], triste: 1, actores: ['nube_nubecita_dormida', 'alguien_llega', 'alguien_corta'], t: 'Pero una noche, mientras todos dormían, llegó alguien que no quería ver el cielo unido. En silencio, con unas tijeras enormes, cortó las costuras una por una…' },
-    { img: 'cap1_2', pan: [-14, -8], zoom: 1.12, origen: '50% 30%', triste: 1, actores: ['alguien_huye'], t: '…y se llevó los carretes de hilo dorado para esconderlos por todo el cielo. Sin ellos, las islas se separaron y empezaron a perder su color.' },
+    { img: 'cap1_2', pan: [-14, -8], zoom: 1.12, origen: '50% 30%', triste: 1, actores: ['alguien_huye'], toma: TOMA_CORTE, t: '…y se llevó los carretes de hilo dorado para esconderlos por todo el cielo. Sin ellos, las islas se separaron y empezaron a perder su color.' },
     { img: 'cap1_3', pan: [-8, 0], actores: ['lumi_bostezo', 'lumi_sentada_feliz', 'nube_feliz'], t: 'En la Aldea Inicial, una pequeña costurera despertó con la luz de la mañana. Su nombre era Lumi. A su lado, como siempre, estaba Nube.' },
     { img: 'cap1_4', pan: [8, 0], q: 'Tilo', actores: ['tilo_corre', 'tilo_senala', 'lumi_escucha', 'nube_preocupado'], t: '¡Lumi! Alguien cortó los hilos dorados. El puente del este se rompió y la aldea quedó separada del resto del cielo.' },
-    { img: 'cap1_4', pan: [-10, -4], zoom: 1.3, origen: '80% 68%', q: 'Lumi', actores: ['lumi_escucha', 'lumi_asombro', 'nube_feliz'], t: 'Si los hilos se perdieron… ¡tenemos que encontrarlos!' },
+    { img: 'cap1_4', pan: [-10, -4], zoom: 1.3, origen: '80% 68%', q: 'Lumi', toma: TOMA_MUNDOS, actores: ['lumi_escucha', 'lumi_asombro', 'nube_feliz'], t: 'Si los hilos se perdieron… ¡tenemos que encontrarlos!' },
     { img: 'cap1_5', pan: [0, -6], actores: ['lumi_asombro', 'tilo_senala', 'nube_feliz'], t: 'Tilo encontró un carrete brillando sobre las hojas de papel. Es el primero… pero faltan muchos más, escondidos en cada isla.' },
     { img: 'cap1_6', pan: [0, -12], q: 'Nube', actores: ['lumi_espalda_aguja', 'nube_habla'], t: 'Busquemos cada hilo dorado y cosamos las islas otra vez. Y quizá así descubramos quién quiso separar el cielo.' }
   ] }
@@ -46,6 +52,11 @@ function verHistoria(cap, alTerminar) {
 #hist_marco .cam .pj{position:absolute;left:0;top:0;width:auto;transform-origin:50% 100%;filter:drop-shadow(0 5px 5px rgba(40,10,50,.45));will-change:transform,opacity;opacity:0}
 #hist_marco .cam .pj.alguien{filter:brightness(.88) drop-shadow(0 0 9px rgba(60,10,90,.85))}
 #hist_marco .cam canvas{position:absolute;left:0;top:0;width:360px;height:640px;pointer-events:none}
+#hist_marco .toma{position:absolute;left:0;top:0;width:360px;height:640px;overflow:hidden;pointer-events:none;
+  -webkit-mask-image:linear-gradient(to bottom,#000 0,#000 430px,transparent 482px);mask-image:linear-gradient(to bottom,#000 0,#000 430px,transparent 482px)}
+#hist_marco .tira{position:absolute;left:0;top:0;height:480px;will-change:transform}
+#hist_marco .tira img{height:480px;width:auto;display:block}
+#hist_marco .chispa{position:absolute;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;background:radial-gradient(rgba(255,235,150,.95),rgba(255,200,80,0) 68%);mix-blend-mode:screen;opacity:0}
 #hist_marco .velo{-webkit-mask-image:linear-gradient(to bottom,transparent 0%,transparent var(--m),#000 calc(var(--m) + 18%));mask-image:linear-gradient(to bottom,transparent 0%,transparent var(--m),#000 calc(var(--m) + 18%))}
 #hist_panel{position:absolute;left:5px;width:350px;top:458px;height:156px;box-sizing:border-box;border-style:solid;border-width:55px 50px 45px 30px;
   border-image:url(${A('ui/dialogo')}) 110 100 90 60 fill / 55px 50px 45px 30px stretch;filter:drop-shadow(0 6px 8px rgba(30,5,40,.55));
@@ -116,7 +127,11 @@ function verHistoria(cap, alTerminar) {
     d.pj = {}; (e.actores || []).forEach(k => { const src = A('historia/' + k); if (!src) return;   // «alguien» sin dibujo aún → sombra provisional
       const im = document.createElement('img'); im.src = src; im.className = 'pj' + (k.startsWith('alguien') ? ' alguien' : ''); cam.appendChild(im); d.pj[k] = im; });
     const cv = document.createElement('canvas'); cv.width = 720; cv.height = 1280; cam.appendChild(cv);
-    d.appendChild(cam); $('capas').appendChild(d); d.cam = cam; d.ctx = cv.getContext('2d'); return d;
+    d.appendChild(cam);
+    if (e.toma && A('historia/' + e.toma.img)) { const tm = document.createElement('div'); tm.className = 'toma';
+      tm.innerHTML = `<div class="tira"><img src="${A('historia/' + e.toma.img)}">${e.toma.chispa ? `<div class="chispa" style="left:${e.toma.chispa[0]}px;top:${e.toma.chispa[1]}px"></div>` : ''}</div>`;
+      d.appendChild(tm); d.toma = tm; d.tira = tm.firstChild; d.chispa = tm.querySelector('.chispa'); }
+    $('capas').appendChild(d); d.cam = cam; d.ctx = cv.getContext('2d'); return d;
   });
   E.forEach(() => $('puntos').appendChild(document.createElement('i')));
   const CARRETE = new Image(); CARRETE.src = A('collectibles/carrete_hilo');   // el carrete dorado del juego
@@ -368,11 +383,29 @@ function verHistoria(cap, alTerminar) {
     }
   ];
 
+  // ---------- tomas anchas: quieta 1,7 s → paneo suave 3,6 s (con un poco de acercamiento) → quieta → se desvanece en 0,8 s ----------
+  function toma(m, es, t) {
+    if (t >= m.fin) { if (es.toma.style.display !== 'none') es.toma.style.display = 'none'; return; }
+    es.toma.style.display = '';
+    const kp = ease((t - 1700) / 3600), x = m.de + (m.a - m.de) * kp, z = 1 + .06 * ease(t / (m.fin - 800));
+    es.tira.style.transformOrigin = `${180 - x}px 240px`;
+    es.tira.style.transform = `translateX(${x}px) scale(${z})`;
+    es.toma.style.opacity = 1 - ease((t - (m.fin - 800)) / 800);
+    if (es.chispa) { const kb = t < 1000 ? 0 : 1 - ease((t - 1000) / 1100);
+      es.chispa.style.opacity = Math.min(1, 1.2 * kb + .3 + .15 * Math.sin(t / 260));
+      es.chispa.style.transform = `scale(${.7 + .9 * kb})`;
+      if (t > 1000 && !datos.tTij) { datos.tTij = 1; sTijera(); setTimeout(sRompe, 70); }
+      if (t > 3200 && !datos.tVue) { datos.tVue = 1; sVuelo(); } }
+    else { if (t > 800 && !datos.tNot) { datos.tNot = 1; [76, 79, 83].forEach((n, j) => nota(n, j * .35, .045, 2.2)); }
+      if (t > 4300 && !datos.tBri) { datos.tBri = 1; sBrillo(); } }
+  }
+
   // ---------- cámara y bucle ----------
   let n = -1, t0 = 0, datos = {}, tHabla = 1e9, vivo = true;
   function frame(now) {
     if (!vivo) return;
-    if (n >= 0 && n < E.length) { const e = E[n], es = ES[n], t = now - t0, k = ease(t / 10000);
+    if (n >= 0 && n < E.length) { const e = E[n], es = ES[n], tr = now - t0, fin = es.toma ? e.toma.fin : 0, t = Math.max(0, tr - fin), k = ease(t / 10000);
+      if (es.toma) toma(e.toma, es, tr);
       let tx = e.pan[0] * k, ty = e.pan[1] * k; const s = (e.zoom || 1) * (1 + .07 * k + .004 * Math.sin(t / 1600));
       if (es.sacudir && now - es.sacudir < 350) { const f = 1 - (now - es.sacudir) / 350; tx += Math.sin(now / 18) * 5 * f; ty += Math.cos(now / 23) * 3 * f; }
       es.cam.style.transform = `translate(${tx}px,${ty}px) scale(${s})`;
