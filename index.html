@@ -13427,7 +13427,7 @@ class Game extends Phaser.Scene {
   // En un mismo tramo no se repite ningún número. Se toca una casilla y luego un número de abajo (o «✕» para borrar).
   miniSumas(M) {
     const { sf, D, A } = M, G = sumGenerar({ lado: A.lado || 6, hasta: A.hasta || 6, negras: A.negras == null ? 0.15 : A.negras, semilla: A.semilla || 7 }), n = G.n;
-    const cel = Math.min(44, 300 / n), x0 = 180 - n * cel / 2, y0 = 280 - n * cel / 2;
+    const cel = Math.min(42, 264 / n), x0 = 180 - n * cel / 2, y0 = 290 - n * cel / 2;
     const g = sf(this.add.graphics().setDepth(D + 3));
     const txt = (x, y, t, tam, col) => sf(this.add.text(s(x), s(y), t, { fontFamily: TITLE_FONT, fontSize: s(tam) + 'px', color: col, fontStyle: 'bold' }).setOrigin(0.5).setDepth(D + 6));
     // las sumas de las cajitas: la de lado arriba a la derecha, la de abajo abajo a la izquierda
@@ -13445,7 +13445,7 @@ class Game extends Phaser.Scene {
       G.T.forEach((t, x) => claves[x].setColor(e.mal.has(x) ? '#ff8a8a' : e.justo.has(x) ? '#b8f5a0' : '#fff1b0'));
       return e; };
     // la fila de números para elegir
-    const yB = y0 + n * cel + 34, ops = [...Array(G.hasta).keys()].map(v => v + 1).concat([0]), anB = Math.min(44, 300 / ops.length);
+    const yB = y0 + n * cel + 30, ops = [...Array(G.hasta).keys()].map(v => v + 1).concat([0]), anB = Math.min(44, 300 / ops.length);
     ops.forEach((v, k) => { const x = 180 + (k - (ops.length - 1) / 2) * anB;
       sf(this.add.rectangle(s(x), s(yB), s(anB - 6), s(34), v ? 0x5a3a6a : 0x7a3a3a).setStrokeStyle(s(2), 0xfff1b0).setDepth(D + 5));
       txt(x, yB, v ? String(v) : '✕', 15, '#fbe9c6');
@@ -13508,7 +13508,7 @@ class Game extends Phaser.Scene {
   // de abajo (o «✕» para borrar). Los botones de regalo no se pueden cambiar.
   miniMayores(M) {
     const { sf, D, A } = M, G = mayGenerar({ lado: A.lado || 5, signos: A.signos || 8, dadas: A.dadas || 0, semilla: A.semilla || 7 }), n = G.n;
-    const cel = Math.min(44, 300 / n), x0 = 180 - n * cel / 2, y0 = 280 - n * cel / 2, cx = i => x0 + (i % n + 0.5) * cel, cy = i => y0 + (Math.floor(i / n) + 0.5) * cel;
+    const cel = Math.min(42, 264 / n), x0 = 180 - n * cel / 2, y0 = 290 - n * cel / 2, cx = i => x0 + (i % n + 0.5) * cel, cy = i => y0 + (Math.floor(i / n) + 0.5) * cel;
     const COLR = [0xf2a7b8, 0xf7d58a, 0xb8e0a8, 0xa8d8f0, 0xd4b8f0, 0xf5c09a, 0x9fd8cc, 0xe8b0d8];
     const g = sf(this.add.graphics().setDepth(D + 3));
     const txt = (x, y, t, tam, col) => sf(this.add.text(s(x), s(y), t, { fontFamily: TITLE_FONT, fontSize: s(tam) + 'px', color: col, fontStyle: 'bold' }).setOrigin(0.5).setDepth(D + 6));
@@ -13527,7 +13527,7 @@ class Game extends Phaser.Scene {
       G.S.forEach((x, k) => flechas[k].setColor(e.malS.has(k) ? '#ff8a8a' : '#fff1b0'));
       return e; };
     // la fila de números para elegir
-    const yB = y0 + n * cel + 34, ops = [...Array(n).keys()].map(v => v + 1).concat([0]), anB = Math.min(44, 300 / ops.length);
+    const yB = y0 + n * cel + 30, ops = [...Array(n).keys()].map(v => v + 1).concat([0]), anB = Math.min(44, 300 / ops.length);
     ops.forEach((v, k) => { const x = 180 + (k - (ops.length - 1) / 2) * anB;
       sf(this.add.rectangle(s(x), s(yB), s(anB - 6), s(34), v ? 0x5a3a6a : 0x7a3a3a).setStrokeStyle(s(2), 0xfff1b0).setDepth(D + 5));
       txt(x, yB, v ? String(v) : '✕', 15, '#fbe9c6');

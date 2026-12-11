@@ -50,7 +50,7 @@ try {
   const M = { A, D: 340, sf: o => o, msg, resuelto: false, exito() { if (!this.resuelto) { this.resuelto = true; exitos++; } }, fallo: t => msgs.push(t) };
   const t0 = Date.now(); N.obj.miniSumas.call(escena, M); const tA = Date.now() - t0, G = M.G, n = G.n;
   bien(tA < 2500 && n === A.lado && G.hasta === A.hasta && zonas.length === A.hasta + 1, `abre en ${tA} ms con un ${n}×${n}, ${G.sol.size} casillas, ${G.T.length} sumas y ${zonas.length} botones abajo`);
-  const cel = Math.min(44, 300 / n), x0 = 180 - n * cel / 2, y0 = 280 - n * cel / 2, pt = i => ({ x: x0 + (i % n + 0.5) * cel, y: y0 + (Math.floor(i / n) + 0.5) * cel });
+  const cel = Math.min(42, 264 / n), x0 = 180 - n * cel / 2, y0 = 290 - n * cel / 2, pt = i => ({ x: x0 + (i % n + 0.5) * cel, y: y0 + (Math.floor(i / n) + 0.5) * cel });
   zonas[0].pointerdown(); bien(/Toca primero/.test(msgs.at(-1)), 'sin casilla elegida, pide tocar una casilla');
   const [libre] = [...G.sol.keys()];
   on.pointerdown(pt(libre)); bien(M.sel === libre, 'tocar una casilla clara la elige');
