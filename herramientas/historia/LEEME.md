@@ -28,12 +28,12 @@ Tiempos en milisegundos desde que empieza la escena. Coordenadas en px de la ima
 | 3 | **toma** cap1_corte, luego cap1_2 (más cerca) | — | Toma ancha (0–7000): las tijeras cortan el hilo (chispa y sonido a los 1000) y la cámara pasa despacio hasta el que huye con el saco (paneo 1700–5300, viento a los 3200); se desvanece 6200–7000. Después, como antes: de 7 islas suben los carretes dorados y salen volando a todas partes (desde 900, uno cada 260, 1700 cada vuelo). **Alguien** corre con el saco (pose *huye*, trotecito) de abajo a la izquierda hacia arriba a la derecha (600–6400) y se desvanece. El cielo pierde brillo y color. Música triste. |
 | 4 | cap1_3 cuarto | — | Amanece (0–2500). Lumi bosteza y a los 2900 se sienta feliz con un rebote; Nube entra por la ventana a los 3600. |
 | 5 | cap1_4 puente | Tilo | Tilo llega corriendo (250–1500) y señala; Lumi escucha; Nube preocupada flota. Viento con hojas y astillas del puente. |
-| 6 | **toma** cap1_lumi_mundos, luego cap1_4 (de cerca) | Lumi | Toma ancha (0–7000): Lumi de espaldas y la cámara pasa despacio a las islas separadas (paneo 1700–5300, notas a los 800, brillo a los 4300); se desvanece 6200–7000. Después: Lumi escucha y, al empezar a hablar, salta asombrada y decidida con chispas; Nube feliz aparece. |
+| 6 | cap1_4 (de cerca) | Lumi | Lumi escucha y, al empezar a hablar, salta asombrada y decidida con chispas; Nube feliz aparece. |
 | 7 | cap1_5 carrete | — | El carrete brilla con rayos que giran; Lumi asombrada, Tilo lo señala, Nube feliz. |
-| 8 | cap1_6 islas | Nube | Lumi de espaldas con la aguja; Nube habla; las islas se encienden una a una (desde 700, cada 450) y la aguja cose el camino. |
+| 8 | cap1_6 islas | Nube | Lumi de espaldas con la aguja; Nube habla; las islas se encienden una a una (desde 700, cada 450) y la aguja cose el camino. **Cierre** (al tocar después del texto): el panel se va y aparece la toma cap1_lumi_mundos (0–800), Lumi de espaldas y la cámara pasa a las islas separadas de noche (paneo 1700–5300, notas a los 800, brillo a los 4300); a los 6400 sale el título encima. Tocar durante el cierre va directo al título. |
 | — | Título | — | Cinta «CAPÍTULO I», «El Lienzo Inicial» y botón «¡A coser!». |
 
-**Tomas anchas** (`TOMA_CORTE`, `TOMA_MUNDOS` en historia.js): la imagen va arriba a 480 px de alto (de 640 de pantalla), con el borde
+**Tomas anchas** (`TOMA_CORTE` abre la escena 3; `TOMA_MUNDOS` es el cierre de la escena 8, porque es de noche — decisión de Yesli): la imagen va arriba a 480 px de alto (de 640 de pantalla), con el borde
 de abajo difuminado sobre la escena, para que el panel del texto no la tape. Quieta 0–1700 (la tela de la transición tapa los primeros ~560 ms) → paneo con ease 1700–5300 (de `de` a `a`,
 en px de pantalla) con acercamiento de 1 a 1,06 → quieta → se desvanece en los últimos 800 ms. El reloj de la escena de siempre
 empieza cuando la toma termina (los tiempos de la tabla para esas escenas cuentan desde ahí). El texto sale encima de la toma.
