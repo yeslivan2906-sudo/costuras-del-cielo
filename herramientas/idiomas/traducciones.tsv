@@ -879,3 +879,11 @@ Ese ovillo no se puede empujar: hay algo detrás	That yarn ball can't be pushed:
 Ponte al lado del ovillo para empujarlo	Stand next to the yarn ball to push it	Fique ao lado do novelo para empurrá-lo
 Deshacer empuje	Undo push	Desfazer empurrão
 Así ya no se puede terminar. Toca Deshacer o Restablecer.	It can't be finished like this. Tap Undo or Reset.	Assim não dá mais para terminar. Toque em Desfazer ou Restaurar.
+La Torre de las Palancas	The Tower of Levers	A Torre das Alavancas
+Encuentra las 3 palancas	Find the 3 levers	Encontre as 3 alavancas
+La aguja corre por la costura. Toca «¡Puntada!» cuando esté sobre la marca dorada. Si fallas, se descose una. ¡Haz 13 puntadas!	The needle runs along the seam. Tap «Stitch!» when it's over the gold mark. If you miss, one comes undone. Make 13 stitches!	A agulha corre pela costura. Toque «Ponto!» quando ela estiver sobre a marca dourada. Se errar, um ponto se desfaz. Faça 13 pontos!
+Los Botones Cosidos	The Sewn Buttons	Os Botões Costurados
+Cose todos los botones	Sew all the buttons	Costure todos os botões
+Cada botón dice cuántos hilos lleva. Toca un botón y luego otro en línea recta para coserlos: un toque pone un hilo, otro pone dos y otro los quita. Los hilos no se cruzan y todos los botones deben quedar unidos.	Each button says how many threads it takes. Tap a button and then another one in a straight line to sew them: one tap adds a thread, another adds two and another removes them. Threads can't cross and all the buttons must end up joined.	Cada botão diz quantas linhas leva. Toque um botão e depois outro em linha reta para costurá-los: um toque põe uma linha, outro põe duas e outro as tira. As linhas não se cruzam e todos os botões devem ficar unidos.
+Botones cosidos: {0} / {1}	Buttons sewn: {0} / {1}	Botões costurados: {0} / {1}
+Los hilos van en línea recta hasta el botón siguiente, sin cruzar otros hilos	Threads go in a straight line to the next button, without crossing other threads	As linhas vão em linha reta até o próximo botão, sem cruzar outras linhas

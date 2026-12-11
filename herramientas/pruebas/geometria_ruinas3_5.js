@@ -43,5 +43,5 @@ const juego = src.match(/const juego = \{([\s\S]*?)\}\[A\.tipo\]/)[1];
 [...L.acertijos, L.acertijo].forEach(A => ok(new RegExp('\\b' + A.tipo + ': \\(\\) =>').test(juego), `el minijuego «${A.tipo}» existe`));
 ok(L.criaturas.length === L.quest.tasks.find(q => q.id === 'ardillas').of, 'hay tantas ardillas como pide la misión');
 ok(L.descosidos.filter(d => d.puente).length === L.quest.tasks.find(q => q.id === 'puentes').of, 'hay tantos puentes como pide la misión');
-ok(/ruinas3_5: LEVEL_RUINAS3_5/.test(src) && /ruinas3_5: \[\d+, \d+\]/.test(src) && /LEVEL_RUINAS3_4, LEVEL_RUINAS3_5\]/.test(src) && /next: 'ruinas3_5'/.test(src), 'el 3-5 está en el capítulo, en LEVELS, en RELOJ y el 3-4 lleva a él');
+ok(/ruinas3_5: LEVEL_RUINAS3_5/.test(src) && /ruinas3_5: \[\d+, \d+\]/.test(src) && /LEVEL_RUINAS3_4, LEVEL_RUINAS3_5[,\]]/.test(src) && /next: 'ruinas3_5'/.test(src), 'el 3-5 está en el capítulo, en LEVELS, en RELOJ y el 3-4 lleva a él');
 console.log(fallos.length ? `FALLAN ${fallos.length}` : 'TODO CORRECTO'); process.exit(fallos.length ? 1 : 0);

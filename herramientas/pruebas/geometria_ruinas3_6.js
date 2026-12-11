@@ -1,0 +1,101 @@
+// REVISIÓN SIN NAVEGADOR del 3-6 «La Torre de las Palancas»: lee el nivel de index.html, comprueba que cada cosa está sobre su
+// isla y que la torre se puede subir con la física del juego (saltos, hongos, caídas y las tres compuertas con sus palancas).
+// Hace un recorrido de "a dónde se puede llegar" abriendo cada compuerta solo cuando su palanca ya está al alcance, y comprueba
+// que las compuertas de verdad cierran el paso (que no se puedan rodear). No juega el nivel.
+// Uso: node herramientas/pruebas/geometria_ruinas3_6.js [index.html]
+const fs = require('fs'), src = fs.readFileSync(process.argv[2] || __dirname + '/../../index.html', 'utf8');
+const t = src.match(/const LEVEL_RUINAS3_6 = (\{[\s\S]*?\n\});/)[1], L = new Function('return ' + t)();
+const fallos = []; const ok = (c, m, x) => { if (!c) fallos.push(m); console.log((c ? '  ✓ ' : '  ✗ ') + m + (x !== undefined ? ' ' + JSON.stringify(x) : '')); };
+const PHYS = { gravity: 1000, speed: 120, jump: 400 }, alto = PHYS.jump ** 2 / (2 * PHYS.gravity), alcance = PHYS.speed * 2 * PHYS.jump / PHYS.gravity;
+console.log(`física: salto ≈ ${Math.round(alto)} u de alto y ≈ ${Math.round(alcance)} u de largo en plano`);
+const pisos = [...L.islands.map(i => ({ ...i, tipo: 'isla' })), ...(L.ledges || []).map((l, k) => ({ ...l, id: 'repisa' + (k + 1), tipo: 'repisa' })),
+  ...(L.descosidos || []).map((d, k) => ({ ...d, id: 'desmorona' + (k + 1), tipo: 'desmorona' }))];
+const sobre = (x, y) => pisos.find(p => Math.abs(p.top - y) < 1 && x >= p.x && x <= p.x + p.w);
+const en = (n, x, y, solo) => { const p = sobre(x, y); ok(!!p && (!solo || p.tipo === solo), `${n} está sobre ${p ? p.id : 'NADA'}`, { x, y }); return p; };
+en('Lumi al empezar', L.spawn.x, L.spawn.y, 'isla'); en('la puerta', L.door.x, L.door.y, 'isla');
+L.acertijos.forEach(A => en(`el minijuego «${A.titulo}»`, A.x, A.y, 'isla'));
+L.controles.forEach((c, k) => en(`el carrete de control ${k + 1}`, c.x, c.y, 'isla'));
+L.compuertas.forEach(g => en(`la compuerta ${g.id}`, g.x, g.y, 'isla')); L.palancas.forEach(p => en(`la palanca de ${p.abre}`, p.x, p.y, 'isla'));
+L.puas.forEach((c, k) => en(`las espinas ${k + 1}`, c.x, c.y, 'isla'));
+L.criaturas.forEach((c, k) => { const p = sobre(c.desde, c.suelo), q = sobre(c.hasta, c.suelo); ok(p && q && p === q && p.tipo === 'isla', `la ardilla ${k + 1} camina sobre una sola isla`, { isla: p && p.id });
+  ok(!L.hongos.some(h => h.top === c.suelo && h.x + 22 > c.desde && h.x - 22 < c.hasta), `la ardilla ${k + 1} no pisa un hongo`);
+  ok(!L.compuertas.some(g => g.y === c.suelo && g.x > c.desde - 10 && g.x < c.hasta + 10), `la ardilla ${k + 1} no cruza una compuerta`); en(`el regreso de la ardilla ${k + 1}`, c.regreso.x, c.regreso.y + 15, 'isla'); });
+L.estatuas.forEach((c, k) => { en(`la estatua búho ${k + 1}`, c.x, c.y, 'isla'); const a = c.x + c.dir * 14, b = a + c.dir * c.largo;
+  L.controles.forEach((q, j) => ok(!(q.y === c.y && q.x > Math.min(a, b) - 12 && q.x < Math.max(a, b) + 12), `el control ${j + 1} queda fuera del rayo del búho ${k + 1}`)); });
+// nada encima de un hongo (estorbaría al rebotar) ni de una compuerta
+const cosas = [...L.acertijos.map(A => [A.titulo, A.x, A.y]), ...L.controles.map((c, k) => ['control ' + (k + 1), c.x, c.y]), ...L.palancas.map(p => ['palanca ' + p.abre, p.x, p.y]), ...L.puas.map((p, k) => ['espinas ' + (k + 1), p.x, p.y]), ['puerta', L.door.x, L.door.y]];
+L.hongos.forEach((h, k) => cosas.forEach(([n, x, y]) => { if (y === h.top && Math.abs(x - h.x) < 34) ok(false, `${n} está pegado al hongo ${k + 1}`); }));
+L.compuertas.forEach(g => cosas.forEach(([n, x, y]) => { if (y === g.y && Math.abs(x - g.x) < 22) ok(false, `${n} está pegado a la compuerta ${g.id}`); }));
+// hongos: cielo libre encima
+L.hongos.forEach((h, k) => { en(`el hongo ${k + 1}`, h.x, h.top, 'isla'); const techo = pisos.filter(i => i.top < h.top && i.top > h.top - h.alto - 40 && h.x + 22 > i.x && h.x - 22 < i.x + i.w);
+  ok(!techo.length, `el hongo ${k + 1} tiene el cielo libre`, techo.map(i => i.id)); });
+
+// ---------- RECORRIDO: tramos de piso (las compuertas parten una isla en dos) ----------
+const tramos = []; pisos.forEach(p => { const cortes = L.compuertas.filter(g => g.y === p.top && g.x > p.x && g.x < p.x + p.w).sort((a, b) => a.x - b.x);
+  let x0 = p.x; cortes.forEach(g => { tramos.push({ p, x0, x1: g.x, der: g.id }); x0 = g.x; }); tramos.push({ p, x0, x1: p.x + p.w });
+  for (let k = 1; k < tramos.length; k++) if (tramos[k].p === p && tramos[k - 1].p === p) tramos[k].izq = tramos[k - 1].der; });
+tramos.forEach((q, k) => q.n = q.p.id + (tramos.filter(r => r.p === q.p).length > 1 ? '·' + tramos.filter(r => r.p === q.p).indexOf(q) : ''));
+const tramoEn = (x, y) => tramos.find(q => Math.abs(q.p.top - y) < 1 && x >= q.x0 - 0.01 && x <= q.x1 + 0.01);
+const W = L.worldW, MEDIO = 9;   // media anchura del cuerpo de Lumi
+// caer desde x por debajo de y: la primera superficie que toca (o el hongo que la lanza)
+const caer = (x, y) => { const bajo = pisos.filter(p => p.top > y && x >= p.x - 4 && x <= p.x + p.w + 4).sort((a, b) => a.top - b.top)[0]; if (!bajo) return null;
+  const h = L.hongos.find(h => h.top === bajo.top && Math.abs(h.x - x) < 22); if (h) return { hongo: h };
+  return { tramo: tramoEn(Math.min(Math.max(x, bajo.x), bajo.x + bajo.w), bajo.top) }; };
+const destinosHongo = h => tramos.filter(q => q.p.top < h.top && q.p.top >= h.top - h.alto + 20 && Math.min(Math.abs(q.x0 - h.x), Math.abs(q.x1 - h.x), (h.x > q.x0 && h.x < q.x1) ? 0 : 1e9) < alcance - 10);
+// una compuerta cerrada (cortina de hilos muy alta) corta cualquier salto que pase por encima de ella
+const cierra = (q, r, abiertas) => L.compuertas.some(g => !abiertas.has(g.id) && g.x > Math.min(q.x1, r.x1) - 0.5 && g.x < Math.max(q.x0, r.x0) + 0.5 &&
+  g.y >= Math.min(q.p.top, r.p.top) - 1 && g.y - g.alto <= Math.max(q.p.top, r.p.top));
+let grieta = true;
+const vecinos = (q, abiertas) => { const out = [];
+  if (q.der && abiertas.has(q.der)) out.push(tramos.find(r => r.p === q.p && r.izq === q.der));
+  if (q.izq && abiertas.has(q.izq)) out.push(tramos.find(r => r.p === q.p && r.der === q.izq));
+  tramos.forEach(r => { if (r === q || r.p === q.p) return; const sube = q.p.top - r.p.top;   // saltos a otro piso o a otra isla
+    const hueco = r.x0 >= q.x1 ? r.x0 - q.x1 : q.x0 >= r.x1 ? q.x0 - r.x1 : 0;
+    if (cierra(q, r, abiertas)) return;
+    if (sube >= 0 && sube < alto - 12 && hueco < alcance - 8 - sube * 0.3 && !(hueco === 0 && sube > 0 && r.x0 < q.x1 && r.x1 > q.x0 && sube > 30)) out.push(r);
+    else if (sube < 0 && hueco > 0 && hueco < alcance - 8) out.push(r); });   // saltar hacia abajo a una isla que no queda justo debajo
+  if (grieta && (q.p.id === 'J' || q.p.id === 'K')) out.push(tramos.find(r => r.p.id === (q.p.id === 'J' ? 'K' : 'J')));   // la gran grieta, ya cosida
+  L.hongos.forEach(h => { if (h.top === q.p.top && h.x > q.x0 && h.x < q.x1) destinosHongo(h).forEach(r => out.push(r)); });
+  // dejarse caer por un borde libre (cualquier punto hasta 60 u más allá: en el aire se puede dirigir)
+  const borde = (x, dir) => { if (x <= 20 || x >= W - 20) return; if (tramos.some(r => r !== q && r.p.top === q.p.top && (dir > 0 ? Math.abs(r.x0 - x) < 1 : Math.abs(r.x1 - x) < 1))) return;
+    for (let d = MEDIO + 1; d <= 60; d += 2) { const c = caer(x + dir * d, q.p.top); if (!c) continue; if (c.hongo) destinosHongo(c.hongo).forEach(r => out.push(r)); else out.push(c.tramo);
+      if (tramos.some(r => r !== q && r.p.top === q.p.top && x + dir * (d + MEDIO) > r.x0 && x + dir * (d + MEDIO) < r.x1)) break; } };
+  if (!q.izq) borde(q.x0, -1); if (!q.der) borde(q.x1, 1);
+  return out.filter(Boolean); };
+const alcanzable = abiertas => { const ini = tramoEn(L.spawn.x, L.spawn.y), vis = new Set([ini]), cola = [ini];
+  while (cola.length) { const q = cola.shift(); vecinos(q, abiertas).forEach(r => { if (!vis.has(r)) { vis.add(r); cola.push(r); } }); } return vis; };
+const llega = (vis, x, y) => vis.has(tramoEn(x, y));
+const camino = (abiertas, meta) => { const ini = tramoEn(L.spawn.x, L.spawn.y), de = new Map([[ini, null]]), cola = [ini];
+  while (cola.length) { const q = cola.shift(); if (q === meta) break; vecinos(q, abiertas).forEach(r => { if (!de.has(r)) { de.set(r, q); cola.push(r); } }); }
+  const c = []; for (let q = meta; q; q = de.get(q)) c.unshift(q.n); return de.has(meta) ? c : null; };
+const abiertas = new Set(), orden = []; let vis = alcanzable(abiertas);
+const antes = {};   // qué se alcanza antes de abrir cada compuerta
+for (let k = 0; k < 6; k++) { const p = L.palancas.find(p => !abiertas.has(p.abre) && llega(vis, p.x, p.y)); if (!p) break; antes[p.abre] = vis; abiertas.add(p.abre); orden.push(p.abre); vis = alcanzable(abiertas); }
+ok(orden.length === L.palancas.length, 'todas las palancas se alcanzan, en este orden', orden);
+ok(llega(vis, L.door.x, L.door.y), 'con las compuertas abiertas se llega a la puerta');
+L.acertijos.forEach(A => ok(llega(vis, A.x, A.y), `se llega al minijuego «${A.titulo}»`));
+L.criaturas.forEach((c, k) => ok(llega(vis, (c.desde + c.hasta) / 2, c.suelo), `se llega a la ardilla ${k + 1}`));
+ok(llega(vis, L.ledges[0].x + 10, L.ledges[0].top), 'se llega a la repisa secreta del corazón');
+// las compuertas cierran de verdad: lo que está detrás no se alcanza antes de abrirlas
+const detras = { g1: ['luces', 'frascos'], g2: ['botones'], g3: ['tubos'] };
+Object.entries(detras).forEach(([g, ids]) => ids.forEach(id => { const A = L.acertijos.find(A => A.id === id), c = !antes[g] || !llega(antes[g], A.x, A.y);
+  ok(c, `«${A.titulo}» queda detrás de la compuerta ${g}`, c ? undefined : camino(new Set(orden.slice(0, orden.indexOf(g))), tramoEn(A.x, A.y))); }));
+ok(antes.g1 && !llega(antes.g1, L.door.x, L.door.y), 'la puerta no se alcanza sin abrir las compuertas');
+// la gran grieta: la puerta no se alcanza sin coserla (la isla de la puerta no se toca desde abajo ni de un salto)
+const K = L.islands.find(i => i.id === 'K'), Kt = tramoEn(K.x + 5, K.top), J = L.islands.find(i => i.id === 'J');
+ok(K.x - (J.x + J.w) >= alcance - 8, 'de J a la puerta no se llega de un salto: hay que coser la gran grieta', { hueco: K.x - (J.x + J.w) });
+grieta = false; ok(!alcanzable(abiertas).has(Kt), 'a la isla de la puerta solo se llega por la gran grieta'); grieta = true;
+ok(Math.abs(L.anchors[0].x - (J.x + J.w - 4)) < 2 && Math.abs(L.anchors[1].x - (K.x + 4)) < 2, 'los anclajes de la grieta están en los bordes de J y K');
+// monedas y hojas: ninguna metida dentro de una isla
+[...L.coins, ...L.leaves].forEach(([x, y]) => { const i = L.islands.find(i => x > i.x + 2 && x < i.x + i.w - 2 && y > i.top + 2 && y < i.top + i.h); if (i) ok(false, 'moneda u hoja dentro de la isla ' + i.id, [x, y]); });
+ok(true, `${L.coins.length} monedas y ${L.leaves.length} hojas fuera de las islas`);
+// misión y registro
+L.quest.tasks.filter(q => /^acertijo:/.test(q.ev)).forEach(q => ok(L.acertijos.some(A => 'acertijo:' + A.id === q.ev), `la tarea «${q.text}» tiene su minijuego`));
+ok(L.acertijos.every(A => L.quest.tasks.some(q => q.ev === 'acertijo:' + A.id)), 'cada minijuego tiene su tarea');
+const juego = src.match(/const juego = \{([\s\S]*?)\}\[A\.tipo\]/)[1];
+[...L.acertijos, L.acertijo].forEach(A => ok(new RegExp('\\b' + A.tipo + ': \\(\\) =>').test(juego), `el minijuego «${A.tipo}» existe`));
+ok(L.acertijos.length + 1 === 8, 'son 8 minijuegos contando la Puntada de la puerta (uno más que el 3-5)');
+ok(L.criaturas.length === L.quest.tasks.find(q => q.id === 'ardillas').of, 'hay tantas ardillas como pide la misión');
+ok(L.palancas.length === L.quest.tasks.find(q => q.id === 'palancas').of, 'hay tantas palancas como pide la misión');
+ok(/ruinas3_6: LEVEL_RUINAS3_6/.test(src) && /ruinas3_6: \[\d+, \d+\]/.test(src) && /LEVEL_RUINAS3_5, LEVEL_RUINAS3_6[,\]]/.test(src) && /next: 'ruinas3_6'/.test(src), 'el 3-6 está en el capítulo, en LEVELS, en RELOJ y el 3-5 lleva a él');
+console.log(fallos.length ? `FALLAN ${fallos.length}` : 'TODO CORRECTO'); process.exit(fallos.length ? 1 : 0);
