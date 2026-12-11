@@ -464,11 +464,11 @@ function verHistoria(cap, alTerminar) {
       lluvia(c, t, .12);
       if (R() < .06) hojaGris(R() * 720, -10);
     },
-    (c, t, d) => {   // 5 · de noche, el encapuchado mira desde una rama alta; los ojos brillan y la capa ondea
-      const h = 430, x = 520, y = 660, a = ease((t - 400) / 1600);
-      pon('cap2_alguien_rama', x, y, h, { a, rot: 1.2 * Math.sin(t / 900), sx: 1 + .012 * Math.sin(t / 650) });
-      const ex = x + .209 * h, ey = y - .823 * h, parpadeo = (t % 3600) < 140 ? .1 : 1;
-      brillo(c, ex, ey, 34, '255,210,90', .5 * a * parpadeo * (.8 + .2 * Math.sin(t / 300)));
+    (c, t, d) => {   // 5 · de noche, el encapuchado, de espaldas en una rama alta del árbol de la izquierda; su emblema (estrella de 8 puntas
+      //                   con el hilo roto, dibujo de Yesli del 11 dic 2026) brilla apenas y la capa ondea
+      const h = 500, x = 255, y = 730, a = ease((t - 400) / 1600);
+      pon('cap2_alguien_rama', x, y, h, { a, rot: .6 * Math.sin(t / 900), sx: 1 + .01 * Math.sin(t / 650) });
+      brillo(c, x - .028 * h, y - .619 * h, 70, '255,190,90', .28 * a * (.7 + .3 * Math.sin(t / 520)));
       if (t > 600 && !d.v) { d.v = 1; sViento(); }
       if (t > tHabla + 200 && !d.h) { d.h = 1; ruidoSuave(1.6, .08, 120, 300, 'lowpass', 0, .7); }
       if (R() < .05) luciernaga(R() * 720, 300 + R() * 500, 70, '200,220,255');
@@ -501,9 +501,9 @@ function verHistoria(cap, alTerminar) {
       const kn = ease((t - 500) / 900); pon('nube_feliz', 615, 700 + 12 * Math.sin(t / 470) + 60 * (1 - kn), 180, { flip: 1, a: kn, rot: 5 * Math.sin(t / 600) });
     },
     (c, t, d) => {   // 8 · la pista: en una rama cuelga un pedazo de la capa con la estrella bordada; Nube lo señala
-      const cp = ES[n].pj.cap2_capa_rama; if (cp && !d.o) { d.o = 1; cp.style.transformOrigin = '50% 12%'; }
+      const cp = ES[n].pj.cap2_capa_rama; if (cp && !d.o) { d.o = 1; cp.style.transformOrigin = '50% 33%'; }   // gira desde la rama
       const ka = ease((t - 300) / 1200);
-      pon('cap2_capa_rama', 470, 640, 420, { a: ka, rot: 2.5 * Math.sin(t / 700) + 1.2 * Math.sin(t / 290) });
+      pon('cap2_capa_rama', 545, 640, 420, { a: ka, rot: 1.5 * Math.sin(t / 700) + .7 * Math.sin(t / 290) });
       if (cp) cp.style.filter = `drop-shadow(0 5px 5px rgba(40,10,50,.45)) drop-shadow(0 0 ${8 + 6 * Math.sin(t / 380)}px rgba(255,215,110,${.35 + .25 * Math.sin(t / 380)}))`;
       if (t > 600 && !d.b) { d.b = 1; sBrillo(); }
       const kn = ease((t - 700) / 900); pon('nube_habla', 175, 905 - salto(t, tHabla) + 12 * Math.sin(t / 450) + 80 * (1 - kn), 280, { a: kn, rot: 4 * Math.sin(t / 650) });
