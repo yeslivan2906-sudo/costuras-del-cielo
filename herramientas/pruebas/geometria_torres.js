@@ -1,6 +1,6 @@
 // REVISIÓN SIN NAVEGADOR de los niveles-torre del Capítulo III con compuertas y palancas (3-6 «La Torre de las Palancas»,
 // 3-7 «Los Puentes del Torreón», 3-8 «La Escalera del Búho»,
-// 3-9 «Las Ocho Torres»…): lee el nivel de index.html, comprueba que cada cosa está sobre su
+// 3-9 «Las Ocho Torres», 3-10 «La Torre del Telar»…): lee el nivel de index.html, comprueba que cada cosa está sobre su
 // isla y que la torre se puede subir con la física del juego (saltos, hongos, caídas y las tres compuertas con sus palancas).
 // Hace un recorrido de "a dónde se puede llegar" abriendo cada compuerta solo cuando su palanca ya está al alcance, y comprueba
 // que las compuertas de verdad cierran el paso (que no se puedan rodear). No juega el nivel.
@@ -11,7 +11,8 @@ const t = src.match(new RegExp('const LEVEL_RUINAS' + NV + ' = (\\{[\\s\\S]*?\\n
 const CONF = { '3_6': { detras: { g1: ['luces', 'frascos'], g2: ['botones'], g3: ['tubos'] }, total: 8, antes: '3_5' },
                '3_7': { detras: { g1: ['tetris'], g2: ['botones'], g3: ['unhilo', 'picross', 'nudos'] }, total: 9, antes: '3_6' },
                '3_8': { detras: { g1: ['luces'], g2: ['botones'], g3: ['unhilo', 'espejos', 'tubos'], g4: ['alternos'] }, total: 10, antes: '3_7' },
-               '3_9': { detras: { g1: ['tetris'], g2: ['botones'], g3: ['unhilo', 'espejos', 'nudos'], g4: ['alternos'], g5: ['saquitos'] }, total: 11, antes: '3_8' } }[NV];
+               '3_9': { detras: { g1: ['tetris'], g2: ['botones'], g3: ['unhilo', 'espejos', 'nudos'], g4: ['alternos'], g5: ['saquitos'] }, total: 11, antes: '3_8' },
+               '3_10': { detras: { g1: ['tetris'], g2: ['botones'], g3: ['unhilo', 'espejos', 'nudos'], g4: ['alternos'], g5: ['saquitos'], g6: ['atascados'] }, total: 12, antes: '3_9' } }[NV];
 console.log('nivel 3-' + NV.split('_')[1] + ' «' + L.name + '»');
 const fallos = []; const ok = (c, m, x) => { if (!c) fallos.push(m); console.log((c ? '  ✓ ' : '  ✗ ') + m + (x !== undefined ? ' ' + JSON.stringify(x) : '')); };
 const PHYS = { gravity: 1000, speed: 120, jump: 400 }, alto = PHYS.jump ** 2 / (2 * PHYS.gravity), alcance = PHYS.speed * 2 * PHYS.jump / PHYS.gravity;
@@ -78,7 +79,7 @@ const camino = (abiertas, meta) => { const ini = tramoEn(L.spawn.x, L.spawn.y), 
   const c = []; for (let q = meta; q; q = de.get(q)) c.unshift(q.n); return de.has(meta) ? c : null; };
 const abiertas = new Set(), orden = []; let vis = alcanzable(abiertas);
 const antes = {};   // qué se alcanza antes de abrir cada compuerta
-for (let k = 0; k < 6; k++) { const p = L.palancas.find(p => !abiertas.has(p.abre) && llega(vis, p.x, p.y)); if (!p) break; antes[p.abre] = vis; abiertas.add(p.abre); orden.push(p.abre); vis = alcanzable(abiertas); }
+for (let k = 0; k < 12; k++) { const p = L.palancas.find(p => !abiertas.has(p.abre) && llega(vis, p.x, p.y)); if (!p) break; antes[p.abre] = vis; abiertas.add(p.abre); orden.push(p.abre); vis = alcanzable(abiertas); }
 ok(orden.length === L.palancas.length, 'todas las palancas se alcanzan, en este orden', orden);
 ok(llega(vis, L.door.x, L.door.y), 'con las compuertas abiertas se llega a la puerta');
 L.acertijos.forEach(A => ok(llega(vis, A.x, A.y), `se llega al minijuego «${A.titulo}»`));
