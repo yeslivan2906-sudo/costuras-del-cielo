@@ -4,12 +4,12 @@
 - fuentes/tejido_piezas.png       → tronco que se repite (la escalera de hilo), antorcha (farolito), columna rota (carrete)
 - fuentes/tejido_plataformas.png  → plataforma corta, mediana, repisa y puente de carretes
 - fuentes/tejido_larga_flores.png → plataforma larga
-- fuentes/tejido_trampas.png      → hongo resorte, farol, espinas (las tijeras abiertas) y las trampas del capítulo:
+- fuentes/tejido_trampas.png      → hongo resorte, farol y las trampas del capítulo:
                                     bloque, bloque con grieta, polvo, guardián (carrete del rayo) y su rayo
+- fuentes/tejido_espinas.png      → espinas (la punta izquierda de la tira de agujas, alfileres y conos de fieltro)
 - fuentes/tejido_mapa.png         → assets/menus/mapa_capitulo5.jpg (720 × 1280)
-- fuentes/tejido_fondo.png        → assets/arboles/kit_5_1_fondo.jpg (720 × 1226). MIENTRAS Yesli no lo mande, se pinta
-                                    un cielo de noche provisional (degradado, nubes de fieltro y estrellas) para que el
-                                    nivel no use el fondo de otro capítulo.
+- fuentes/tejido_fondo.png        → assets/arboles/kit_5_1_fondo.jpg (720 × 1226), recortado al centro. Si faltara, se
+                                    pinta un cielo de noche provisional (degradado, nubes de fieltro y estrellas).
 Uso: python3 -I herramientas/arboles/preparar_kit_5.py  (imprime la entrada de KITS)"""
 import os, json
 import numpy as np, cv2
@@ -116,10 +116,9 @@ q(rep, 'arboles', 'kit_5_1_tronco_rep'); q(rep, 'arboles', 'kit_5_1_tronco'); d[
 for nom, hj, box, wpx, crudo in [('hongo', 'tejido_trampas.png', (5, 780, 180, 1012), 200, False),
                                  ('farol', 'tejido_trampas.png', (1104, 769, 1262, 1002), 170, False),
                                  ('antorcha', 'tejido_piezas.png', (777, 830, 872, 1002), 100, False),
-                                 ('espinas', 'tejido_trampas.png', (1302, 204, 1532, 379), 260, False),
+                                 ('espinas', 'tejido_espinas.png', (0, 190, 560, 640), 260, True),
                                  ('columna_rota', 'tejido_piezas.png', (991, 439, 1292, 667), 260, False)]:
     im = (recorte if crudo else pieza)(hj, box)
-    if nom == 'espinas': im = sin_blanco(im)
     if nom == 'farol': im = apretar(im, 7)
     im = ancho(im, wpx); q(im, 'arboles', 'kit_5_1_' + nom); d[nom] = [im.width, im.height]
 # plataformas (se dibujan al ancho de cada isla; aquí solo se deja buena resolución)
