@@ -942,3 +942,17 @@ Mueve con ◀ ▶, gira con ⟳ y deja caer con ▼. Completa 15 filas de retazo
 El carrete del telar: borda los cuadritos que piden los números.	The loom spool: stitch the squares the numbers ask for.	O carretel do tear: borde os quadradinhos que os números pedem.
 Los Carretes Atascados	The Stuck Spools	Os Carretéis Presos
 Las piezas de carretes se atascaron en la caja. Arrastra cada pieza por su fila o su columna y ábrele camino a los carretes rojos hasta la flecha.	The spool pieces got stuck in the box. Drag each piece along its row or column and clear the way for the red spools to reach the arrow.	As peças de carretéis ficaram presas na caixa. Arraste cada peça pela sua fileira ou coluna e abra caminho para os carretéis vermelhos até a seta.
+El Torreón de los Diez Pisos	The Ten-Floor Tower	O Torreão dos Dez Andares
+Remienda a las 8 ardillas	Mend the 8 squirrels	Remende os 8 esquilos
+Encuentra las 7 palancas	Find the 7 levers	Encontre as 7 alavancas
+Cruza los 7 puentes de cuerda	Cross the 7 rope bridges	Atravesse as 7 pontes de corda
+Junta los carretes en fila	Line up the spools	Junte os carretéis em fileira
+La aguja corre por la costura. Toca «¡Puntada!» cuando esté sobre la marca dorada. Si fallas, se descose una. ¡Haz 18 puntadas!	The needle runs along the seam. Tap «Stitch!» when it's over the gold mark. If you miss, one comes undone. Make 18 stitches!	A agulha corre pela costura. Toque «Ponto!» quando ela estiver sobre a marca dourada. Se errar, um ponto se desfaz. Faça 18 pontos!
+Mueve con ◀ ▶, gira con ⟳ y deja caer con ▼. Completa 16 filas de retazos.	Move with ◀ ▶, turn with ⟳ and drop with ▼. Complete 16 rows of patches.	Mova com ◀ ▶, gire com ⟳ e solte com ▼. Complete 16 fileiras de retalhos.
+La estrella de Lumi: borda los cuadritos que piden los números.	Lumi's star: stitch the squares the numbers ask for.	A estrela da Lumi: borde os quadradinhos que os números pedem.
+Los Carretes en Fila	Spools in a Row	Carretéis em Fileira
+Cambia de sitio dos carretes vecinos: si quedan 3 o más del mismo color en fila, se van y caen otros. Junta 60 carretes en 22 jugadas.	Swap two neighboring spools: if 3 or more of the same color line up, they go away and others fall. Collect 60 spools in 22 moves.	Troque de lugar dois carretéis vizinhos: se ficarem 3 ou mais da mesma cor em fileira, eles somem e outros caem. Junte 60 carretéis em 22 jogadas.
+Carretes: {0} / {1} · jugadas: {2}	Spools: {0} / {1} · moves: {2}	Carretéis: {0} / {1} · jogadas: {2}
+Ese cambio no hace ninguna fila de tres	That swap doesn't make a row of three	Essa troca não faz nenhuma fileira de três
+Se acabaron las jugadas: el tablero empieza otra vez	No moves left: the board starts over	Acabaram as jogadas: o tabuleiro começa de novo
+No queda ningún cambio: Nube revuelve los carretes	No swaps left: Nube shuffles the spools	Não sobrou nenhuma troca: Nube embaralha os carretéis
