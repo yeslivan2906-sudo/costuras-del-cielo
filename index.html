@@ -360,8 +360,8 @@ function verHistoria(cap, alTerminar) {
           if (k > 0 && R() < .7) part({ x, y, vx: (R() - .5) * .8, vy: (R() - .5) * .8, s: 2 + R() * 2, max: 45, tipo: R() < .3 ? 'destello' : '' }); }
         if (k > 0) brillo(c, s[0], s[1], 50, '120,100,150', .18 * k);   // donde estaba el carrete queda un hueco apagado
       });
-      const ti = 600, kh = ease((t - ti) / 4200), hx = 150 + 830 * kh, hy = 620 - 560 * kh;   // «alguien» corre hacia arriba a la derecha con el saco
-      const ah = ease((t - 200) / 700) * (1 - ease((t - 4000) / 900));
+      const ti = 600, kh = ease((t - ti) / 5600), hx = 150 + 830 * kh, hy = 620 - 560 * kh;   // «alguien» corre hacia arriba a la derecha con el saco
+      const ah = ease((t - 200) / 700) * (1 - ease((t - 5500) / 900));
       if (dibujado('alguien_huye')) pon('alguien_huye', hx, hy + 140 - Math.abs(Math.sin(t / 140)) * 18, 280, { a: ah, rot: -4 + 4 * Math.sin(t / 140) });   // trotecito
       else { sombra(c, hx, hy, .15, ah * .9, 1, t); [0, 1, 2].forEach(j => carrete(c, hx + 120 + j * 26, hy - 110 + 18 * Math.sin(t / 300 + j), 40, t / 400 + j, ah)); }
       if (R() < .08) part({ x: R() * 720, y: -10, vx: (R() - .5), vy: .8 + R(), max: 600, s: 8 + R() * 5, tipo: 'hoja', c: '150,135,165', giro: .03, ondea: 1, f: R() * 99 });

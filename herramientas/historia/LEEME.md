@@ -25,7 +25,7 @@ Tiempos en milisegundos desde que empieza la escena. Coordenadas en px de la ima
 |---|---|---|---|
 | 1 | cap1_1 cielo de colores | — | 5 hilos dorados se cosen solos con aguja (desde 600, uno cada 700); al cerrarse cada uno, un moño brilla; estrellas titilan. |
 | 2 | cap1_2 noche gris | — | La nubecita duerme. **Alguien** entra por la derecha (0–900, pose *llega*) y recorre 7 puntos de corte (desde 1500, uno cada 1050): en cada uno se queda 380 ms con la pose *corta* (las tijeras laten), el hilo se revienta con chispas y la cámara tiembla. El color de la escena 1 se borra de arriba abajo (velo). Sale por la izquierda (hasta ~9750). Música triste. |
-| 3 | cap1_2 (más cerca) | — | De 7 islas suben los carretes dorados y salen volando a todas partes (desde 900, uno cada 260, 1700 cada vuelo). **Alguien** corre con el saco (pose *huye*, trotecito) de abajo a la izquierda hacia arriba a la derecha (600–4800) y se desvanece. El cielo pierde brillo y color. Música triste. |
+| 3 | cap1_2 (más cerca) | — | De 7 islas suben los carretes dorados y salen volando a todas partes (desde 900, uno cada 260, 1700 cada vuelo). **Alguien** corre con el saco (pose *huye*, trotecito) de abajo a la izquierda hacia arriba a la derecha (600–6400) y se desvanece. El cielo pierde brillo y color. Música triste. |
 | 4 | cap1_3 cuarto | — | Amanece (0–2500). Lumi bosteza y a los 2900 se sienta feliz con un rebote; Nube entra por la ventana a los 3600. |
 | 5 | cap1_4 puente | Tilo | Tilo llega corriendo (250–1500) y señala; Lumi escucha; Nube preocupada flota. Viento con hojas y astillas del puente. |
 | 6 | cap1_4 (de cerca) | Lumi | Lumi escucha y, al empezar a hablar, salta asombrada y decidida con chispas; Nube feliz aparece. |
