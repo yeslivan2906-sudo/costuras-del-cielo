@@ -4,12 +4,14 @@
 // No dibuja nada. Uso: node herramientas/pruebas/minijuego_estrellas_cap5.js [index.html]
 const fs = require('fs'), src = fs.readFileSync(process.argv[2] || __dirname + '/../../index.html', 'utf8');
 const nuevos = src.slice(src.indexOf('// NUEVOS-INICIO'), src.indexOf('// NUEVOS-FIN'));
+const arte = src.slice(src.indexOf('// ARTEMINI-INICIO'), src.indexOf('// ARTEMINI-FIN'));   // las imágenes de Yesli (assets/acertijos5)
 const puro = src.slice(src.indexOf('// ESTRELLAS-INICIO'), src.indexOf('// ESTRELLAS-FIN'));
 const i0 = src.indexOf('  // LAS ESTRELLAS COSIDAS (nuevo'), metodo = src.slice(i0, src.indexOf('\n  }\n', i0) + 4);
 const i51 = src.indexOf('const LEVEL_TEJIDO5_1'), nivel = src.slice(i51, src.indexOf('\nconst ', i51 + 10));
 const proxy = () => { const st = {}; const f = function () { return proxy(); }; const p = new Proxy(f, { get: (t, k) => k in st ? st[k] : k === 'scale' ? 1 : k === 'width' || k === 'height' ? 100 : k === 'x' || k === 'y' ? 0 : typeof k === 'symbol' ? undefined : p, set: (t, k, v) => { st[k] = v; return true; } }); return p; };
 const N = new Function(`const s = v => v, piezaR = (sc, n) => 'a/tejido/' + n, FONT = 'x', TITLE_FONT = 'y', Sfx = { tone(){}, click(){}, error(){}, init(){} };
 ${nuevos}
+${arte}
 ${puro}
 const obj = { ${metodo.trim()} };
 return { obj, rndSemilla, estToca, estCuenta, estGenerar, estEstado, estValido, estPista };`)();

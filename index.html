@@ -9642,6 +9642,47 @@ const bynPista = (G, B) => { const n = G.n; let i = B.findIndex((b, i) => b && b
   const faltan = B.map((b, i) => i).filter(i => !B[i]); if (!faltan.length) return null;
   i = faltan.find(i => bynVec(i, n).some(j => B[j])); if (i === undefined) i = faltan[0]; return { casilla: i, v: G.sol[i] }; };
 // BYN-FIN
+// ARTEMINI-INICIO · LAS IMÁGENES DE YESLI EN LOS 12 MINIJUEGOS DEL CAPÍTULO V (assets/acertijos5, hechas con ChatGPT sobre verde).
+// arteMini(escena, M, n, x0, y0, cel, panel) se llama antes de crear los dibujos del minijuego: pone el panel oscuro con borde
+// dorado y una casilla de fieltro por casilla (imágenes de 96 px). Después el minijuego pinta con T.casilla(i, nombre, tinte) y
+// pone sus piezas con una capa: c = T.capa(); c.empieza(); c.pon(id, nombre, x, y, tam, { tinte, alfa, angulo, espejo }); c.fin().
+// Una pieza que aparece o cambia de imagen entra con un rebote (de 55 % a su tamaño en 260 ms, Back.easeOut); la primera vez que se
+// abre el tablero no rebota. T.ciclo(ms, f) llama f(t), con t de 0 a 1, en un ciclo que se repite (titileo de las estrellas,
+// parpadeo de los búhos); T.quitar() lo apaga al cerrar. Sin las imágenes, T.on es false y el minijuego dibuja como antes.
+const ARTE5 = 'a/acertijos5/';
+const arteMini = (sc, M, n, x0, y0, cel, panel) => {
+  const on = !!(sc.textures && sc.textures.exists(ARTE5 + 'casilla_lino')), D = M.D, sf = M.sf, ciclos = [], T = { on };
+  T.quitar = () => { ciclos.splice(0).forEach(o => sc.tweens.killTweensOf(o)); };
+  if (!on) { T.casilla = () => {}; T.capa = () => ({ empieza() {}, pon() {}, fin() {}, img: () => null }); T.ciclo = () => {}; return T; }
+  const gp = sf(sc.add.graphics().setDepth(D + 3)), m = 10, L = n * cel;
+  gp.fillStyle(0x000000, 0.3); gp.fillRoundedRect(s(x0 - m + 2), s(y0 - m + 4), s(L + 2 * m), s(L + 2 * m), s(12));
+  gp.fillStyle(panel, 0.97); gp.fillRoundedRect(s(x0 - m), s(y0 - m), s(L + 2 * m), s(L + 2 * m), s(12));
+  gp.lineStyle(s(1.6), 0xf2c14e, 0.85); gp.strokeRoundedRect(s(x0 - m + 3), s(y0 - m + 3), s(L + 2 * m - 6), s(L + 2 * m - 6), s(10));
+  const cas = Array.from({ length: n * n }, (_, i) => { const o = sf(sc.add.image(s(x0 + (i % n + 0.5) * cel), s(y0 + (Math.floor(i / n) + 0.5) * cel), ARTE5 + 'casilla_lino').setDepth(D + 3));
+    o.setDisplaySize(s(cel * 1.02), s(cel * 1.02)); o.__k = 'casilla_lino'; return o; });
+  T.casilla = (i, nom, tinte) => { const o = cas[i]; if (!o) return; if (o.__k !== nom) { o.setTexture(ARTE5 + nom); o.setDisplaySize(s(cel * 1.02), s(cel * 1.02)); o.__k = nom; }
+    if (tinte != null) o.setTint(tinte); else o.clearTint(); };
+  T.capa = (prof = 5) => { const ims = new Map(); let usados = new Set(), primera = true;
+    return { empieza() { usados = new Set(); },
+      pon(id, nom, x, y, tam, o = {}) { let im = ims.get(id); const k = ARTE5 + nom, nueva = !im || im.__oculta || im.__k !== k;
+        if (!im) { im = sf(sc.add.image(s(x), s(y), k).setDepth(D + prof)); ims.set(id, im); }
+        if (im.__k !== k) { im.setTexture(k); im.__k = k; }
+        // tam: lado mayor; o.ancho y o.alto: tamaño exacto (piezas que se juntan, como los trozos de barquito)
+        const sx = o.ancho ? s(o.ancho) / im.width : s(tam) / Math.max(im.width, im.height), sy = o.ancho ? s(o.alto) / im.height : sx; im.__sx = sx; im.__sy = sy; im.__oculta = false;
+        im.setPosition(s(x), s(y)); im.setVisible(true); im.setAlpha(o.alfa == null ? 1 : o.alfa); im.setAngle(o.angulo || 0); im.setFlipX(!!o.espejo);
+        if (o.tinte != null) im.setTint(o.tinte); else im.clearTint();
+        if (nueva && !primera) { sc.tweens.killTweensOf(im); im.setScale(sx * 0.55, sy * 0.55); sc.tweens.add({ targets: im, scaleX: sx, scaleY: sy, duration: 260, ease: 'Back.easeOut' }); }
+        else if (!(sc.tweens.isTweening && sc.tweens.isTweening(im))) im.setScale(sx, sy);
+        usados.add(id); return im; },
+      fin() { ims.forEach((im, id) => { if (!usados.has(id)) { im.setVisible(false); im.__oculta = true; } }); primera = false; },
+      img: id => ims.get(id), todas: () => [...ims.values()].filter(im => !im.__oculta) }; };
+  T.ciclo = (ms, f) => { const o = { t: 0 }; ciclos.push(o);
+    sc.tweens.add({ targets: o, t: 1, duration: ms, repeat: -1, onUpdate: () => { if (M.parts && M.parts[0] && M.parts[0].active === false) return; f(o.t); } }); };
+  // tinte de fieltro claro: el color del retazo mezclado con blanco (k = cuánto blanco)
+  T.claro = (c, k = 0.35) => { const r = c >> 16 & 255, g = c >> 8 & 255, b = c & 255, f = v => Math.round(v + (255 - v) * k); return f(r) << 16 | f(g) << 8 | f(b); };
+  return T;
+};
+// ARTEMINI-FIN
 const mmss = seg => { seg = Math.max(0, Math.ceil(seg)); return Math.floor(seg / 60) + ':' + String(seg % 60).padStart(2, '0'); };
 // Nivel con el que sigue el jugador en el Capítulo I
 function nivelSiguiente() { const c = Save.data.completados || {}; const L = CAP1.find(l => !c[l.key]); return L ? L.id : 'aldea'; }
@@ -14579,7 +14620,10 @@ class Game extends Phaser.Scene {
     const cremaCap = /Capítulo III/.test((this.L && this.L.world) || '');
     const tf = cremaCap ? 'numeros' : { tetris: 'numeros', puntada: 'numeros', codigo: 'numeros', bordado: this.textures.exists('a/acertijos/bordado_aro_vacio') ? 'numeros' : null }[A.tipo] || A.tipo;
     M.crema = tf === 'numeros';
-    const kf = this.textures.exists('a/menus/' + tf + '_fondo') ? 'a/menus/' + tf + '_fondo' : 'a/menus/minijuego_fondo';
+    // Capítulo V, en sus 12 minijuegos nuevos: el fondo de noche con el telar de Yesli (sin placas pintadas: el título y la explicación
+    // llevan placa de fieltro). Los minijuegos de otros capítulos que el Cap. V repite siguen con su fondo de siempre.
+    const cap5 = MINI_ANIMADOS.has(A.tipo) && /Capítulo V\b/.test((this.L && this.L.world) || '') && this.textures.exists('a/menus/minijuego_fondo5');
+    const kf = cap5 ? 'a/menus/minijuego_fondo5' : this.textures.exists('a/menus/' + tf + '_fondo') ? 'a/menus/' + tf + '_fondo' : 'a/menus/minijuego_fondo';
     M.zona = { cx: 180, cy: 330, lado: 216 };
     if (this.textures.exists(kf)) sf(this.add.image(0, 0, kf).setOrigin(0).setDisplaySize(s(W), s(H)).setDepth(D + 1));
     else {
@@ -14592,9 +14636,12 @@ class Game extends Phaser.Scene {
     }
     // fondos propios con otra colocación de las placas (Suma 10 de Yesli: título a 88, texto a 166)
     const LY = (kf === 'a/menus/numeros_fondo') ? { tit: 88, tex: 166, tam: 10.5, ancho: 262 } : { tit: 72, tex: A.pista ? 123 : 134, tam: 12, ancho: 232 };
+    if (cap5) { const gp = sf(this.add.graphics().setDepth(D + 1)), placa = (x, y, w, h, r) => { gp.fillStyle(0x000000, 0.3); gp.fillRoundedRect(s(x + 2), s(y + 3), s(w), s(h), s(r));
+        gp.fillStyle(0x2a1640, 0.9); gp.fillRoundedRect(s(x), s(y), s(w), s(h), s(r)); gp.lineStyle(s(1.5), 0xf2c14e, 0.9); gp.strokeRoundedRect(s(x + 3), s(y + 3), s(w - 6), s(h - 6), s(r - 2)); };
+      placa(64, 52, 234, 40, 14); placa(24, 102, 312, A.pista ? 66 : 64, 12); }
     sf(this.add.text(s(181), s(LY.tit), A.titulo || 'Acertijo', { fontFamily: TITLE_FONT, fontSize: s((A.titulo || '').length > 20 ? 15.5 : 18) + 'px', color: '#fbe9c6', fontStyle: 'bold' }).setOrigin(0.5).setDepth(D + 2));
-    sf(this.add.text(s(180), s(LY.tex), A.texto || '', { fontFamily: TITLE_FONT, fontSize: s(LY.tam) + 'px', color: '#3a1e14', fontStyle: 'bold', align: 'center', wordWrap: { width: s(LY.ancho) } }).setOrigin(0.5).setDepth(D + 2));
-    if (A.pista) sf(this.add.text(s(180), s(152), '«' + A.pista + '»', { fontFamily: TITLE_FONT, fontSize: s(10.5) + 'px', color: '#6a3a1a', fontStyle: 'italic', align: 'center', wordWrap: { width: s(236) } }).setOrigin(0.5).setDepth(D + 2));
+    sf(this.add.text(s(180), s(LY.tex), A.texto || '', { fontFamily: TITLE_FONT, fontSize: s(LY.tam) + 'px', color: cap5 ? '#fbe9c6' : '#3a1e14', fontStyle: 'bold', align: 'center', wordWrap: { width: s(cap5 ? 290 : LY.ancho) } }).setOrigin(0.5).setDepth(D + 2));
+    if (A.pista) sf(this.add.text(s(180), s(152), '«' + A.pista + '»', { fontFamily: TITLE_FONT, fontSize: s(10.5) + 'px', color: cap5 ? '#e8c8ff' : '#6a3a1a', fontStyle: 'italic', align: 'center', wordWrap: { width: s(236) } }).setOrigin(0.5).setDepth(D + 2));
     M.msg = sf(this.add.text(s(180), s(482), '', { fontFamily: TITLE_FONT, fontSize: s(12) + 'px', color: '#ffd6d6', fontStyle: 'bold', align: 'center', stroke: '#2a1430', strokeThickness: s(3), wordWrap: { width: s(300) } }).setOrigin(0.5).setDepth(D + 6));
     const boton = (x, y, key, cb) => { const im = sf(this.add.image(s(x), s(y), key).setDepth(D + 4));
       const z = sf(this.add.zone(s(x), s(y), im.displayWidth, im.displayHeight).setInteractive().setDepth(D + 8));
@@ -14628,11 +14675,17 @@ class Game extends Phaser.Scene {
       M.caja = this.add.container(s(180 * (1 - k)), s(ty - c * k)).setScrollFactor(0).setDepth(D + 3).setScale(k); parts.push(M.caja);
       M.mapY = y => (ty - c * k) + y * k;
     }
+    // Capítulo V: todo el tablero va en un contenedor que después se baja (y se achica si hace falta) para que quede debajo de la
+    // placa de la explicación y encima de los botones de abajo (los tableros grandes tapaban el final de la explicación)
+    if (cap5 && !M.caja) { M.caja = this.add.container(0, 0).setScrollFactor(0).setDepth(D + 3); parts.push(M.caja); M.mapY = y => y; }
     M.enCont = true; const n0 = parts.length;
     if (juego) juego();
     if (MINI_ANIMADOS.has(A.tipo)) this.animarMini(M, n0);
+    if (cap5 && M.pos && M.G && M.G.n) { const n = M.G.n, cel = M.pos(1).x - M.pos(0).x, arriba = M.pos(0).y - cel / 2 - 28, abajo = Math.max(M.pos(n * n - 1).y + cel / 2 + 12, M.msg.y / s(1) + 16);
+      const A0 = 176, A1 = 568, k = Math.min(1, (A1 - A0) / (abajo - arriba)), off = A0 + ((A1 - A0) - (abajo - arriba) * k) / 2;
+      M.caja.setPosition(s(180 * (1 - k)), s(off - arriba * k)).setScale(k); M.mapY = y => off + (y - arriba) * k; }
     M.enCont = false;
-    if (M.caja) M.msg.setY(s(Math.min(512, M.mapY(M.msg.y / s(1)))));
+    if (M.caja) M.msg.setY(s(Math.min(cap5 ? 572 : 512, M.mapY(M.msg.y / s(1)))));
     M.bRest = boton(M.comprobar ? 96 : 180, 594, 'a/menus/boton_restablecer', () => { M.msg.setText(''); M.reiniciar && M.reiniciar(); });
     if (M.comprobar) { M.bOk = boton(266, 594, 'a/menus/boton_resolver_apagado', () => M.comprobar()); M.listo(M.estaListo ? M.estaListo() : true); }
     M.enCont = true;   // lo que el minijuego cree después (piezas nuevas) también va centrado
@@ -16358,6 +16411,7 @@ class Game extends Phaser.Scene {
     const { sf, D, A } = M, G = estGenerar({ lado: A.lado || 6, semilla: A.semilla || 7 }), n = G.n;
     const cel = Math.min(40, 290 / n), x0 = 180 - n * cel / 2, y0 = 300 - n * cel / 2, cx = i => x0 + (i % n + 0.5) * cel, cy = i => y0 + (Math.floor(i / n) + 0.5) * cel;
     const COL = [0x6b4fa8, 0x3f5fa8, 0x8a4a9a, 0x2f7a8a, 0xa8507a, 0x5a6ab8, 0x7a5ac0, 0x3a8a6a, 0xb06a4a];
+    const T = arteMini(this, M, n, x0, y0, cel, 0x1a1438), cp = T.capa();
     const g = sf(this.add.graphics().setDepth(D + 3)), ge = sf(this.add.graphics().setDepth(D + 5));
     const estrella = (i, mal) => { const x = cx(i), y = cy(i), r = cel * 0.36, pts = [];
       for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * 0.45 : r; pts.push({ x: s(x + Math.cos(a) * rr), y: s(y + Math.sin(a) * rr) }); }
@@ -16365,8 +16419,9 @@ class Game extends Phaser.Scene {
       ge.fillStyle(mal ? 0xe0566a : 0xf2c14e, 1); ge.fillPoints(pts, true); ge.lineStyle(s(1.2), mal ? 0x8a1e2a : 0xa8741e, 1); ge.strokePoints(pts, true, true);
       ge.fillStyle(0xfff6d0, 0.9); ge.fillCircle(s(x - r * 0.12), s(y - r * 0.15), s(r * 0.14)); };
     const dibuja = () => { const e = estEstado(G, M.estrellas); g.clear(); ge.clear();
-      g.fillStyle(0x1a1438, 0.97); g.fillRoundedRect(s(x0 - 8), s(y0 - 8), s(n * cel + 16), s(n * cel + 16), s(10));
+      if (!T.on) g.fillStyle(0x1a1438, 0.97), g.fillRoundedRect(s(x0 - 8), s(y0 - 8), s(n * cel + 16), s(n * cel + 16), s(10));
       for (let i = 0; i < n * n; i++) { const px = x0 + (i % n) * cel, py = y0 + Math.floor(i / n) * cel;
+        if (T.on) { T.casilla(i, 'casilla_lino', T.claro(COL[G.R[i] % COL.length], 0.45)); continue; }
         g.fillStyle(COL[G.R[i] % COL.length], 1); g.fillRect(s(px), s(py), s(cel), s(cel));
         g.lineStyle(s(0.6), 0xffffff, 0.12); g.strokeRect(s(px + 0.5), s(py + 0.5), s(cel - 1), s(cel - 1)); }
       // costuras doradas entre retazos (puntadas)
@@ -16377,8 +16432,14 @@ class Game extends Phaser.Scene {
         if (f < n - 1 && G.R[i] !== G.R[i + n]) raya(px, py + cel, px + cel, py + cel); }
       g.lineStyle(s(2.5), 0xf2c14e, 1); g.strokeRect(s(x0), s(y0), s(n * cel), s(n * cel));
       M.marcas.forEach(i => { ge.fillStyle(0xfff1b0, 0.75); ge.fillCircle(s(cx(i)), s(cy(i)), s(cel * 0.07)); });
-      M.estrellas.forEach(i => estrella(i, e.toca.has(i) || e.sobra.has(i)));
+      if (T.on) { cp.empieza(); M.estrellas.forEach(i => cp.pon(i, 'estrella_t0', cx(i), cy(i) - cel * 0.06, cel * 1.16, { tinte: e.toca.has(i) || e.sobra.has(i) ? 0xff7a7a : null })); cp.fin(); }
+      else M.estrellas.forEach(i => estrella(i, e.toca.has(i) || e.sobra.has(i)));
       return e; };
+    // titileo: cada 2,4 s una estrella cosida al azar pasa por los 6 cuadros de Yesli (0 1 2 3 4 5 4 3 2 1 0, en 1,1 s)
+    { const FR = [0, 1, 2, 3, 4, 5, 4, 3, 2, 1, 0]; let cual = -1, tAnt = 1, cuadro = 0;
+      T.ciclo(2400, t => { if (t < tAnt) { const v = [...M.estrellas]; cual = v.length ? v[Math.floor(Math.random() * v.length)] : -1; cuadro = 0; } tAnt = t;
+        const im = cual >= 0 && M.estrellas.has(cual) ? cp.img(cual) : null; if (!im || im.__oculta) return;
+        const f = t < 0.46 ? FR[Math.min(10, Math.floor(t / 0.46 * 11))] : 0; if (f !== cuadro) { cuadro = f; im.setTexture(ARTE5 + 'estrella_t' + f); } }); }
     M.tocar = (i, a) => { if (M.resuelto || M.ocupado || i < 0 || i >= n * n) return;
       const que = a || (M.estrellas.has(i) ? 'marca' : M.marcas.has(i) ? 'nada' : 'estrella');
       M.estrellas.delete(i); M.marcas.delete(i); if (que === 'estrella') M.estrellas.add(i); if (que === 'marca') M.marcas.add(i);
@@ -16389,7 +16450,7 @@ class Game extends Phaser.Scene {
     const down = p => { p = this.pm(p); const i = casilla(p); if (i >= 0) M.tocar(i); };
     this.input.on('pointerdown', down);
     M.msg.setY(s(y0 + n * cel + 26));
-    M.limpiar = () => { this.input.off('pointerdown', down); };
+    M.limpiar = () => { T.quitar(); this.input.off('pointerdown', down); };
     M.pista = () => { if (M.resuelto || M.ocupado) return; const r = estPista(G, M.estrellas); if (!r) return; if (r.quitar != null) M.tocar(r.quitar, 'nada'); else M.tocar(r.poner, 'estrella'); };
     M.reiniciar = () => { if (M.resuelto || M.ocupado) return; M.estrellas = new Set(); M.marcas = new Set(); M.msg.setText(''); dibuja(); };
     M.pos = i => ({ x: x0 + (i % n + 0.5) * cel, y: y0 + (Math.floor(i / n) + 0.5) * cel }); M.G = G; M.estrellas = new Set(); M.marcas = new Set(); dibuja();
@@ -16400,6 +16461,7 @@ class Game extends Phaser.Scene {
   miniBarcos(M) {
     const { sf, D, A } = M, G = barGenerar({ lado: A.lado || 6, flota: A.flota || [3, 2, 2, 1, 1, 1], semilla: A.semilla || 7 }), n = G.n;
     const cel = Math.min(38, 262 / n), x0 = 192 - n * cel / 2, y0 = 286 - n * cel / 2, cx = i => x0 + (i % n + 0.5) * cel, cy = i => y0 + (Math.floor(i / n) + 0.5) * cel;
+    const T = arteMini(this, M, n, x0, y0, cel, 0x14284a), cp = T.capa();
     const g = sf(this.add.graphics().setDepth(D + 3)), gb = sf(this.add.graphics().setDepth(D + 5));
     const txt = (x, y, t) => sf(this.add.text(s(x), s(y), t, { fontFamily: TITLE_FONT, fontSize: s(Math.min(16, cel * 0.46)) + 'px', color: '#fff1b0', fontStyle: 'bold', stroke: '#14284a', strokeThickness: s(2.5) }).setOrigin(0.5).setDepth(D + 6));
     const numC = G.col.map((v, c) => txt(x0 + (c + 0.5) * cel, y0 - 14, String(v))), numF = G.fil.map((v, f) => txt(x0 - 14, y0 + (f + 0.5) * cel, String(v)));
@@ -16415,16 +16477,28 @@ class Game extends Phaser.Scene {
       if (!L && !R && !U && !Dn) { gb.lineBetween(s(cx(i) - cel * 0.22), s(cy(i)), s(cx(i) + cel * 0.22), s(cy(i))); gb.fillStyle(0xf2c14e, 1); gb.fillTriangle(s(cx(i)), s(cy(i) - cel * 0.3), s(cx(i)), s(cy(i) - cel * 0.04), s(cx(i) + cel * 0.18), s(cy(i) - cel * 0.04)); }
       else if (L || R) gb.lineBetween(s(x), s(cy(i)), s(x + w), s(cy(i))); else gb.lineBetween(s(cx(i)), s(y), s(cx(i)), s(y + h));
       if (fija) { gb.fillStyle(0xa8741e, 0.9); gb.fillCircle(s(cx(i) + cel * 0.26), s(cy(i) - cel * 0.26), s(cel * 0.06)); } };
+    // con las imágenes de Yesli: un barquito de papel entero por cada barco, estirado a lo largo de sus casillas (de lado o de
+    // pie); al crecer un barco su imagen rebota. Si las casillas forman algo que no es recto, cada tramo lleva su barquito (en rojo).
+    const barcosArte = (B, malos, fijas) => { const tramo = (i0, d, L) => { const cs = Array.from({ length: L }, (_, k) => i0 + k * d), mal = cs.some(i => malos.has(i)), fija = cs.every(i => fijas.has(i));
+        const x = (cx(cs[0]) + cx(cs[L - 1])) / 2, y = (cy(cs[0]) + cy(cs[L - 1])) / 2, o = { tinte: mal ? 0xff8a8a : fija ? 0xe8dcc8 : null };
+        const im = cp.pon((d === 1 ? 'h' : 'v') + i0, 'barco', x, y, cel, L > 1 ? { ...o, ancho: L * cel * 0.98, alto: cel * 0.86, angulo: d === 1 ? 0 : 90 } : o);
+        if (im && im.__largo !== L) { if (im.__largo && !M.resuelto) { this.tweens.killTweensOf(im); im.setScale(im.__sx * 0.7, im.__sy * 0.7); this.tweens.add({ targets: im, scaleX: im.__sx, scaleY: im.__sy, duration: 260, ease: 'Back.easeOut' }); } im.__largo = L; } };
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) { const i = r * n + c; if (!B.has(i)) continue;
+        if (c === 0 || !B.has(i - 1)) { let L = 1; while (c + L < n && B.has(i + L)) L++; if (L > 1) tramo(i, 1, L); }
+        if (r === 0 || !B.has(i - n)) { let L = 1; while (r + L < n && B.has(i + L * n)) L++; if (L > 1) tramo(i, n, L); }
+        const solo = !(c > 0 && B.has(i - 1)) && !(c < n - 1 && B.has(i + 1)) && !(r > 0 && B.has(i - n)) && !(r < n - 1 && B.has(i + n)); if (solo) tramo(i, 1, 1); } };
     const flota = []; { let fx = 0; const fc = Math.min(10, 250 / (G.flota.reduce((a, b) => a + b, 0) + G.flota.length)), fy = y0 + n * cel + 18;
       const anchoT = G.flota.reduce((a, b) => a + b * fc + fc * 0.6, 0); fx = 180 - anchoT / 2; G.flota.forEach(L => { flota.push({ x: fx, y: fy, L, fc }); fx += L * fc + fc * 0.6; }); }
     const dibuja = () => { const B = new Set([...M.barcos, ...G.barco]), e = barEstado(G, B); g.clear(); gb.clear();
-      g.fillStyle(0x14284a, 0.97); g.fillRoundedRect(s(x0 - 8), s(y0 - 8), s(n * cel + 16), s(n * cel + 16), s(10));
+      if (!T.on) g.fillStyle(0x14284a, 0.97), g.fillRoundedRect(s(x0 - 8), s(y0 - 8), s(n * cel + 16), s(n * cel + 16), s(10));
       for (let i = 0; i < n * n; i++) { const px = x0 + (i % n) * cel, py = y0 + Math.floor(i / n) * cel;
+        if (T.on) { T.casilla(i, 'casilla_agua', (Math.floor(i / n) + i % n) % 2 ? null : 0xe4eeff); continue; }
         g.fillStyle((Math.floor(i / n) + i % n) % 2 ? 0x2f5f9a : 0x2a5690, 1); g.fillRect(s(px), s(py), s(cel), s(cel));
         g.lineStyle(s(0.7), 0xbfe0ff, 0.22); g.strokeRect(s(px + 0.5), s(py + 0.5), s(cel - 1), s(cel - 1)); }
       g.lineStyle(s(2.5), 0xf2c14e, 1); g.strokeRect(s(x0), s(y0), s(n * cel), s(n * cel));
       G.agua.forEach(i => ola(i, 1)); M.agua.forEach(i => ola(i, 0.55));
-      B.forEach(i => barco(i, B, e.toca.has(i) || e.largo.has(i), G.barco.has(i)));
+      if (T.on) { cp.empieza(); barcosArte(B, new Set([...e.toca, ...e.largo]), G.barco); cp.fin(); }
+      else B.forEach(i => barco(i, B, e.toca.has(i) || e.largo.has(i), G.barco.has(i)));
       numC.forEach((t, c) => t.setColor(e.K[c] > G.col[c] ? '#ff8a8a' : e.K[c] === G.col[c] ? '#9ef0a8' : '#fff1b0'));
       numF.forEach((t, f) => t.setColor(e.F[f] > G.fil[f] ? '#ff8a8a' : e.F[f] === G.fil[f] ? '#9ef0a8' : '#fff1b0'));
       flota.forEach(b => { gb.fillStyle(0xfff6e0, 0.9); gb.fillRoundedRect(s(b.x), s(b.y), s(b.L * b.fc), s(b.fc * 0.9), s(b.fc * 0.4)); });
@@ -16440,7 +16514,7 @@ class Game extends Phaser.Scene {
     const down = p => { p = this.pm(p); const i = casilla(p); if (i >= 0) M.tocar(i); };
     this.input.on('pointerdown', down);
     M.msg.setY(s(y0 + n * cel + 44));
-    M.limpiar = () => { this.input.off('pointerdown', down); };
+    M.limpiar = () => { T.quitar(); this.input.off('pointerdown', down); };
     M.pista = () => { if (M.resuelto || M.ocupado) return; const r = barPista(G, new Set([...M.barcos, ...G.barco])); if (!r) return; if (r.quitar != null) M.tocar(r.quitar, 'nada'); else M.tocar(r.poner, 'barco'); };
     M.reiniciar = () => { if (M.resuelto || M.ocupado) return; M.barcos = new Set(); M.agua = new Set(); M.msg.setText(''); dibuja(); };
     M.pos = i => ({ x: x0 + (i % n + 0.5) * cel, y: y0 + (Math.floor(i / n) + 0.5) * cel }); M.G = G; M.barcos = new Set(); M.agua = new Set(); dibuja();
@@ -16451,26 +16525,32 @@ class Game extends Phaser.Scene {
   miniAgujas(M) {
     const { sf, D, A } = M, G = aguGenerar({ lado: A.lado || 6, semilla: A.semilla || 7 }), n = G.n;
     const cel = Math.min(38, 262 / n), x0 = 192 - n * cel / 2, y0 = 286 - n * cel / 2, cx = i => x0 + (i % n + 0.5) * cel, cy = i => y0 + (Math.floor(i / n) + 0.5) * cel;
+    const T = arteMini(this, M, n, x0, y0, cel, 0x3a1e30), cp = T.capa(4);
     const g = sf(this.add.graphics().setDepth(D + 3)), ga = sf(this.add.graphics().setDepth(D + 5));
     const txt = (x, y, t) => sf(this.add.text(s(x), s(y), t, { fontFamily: TITLE_FONT, fontSize: s(Math.min(16, cel * 0.46)) + 'px', color: '#fff1b0', fontStyle: 'bold', stroke: '#3a1e30', strokeThickness: s(2.5) }).setOrigin(0.5).setDepth(D + 6));
     const numC = G.col.map((v, c) => txt(x0 + (c + 0.5) * cel, y0 - 14, String(v))), numF = G.fil.map((v, f) => txt(x0 - 14, y0 + (f + 0.5) * cel, String(v)));
     const malFijo = q => { const out = new Set(); G.fijo.forEach((lleno, i) => { const t = G.due[i], m = G.T[t].indexOf(i); if ((m < q[t]) !== lleno) out.add(i); }); return out; };
     const dibuja = () => { const e = aguEstado(G, M.q), mf = malFijo(M.q); g.clear(); ga.clear();
-      g.fillStyle(0x3a1e30, 0.97); g.fillRoundedRect(s(x0 - 8), s(y0 - 8), s(n * cel + 16), s(n * cel + 16), s(10));
+      if (!T.on) g.fillStyle(0x3a1e30, 0.97), g.fillRoundedRect(s(x0 - 8), s(y0 - 8), s(n * cel + 16), s(n * cel + 16), s(10));
       for (let i = 0; i < n * n; i++) { const px = x0 + (i % n) * cel, py = y0 + Math.floor(i / n) * cel;
+        if (T.on) { T.casilla(i, 'casilla_morada', (Math.floor(i / n) + i % n) % 2 ? null : 0xe8dcec); continue; }
         g.fillStyle((Math.floor(i / n) + i % n) % 2 ? 0x6a4a6a : 0x634463, 1); g.fillRect(s(px), s(py), s(cel), s(cel));
         g.lineStyle(s(0.6), 0xffffff, 0.12); g.strokeRect(s(px + 0.5), s(py + 0.5), s(cel - 1), s(cel - 1)); }
       g.lineStyle(s(2.5), 0xf2c14e, 1); g.strokeRect(s(x0), s(y0), s(n * cel), s(n * cel));
+      cp.empieza();
       G.T.forEach((cs, t) => { const a = cs[0], b = cs[cs.length - 1], ax = cx(a), ay = cy(a), bx = cx(b), by = cy(b), L = Math.hypot(bx - ax, by - ay) || 1, ux = (bx - ax) / L, uy = (by - ay) / L, gr = cel * 0.2;
         // cuerpo plateado de la aguja, del ojo a la punta
         const px = -uy, py = ux, ex = ax - ux * cel * 0.32, ey = ay - uy * cel * 0.32, tx = bx + ux * cel * 0.38, ty = by + uy * cel * 0.38;
-        ga.fillStyle(0xd8dce8, 1); ga.fillPoints([{ x: s(ex + px * gr), y: s(ey + py * gr) }, { x: s(bx + px * gr), y: s(by + py * gr) }, { x: s(tx), y: s(ty) }, { x: s(bx - px * gr), y: s(by - py * gr) }, { x: s(ex - px * gr), y: s(ey - py * gr) }], true);
+        // con las imágenes de Yesli: el ojo en la primera casilla, la punta en la última y el medio entre ellas
+        if (T.on) cs.forEach((c, k) => cp.pon(c, k === 0 ? 'aguja_ojo' : k === cs.length - 1 ? 'aguja_punta' : 'aguja_medio', cx(c), cy(c), cel * 1.05, { angulo: Math.atan2(uy, ux) * 180 / Math.PI }));
+        else { ga.fillStyle(0xd8dce8, 1); ga.fillPoints([{ x: s(ex + px * gr), y: s(ey + py * gr) }, { x: s(bx + px * gr), y: s(by + py * gr) }, { x: s(tx), y: s(ty) }, { x: s(bx - px * gr), y: s(by - py * gr) }, { x: s(ex - px * gr), y: s(ey - py * gr) }], true);
         ga.fillCircle(s(ex), s(ey), s(gr)); ga.lineStyle(s(1), 0x7a7f92, 1); ga.strokeCircle(s(ex), s(ey), s(gr));
-        ga.fillStyle(0x3a1e30, 1); ga.fillEllipse(s(ax - ux * cel * 0.3), s(ay - uy * cel * 0.3), s(ux ? cel * 0.22 : cel * 0.1), s(ux ? cel * 0.1 : cel * 0.22));
+        ga.fillStyle(0x3a1e30, 1); ga.fillEllipse(s(ax - ux * cel * 0.3), s(ay - uy * cel * 0.3), s(ux ? cel * 0.22 : cel * 0.1), s(ux ? cel * 0.1 : cel * 0.22)); }
         // el hilo de lana que la llena desde el ojo
         const q = M.q[t]; if (q > 0) { const c = cs[q - 1], fx = cx(c) + ux * cel * 0.38, fy = cy(c) + uy * cel * 0.38;
           ga.lineStyle(s(cel * 0.3), 0xe0566a, 1); ga.lineBetween(s(ex), s(ey), s(fx), s(fy)); ga.fillStyle(0xe0566a, 1); ga.fillCircle(s(ex), s(ey), s(cel * 0.15)); ga.fillCircle(s(fx), s(fy), s(cel * 0.15));
           ga.lineStyle(s(1.1), 0xffb0bc, 0.9); for (let k = 0; k < q * 3; k++) { const t0 = (k + 0.5) / (q * 3), mx = ex + (fx - ex) * t0, my = ey + (fy - ey) * t0; ga.lineBetween(s(mx - px * cel * 0.12 - ux * 2), s(my - py * cel * 0.12 - uy * 2), s(mx + px * cel * 0.12 + ux * 2), s(my + py * cel * 0.12 + uy * 2)); } } });
+      cp.fin();
       G.fijo.forEach((lleno, i) => { const bad = mf.has(i); ga.fillStyle(bad ? 0xff5a6a : 0xf2c14e, 1);
         if (lleno) ga.fillCircle(s(x0 + (i % n + 0.82) * cel), s(y0 + (Math.floor(i / n) + 0.18) * cel), s(cel * 0.09));
         else { ga.lineStyle(s(2), bad ? 0xff5a6a : 0xf2c14e, 1); const qx = x0 + (i % n + 0.82) * cel, qy = y0 + (Math.floor(i / n) + 0.18) * cel, r = cel * 0.08; ga.lineBetween(s(qx - r), s(qy - r), s(qx + r), s(qy + r)); ga.lineBetween(s(qx - r), s(qy + r), s(qx + r), s(qy - r)); } });
@@ -16486,7 +16566,7 @@ class Game extends Phaser.Scene {
     const down = p => { p = this.pm(p); const i = casilla(p); if (i >= 0) M.tocar(i); };
     this.input.on('pointerdown', down);
     M.msg.setY(s(y0 + n * cel + 30));
-    M.limpiar = () => { this.input.off('pointerdown', down); };
+    M.limpiar = () => { T.quitar(); this.input.off('pointerdown', down); };
     M.pista = () => { if (M.resuelto || M.ocupado) return; const r = aguPista(G, M.q); if (!r) return; M.ultima = G.T[r.aguja][Math.max(r.q, M.q[r.aguja]) - 1]; M.q = [...M.q]; M.q[r.aguja] = r.q; Sfx.tone(700, 0.05, 'triangle', 0.04); tras(); };
     M.reiniciar = () => { if (M.resuelto || M.ocupado) return; M.q = G.T.map(() => 0); M.msg.setText(''); dibuja(); };
     M.pos = i => ({ x: x0 + (i % n + 0.5) * cel, y: y0 + (Math.floor(i / n) + 0.5) * cel }); M.G = G; M.q = G.T.map(() => 0); dibuja();
@@ -16498,6 +16578,7 @@ class Game extends Phaser.Scene {
     const { sf, D, A } = M, G = (() => { for (let k = 0; k < 40; k++) { const g = prjGenerar({ lado: A.lado || 6, semilla: (A.semilla || 7) + k * 97 }); if (g) return g; } return prjGenerar({ lado: 5, semilla: A.semilla || 7 }); })(), n = G.n;
     const cel = Math.min(40, 290 / n), x0 = 180 - n * cel / 2, y0 = 300 - n * cel / 2, cx = i => x0 + (i % n + 0.5) * cel, cy = i => y0 + (Math.floor(i / n) + 0.5) * cel;
     const COL = [0xd98a6a, 0x8ab86a, 0x6a9ad9, 0xd9b86a, 0xb87ad0, 0x6ac0b0, 0xe09aa8, 0x9a8ad9, 0xc0a070, 0x7ab8d9, 0xd07a7a, 0xa0c070];
+    const T = arteMini(this, M, n, x0, y0, cel, 0x3a2418), cp = T.capa();
     const g = sf(this.add.graphics().setDepth(D + 3)), gb = sf(this.add.graphics().setDepth(D + 5));
     const fijo = i => G.fijo.has(i);
     const boton = (i, mal, fija) => { const x = cx(i), y = cy(i), r = cel * 0.32;
@@ -16506,8 +16587,9 @@ class Game extends Phaser.Scene {
       gb.lineStyle(s(1), mal ? 0x8a1e2a : 0x8a6a2a, 0.7); gb.strokeCircle(s(x), s(y), s(r * 0.72));
       gb.fillStyle(0x5a3a1a, 1); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) gb.fillCircle(s(x + a * r * 0.24), s(y + b * r * 0.24), s(r * 0.1)); };
     const dibuja = () => { const B = new Set([...M.botones, ...[...G.fijo].filter(([, v]) => v).map(([i]) => i)]), e = prjEstado(G, B); g.clear(); gb.clear();
-      g.fillStyle(0x3a2418, 0.97); g.fillRoundedRect(s(x0 - 8), s(y0 - 8), s(n * cel + 16), s(n * cel + 16), s(10));
+      if (!T.on) g.fillStyle(0x3a2418, 0.97), g.fillRoundedRect(s(x0 - 8), s(y0 - 8), s(n * cel + 16), s(n * cel + 16), s(10));
       for (let i = 0; i < n * n; i++) { const px = x0 + (i % n) * cel, py = y0 + Math.floor(i / n) * cel;
+        if (T.on) { T.casilla(i, 'casilla_lino', T.claro(COL[G.R[i] % COL.length], 0.1)); continue; }
         g.fillStyle(COL[G.R[i] % COL.length], 1); g.fillRect(s(px), s(py), s(cel), s(cel));
         g.lineStyle(s(0.6), 0xffffff, 0.16); g.strokeRect(s(px + 0.5), s(py + 0.5), s(cel - 1), s(cel - 1)); }
       g.lineStyle(s(2.2), 0xf6e7c8, 1);
@@ -16520,7 +16602,8 @@ class Game extends Phaser.Scene {
       gb.lineStyle(s(3), 0xfff6e0, 0.95); B.forEach(i => { if (i % n < n - 1 && B.has(i + 1)) gb.lineBetween(s(cx(i)), s(cy(i)), s(cx(i + 1)), s(cy(i))); if (B.has(i + n)) gb.lineBetween(s(cx(i)), s(cy(i)), s(cx(i)), s(cy(i + n))); });
       M.marcas.forEach(i => { gb.fillStyle(0xfff6e0, 0.85); gb.fillCircle(s(cx(i)), s(cy(i)), s(cel * 0.07)); });
       G.fijo.forEach((v, i) => { if (!v) { gb.lineStyle(s(2), 0x5a3a1a, 0.9); const r = cel * 0.12; gb.lineBetween(s(cx(i) - r), s(cy(i) - r), s(cx(i) + r), s(cy(i) + r)); gb.lineBetween(s(cx(i) - r), s(cy(i) + r), s(cx(i) + r), s(cy(i) - r)); } });
-      B.forEach(i => boton(i, e.mal.has(i), fijo(i)));
+      if (T.on) { cp.empieza(); B.forEach(i => cp.pon(i, fijo(i) ? 'boton_morado' : 'boton_dorado', cx(i), cy(i), cel * 0.8, { tinte: e.mal.has(i) ? 0xff7a7a : null })); cp.fin(); }
+      else B.forEach(i => boton(i, e.mal.has(i), fijo(i)));
       return { ...e, B }; };
     M.tocar = (i, a) => { if (M.resuelto || M.ocupado || i < 0 || i >= n * n || fijo(i)) return;
       const que = a || (M.botones.has(i) ? 'marca' : M.marcas.has(i) ? 'nada' : 'boton');
@@ -16533,7 +16616,7 @@ class Game extends Phaser.Scene {
     const down = p => { p = this.pm(p); const i = casilla(p); if (i >= 0) M.tocar(i); };
     this.input.on('pointerdown', down);
     M.msg.setY(s(y0 + n * cel + 26));
-    M.limpiar = () => { this.input.off('pointerdown', down); };
+    M.limpiar = () => { T.quitar(); this.input.off('pointerdown', down); };
     M.pista = () => { if (M.resuelto || M.ocupado) return; const B = new Set([...M.botones, ...[...G.fijo].filter(([, v]) => v).map(([i]) => i)]), r = prjPista(G, B); if (!r) return; if (r.quitar != null) M.tocar(r.quitar, 'nada'); else M.tocar(r.poner, 'boton'); };
     M.reiniciar = () => { if (M.resuelto || M.ocupado) return; M.botones = new Set(); M.marcas = new Set(); M.msg.setText(''); dibuja(); };
     M.pos = i => ({ x: x0 + (i % n + 0.5) * cel, y: y0 + (Math.floor(i / n) + 0.5) * cel }); M.G = G; M.botones = new Set(); M.marcas = new Set(); dibuja();
@@ -16544,12 +16627,15 @@ class Game extends Phaser.Scene {
   miniHiloNumeros(M) {
     const { sf, D, A } = M, G = hnGenerar({ lado: A.lado || 6, semilla: A.semilla || 7, dejar: A.dejar || 0.3 }), n = G.n, N2 = n * n;
     const cel = Math.min(40, 290 / n), x0 = 180 - n * cel / 2, y0 = 300 - n * cel / 2, cx = i => x0 + (i % n + 0.5) * cel, cy = i => y0 + (Math.floor(i / n) + 0.5) * cel;
+    const T = arteMini(this, M, n, x0, y0, cel, 0x3a2418), cp = T.capa();
     const g = sf(this.add.graphics().setDepth(D + 3)), gh = sf(this.add.graphics().setDepth(D + 4)), gd = sf(this.add.graphics().setDepth(D + 5));
     const nums = Array.from({ length: N2 }, (_, i) => sf(this.add.text(s(cx(i)), s(cy(i)), '', { fontFamily: TITLE_FONT, fontSize: s(cel * (G.dado[i] ? 0.42 : 0.32)) + 'px', color: G.dado[i] ? '#5a2a10' : '#fff6e0', fontStyle: 'bold' }).setOrigin(0.5).setDepth(D + 6)));
+    if (T.on) nums.forEach((t, i) => { if (G.dado[i]) t.setColor('#fff1b0'); t.setStroke('#3a1a30', s(2.5)); });
     const uno = G.dado.indexOf(1);
     const dibuja = () => { g.clear(); gh.clear(); gd.clear();
-      g.fillStyle(0x3a2418, 0.97); g.fillRoundedRect(s(x0 - 8), s(y0 - 8), s(n * cel + 16), s(n * cel + 16), s(10));
+      if (!T.on) g.fillStyle(0x3a2418, 0.97), g.fillRoundedRect(s(x0 - 8), s(y0 - 8), s(n * cel + 16), s(n * cel + 16), s(10));
       for (let i = 0; i < N2; i++) { const px = x0 + (i % n) * cel, py = y0 + Math.floor(i / n) * cel;
+        if (T.on) { T.casilla(i, G.dado[i] ? 'casilla_morada' : 'casilla_lino', !G.dado[i] && (Math.floor(i / n) + i % n) % 2 ? 0xf0e2c8 : null); continue; }
         g.fillStyle((Math.floor(i / n) + i % n) % 2 ? 0xe8d4ad : 0xf2e2c0, 1); g.fillRect(s(px), s(py), s(cel), s(cel));
         g.lineStyle(s(0.6), 0x8a6a4a, 0.35); g.strokeRect(s(px + 0.5), s(py + 0.5), s(cel - 1), s(cel - 1)); }
       g.lineStyle(s(2.5), 0xf2c14e, 1); g.strokeRect(s(x0), s(y0), s(n * cel), s(n * cel));
@@ -16559,7 +16645,10 @@ class Game extends Phaser.Scene {
       cam.forEach(i => { if (!G.dado[i]) { gh.fillStyle(0xc8405a, 1); gh.fillCircle(s(cx(i)), s(cy(i)), s(cel * 0.2)); } });
       if (cam.length) { const p = cam[cam.length - 1]; gh.lineStyle(s(2), 0xfff1b0, 1); gh.strokeCircle(s(cx(p)), s(cy(p)), s(cel * 0.36)); }
       // los números bordados: medallas doradas
-      G.dado.forEach((v, i) => { if (!v) return; const ok = cam.indexOf(i) === v - 1; gd.fillStyle(0x000000, 0.2); gd.fillCircle(s(cx(i) + 1), s(cy(i) + 1.5), s(cel * 0.33));
+      // el carrete de Yesli va en la punta del hilo, en la esquina de la casilla
+      cp.empieza(); if (T.on && cam.length) { const p = cam[cam.length - 1]; cp.pon('carrete', hnValido(G, cam) ? 'carrete_brilla' : 'carrete', x0 + (p % n + 0.8) * cel, y0 + (Math.floor(p / n) + 0.2) * cel, cel * 0.62); } cp.fin();
+      G.dado.forEach((v, i) => { if (!v) return; const ok = cam.indexOf(i) === v - 1;
+        if (T.on) { if (ok) { gd.lineStyle(s(2.2), 0xf2c14e, 1); gd.strokeCircle(s(cx(i)), s(cy(i)), s(cel * 0.34)); } return; } gd.fillStyle(0x000000, 0.2); gd.fillCircle(s(cx(i) + 1), s(cy(i) + 1.5), s(cel * 0.33));
         gd.fillStyle(ok ? 0xf2c14e : 0xf6e7c8, 1); gd.fillCircle(s(cx(i)), s(cy(i)), s(cel * 0.33)); gd.lineStyle(s(1.5), 0xa8741e, 1); gd.strokeCircle(s(cx(i)), s(cy(i)), s(cel * 0.33)); });
       for (let i = 0; i < N2; i++) { const k = cam.indexOf(i); nums[i].setText(G.dado[i] ? String(G.dado[i]) : k >= 0 ? String(k + 1) : ''); } };
     const alargar = j => { if (!hnPuede(G, M.cam, j)) return false; M.cam.push(j); Sfx.tone(520 + (M.cam.length % 12) * 30, 0.04, 'triangle', 0.035); return true; };
@@ -16575,7 +16664,7 @@ class Game extends Phaser.Scene {
     const up = () => { abajo = false; };
     this.input.on('pointerdown', down); this.input.on('pointermove', move); this.input.on('pointerup', up);
     M.msg.setY(s(y0 + n * cel + 26));
-    M.limpiar = () => { this.input.off('pointerdown', down); this.input.off('pointermove', move); this.input.off('pointerup', up); };
+    M.limpiar = () => { T.quitar(); this.input.off('pointerdown', down); this.input.off('pointermove', move); this.input.off('pointerup', up); };
     M.pista = () => { if (M.resuelto || M.ocupado) return; M.cam = hnPista(G, M.cam); M.ultima = M.cam[M.cam.length - 1]; Sfx.tone(700, 0.05, 'triangle', 0.04); M.msg.setText(''); tras(); };
     M.reiniciar = () => { if (M.resuelto || M.ocupado) return; M.cam = [uno]; M.msg.setText(''); dibuja(); };
     M.pos = i => ({ x: x0 + (i % n + 0.5) * cel, y: y0 + (Math.floor(i / n) + 0.5) * cel }); M.G = G; M.cam = [uno]; dibuja();
@@ -16586,19 +16675,23 @@ class Game extends Phaser.Scene {
   miniCruz(M) {
     const { sf, D, A } = M, G = cruzGenerar({ lado: A.lado || 5, semilla: A.semilla || 7, dejar: A.dejar || 0 }), n = G.n, m = n + 1;
     const cel = Math.min(44, 280 / n), x0 = 180 - n * cel / 2, y0 = 300 - n * cel / 2, ex = e => x0 + (e % m) * cel, ey = e => y0 + Math.floor(e / m) * cel;
+    const T = arteMini(this, M, n, x0, y0, cel, 0x3a2418), cp = T.capa(4);
     const g = sf(this.add.graphics().setDepth(D + 3)), gp = sf(this.add.graphics().setDepth(D + 4)), gn = sf(this.add.graphics().setDepth(D + 5));
     const nums = G.num.map((k, e) => k < 0 ? null : sf(this.add.text(s(ex(e)), s(ey(e)), String(k), { fontFamily: TITLE_FONT, fontSize: s(Math.min(14, cel * 0.36)) + 'px', color: '#4a2a10', fontStyle: 'bold' }).setOrigin(0.5).setDepth(D + 6)));
     const dibuja = () => { const e = cruzEstado(G, M.S); g.clear(); gp.clear(); gn.clear();
-      g.fillStyle(0x3a2418, 0.97); g.fillRoundedRect(s(x0 - 14), s(y0 - 14), s(n * cel + 28), s(n * cel + 28), s(10));
-      g.fillStyle(0xf2e6cc, 1); g.fillRect(s(x0), s(y0), s(n * cel), s(n * cel));
-      // la trama de la tela de bordar
-      g.lineStyle(s(0.6), 0xc9b48a, 0.5); for (let k = 0; k <= n * 4; k++) { const t = k * cel / 4; g.lineBetween(s(x0 + t), s(y0), s(x0 + t), s(y0 + n * cel)); g.lineBetween(s(x0), s(y0 + t), s(x0 + n * cel), s(y0 + t)); }
+      if (!T.on) { g.fillStyle(0x3a2418, 0.97); g.fillRoundedRect(s(x0 - 14), s(y0 - 14), s(n * cel + 28), s(n * cel + 28), s(10));
+      g.fillStyle(0xf2e6cc, 1); g.fillRect(s(x0), s(y0), s(n * cel), s(n * cel)); }
+      // la trama de la tela de bordar (con las casillas de Yesli ya va en el fieltro)
+      g.lineStyle(s(0.6), 0xc9b48a, 0.5); for (let k = 0; !T.on && k <= n * 4; k++) { const t = k * cel / 4; g.lineBetween(s(x0 + t), s(y0), s(x0 + t), s(y0 + n * cel)); g.lineBetween(s(x0), s(y0 + t), s(x0 + n * cel), s(y0 + t)); }
       g.lineStyle(s(1.2), 0x8a6a4a, 0.55); for (let k = 0; k <= n; k++) { g.lineBetween(s(x0 + k * cel), s(y0), s(x0 + k * cel), s(y0 + n * cel)); g.lineBetween(s(x0), s(y0 + k * cel), s(x0 + n * cel), s(y0 + k * cel)); }
       g.lineStyle(s(2.5), 0xf2c14e, 1); g.strokeRect(s(x0), s(y0), s(n * cel), s(n * cel));
+      cp.empieza();
       M.S.forEach((v, i) => { if (!v) return; const [a, b] = cruzEsquinas(i, n, v), mal = e.lazo.has(i), r = cel * 0.12;
+        if (T.on) { const sube = (ex(b) - ex(a)) * (ey(b) - ey(a)) < 0; cp.pon(i, 'puntada_diagonal', (ex(a) + ex(b)) / 2, (ey(a) + ey(b)) / 2, cel * 1.06, { espejo: !sube, tinte: mal ? 0xff7a7a : null }); return; }
         const ax = ex(a), ay = ey(a), bx = ex(b), by = ey(b), ux = (bx - ax) / Math.hypot(bx - ax, by - ay), uy = (by - ay) / Math.hypot(bx - ax, by - ay);
         gp.lineStyle(s(cel * 0.16), mal ? 0xe0566a : 0xa83a5a, 1); gp.lineBetween(s(ax + ux * r), s(ay + uy * r), s(bx - ux * r), s(by - uy * r));
         gp.lineStyle(s(1.2), mal ? 0xffc0c8 : 0xf0a0b8, 0.9); for (let k = 1; k < 4; k++) { const t = k / 4, mx = ax + (bx - ax) * t, my = ay + (by - ay) * t; gp.lineBetween(s(mx - uy * cel * 0.05 - ux * 3), s(my + ux * cel * 0.05 - uy * 3), s(mx + uy * cel * 0.05 + ux * 3), s(my - ux * cel * 0.05 + uy * 3)); } });
+      cp.fin();
       G.num.forEach((k, q) => { if (k < 0) return; const bad = e.mal.has(q), lleno = e.toca[q] === k;
         gn.fillStyle(bad ? 0xffb0b8 : lleno ? 0xbfeec6 : 0xfff6e0, 1); gn.fillCircle(s(ex(q)), s(ey(q)), s(cel * 0.22)); gn.lineStyle(s(1.4), bad ? 0xa01e2a : 0xa8741e, 1); gn.strokeCircle(s(ex(q)), s(ey(q)), s(cel * 0.22)); });
       return e; };
@@ -16610,7 +16703,7 @@ class Game extends Phaser.Scene {
     const down = p => { p = this.pm(p); const i = casilla(p); if (i >= 0) M.tocar(i); };
     this.input.on('pointerdown', down);
     M.msg.setY(s(y0 + n * cel + 32));
-    M.limpiar = () => { this.input.off('pointerdown', down); };
+    M.limpiar = () => { T.quitar(); this.input.off('pointerdown', down); };
     M.pista = () => { if (M.resuelto || M.ocupado) return; const r = cruzPista(G, M.S); if (r) M.tocar(r.casilla, r.v); };
     M.reiniciar = () => { if (M.resuelto || M.ocupado) return; M.S = new Array(n * n).fill(0); M.msg.setText(''); dibuja(); };
     M.pos = i => ({ x: x0 + (i % n + 0.5) * cel, y: y0 + (Math.floor(i / n) + 0.5) * cel }); M.G = G; M.S = new Array(n * n).fill(0); dibuja();
@@ -16622,23 +16715,28 @@ class Game extends Phaser.Scene {
   miniCuentas(M) {
     const { sf, D, A } = M, G = cueGenerar({ lado: A.lado || 6, semilla: A.semilla || 7 }), n = G.n;
     const cel = Math.min(38, 250 / n), x0 = 176 - n * cel / 2, y0 = 290 - n * cel / 2, cx = i => x0 + (i % n + 0.5) * cel, cy = i => y0 + (Math.floor(i / n) + 0.5) * cel;
+    const T = arteMini(this, M, n, x0, y0, cel, 0x4a2c1c), cp = T.capa();
+    if (T.on) for (let i = 0; i < n * n; i++) T.casilla(i, 'casilla_lino', (Math.floor(i / n) + i % n) % 2 ? 0xc89a70 : 0xd0a47a);
     const g = sf(this.add.graphics().setDepth(D + 3)), gb = sf(this.add.graphics().setDepth(D + 5));
     const txt = (x, y, t, tam, col) => sf(this.add.text(s(x), s(y), t, { fontFamily: TITLE_FONT, fontSize: s(tam) + 'px', color: col, fontStyle: 'bold', stroke: '#2a1a12', strokeThickness: s(2.5) }).setOrigin(0.5).setDepth(D + 6));
     const chico = Math.min(11, cel * 0.32), grande = Math.min(15, cel * 0.44);
     for (let k = 0; k < n; k++) { txt(x0 + (k + 0.5) * cel, y0 - 13, String(k + 1), chico, '#c9b0e0'); txt(x0 - 13, y0 + (k + 0.5) * cel, String(k + 1), chico, '#c9b0e0'); }
     const numF = G.fil.map((v, f) => txt(x0 + n * cel + 17, y0 + (f + 0.5) * cel, String(v), grande, '#fff1b0')), numC = G.col.map((v, c) => txt(x0 + (c + 0.5) * cel, y0 + n * cel + 15, String(v), grande, '#fff1b0'));
     const dibuja = () => { const e = cueEstado(G, M.P); g.clear(); gb.clear();
-      g.fillStyle(0x4a2c1c, 0.97); g.fillRoundedRect(s(x0 - 10), s(y0 - 10), s(n * cel + 20), s(n * cel + 20), s(10));
-      g.fillStyle(0x6b4430, 1); g.fillRect(s(x0), s(y0), s(n * cel), s(n * cel));
+      if (!T.on) { g.fillStyle(0x4a2c1c, 0.97); g.fillRoundedRect(s(x0 - 10), s(y0 - 10), s(n * cel + 20), s(n * cel + 20), s(10));
+      g.fillStyle(0x6b4430, 1); g.fillRect(s(x0), s(y0), s(n * cel), s(n * cel)); }
       // los hilos del telar: urdimbre (de arriba abajo) y trama (de lado)
       g.lineStyle(s(1.4), 0xe8d2a8, 0.55); for (let k = 0; k < n; k++) { const t = (k + 0.5) * cel; g.lineBetween(s(x0 + t), s(y0), s(x0 + t), s(y0 + n * cel)); g.lineBetween(s(x0), s(y0 + t), s(x0 + n * cel), s(y0 + t)); }
       g.lineStyle(s(0.6), 0x2a1a12, 0.5); for (let k = 1; k < n; k++) { g.lineBetween(s(x0 + k * cel), s(y0), s(x0 + k * cel), s(y0 + n * cel)); g.lineBetween(s(x0), s(y0 + k * cel), s(x0 + n * cel), s(y0 + k * cel)); }
       g.lineStyle(s(2.5), 0xf2c14e, 1); g.strokeRect(s(x0), s(y0), s(n * cel), s(n * cel));
+      cp.empieza();
       M.P.forEach((v, i) => { const x = cx(i), y = cy(i), r = cel * 0.3, fijo = G.fijo.has(i);
-        if (v === 1) { gb.fillStyle(0x2a1a12, 0.35); gb.fillCircle(s(x + 1.5), s(y + 2), s(r)); gb.fillStyle(0x5ab8e0, 1); gb.fillCircle(s(x), s(y), s(r));
+        if (v === 1 && T.on) cp.pon(i, 'cuenta_azul', x, y, cel * 0.68);
+        else if (v === 1) { gb.fillStyle(0x2a1a12, 0.35); gb.fillCircle(s(x + 1.5), s(y + 2), s(r)); gb.fillStyle(0x5ab8e0, 1); gb.fillCircle(s(x), s(y), s(r));
           gb.fillStyle(0x2c6e9a, 1); gb.fillCircle(s(x), s(y), s(r * 0.28)); gb.fillStyle(0xffffff, 0.8); gb.fillCircle(s(x - r * 0.4), s(y - r * 0.4), s(r * 0.2)); }
         else if (v === 2) { gb.lineStyle(s(2), 0xd8b890, 0.75); const q = cel * 0.12; gb.lineBetween(s(x - q), s(y - q), s(x + q), s(y + q)); gb.lineBetween(s(x - q), s(y + q), s(x + q), s(y - q)); }
         if (fijo) { gb.lineStyle(s(2), 0xf2c14e, 1); gb.strokeCircle(s(x), s(y), s(cel * 0.42)); } });
+      cp.fin();
       numF.forEach((t, f) => t.setColor(e.F[f] > G.fil[f] ? '#ff8a8a' : e.F[f] === G.fil[f] ? '#9ef0a8' : '#fff1b0'));
       numC.forEach((t, c) => t.setColor(e.K[c] > G.col[c] ? '#ff8a8a' : e.K[c] === G.col[c] ? '#9ef0a8' : '#fff1b0'));
       return e; };
@@ -16651,7 +16749,7 @@ class Game extends Phaser.Scene {
     const down = p => { p = this.pm(p); const i = casilla(p); if (i >= 0) M.tocar(i); };
     this.input.on('pointerdown', down);
     M.msg.setY(s(y0 + n * cel + 40));
-    M.limpiar = () => { this.input.off('pointerdown', down); };
+    M.limpiar = () => { T.quitar(); this.input.off('pointerdown', down); };
     const inicio = () => Array.from({ length: n * n }, (_, i) => G.fijo.has(i) ? (G.fijo.get(i) ? 1 : 2) : 0);
     M.pista = () => { if (M.resuelto || M.ocupado) return; const r = cuePista(G, M.P); if (r) M.tocar(r.casilla, r.v); };
     M.reiniciar = () => { if (M.resuelto || M.ocupado) return; M.P = inicio(); M.msg.setText(''); dibuja(); };
@@ -16664,15 +16762,16 @@ class Game extends Phaser.Scene {
     const { sf, D, A } = M, maxV = A.maximo || 5, G = flnGenerar({ lado: A.lado || 6, semilla: A.semilla || 7, maxV }), n = G.n;
     const cel = Math.min(40, 270 / n), x0 = 180 - n * cel / 2, y0 = 268 - n * cel / 2, yp = y0 + n * cel + 34, bw = 40, xp = k => 180 + (k - (maxV - 1) / 2) * (bw + 6);
     const COL = [0, 0xf4a6b8, 0xf6d36b, 0x8fd18a, 0x7fb8ec, 0xc49be6, 0xf2a46a], OSC = [0, 0x9a3a54, 0x8a6a10, 0x2e6e2a, 0x24588a, 0x5e3a8a, 0x8a4a16];
+    const T = arteMini(this, M, n, x0, y0, cel, 0x3a2418);
     const g = sf(this.add.graphics().setDepth(D + 3)), gb = sf(this.add.graphics().setDepth(D + 5));
     const tx = Array.from({ length: n * n }, (_, i) => sf(this.add.text(s(x0 + (i % n + 0.5) * cel), s(y0 + (Math.floor(i / n) + 0.5) * cel), '', { fontFamily: TITLE_FONT, fontSize: s(Math.min(17, cel * 0.48)) + 'px', color: '#3a2418', fontStyle: 'bold' }).setOrigin(0.5).setDepth(D + 6)));
     const tp = Array.from({ length: maxV }, (_, k) => sf(this.add.text(s(xp(k)), s(yp), String(k + 1), { fontFamily: TITLE_FONT, fontSize: s(17) + 'px', color: '#3a2418', fontStyle: 'bold' }).setOrigin(0.5).setDepth(D + 6)));
     const dibuja = () => { const e = flnEstado(G, M.V); g.clear(); gb.clear();
-      g.fillStyle(0x3a2418, 0.97); g.fillRoundedRect(s(x0 - 10), s(y0 - 10), s(n * cel + 20), s(n * cel + 20), s(10));
+      if (!T.on) g.fillStyle(0x3a2418, 0.97), g.fillRoundedRect(s(x0 - 10), s(y0 - 10), s(n * cel + 20), s(n * cel + 20), s(10));
       M.V.forEach((v, i) => { const px = x0 + (i % n) * cel, py = y0 + Math.floor(i / n) * cel;
-        g.fillStyle(v ? COL[v] : 0xefe2c8, 1); g.fillRect(s(px), s(py), s(cel), s(cel));
+        if (T.on) T.casilla(i, 'casilla_lino', v ? COL[v] : null); else { g.fillStyle(v ? COL[v] : 0xefe2c8, 1); g.fillRect(s(px), s(py), s(cel), s(cel)); }
         if (e.mal.has(i)) { g.fillStyle(0xe0566a, 0.45); g.fillRect(s(px), s(py), s(cel), s(cel)); }
-        g.lineStyle(s(0.6), 0x8a6a4a, 0.35); g.strokeRect(s(px), s(py), s(cel), s(cel));
+        if (!T.on) g.lineStyle(s(0.6), 0x8a6a4a, 0.35), g.strokeRect(s(px), s(py), s(cel), s(cel));
         tx[i].setText(v ? String(v) : '').setColor(G.dado[i] ? '#2a1408' : '#' + (OSC[v] || 0).toString(16).padStart(6, '0'));
         if (G.dado[i]) { gb.lineStyle(s(1.2), 0xffffff, 0.9); const q = 3; for (let k = 0; k < 4; k++) { const a = px + q + k * (cel - 2 * q) / 4; gb.lineBetween(s(a), s(py + q), s(a + (cel - 2 * q) / 8), s(py + q)); gb.lineBetween(s(a), s(py + cel - q), s(a + (cel - 2 * q) / 8), s(py + cel - q)); } } });
       // costuras gruesas entre retazos distintos (casillas con distinto número)
@@ -16698,7 +16797,7 @@ class Game extends Phaser.Scene {
     const up = () => { pinta = false; };
     this.input.on('pointerdown', down); this.input.on('pointermove', move); this.input.on('pointerup', up);
     M.msg.setY(s(yp + 36));
-    M.limpiar = () => { this.input.off('pointerdown', down); this.input.off('pointermove', move); this.input.off('pointerup', up); };
+    M.limpiar = () => { T.quitar(); this.input.off('pointerdown', down); this.input.off('pointermove', move); this.input.off('pointerup', up); };
     M.pista = () => { if (M.resuelto || M.ocupado) return; const r = flnPista(G, M.V); if (r) M.poner(r.casilla, r.v); };
     M.reiniciar = () => { if (M.resuelto || M.ocupado) return; M.V = [...G.dado]; M.msg.setText(''); dibuja(); };
     M.pos = i => ({ x: x0 + (i % n + 0.5) * cel, y: y0 + (Math.floor(i / n) + 0.5) * cel }); M.G = G; M.sel = 1; M.modo = 1; M.V = [...G.dado]; dibuja();
@@ -16709,29 +16808,37 @@ class Game extends Phaser.Scene {
   miniVista(M) {
     const { sf, D, A } = M, G = visGenerar({ lado: A.lado || 6, semilla: A.semilla || 7 }), n = G.n;
     const cel = Math.min(42, 280 / n), x0 = 180 - n * cel / 2, y0 = 290 - n * cel / 2, cx = i => x0 + (i % n + 0.5) * cel, cy = i => y0 + (Math.floor(i / n) + 0.5) * cel;
+    const T = arteMini(this, M, n, x0, y0, cel, 0x2e2440), cp = T.capa();
     const g = sf(this.add.graphics().setDepth(D + 3)), gb = sf(this.add.graphics().setDepth(D + 5));
     const nums = G.num.map((k, i) => k ? sf(this.add.text(s(cx(i)), s(cy(i) + cel * 0.12), String(k), { fontFamily: TITLE_FONT, fontSize: s(Math.min(15, cel * 0.4)) + 'px', color: '#fff6dc', fontStyle: 'bold', stroke: '#3a2010', strokeThickness: s(2) }).setOrigin(0.5).setDepth(D + 6)) : null);
     const dibuja = () => { const e = visEstado(G, M.P); g.clear(); gb.clear();
-      g.fillStyle(0x2e2440, 0.97); g.fillRoundedRect(s(x0 - 10), s(y0 - 10), s(n * cel + 20), s(n * cel + 20), s(10));
+      if (!T.on) g.fillStyle(0x2e2440, 0.97), g.fillRoundedRect(s(x0 - 10), s(y0 - 10), s(n * cel + 20), s(n * cel + 20), s(10));
       // lo que ve el búho tocado (todo lo que no tiene parche, hasta el primero)
       const ve = new Set(); if (M.mira >= 0) { const r0 = Math.floor(M.mira / n), c0 = M.mira % n; ve.add(M.mira);
         for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) for (let r = r0 + dr, c = c0 + dc; r >= 0 && c >= 0 && r < n && c < n; r += dr, c += dc) { if (M.P[r * n + c] === 1) break; ve.add(r * n + c); } }
+      cp.empieza();
       M.P.forEach((v, i) => { const px = x0 + (i % n) * cel, py = y0 + Math.floor(i / n) * cel;
-        g.fillStyle((Math.floor(i / n) + i % n) % 2 ? 0xe8dcc0 : 0xe0d2b4, 1); g.fillRect(s(px), s(py), s(cel), s(cel));
+        if (T.on) T.casilla(i, 'casilla_lino', (Math.floor(i / n) + i % n) % 2 ? null : 0xf2e8d4); else g.fillStyle((Math.floor(i / n) + i % n) % 2 ? 0xe8dcc0 : 0xe0d2b4, 1), g.fillRect(s(px), s(py), s(cel), s(cel));
         if (ve.has(i)) { g.fillStyle(0xffe27a, 0.55); g.fillRect(s(px), s(py), s(cel), s(cel)); }
-        g.lineStyle(s(0.6), 0x8a7a5a, 0.4); g.strokeRect(s(px), s(py), s(cel), s(cel));
-        if (v === 1) { const bad = e.toca.has(i), q = cel * 0.07; gb.fillStyle(bad ? 0xb0304a : 0x4a2e6a, 1); gb.fillRoundedRect(s(px + q), s(py + q), s(cel - 2 * q), s(cel - 2 * q), s(4));
+        if (!T.on) g.lineStyle(s(0.6), 0x8a7a5a, 0.4), g.strokeRect(s(px), s(py), s(cel), s(cel));
+        if (T.on && v === 1) cp.pon('p' + i, e.toca.has(i) ? 'parche_rojo' : 'parche', cx(i), cy(i), cel * 0.9);
+        else if (v === 1) { const bad = e.toca.has(i), q = cel * 0.07; gb.fillStyle(bad ? 0xb0304a : 0x4a2e6a, 1); gb.fillRoundedRect(s(px + q), s(py + q), s(cel - 2 * q), s(cel - 2 * q), s(4));
           gb.lineStyle(s(1.2), bad ? 0xffb0b8 : 0xc8a8e8, 0.9); const m = cel * 0.16;
           for (let k = 0; k < 4; k++) { const a = px + m + k * (cel - 2 * m) / 4; gb.lineBetween(s(a), s(py + m), s(a + (cel - 2 * m) / 8), s(py + m)); gb.lineBetween(s(a), s(py + cel - m), s(a + (cel - 2 * m) / 8), s(py + cel - m)); } }
         else if (v === 2) { gb.fillStyle(0x8a7a5a, 0.8); gb.fillCircle(s(px + cel / 2), s(py + cel / 2), s(cel * 0.07)); }
-        if (G.num[i]) { const x = cx(i), y = cy(i), r = cel * 0.36, bad = e.buho.has(i), ok = e.listo.has(i);
+        if (G.num[i] && T.on) cp.pon('b' + i, 'buho', cx(i), cy(i) - cel * 0.04, cel * 0.98, { tinte: e.buho.has(i) ? 0xff8a8a : e.listo.has(i) ? 0xbff0b0 : null });
+        else if (G.num[i]) { const x = cx(i), y = cy(i), r = cel * 0.36, bad = e.buho.has(i), ok = e.listo.has(i);
           gb.fillStyle(bad ? 0xc04050 : ok ? 0x4a8a4a : 0x8a5a32, 1); gb.fillCircle(s(x), s(y + r * 0.1), s(r));
           gb.fillTriangle(s(x - r * 0.75), s(y - r * 0.5), s(x - r * 0.35), s(y - r * 0.75), s(x - r * 0.85), s(y - r * 1.05));
           gb.fillTriangle(s(x + r * 0.75), s(y - r * 0.5), s(x + r * 0.35), s(y - r * 0.75), s(x + r * 0.85), s(y - r * 1.05));
           gb.fillStyle(0xfff6dc, 1); gb.fillCircle(s(x - r * 0.38), s(y - r * 0.35), s(r * 0.26)); gb.fillCircle(s(x + r * 0.38), s(y - r * 0.35), s(r * 0.26));
           gb.fillStyle(0x2a1a10, 1); gb.fillCircle(s(x - r * 0.38), s(y - r * 0.35), s(r * 0.12)); gb.fillCircle(s(x + r * 0.38), s(y - r * 0.35), s(r * 0.12)); } });
+      cp.fin();
       gb.lineStyle(s(2.5), 0xf2c14e, 1); gb.strokeRect(s(x0), s(y0), s(n * cel), s(n * cel));
       return e; };
+    // los búhos de Yesli parpadean juntos cada 3,2 s (ojos cerrados 220 ms)
+    { let cerr = false; T.ciclo(3200, t => { const c = t > 0.88 && t < 0.95; if (c === cerr) return; cerr = c;
+      G.num.forEach((k, i) => { const im = k ? cp.img('b' + i) : null; if (im && !im.__oculta) im.setTexture(ARTE5 + (c ? 'buho_cierra' : 'buho')); }); }); }
     const tras = () => { const e = dibuja();
       M.msg.setText(e.toca.size ? 'Dos parches no pueden tocarse de lado' : e.partidas ? 'Las casillas sin parche tienen que quedar todas unidas' : e.buho.size ? 'Los búhos rojos no pueden ver justo su número' : '');
       if (visValido(G, M.P)) { M.ocupado = true; this.time.delayedCall(300, () => M.exito()); } };
@@ -16742,7 +16849,7 @@ class Game extends Phaser.Scene {
     const down = p => { p = this.pm(p); const i = casilla(p); if (i >= 0) M.tocar(i); };
     this.input.on('pointerdown', down);
     M.msg.setY(s(y0 + n * cel + 30));
-    M.limpiar = () => { this.input.off('pointerdown', down); };
+    M.limpiar = () => { T.quitar(); this.input.off('pointerdown', down); };
     M.pista = () => { if (M.resuelto || M.ocupado) return; const r = visPista(G, M.P); if (r) M.tocar(r.casilla, r.v); };
     M.reiniciar = () => { if (M.resuelto || M.ocupado) return; M.P = new Array(n * n).fill(0); M.mira = -1; M.msg.setText(''); dibuja(); };
     M.pos = i => ({ x: x0 + (i % n + 0.5) * cel, y: y0 + (Math.floor(i / n) + 0.5) * cel }); M.G = G; M.mira = -1; M.P = new Array(n * n).fill(0); dibuja();
@@ -16754,16 +16861,17 @@ class Game extends Phaser.Scene {
     const { sf, D, A } = M, G = cajGenerar({ lado: A.lado || 5, semilla: A.semilla || 7, grande: A.grande || 3 }), n = G.n, de = new Array(n * n);
     G.cajas.forEach((K, k) => K.celdas.forEach(i => de[i] = k));
     const cel = Math.min(44, 276 / n), x0 = 180 - n * cel / 2, y0 = 262 - n * cel / 2, yp = y0 + n * cel + 34, bw = Math.min(40, 260 / n - 6), xp = k => 180 + (k - (n - 1) / 2) * (bw + 6);
+    const T = arteMini(this, M, n, x0, y0, cel, 0x3a2418);
     const g = sf(this.add.graphics().setDepth(D + 3)), gb = sf(this.add.graphics().setDepth(D + 5));
     const tx = Array.from({ length: n * n }, (_, i) => sf(this.add.text(s(x0 + (i % n + 0.5) * cel), s(y0 + (Math.floor(i / n) + 0.58) * cel), '', { fontFamily: TITLE_FONT, fontSize: s(Math.min(19, cel * 0.46)) + 'px', color: '#3a2418', fontStyle: 'bold' }).setOrigin(0.5).setDepth(D + 6)));
     G.cajas.forEach(K => { const i = K.celdas[0]; sf(this.add.text(s(x0 + (i % n) * cel + 3), s(y0 + Math.floor(i / n) * cel + 2), K.meta + K.op, { fontFamily: TITLE_FONT, fontSize: s(Math.min(10, cel * 0.25)) + 'px', color: '#5a2a50', fontStyle: 'bold' }).setDepth(D + 6)); });
     for (let k = 0; k < n; k++) sf(this.add.text(s(xp(k)), s(yp), String(k + 1), { fontFamily: TITLE_FONT, fontSize: s(17) + 'px', color: '#3a2418', fontStyle: 'bold' }).setOrigin(0.5).setDepth(D + 6));
     const dibuja = () => { const e = cajEstado(G, M.V); g.clear(); gb.clear();
-      g.fillStyle(0x3a2418, 0.97); g.fillRoundedRect(s(x0 - 10), s(y0 - 10), s(n * cel + 20), s(n * cel + 20), s(10));
+      if (!T.on) g.fillStyle(0x3a2418, 0.97), g.fillRoundedRect(s(x0 - 10), s(y0 - 10), s(n * cel + 20), s(n * cel + 20), s(10));
       M.V.forEach((v, i) => { const px = x0 + (i % n) * cel, py = y0 + Math.floor(i / n) * cel;
-        g.fillStyle(de[i] % 2 ? 0xf3e6c8 : 0xeadcbc, 1); g.fillRect(s(px), s(py), s(cel), s(cel));
+        if (T.on) T.casilla(i, 'casilla_lino', de[i] % 2 ? null : 0xeadcc0); else g.fillStyle(de[i] % 2 ? 0xf3e6c8 : 0xeadcbc, 1), g.fillRect(s(px), s(py), s(cel), s(cel));
         if (e.malas.has(de[i])) { g.fillStyle(0xe0566a, 0.3); g.fillRect(s(px), s(py), s(cel), s(cel)); }
-        g.lineStyle(s(0.6), 0x8a6a4a, 0.4); g.strokeRect(s(px), s(py), s(cel), s(cel));
+        if (!T.on) g.lineStyle(s(0.6), 0x8a6a4a, 0.4), g.strokeRect(s(px), s(py), s(cel), s(cel));
         tx[i].setText(v ? String(v) : '').setColor(e.rep.has(i) ? '#c0303a' : '#3a2418'); });
       // las costuras de las cajitas
       gb.lineStyle(s(2.6), 0x5a2a50, 1);
@@ -16786,7 +16894,7 @@ class Game extends Phaser.Scene {
     const down = p => { p = this.pm(p); const b = boton(p); if (b) { M.elegir(b); return; } const i = casilla(p); if (i >= 0) M.tocar(i); };
     this.input.on('pointerdown', down);
     M.msg.setY(s(yp + 34));
-    M.limpiar = () => { this.input.off('pointerdown', down); };
+    M.limpiar = () => { T.quitar(); this.input.off('pointerdown', down); };
     M.pista = () => { if (M.resuelto || M.ocupado) return; const r = cajPista(G, M.V); if (r) M.poner(r.casilla, r.v); };
     M.reiniciar = () => { if (M.resuelto || M.ocupado) return; M.V = new Array(n * n).fill(0); M.msg.setText(''); dibuja(); };
     M.pos = i => ({ x: x0 + (i % n + 0.5) * cel, y: y0 + (Math.floor(i / n) + 0.5) * cel }); M.G = G; M.sel = 1; M.V = new Array(n * n).fill(0); dibuja();
@@ -16798,10 +16906,11 @@ class Game extends Phaser.Scene {
   miniPerlas(M) {
     const { sf, D, A } = M, G = perGenerar({ lado: A.lado || 6, semilla: A.semilla || 7 }), n = G.n, N2 = n * n;
     const cel = Math.min(44, 280 / n), x0 = 180 - n * cel / 2, y0 = 290 - n * cel / 2, cx = i => x0 + (i % n + 0.5) * cel, cy = i => y0 + (Math.floor(i / n) + 0.5) * cel;
+    const T = arteMini(this, M, n, x0, y0, cel, 0x2a3a4a), cp = T.capa();
     const g = sf(this.add.graphics().setDepth(D + 3)), gh = sf(this.add.graphics().setDepth(D + 4)), gp = sf(this.add.graphics().setDepth(D + 5));
     const dibuja = () => { const e = perEstado(G, M.H, M.Vt); g.clear(); gh.clear(); gp.clear();
-      g.fillStyle(0x2a3a4a, 0.97); g.fillRoundedRect(s(x0 - 10), s(y0 - 10), s(n * cel + 20), s(n * cel + 20), s(10));
-      g.fillStyle(0xe6dcc6, 1); g.fillRect(s(x0), s(y0), s(n * cel), s(n * cel));
+      if (!T.on) { g.fillStyle(0x2a3a4a, 0.97); g.fillRoundedRect(s(x0 - 10), s(y0 - 10), s(n * cel + 20), s(n * cel + 20), s(10));
+      g.fillStyle(0xe6dcc6, 1); g.fillRect(s(x0), s(y0), s(n * cel), s(n * cel)); }
       g.lineStyle(s(0.6), 0x8a7a5a, 0.35); for (let k = 1; k < n; k++) { g.lineBetween(s(x0 + k * cel), s(y0), s(x0 + k * cel), s(y0 + n * cel)); g.lineBetween(s(x0), s(y0 + k * cel), s(x0 + n * cel), s(y0 + k * cel)); }
       g.lineStyle(s(2.5), 0xf2c14e, 1); g.strokeRect(s(x0), s(y0), s(n * cel), s(n * cel));
       for (let i = 0; i < N2; i++) { g.fillStyle(0x8a7a5a, 0.5); g.fillCircle(s(cx(i)), s(cy(i)), s(1.8)); }
@@ -16810,7 +16919,8 @@ class Game extends Phaser.Scene {
         gh.lineStyle(s(cel * 0.07), 0xf6d77a, 1); gh.lineBetween(s(cx(a)), s(cy(a)), s(cx(b)), s(cy(b))); gh.fillStyle(0xc8962e, 1); gh.fillCircle(s(cx(a)), s(cy(a)), s(cel * 0.08)); gh.fillCircle(s(cx(b)), s(cy(b)), s(cel * 0.08)); };
       for (let i = 0; i < N2; i++) { if (M.H[i]) hilo(i, i + 1); if (M.Vt[i]) hilo(i, i + n); }
       e.raras.forEach(i => { gp.fillStyle(0xe0566a, 1); gp.fillCircle(s(cx(i)), s(cy(i)), s(cel * 0.14)); });
-      G.perlas.forEach((p, i) => { if (!p) return; const x = cx(i), y = cy(i), r = cel * 0.27, bad = e.malas.has(i);
+      cp.empieza(); if (T.on) G.perlas.forEach((p, i) => { if (p) cp.pon(i, p === 1 ? 'perla_nido' : 'perla_negra', cx(i), cy(i), cel * 0.84, { tinte: e.malas.has(i) ? 0xff8a8a : null }); }); cp.fin();
+      if (!T.on) G.perlas.forEach((p, i) => { if (!p) return; const x = cx(i), y = cy(i), r = cel * 0.27, bad = e.malas.has(i);
         gp.fillStyle(0x1a1a24, 0.3); gp.fillCircle(s(x + 1.5), s(y + 2), s(r));
         gp.fillStyle(p === 1 ? 0xfbf6ec : 0x2c2a3a, 1); gp.fillCircle(s(x), s(y), s(r)); gp.lineStyle(s(bad ? 3 : 1.4), bad ? 0xe0405a : p === 1 ? 0x9a8a7a : 0x101018, 1); gp.strokeCircle(s(x), s(y), s(r));
         gp.fillStyle(0xffffff, p === 1 ? 0.9 : 0.55); gp.fillCircle(s(x - r * 0.35), s(y - r * 0.35), s(r * 0.22)); });
@@ -16836,7 +16946,7 @@ class Game extends Phaser.Scene {
     const up = () => { if (!movio && ini) { const b = borde(ini); if (b) M.hilo(b[0], b[1]); } ult = -1; ini = null; };
     this.input.on('pointerdown', down); this.input.on('pointermove', move); this.input.on('pointerup', up);
     M.msg.setY(s(y0 + n * cel + 30));
-    M.limpiar = () => { this.input.off('pointerdown', down); this.input.off('pointermove', move); this.input.off('pointerup', up); };
+    M.limpiar = () => { T.quitar(); this.input.off('pointerdown', down); this.input.off('pointermove', move); this.input.off('pointerup', up); };
     M.pista = () => { if (M.resuelto || M.ocupado) return; const r = perPista(G, M.H, M.Vt); if (r) M.hilo(r.i, r.tipo === 'H' ? r.i + 1 : r.i + n, r.v); };
     M.reiniciar = () => { if (M.resuelto || M.ocupado) return; M.H = new Array(N2).fill(0); M.Vt = new Array(N2).fill(0); M.msg.setText(''); dibuja(); };
     M.pos = i => ({ x: x0 + (i % n + 0.5) * cel, y: y0 + (Math.floor(i / n) + 0.5) * cel }); M.G = G; M.H = new Array(N2).fill(0); M.Vt = new Array(N2).fill(0); dibuja();
@@ -16847,18 +16957,22 @@ class Game extends Phaser.Scene {
   miniBlancoNegro(M) {
     const { sf, D, A } = M, G = bynGenerar({ lado: A.lado || 6, semilla: A.semilla || 7 }), n = G.n;
     const cel = Math.min(42, 280 / n), x0 = 180 - n * cel / 2, y0 = 290 - n * cel / 2, cx = i => x0 + (i % n + 0.5) * cel, cy = i => y0 + (Math.floor(i / n) + 0.5) * cel;
+    const T = arteMini(this, M, n, x0, y0, cel, 0x3a2a4a), cp = T.capa();
     const g = sf(this.add.graphics().setDepth(D + 3)), gb = sf(this.add.graphics().setDepth(D + 5));
     const dibuja = () => { const e = bynEstado(G, M.B); g.clear(); gb.clear();
-      g.fillStyle(0x3a2a4a, 0.97); g.fillRoundedRect(s(x0 - 10), s(y0 - 10), s(n * cel + 20), s(n * cel + 20), s(10));
+      if (!T.on) g.fillStyle(0x3a2a4a, 0.97), g.fillRoundedRect(s(x0 - 10), s(y0 - 10), s(n * cel + 20), s(n * cel + 20), s(10));
+      cp.empieza();
       M.B.forEach((b, i) => { const px = x0 + (i % n) * cel, py = y0 + Math.floor(i / n) * cel;
-        g.fillStyle((Math.floor(i / n) + i % n) % 2 ? 0x8a6aa0 : 0x83639a, 1); g.fillRect(s(px), s(py), s(cel), s(cel));
+        if (T.on) T.casilla(i, 'casilla_morada', (Math.floor(i / n) + i % n) % 2 ? null : 0xeee0f4); else g.fillStyle((Math.floor(i / n) + i % n) % 2 ? 0x8a6aa0 : 0x83639a, 1), g.fillRect(s(px), s(py), s(cel), s(cel));
         if (e.malas.has(i)) { g.fillStyle(0xe0566a, 0.5); g.fillRect(s(px), s(py), s(cel), s(cel)); }
-        g.lineStyle(s(0.6), 0xffffff, 0.15); g.strokeRect(s(px + 0.5), s(py + 0.5), s(cel - 1), s(cel - 1));
-        if (b) { const x = cx(i), y = cy(i), r = cel * 0.36, negro = b === 1;
+        if (!T.on) g.lineStyle(s(0.6), 0xffffff, 0.15), g.strokeRect(s(px + 0.5), s(py + 0.5), s(cel - 1), s(cel - 1));
+        if (b && T.on) { cp.pon(i, b === 1 ? 'boton_negro' : 'boton_blanco', cx(i), cy(i), cel * 0.8); if (G.dado[i]) { gb.lineStyle(s(2.4), 0xf2c14e, 1); gb.strokeCircle(s(cx(i)), s(cy(i)), s(cel * 0.45)); } }
+        else if (b) { const x = cx(i), y = cy(i), r = cel * 0.36, negro = b === 1;
           gb.fillStyle(0x1a1020, 0.3); gb.fillCircle(s(x + 1.5), s(y + 2), s(r));
           gb.fillStyle(negro ? 0x2a2430 : 0xf6efe0, 1); gb.fillCircle(s(x), s(y), s(r)); gb.lineStyle(s(1.6), negro ? 0x55505e : 0xc8b898, 1); gb.strokeCircle(s(x), s(y), s(r * 0.72));
           gb.fillStyle(negro ? 0x6a6474 : 0xb8a888, 1); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, c]) => gb.fillCircle(s(x + a * r * 0.24), s(y + c * r * 0.24), s(r * 0.1)));
           if (G.dado[i]) { gb.lineStyle(s(2.2), 0xf2c14e, 1); gb.strokeCircle(s(x), s(y), s(r + 2)); } } });
+      cp.fin();
       gb.lineStyle(s(2.5), 0xf2c14e, 1); gb.strokeRect(s(x0), s(y0), s(n * cel), s(n * cel));
       return e; };
     const tras = () => { const e = dibuja();
@@ -16870,7 +16984,7 @@ class Game extends Phaser.Scene {
     const down = p => { p = this.pm(p); const i = casilla(p); if (i >= 0) M.tocar(i); };
     this.input.on('pointerdown', down);
     M.msg.setY(s(y0 + n * cel + 30));
-    M.limpiar = () => { this.input.off('pointerdown', down); };
+    M.limpiar = () => { T.quitar(); this.input.off('pointerdown', down); };
     M.pista = () => { if (M.resuelto || M.ocupado) return; const r = bynPista(G, M.B); if (r) M.tocar(r.casilla, r.v); };
     M.reiniciar = () => { if (M.resuelto || M.ocupado) return; M.B = [...G.dado]; M.msg.setText(''); dibuja(); };
     M.pos = i => ({ x: x0 + (i % n + 0.5) * cel, y: y0 + (Math.floor(i / n) + 0.5) * cel }); M.G = G; M.B = [...G.dado]; dibuja();
@@ -16883,14 +16997,16 @@ class Game extends Phaser.Scene {
   // Todo usa una sola textura chica hecha en código ('mini_chispa', 36 × 36, se ve de 12 u) e imágenes que se destruyen al terminar.
   animarMini(M, n0) {
     if (!M.pos || !M.G) return;
-    const D = M.D, n = M.G.n || 0, tablero = M.parts.slice(n0).filter(o => o.setX && o !== M.msg), vivos = [];
+    const D = M.D, n = M.G.n || 0, tablero0 = M.parts.slice(n0).filter(o => o.setX && o !== M.msg), vivos = [];
     if (!this.textures.exists('mini_chispa')) { const g = this.make.graphics({ add: false }); g.fillStyle(0xfff1b0, 1);
       g.fillPoints([[6, 0], [7.6, 4.4], [12, 6], [7.6, 7.6], [6, 12], [4.4, 7.6], [0, 6], [4.4, 4.4]].map(([x, y]) => ({ x: x * 3, y: y * 3 })), true);
       g.fillStyle(0xffffff, 1); g.fillCircle(18, 18, 4.8); g.generateTexture('mini_chispa', 36, 36); g.destroy(); }
-    const chispa = (x, y, tw) => { const o = this.add.image(s(x), s(y), 'mini_chispa').setScrollFactor(0).setDepth(D + 6).setScale(s(1) / 3);
+    // en el Capítulo V el tablero va en un contenedor (M.caja): las chispas y anillos van dentro, para caer en su casilla
+    const meter = o => { if (M.caja) { M.caja.add(o); M.caja.sort('depth'); } return o; };
+    const chispa = (x, y, tw) => { const o = meter(this.add.image(s(x), s(y), 'mini_chispa').setScrollFactor(0).setDepth(D + 6).setScale(s(1) / 3));
       if (tw.scale) tw = { ...tw, scale: { from: s(tw.scale.from) / 3, to: s(tw.scale.to) / 3 } };
       vivos.push(o); this.tweens.add({ ...tw, targets: o, onComplete: () => { const k = vivos.indexOf(o); if (k >= 0) vivos.splice(k, 1); o.destroy(); } }); return o; };
-    const pop = (x, y) => { const g = this.add.graphics().setScrollFactor(0).setDepth(D + 6); vivos.push(g);
+    const pop = (x, y) => { const g = meter(this.add.graphics().setScrollFactor(0).setDepth(D + 6)); vivos.push(g);
       const r = { v: 4 }; this.tweens.add({ targets: r, v: 20, duration: 220, ease: 'Quad.easeOut', onUpdate: () => { g.clear(); g.lineStyle(s(2), 0xf2c14e, 1 - (r.v - 4) / 16); g.strokeCircle(s(x), s(y), s(r.v)); },
         onComplete: () => { const k = vivos.indexOf(g); if (k >= 0) vivos.splice(k, 1); g.destroy(); } });
       for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 + Math.random() * 0.5, d = 14 + Math.random() * 8;
@@ -16914,11 +17030,14 @@ class Game extends Phaser.Scene {
     // la pista: si no pasó por un toque, la casilla que avisa el minijuego (M.ultima) o la que cambió
     { const f = M.pista; if (typeof f === 'function') M.pista = (...a) => { M.__pop = false; M.ultima = null; const h = estado(), fo = foto(); const r = f(...a);
         if (!M.__pop && !M.resuelto && estado() !== h) { const p = celda(M.ultima != null ? M.ultima : cambio(fo, foto())); if (p) pop(p.x, p.y); } return r; }; }
-    // temblor con cada aviso nuevo de error
-    tablero.forEach(o => { o.__bx = o.x; });
+    // temblor con cada aviso nuevo de error (el tablero se vuelve a mirar en cada aviso: así tiemblan también las piezas con imagen
+    // que el minijuego creó después; si una pieza estaba rebotando, vuelve a su tamaño)
+    let tablero = tablero0; tablero.forEach(o => { o.__bx = o.x; });
+    const quieto = arr => arr.forEach(o => { o.x = o.__bx; if (o.__sx) o.setScale(o.__sx, o.__sy); });
     let ultimo = ''; const setText = M.msg.setText.bind(M.msg);
-    M.msg.setText = tx => { const r = setText(tx); if (tx && tx !== ultimo && !M.resuelto) { this.tweens.killTweensOf(tablero); tablero.forEach(o => { o.x = o.__bx; });
-      this.tweens.add({ targets: tablero, x: '+=' + s(3), duration: 45, yoyo: true, repeat: 2, onComplete: () => tablero.forEach(o => { o.x = o.__bx; }) }); } ultimo = tx || ''; return r; };
+    M.msg.setText = tx => { const r = setText(tx); if (tx && tx !== ultimo && !M.resuelto) { this.tweens.killTweensOf(tablero); quieto(tablero);
+      tablero = M.parts.slice(n0).filter(o => o.setX && o !== M.msg && o.active !== false); tablero.forEach(o => { o.__bx = o.x; }); const ahora = tablero;
+      this.tweens.add({ targets: ahora, x: '+=' + s(3), duration: 45, yoyo: true, repeat: 2, onComplete: () => quieto(ahora) }); } ultimo = tx || ''; return r; };
     // titileo en reposo
     const reposo = this.time.addEvent({ delay: 1400, loop: true, callback: () => { if (M.resuelto || !n) return; const p = M.pos(Math.floor(Math.random() * n * n));
       chispa(p.x + (Math.random() - 0.5) * 16, p.y + (Math.random() - 0.5) * 16, { alpha: { from: 0, to: 0.9 }, scale: { from: 0.5, to: 1.1 }, angle: 45, duration: 600, yoyo: true, ease: 'Sine.easeInOut' }); } });
@@ -16926,7 +17045,10 @@ class Game extends Phaser.Scene {
     const exito = M.exito; M.exito = () => { if (M.resuelto) return; exito();
       for (let i = 0; i < n * n; i++) { const p = M.pos(i), d = ((i % n) + Math.floor(i / n)) / Math.max(1, 2 * n - 2) * 600;
         this.time.delayedCall(d, () => { if (!M.parts[0] || !M.parts[0].active) return; chispa(p.x, p.y, { y: s(p.y - 14), alpha: { from: 1, to: 0 }, scale: { from: 0.6, to: 1.4 }, angle: 120, duration: 420, ease: 'Quad.easeOut' }); }); }
-      const c = M.pos(Math.floor(n / 2) * n + Math.floor(n / 2)), g = this.add.graphics().setScrollFactor(0).setDepth(D + 6); vivos.push(g); const r = { v: 10 };
+      const c = M.pos(Math.floor(n / 2) * n + Math.floor(n / 2)), g = meter(this.add.graphics().setScrollFactor(0).setDepth(D + 6)); vivos.push(g); const r = { v: 10 };
+      // el destello dorado de Yesli (assets/acertijos5) en el centro: crece de 20 a 150 u y se apaga en 700 ms
+      if (this.textures.exists('a/acertijos5/destello')) { const d = meter(this.add.image(s(c.x), s(c.y), 'a/acertijos5/destello').setScrollFactor(0).setDepth(D + 6)); vivos.push(d); const e0 = s(20) / Math.max(d.width, d.height);
+        d.setScale(e0); this.tweens.add({ targets: d, scale: e0 * 7.5, alpha: { from: 1, to: 0 }, angle: 25, duration: 700, ease: 'Quad.easeOut', onComplete: () => { const k = vivos.indexOf(d); if (k >= 0) vivos.splice(k, 1); d.destroy(); } }); }
       this.tweens.add({ targets: r, v: 150, duration: 700, ease: 'Quad.easeOut', onUpdate: () => { g.clear(); g.lineStyle(s(4), 0xfff1b0, 1 - r.v / 150); g.strokeCircle(s(c.x), s(c.y), s(r.v)); },
         onComplete: () => { const k = vivos.indexOf(g); if (k >= 0) vivos.splice(k, 1); g.destroy(); } }); };
     const limpiar = M.limpiar; M.limpiar = () => { if (limpiar) limpiar(); reposo.remove(); vivos.splice(0).forEach(o => { this.tweens.killTweensOf(o); o.destroy(); }); this.tweens.killTweensOf(tablero); };

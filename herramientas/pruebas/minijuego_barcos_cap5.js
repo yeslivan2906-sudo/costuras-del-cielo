@@ -5,12 +5,14 @@
 // No dibuja nada. Uso: node herramientas/pruebas/minijuego_barcos_cap5.js [index.html]
 const fs = require('fs'), src = fs.readFileSync(process.argv[2] || __dirname + '/../../index.html', 'utf8');
 const nuevos = src.slice(src.indexOf('// NUEVOS-INICIO'), src.indexOf('// NUEVOS-FIN'));
+const arte = src.slice(src.indexOf('// ARTEMINI-INICIO'), src.indexOf('// ARTEMINI-FIN'));   // las imágenes de Yesli (assets/acertijos5)
 const puro = src.slice(src.indexOf('// BARCOS-INICIO'), src.indexOf('// BARCOS-FIN'));
 const i0 = src.indexOf('  // LOS BARQUITOS DE PAPEL (nuevo'), metodo = src.slice(i0, src.indexOf('\n  }\n', i0) + 4);
 const i52 = src.indexOf('const LEVEL_TEJIDO5_2'), nivel = src.slice(i52, src.indexOf('\nconst ', i52 + 10));
 const proxy = () => { const st = {}; const f = function () { return proxy(); }; const p = new Proxy(f, { get: (t, k) => k in st ? st[k] : k === 'scale' ? 1 : k === 'width' || k === 'height' ? 100 : k === 'x' || k === 'y' ? 0 : typeof k === 'symbol' ? undefined : p, set: (t, k, v) => { st[k] = v; return true; } }); return p; };
 const N = new Function(`const s = v => v, piezaR = (sc, n) => 'a/tejido/' + n, FONT = 'x', TITLE_FONT = 'y', Sfx = { tone(){}, click(){}, error(){}, init(){} };
 ${nuevos}
+${arte}
 ${puro}
 const obj = { ${metodo.trim()} };
 return { obj, rndSemilla, barToca, barCeldas, barResolver, barGenerar, barEstado, barValido, barPista };`)();
