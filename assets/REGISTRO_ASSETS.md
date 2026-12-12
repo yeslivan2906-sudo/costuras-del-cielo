@@ -109,3 +109,16 @@
 | acertijos/espejo.png | 256×256 | Yesli, espejos diseño 2 (recorte: herramientas/espejos/preparar_espejos.py) | marco vacío: objeto del nivel 3-5 que abre Los Espejos del Búho |
 | acertijos/espejo_apagado.png | 256×256 | Yesli, espejos diseño 2 | espejo roto: espejo sin encender en el tablero |
 | acertijos/espejo_abierto.png | 256×256 | Yesli, espejos diseño 2 | portal: espejo encendido y objeto del nivel ya resuelto |
+
+## Minijuegos del Capítulo V (assets/acertijos5, 12 dic 2026)
+Hojas de Yesli hechas con ChatGPT sobre verde #00FF00 (fuentes en herramientas/acertijos/fuentes_cap5/); se recortan y se limpia el
+verde con `python3 -I herramientas/acertijos/preparar_acertijos5.py`. Las que todavía no se usan quedan en fuentes_cap5/reserva/.
+- Casillas (96 px, se tiñen por retazo): casilla_lino, casilla_morada, casilla_agua.
+- Piezas: estrella_t0…t5, buho, buho_cierra, parche, parche_rojo, barco, aguja_ojo, aguja_medio, aguja_punta, boton_dorado,
+  boton_morado, boton_negro, boton_blanco, carrete, carrete_brilla, puntada_diagonal, cuenta_azul, perla_nido, perla_negra, destello.
+- Fondo: menus/minijuego_fondo5.jpg (720 × 1280, noche con el telar), solo en los 12 minijuegos nuevos del Cap. V.
+Animaciones (código en arteMini y animarMini de index.html):
+- Titileo de estrella: 6 cuadros (estrella_t0…t5), secuencia 0 1 2 3 4 5 4 3 2 1 0 en 1,1 s; cada 2,4 s una estrella al azar.
+- Parpadeo del búho: 2 cuadros (buho → buho_cierra 220 ms → buho), todos juntos cada 3,2 s.
+- Pieza que aparece o cambia: rebote de 55 % a su tamaño en 260 ms (Back.easeOut). Barquito que crece: de 70 % a su tamaño.
+- Al ganar: destello que crece de 20 a 150 u, gira 25° y se apaga en 700 ms.
