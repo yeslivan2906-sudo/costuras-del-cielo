@@ -8,6 +8,7 @@ const puros = [...src.matchAll(/\n\/\/ ([A-Z]+)-INICIO[\s\S]*?\n\/\/ \1-FIN/g)].
 const mapa = Object.fromEntries([...src.matchAll(/(\w+): \(\) => this\.(mini\w+)\(M\)/g)].map(m => [m[1], m[2]]));
 const metodo = nom => { const i = src.indexOf(`\n  ${nom}(M`); return src.slice(i + 1, src.indexOf('\n  }\n', i) + 4); };
 const animados = new Function(src.match(/const MINI_ANIMADOS = new Set\(\[[^\]]*\]\);/)[0] + ' return MINI_ANIMADOS;')();
+const V12 = new Set(['estrellas', 'barcos', 'agujas', 'pares', 'hilonum', 'cruz', 'cuentas', 'retcont', 'vista', 'cajitas', 'perlas', 'byn']); // los Caps. III y IV tienen su propia prueba
 const i512 = src.indexOf('const LEVEL_TEJIDO5_12 = {'), nivel = src.slice(i512, src.indexOf('\nconst ', i512 + 10));
 const acertijos = (() => { const out = [], i0 = nivel.indexOf('  acertijos: ['); let j = nivel.indexOf('{', i0);
   while (j > 0 && j < nivel.indexOf('\n  ],', i0)) { let d = 0, k = j; for (; k < nivel.length; k++) { if (nivel[k] === '{') d++; if (nivel[k] === '}' && --d === 0) break; }
@@ -17,8 +18,8 @@ const N = new Function(`const s = v => v, piezaR = (sc, n) => 'a/tejido/' + n, F
 ${puros}
 return { ${[...animados].map(t => metodo(mapa[t])).join(',\n')}, ${metodo('animarMini')} };`)();
 let mal = 0; const bien = (c, m, x) => { if (!c) mal++; console.log((c ? '  ✓ ' : '  ✗ ') + m + (x !== undefined ? ' ' + JSON.stringify(x) : '')); };
-bien(animados.size === 12 && acertijos.filter(a => animados.has(a.tipo)).length === 12, 'los 12 minijuegos nuevos del Cap. V llevan la animación y están todos en el 5-12');
-for (const a of acertijos) { if (!animados.has(a.tipo)) continue; console.log(`— ${a.titulo} (${a.tipo}) —`);
+bien([...V12].every(t => animados.has(t)) && acertijos.filter(a => V12.has(a.tipo)).length === 12, 'los 12 minijuegos nuevos del Cap. V llevan la animación y están todos en el 5-12');
+for (const a of acertijos) { if (!V12.has(a.tipo)) continue; console.log(`— ${a.titulo} (${a.tipo}) —`);
   try {
     const cuenta = { chispas: 0, graficos: 0, temblores: 0, titileo: null, quitado: false }, on = {}, pend = [];
     const add = { image: (x, y, k) => { if (k === 'mini_chispa') cuenta.chispas++; return proxy(); }, graphics: () => { cuenta.graficos++; return proxy(); }, text: () => proxy(), rectangle: () => proxy(), zone: () => proxy(), container: () => proxy() };

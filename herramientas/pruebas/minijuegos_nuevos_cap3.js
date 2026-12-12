@@ -44,13 +44,16 @@ console.log('— Minijuegos con Phaser de mentira —');
 (() => {
 
 const puro = src.slice(src.indexOf('// NUEVOS-INICIO'), src.indexOf('// NUEVOS-FIN'));
-const metodos = src.slice(src.indexOf('  // LOS CARRETES (nuevo'), src.indexOf('  // TEÑIR LA TELA (nuevo'));
+const metodo = nom => { const i = src.indexOf(`\n  ${nom}(M) {`); return src.slice(i + 1, src.indexOf('\n  }\n', i) + 4); };
+const metodos = ['miniCarretes', 'miniFrascos', 'miniAlfileres', 'miniOvillos'].map(metodo).join('\n');
+const otros = [...src.matchAll(/\n\/\/ ([A-Z]+)-INICIO[\s\S]*?\n\/\/ \1-FIN/g)].map(m => m[0]).filter(b => !b.includes('// NUEVOS-INICIO')).join('\n');
 const niveles = {}; for (const l of ['3_1', '3_2', '3_3', '3_4']) { const i = src.indexOf('const LEVEL_RUINAS' + l); const j = src.indexOf('\nconst ', i + 10); niveles[l] = src.slice(i, j); }
 const proxy = () => { const st = {}; const f = function () { return proxy(); }; const p = new Proxy(f, { get: (t, k) => k in st ? st[k] : k === 'scale' ? 1 : k === 'width' || k === 'height' ? 100 : k === 'x' || k === 'y' ? 0 : typeof k === 'symbol' ? undefined : p, set: (t, k, v) => { st[k] = v; return true; }, apply: () => proxy() }); return p; };
 const code = `
 const s = v => v, piezaR = (sc, n) => 'a/ruinas/' + n, FONT = 'x', Sfx = { tone(){}, click(){}, error(){} };
 ${puro}
-const obj = { ${metodos.replace(/\n  (mini\w+\(M\) \{)/g, '\n  $1').replace(/\n  \}\n\n/g, '\n  },\n\n')} };
+${otros}
+const obj = { ${metodos.replace(/\n  (mini\w+\(M\) \{)/g, '\n  $1').replace(/\n  \}\n/g, '\n  },\n')} };
 return { obj, carretesListo, frascosListo };`;
 let mod; try { mod = new Function(code)(); } catch (e) { console.log('NO CARGA:', e.message); process.exit(1); }
 const sacar = (blk, id) => { const i = blk.indexOf(`{ id: '${id}', tipo:`); let d = 0, j = i; for (; j < blk.length; j++) { if (blk[j] === '{') d++; if (blk[j] === '}' && --d === 0) break; } return new Function('return ' + blk.slice(i, j + 1).replace(/premio: \[.*?\]\]/, 'premio: []'))(); };

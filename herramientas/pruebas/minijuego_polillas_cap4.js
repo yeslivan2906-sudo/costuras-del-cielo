@@ -8,7 +8,7 @@ const puro = src.slice(src.indexOf('// POLILLAS-INICIO'), src.indexOf('// POLILL
 const metodo = src.slice(src.indexOf('  // LAS POLILLAS ESCONDIDAS (nuevo'), src.indexOf('  // LOS FAROLES DE LA FISURA (nuevo'));
 const i41 = src.indexOf('const LEVEL_FISURA4_1'), nivel = src.slice(i41, src.indexOf('\nconst ', i41 + 10));
 const proxy = () => { const st = {}; const f = function () { return proxy(); }; const p = new Proxy(f, { get: (t, k) => k in st ? st[k] : k === 'scale' ? 1 : k === 'width' || k === 'height' ? 100 : k === 'x' || k === 'y' ? 0 : typeof k === 'symbol' ? undefined : p, set: (t, k, v) => { st[k] = v; return true; }, apply: () => proxy() }); return p; };
-const N = new Function(`const s = v => v, piezaR = (sc, n) => 'a/ruinas/' + n, FONT = 'x', TITLE_FONT = 'y', Sfx = { tone(){}, click(){}, error(){}, init(){} };
+const N = new Function(`const arte4 = () => false, s = v => v, piezaR = (sc, n) => 'a/ruinas/' + n, FONT = 'x', TITLE_FONT = 'y', Sfx = { tone(){}, click(){}, error(){}, init(){} };
 ${nuevos}
 ${puro}
 const obj = { ${metodo.trim()} };

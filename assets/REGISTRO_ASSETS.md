@@ -139,3 +139,28 @@ rayo → disparando, y el rayo cambia de cuadro cada 70 ms (rayo, rayo_1, rayo_2
 Misma animación que el carrete (carreteRayoCuadro: 2 cuadros de aviso cada 120 ms, 3 cuadros de rayo cada 70 ms). Medidas en GUARDIAN_RAYO:
 el búho mide 37 u de alto y el encapuchado 42,5 u; la joya del pecho queda 18 u sobre el piso. El rayo se dibuja desde la joya y hiere
 desde 14 u del centro, igual que la estatua de antes, así que los niveles no cambian. Las estatuas de antes quedaron en el historial de git.
+
+## Minijuegos de los Caps. III y IV con las imágenes de Yesli (12 dic 2026)
+
+Fuentes: hojas de ChatGPT sobre verde #00FF00 en `herramientas/arboles/fuentes/` (ruinas_piezas_minis.png, fisura_minis_*.png).
+Recorte: `python3 -I herramientas/acertijos/preparar_acertijos34.py` (quita el verde, agrupa cada pieza, 256 colores).
+Revisadas a ojo: ninguna pieza salió cortada. Las que no se usan (cuenta, gota, farol apagado) quedan en
+`herramientas/acertijos/fuentes_cap4_reserva/`.
+
+| Carpeta | Pieza | Tamaño | Dónde |
+|---|---|---|---|
+| acertijos | frasco | 202×256 | Los Frascos de Tinta (3-2). El vidrio es transparente (alfa 0,1–0,9 por brillo); la tinta se dibuja dentro. |
+| acertijos | alfileres_cojin | 256×243 | Los Alfileres (3-3) |
+| acertijos | ovillos_cesta | 256×249 | Los Ovillos al Cesto (3-4) |
+| acertijos4 | polilla, polilla_cierra, alfiler, casilla_tapada, casilla_abierta, farol_encendido, piedra, boton_oro, boton_madera, parche, dedal, carrete, isla, cajita, casilla_lino, tinta, tinta_1, flecha | 128 px el lado mayor | los 12 minijuegos del Cap. IV, solo en sus niveles (piezas «fisura») |
+| acertijos4 | costura | 200 px | Borde Cosido: una puntada por borde cosido (girada 90° en los verticales) |
+
+Animaciones (todas con tweens de Phaser, sin hojas de cuadros nuevas):
+- Polillas: aletean con 2 cuadros (polilla ↔ polilla_cierra), cambio cada 550 ms; la que escapa vuela y aletea cada 90 ms.
+- Farolillos: los faroles encendidos titilan en alfa (ciclo de 1,4 s).
+- Charcos de Tinta: la tinta ondea con 2 cuadros (tinta ↔ tinta_1), cambio cada 450 ms.
+- Islas: suben y bajan ±1,6 u con su número.
+- Frasco: el elegido se mece; al verter se inclina hacia el otro frasco.
+- Toda pieza nueva entra con un rebote (Back.easeOut, 260 ms).
+- Todos los minijuegos de los Caps. III y IV (MINI_ANIMADOS): chispas y anillo en cada jugada, temblor del tablero en cada aviso de error, chispa en reposo cada 1,4 s y ola de chispas al ganar.
+Pruebas: `node herramientas/pruebas/minijuegos_arte_cap3_4.js`.

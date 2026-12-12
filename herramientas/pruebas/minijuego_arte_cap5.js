@@ -16,6 +16,7 @@ const acertijos = (() => { const out = [], i0 = nivel.indexOf('  acertijos: [');
 const N = new Function(`const s = v => v, piezaR = (sc, n) => 'a/tejido/' + n, FONT = 'x', TITLE_FONT = 'y', Sfx = { tone(){}, click(){}, error(){}, init(){}, win(){}, ok(){} };
 ${puros}
 return { ${[...animados].map(t => metodo(mapa[t])).join(',\n')}, ${metodo('animarMini')} };`)();
+const V12 = new Set(['estrellas', 'barcos', 'agujas', 'pares', 'hilonum', 'cruz', 'cuentas', 'retcont', 'vista', 'cajitas', 'perlas', 'byn']); // los Caps. III y IV tienen su propia prueba
 const hay = k => !k.startsWith('a/acertijos5/') || fs.existsSync(path.join(raiz, 'assets/acertijos5', k.slice(13) + '.png'));
 // objeto de Phaser de mentira: guarda lo que importa y acepta cualquier otro método
 const obj = (tipo, key) => { const o = { tipo, key, x: 0, y: 0, visible: true, scale: 1, tint: null, width: 96, height: 96, active: true, flipX: false, angle: 0 };
@@ -40,7 +41,7 @@ const abrir = (a, conArte) => { const ims = [], tw = [], on = {}, pend = [], qui
   const ganar = () => { for (let k = 0; k < 400 && !M.resuelto; k++) { M.pista(); pend.splice(0).forEach(f => f()); } pend.splice(0).forEach(f => f()); return M.resuelto && exitos === 1; };
   return { M, ims, tw, quitados, ganar }; };
 const usados = new Set();
-for (const a of acertijos) { if (!animados.has(a.tipo)) continue; console.log(`— ${a.titulo} (${a.tipo}) —`);
+for (const a of acertijos) { if (!V12.has(a.tipo)) continue; console.log(`— ${a.titulo} (${a.tipo}) —`);
   try {
     const { M, ims, tw, quitados, ganar } = abrir(a, true), n = M.G.n, arte = () => ims.filter(o => o.key.startsWith('a/acertijos5/'));
     const cas = arte().filter(o => /casilla_/.test(o.key));

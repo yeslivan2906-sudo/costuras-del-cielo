@@ -8,7 +8,7 @@ const puro = src.slice(src.indexOf('// BORDE-INICIO'), src.indexOf('// BORDE-FIN
 const metodo = src.slice(src.indexOf('  // LA COSTURA DEL BORDE (nuevo'), src.indexOf('  // LAS SUMAS DEL COSTURERO (nuevo'));
 const i49 = src.indexOf('const LEVEL_FISURA4_9'), nivel = src.slice(i49, src.indexOf('\nconst ', i49 + 10));
 const proxy = () => { const st = {}; const f = function () { return proxy(); }; const p = new Proxy(f, { get: (t, k) => k in st ? st[k] : k === 'scale' ? 1 : k === 'width' || k === 'height' ? 100 : k === 'x' || k === 'y' ? 0 : typeof k === 'symbol' ? undefined : p, set: (t, k, v) => { st[k] = v; return true; }, apply: () => proxy() }); return p; };
-const N = new Function(`const s = v => v, piezaR = (sc, n) => 'a/ruinas/' + n, FONT = 'x', TITLE_FONT = 'y', Sfx = { tone(){}, click(){}, error(){}, init(){} };
+const N = new Function(`const arte4 = () => false, s = v => v, piezaR = (sc, n) => 'a/ruinas/' + n, FONT = 'x', TITLE_FONT = 'y', Sfx = { tone(){}, click(){}, error(){}, init(){} };
 ${nuevos}
 ${puro}
 const obj = { ${metodo.trim()} };

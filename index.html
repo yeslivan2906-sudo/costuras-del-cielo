@@ -8062,7 +8062,10 @@ const numNivel = L => CAP1.includes(L) ? '1-' + (CAP1.indexOf(L) + 1) : (typeof 
 // RELOJ Y ESTRELLAS: [★★★ si terminas antes de…, ★★ si terminas antes de…] en segundos de juego (sin pausas ni diálogos).
 // Terminar el nivel siempre da ★. PROVISIONAL: ajustar cuando Yesli juegue los niveles en el teléfono.
 // minijuegos del Cap. V con animación común (chispas al coser, temblor al equivocarse, titileo y celebración al ganar)
-const MINI_ANIMADOS = new Set(['estrellas', 'barcos', 'agujas', 'pares', 'hilonum', 'cruz', 'cuentas', 'retcont', 'vista', 'cajitas', 'perlas', 'byn']);
+const MINI_ANIMADOS = new Set(['estrellas', 'barcos', 'agujas', 'pares', 'hilonum', 'cruz', 'cuentas', 'retcont', 'vista', 'cajitas', 'perlas', 'byn',
+  // Caps. III y IV (12 dic 2026): chispas en cada jugada y temblor en cada error (los que dan M.pos y M.nCasillas)
+  'carretes', 'frascos', 'alfileres', 'ovillos', 'botones', 'unhilo', 'alternos', 'saquitos', 'atascados', 'enfila', 'trazo',
+  'polillas', 'farolillos', 'edredon', 'torres', 'dedales', 'islas', 'retazos', 'parches', 'borde', 'sumas', 'tinta', 'mayores']);
 const RELOJ = { aldea: [90, 150], puntada: [180, 300], tendederos: [180, 300], arroyo: [200, 330], faroles: [210, 340], engranajes: [210, 340], desvan: [230, 360], agujas: [240, 380], pasillo: [300, 460], bosque2_1: [330, 500], bosque2_2: [420, 620], bosque2_3: [480, 700], bosque2_4: [520, 760], bosque2_5: [600, 880], bosque2_6: [600, 880], ruinas3_1: [600, 880], ruinas3_2: [720, 1050], ruinas3_3: [760, 1100], ruinas3_4: [820, 1200], ruinas3_5: [900, 1300], ruinas3_6: [960, 1400], ruinas3_7: [1080, 1560], ruinas3_8: [1200, 1740], ruinas3_9: [1320, 1920], ruinas3_10: [1440, 2100], ruinas3_11: [1560, 2280], ruinas3_12: [1680, 2460], fisura4_1: [720, 1050], fisura4_2: [840, 1220], fisura4_3: [960, 1400], fisura4_4: [1080, 1560], fisura4_5: [1200, 1740], fisura4_6: [1320, 1900], fisura4_7: [1440, 2060], fisura4_8: [1560, 2240], fisura4_9: [1680, 2400], fisura4_10: [1800, 2560], fisura4_11: [1920, 2720], fisura4_12: [2040, 2880], tejido5_1: [860, 1250], tejido5_2: [980, 1430], tejido5_3: [1100, 1590], tejido5_4: [1220, 1770], tejido5_5: [1340, 1930], tejido5_6: [1460, 2090], tejido5_7: [1580, 2270], tejido5_8: [1700, 2430], tejido5_9: [1820, 2590], tejido5_10: [1940, 2750], tejido5_11: [2060, 2910], tejido5_12: [2180, 3070], bosque2_7: [660, 960], bosque2_8: [730, 1050], bosque2_9: [810, 1150], bosque2_10: [900, 1260], bosque2_11: [1000, 1380], bosque2_12: [1110, 1510], bosque: [240, 390], torre: [270, 420], corazon: [300, 480] };
 // cascadas animadas del 1-3 (salida de herramientas/videos/cascadas_bosque.py; x, y, w, h en píxeles de bosque_medio)
 const CASCADAS_BOSQUE = {"n": 16, "fps": 12, "cascadas": [{"k": "bosque_cascada1", "x": 336, "y": 490, "w": 88, "h": 438}, {"k": "bosque_cascada2", "x": 636, "y": 340, "w": 106, "h": 325}, {"k": "bosque_cascada3", "x": 549, "y": 915, "w": 144, "h": 488}]};
@@ -9670,8 +9673,10 @@ const bynPista = (G, B) => { const n = G.n; let i = B.findIndex((b, i) => b && b
 // abre el tablero no rebota. T.ciclo(ms, f) llama f(t), con t de 0 a 1, en un ciclo que se repite (titileo de las estrellas,
 // parpadeo de los búhos); T.quitar() lo apaga al cerrar. Sin las imágenes, T.on es false y el minijuego dibuja como antes.
 const ARTE5 = 'a/acertijos5/';
-const arteMini = (sc, M, n, x0, y0, cel, panel) => {
-  const on = !!(sc.textures && sc.textures.exists(ARTE5 + 'casilla_lino')), D = M.D, sf = M.sf, ciclos = [], T = { on };
+// base: carpeta de las imágenes (ARTE5 en el Cap. V, ARTE4 = 'a/acertijos4/' en el Cap. IV, con los mismos nombres de casillas)
+const ARTE4 = 'a/acertijos4/';
+const arteMini = (sc, M, n, x0, y0, cel, panel, base = ARTE5) => {
+  const ARTE5 = base, on = !!(sc.textures && sc.textures.exists(ARTE5 + 'casilla_lino')), D = M.D, sf = M.sf, ciclos = [], T = { on };
   T.quitar = () => { ciclos.splice(0).forEach(o => sc.tweens.killTweensOf(o)); };
   if (!on) { T.casilla = () => {}; T.capa = () => ({ empieza() {}, pon() {}, fin() {}, img: () => null }); T.ciclo = () => {}; return T; }
   const gp = sf(sc.add.graphics().setDepth(D + 3)), m = 10, L = n * cel;
@@ -9702,6 +9707,9 @@ const arteMini = (sc, M, n, x0, y0, cel, panel) => {
   T.claro = (c, k = 0.35) => { const r = c >> 16 & 255, g = c >> 8 & 255, b = c & 255, f = v => Math.round(v + (255 - v) * k); return f(r) << 16 | f(g) << 8 | f(b); };
   return T;
 };
+// ARTE4: las piezas de Yesli para los minijuegos del Cap. IV (assets/acertijos4, hechas con ChatGPT, 12 dic 2026). Solo en los
+// niveles del Cap. IV (piezas «fisura»): los mismos minijuegos en otros capítulos siguen con su dibujo, porque cada capítulo usa su arte.
+const arte4 = sc => !!(sc && sc.L && sc.L.piezas === 'fisura' && sc.textures.exists(ARTE4 + 'casilla_lino'));
 // ARTEMINI-FIN
 const mmss = seg => { seg = Math.max(0, Math.ceil(seg)); return Math.floor(seg / 60) + ':' + String(seg % 60).padStart(2, '0'); };
 // Nivel con el que sigue el jugador en el Capítulo I
@@ -15381,6 +15389,8 @@ class Game extends Phaser.Scene {
       if (sel === p) { sel = -1; dibuja(true); return; }
       const a = sel; sel = -1; if (!M.mover(a, p)) dibuja(true); };
     px.forEach((x, p) => { const z = sf(this.add.zone(s(x), s(base - 80), s(90), s(190)).setInteractive().setDepth(D + 8)); z.on('pointerdown', () => M.tocarPoste(p)); });
+    // chispas y temblor (animarMini): dónde está cada casilla
+    M.nCasillas = 3; M.pos = k => ({ x: px[k], y: base - 60 });
     M.pista = () => { const m = carretesPista(M.P, n); if (m) { sel = -1; M.mover(m[0], m[1]); } };
     M.reiniciar = () => { M.P = carretesInicio(n); M.movs = 0; sel = -1; M.msg.setText(''); dibuja(false); };
     M.reiniciar();
@@ -15390,38 +15400,52 @@ class Game extends Phaser.Scene {
   // otro para verter la tinta de arriba (toda la del mismo color que quepa). Se resuelve con cada frasco de un solo color.
   // El frasco se dibuja con código hasta que Yesli haga el suyo (a/acertijos/frasco, 256×256): la tinta va por detrás.
   miniFrascos(M) {
-    const { sf, D, A } = M, G = frascosGenerar(A), cap = G.cap, nf = G.F.length, paso = Math.min(48, 290 / nf), fw = paso - 10, gota = 24, fh = cap * gota + 26;
-    const x0 = 180 - (nf - 1) * paso / 2, yb = 326 + fh / 2, cx = i => x0 + i * paso;
+    const { sf, D, A } = M, G = frascosGenerar(A), cap = G.cap, nf = G.F.length, arte = this.textures.exists('a/acertijos/frasco');
+    // Con el frasco de Yesli (202 × 256, con su lazo a la derecha): en una o dos filas, porque es más ancho que el de código.
+    // Su vidrio va de 8 % a 68 % del ancho y de 42 % (debajo del lazo) a 91 % del alto: ahí se dibuja la tinta, por detrás.
+    const fila = arte && nf > 5 ? Math.ceil(nf / 2) : nf, filas = Math.ceil(nf / fila);
+    const paso = arte ? Math.min(70, 300 / fila) : Math.min(48, 290 / nf), JW = paso * 0.96, JH = JW * 256 / 202;
+    const fw = arte ? JW * 0.5 : paso - 10, gota = arte ? JH * 0.46 / cap : 24, fh = arte ? JH : cap * gota + 26, gx = arte ? (0.38 - 0.5) * JW : 0;
+    const altoF = fh + (arte ? 14 : 0), total = filas * altoF + (filas - 1) * 8, y1 = 326 - total / 2;
+    const enFila = r => r < filas - 1 ? fila : nf - fila * (filas - 1);
+    const cx = i => { const r = Math.floor(i / fila); return 180 - (enFila(r) - 1) * paso / 2 + (i % fila) * paso; };
+    const ybi = i => y1 + (Math.floor(i / fila) + 1) * altoF + Math.floor(i / fila) * 8 - (arte ? 4 : 0);
     const TINTA = [0xd94a5a, 0x3a7be0, 0xf2c94c, 0x4cb86a, 0xa05ad8, 0xf08a3a, 0x48c8c8];
-    const fondo = sf(this.add.graphics().setDepth(D + 3)); fondo.fillStyle(0x3a1a40, 0.95); fondo.fillRoundedRect(s(x0 - paso / 2 - 4), s(yb - fh - 44), s(nf * paso + 8), s(fh + 64), s(12));
-    const info = sf(this.add.text(s(180), s(yb - fh - 28), '', { fontFamily: FONT, fontSize: s(11) + 'px', color: '#fff1b0', fontStyle: 'bold', stroke: '#2a1430', strokeThickness: s(3) }).setOrigin(0.5).setDepth(D + 7));
-    const arte = this.textures.exists('a/acertijos/frasco');
-    const frascos = Array.from({ length: nf }, (_, i) => { const c = sf(this.add.container(s(cx(i)), s(yb)).setDepth(D + 5)), tinta = this.add.graphics(); c.add(tinta);
-      if (arte) { const im = this.add.image(0, s(-fh / 2), 'a/acertijos/frasco'); im.setScale(s(fh * 1.18) / im.height); c.add(im); }
+    const fondo = sf(this.add.graphics().setDepth(D + 3)); fondo.fillStyle(0x3a1a40, 0.95);
+    fondo.fillRoundedRect(s(180 - fila * paso / 2 - 4), s(y1 - 44 + (arte ? 14 : 0)), s(fila * paso + 8), s(total + 64 - (arte ? 14 : 0)), s(12));
+    const info = sf(this.add.text(s(180), s(y1 - 28 + (arte ? 14 : 0)), '', { fontFamily: FONT, fontSize: s(11) + 'px', color: '#fff1b0', fontStyle: 'bold', stroke: '#2a1430', strokeThickness: s(3) }).setOrigin(0.5).setDepth(D + 7));
+    const frascos = Array.from({ length: nf }, (_, i) => { const c = sf(this.add.container(s(cx(i)), s(ybi(i))).setDepth(D + 5)), tinta = this.add.graphics(); c.add(tinta);
+      if (arte) { const im = this.add.image(0, 0, 'a/acertijos/frasco').setOrigin(0.5, 1); im.setScale(s(JH) / im.height); c.add(im); }
       else { const v = this.add.graphics(); v.lineStyle(s(2.5), 0xeaf6ff, 0.9); v.strokeRoundedRect(s(-fw / 2), s(-fh), s(fw), s(fh), { tl: s(4), tr: s(4), bl: s(10), br: s(10) });
         v.fillStyle(0xeaf6ff, 0.12); v.fillRoundedRect(s(-fw / 2), s(-fh), s(fw), s(fh), { tl: s(4), tr: s(4), bl: s(10), br: s(10) });
         v.fillStyle(0xffffff, 0.35); v.fillRoundedRect(s(-fw / 2 + 4), s(-fh + 10), s(4), s(fh - 24), s(2));
         v.fillStyle(0xc98a4a); v.fillRoundedRect(s(-fw / 2 - 3), s(-fh - 6), s(fw + 6), s(8), s(3)); c.add(v); }
       return { c, tinta }; });
     let sel = -1;
+    // la tinta se mece un poco (ola) mientras el frasco está tomado
+    const ola = { t: 0 }; this.tweens.add({ targets: ola, t: Math.PI * 2, duration: 900, repeat: -1, onUpdate: () => { if (sel >= 0 && frascos[sel] && frascos[sel].c.active) frascos[sel].c.setAngle(Math.sin(ola.t) * 3); } });
     const dibuja = () => { let llenos = 0;
-      M.F.forEach((f, i) => { const t = frascos[i].tinta; t.clear(); const w = arte ? fw * 0.7 : fw - 6;
-        f.forEach((col, h) => { t.fillStyle(TINTA[col % TINTA.length]); const y = -6 - (h + 1) * gota;
-          if (h === 0) t.fillRoundedRect(s(-w / 2), s(y), s(w), s(gota), { tl: 0, tr: 0, bl: s(8), br: s(8) }); else t.fillRect(s(-w / 2), s(y), s(w), s(gota));
-          t.fillStyle(0xffffff, 0.18); t.fillRect(s(-w / 2 + 2), s(y + 2), s(w - 4), s(4)); });
+      M.F.forEach((f, i) => { const t = frascos[i].tinta; t.clear(); const w = arte ? fw : fw - 6, base = arte ? -JH * 0.095 : -6;
+        f.forEach((col, h) => { t.fillStyle(TINTA[col % TINTA.length]); const y = base - (h + 1) * gota;
+          if (h === 0) t.fillRoundedRect(s(gx - w / 2), s(y), s(w), s(gota), { tl: 0, tr: 0, bl: s(arte ? 6 : 8), br: s(arte ? 6 : 8) }); else t.fillRect(s(gx - w / 2), s(y), s(w), s(gota));
+          t.fillStyle(0xffffff, 0.18); t.fillRect(s(gx - w / 2 + 2), s(y + 2), s(w - 4), s(Math.min(4, gota * 0.25))); });
         if (f.length === cap && f.every(x => x === f[0])) llenos++;
-        frascos[i].c.y = s(yb - (sel === i ? 14 : 0)); });
+        frascos[i].c.y = s(ybi(i) - (sel === i ? 14 : 0)); if (sel !== i) frascos[i].c.setAngle(0); });
       info.setText(`Frascos de un solo color: ${llenos} / ${G.k}`); };
     M.verter = (a, b) => { if (M.resuelto) return false; const k = frascosVerter(M.F, a, b, cap); sel = -1;
       if (!k) { M.fallo('Solo puedes verter sobre el mismo color o en un frasco vacío'); dibuja(); return false; }
       M.vertidos++; M.msg.setText(''); dibuja(); Sfx.tone(300 + k * 80, 0.08, 'sine', 0.05);
+      // el frasco de origen se inclina hacia el otro y vuelve; el que recibe da un saltito
+      this.tweens.add({ targets: frascos[a].c, angle: { from: cx(b) > cx(a) ? 18 : -18, to: 0 }, duration: 320, ease: 'Sine.easeOut' });
       this.tweens.add({ targets: frascos[b].c, angle: { from: -4, to: 0 }, duration: 160 });
       if (frascosListo(M.F, cap)) this.time.delayedCall(200, () => M.exito()); return true; };
     M.tocar = i => { if (M.resuelto) return;
       if (sel < 0) { if (!M.F[i].length) return; sel = i; Sfx.click(); dibuja(); return; }
       if (sel === i) { sel = -1; dibuja(); return; }
       M.verter(sel, i); };
-    for (let i = 0; i < nf; i++) { const z = sf(this.add.zone(s(cx(i)), s(yb - fh / 2), s(paso), s(fh + 30)).setInteractive().setDepth(D + 8)); z.on('pointerdown', () => M.tocar(i)); }
+    for (let i = 0; i < nf; i++) { const z = sf(this.add.zone(s(cx(i)), s(ybi(i) - fh / 2), s(paso), s(fh + 30)).setInteractive().setDepth(D + 8)); z.on('pointerdown', () => M.tocar(i)); }
+    // chispas al verter (animarMini): el centro de cada frasco
+    M.nCasillas = nf; M.pos = i => ({ x: cx(i) + gx, y: ybi(i) - fh * 0.45 });
     M.pista = () => { const sol = frascosResolver(M.F, cap); if (sol && sol.length) { sel = -1; M.verter(sol[0][0], sol[0][1]); }
       else M.msg.setColor('#ffd6d6').setText('Así ya no se puede terminar. Toca Restablecer.'); };
     M.reiniciar = () => { M.F = G.F.map(f => f.slice()); M.vertidos = 0; sel = -1; M.msg.setText(''); dibuja(); };
@@ -15468,6 +15492,8 @@ class Game extends Phaser.Scene {
       if (sel >= 0) M.saltar(sel, i); };
     const zona = sf(this.add.zone(s(180), s(326), s(w * cel), s(h * cel)).setInteractive().setDepth(D + 8));
     zona.on('pointerdown', p => { p = this.pm(p); const c = Math.floor((p.x / s(1) - x0) / cel), r = Math.floor((p.y / s(1) - y0) / cel); if (c >= 0 && r >= 0 && c < w && r < h) M.tocar(r * w + c); });
+    // chispas y temblor (animarMini): dónde está cada casilla
+    M.nCasillas = w * h; M.pos = i => ({ x: cx(i), y: cy(i) });
     M.pista = () => { const sol = alfileresResolver(H, M.P, w, h); if (sol && sol.length) { sel = -1; M.saltar(sol[0][0], sol[0][1]); }
       else M.msg.setColor('#ffd6d6').setText('Así ya no se puede terminar. Toca Restablecer.'); };
     M.reiniciar = () => { Object.values(pin).forEach(o => o.destroy()); Object.keys(pin).forEach(k => delete pin[k]);
@@ -15515,6 +15541,8 @@ class Game extends Phaser.Scene {
     M.msg.setY(s(y0 + h * cel + 48));   // el aviso va debajo del botón de deshacer
     const yb = y0 + h * cel + 18, bd = sf(this.add.text(s(180), s(yb), 'Deshacer empuje', { fontFamily: FONT, fontSize: s(11) + 'px', color: '#3a1e14', fontStyle: 'bold', backgroundColor: '#f2c94c', padding: { x: s(8), y: s(4) } }).setOrigin(0.5).setDepth(D + 9).setInteractive());
     bd.on('pointerdown', () => { if (M.resuelto || !M.hist.length) return; const [C, p] = M.hist.pop(); M.cajas = C; M.p = p; M.empujes = Math.max(0, M.empujes - 1); Sfx.click(); M.msg.setText(''); dibuja(true); });
+    // chispas y temblor (animarMini): dónde está cada casilla
+    M.nCasillas = w * h; M.pos = i => ({ x: cx(i), y: cy(i) });
     M.pista = () => { const sol = ovillosResolver(w, h, G.M, G.metas, M.cajas, M.p); if (sol && sol.length) { M.p = sol[0][0]; empujar(sol[0][0], sol[0][1]); }
       else M.msg.setColor('#ffd6d6').setText('Así ya no se puede terminar. Toca Deshacer o Restablecer.'); };
     M.reiniciar = () => { M.cajas = new Set(G.cajas); M.p = G.p; M.empujes = 0; M.hist = []; M.msg.setText(''); dibuja(false); };
@@ -15560,6 +15588,8 @@ class Game extends Phaser.Scene {
     const zona = sf(this.add.zone(s(180), s(y0 + h * cel / 2), s(w * cel), s(h * cel)).setInteractive().setDepth(D + 8));
     zona.on('pointerdown', p => { p = this.pm(p); const c = Math.floor((p.x / s(1) - x0) / cel), r = Math.floor((p.y / s(1) - y0) / cel); if (c >= 0 && r >= 0 && c < w && r < h) M.tocar(r * w + c); });
     // pista: primero quita un hilo que sobra; si no sobra ninguno, pone uno que falta
+    // chispas y temblor (animarMini): dónde está cada casilla
+    M.nCasillas = w * h; M.pos = i => ({ x: cx(i), y: cy(i) });
     M.pista = () => { const sobra = Object.keys(M.H).find(k => (M.H[k] || 0) > (P.sol[k] || 0));
       if (sobra) { if (P.sol[sobra]) M.H[sobra] = P.sol[sobra]; else delete M.H[sobra]; sel = -1; dibuja(); Sfx.tone(300, 0.05, 'triangle', 0.04);
         if (botonesListo(P, M.H)) this.time.delayedCall(200, () => M.exito()); return; }
@@ -15625,6 +15655,8 @@ class Game extends Phaser.Scene {
     this.input.on('pointerdown', down); this.input.on('pointermove', move); this.input.on('pointerup', up);
     M.limpiar = () => { this.input.off('pointerdown', down); this.input.off('pointermove', move); this.input.off('pointerup', up); };
     // pista: si el hilo se salió del camino de la solución, lo corta hasta donde iba bien; si no, da el paso siguiente
+    // chispas y temblor (animarMini): dónde está cada casilla
+    M.nCasillas = w * h; M.pos = cc;
     M.pista = () => { let p = 0; while (p < M.camino.length && M.camino[p] === P.sol[p]) p++;
       if (p < M.camino.length) { M.camino.length = Math.max(1, p); dibujar(); return; } M.paso(P.sol[M.camino.length], true); };
     M.reiniciar = () => { M.camino = [P.ini]; M.msg.setText(''); dibujar(); };
@@ -15667,6 +15699,8 @@ class Game extends Phaser.Scene {
     this.input.on('pointerdown', down);
     M.limpiar = () => { this.input.off('pointerdown', down); };
     // pista: primero quita un carrete que está mal; si no hay, pone uno bien
+    // chispas y temblor (animarMini): dónde está cada casilla
+    M.nCasillas = n * n; M.pos = i => ({ x: cx(i), y: cy(i) });
     M.pista = () => { if (M.resuelto) return; let i = M.G.findIndex((v, j) => v != null && v !== P.sol[j]);
       if (i >= 0) { M.G[i] = null; revisa(-1); return; } i = M.G.findIndex(v => v == null); if (i < 0) return; M.G[i] = P.sol[i]; revisa(i); };
     M.reiniciar = () => { M.G = P.dadas.slice(); malas = []; M.msg.setText(''); dibuja(); };
@@ -15722,6 +15756,8 @@ class Game extends Phaser.Scene {
     this.input.keyboard && this.input.keyboard.on('keydown', teclas);
     M.limpiar = () => { this.input.off('pointerdown', down); this.input.off('pointerup', up); this.input.keyboard && this.input.keyboard.off('keydown', teclas); };
     // pista: hace la jugada que deja el tablero más ordenado y con más sitio
+    // chispas y temblor (animarMini): dónde está cada casilla
+    M.nCasillas = n * n; M.pos = i => ({ x: cx(i), y: cy(i) });
     M.pista = () => { if (M.resuelto || M.esperando) return; const d = saqPista(M.G, n); if (d >= 0) M.mover(d); };
     const nuevo = () => { M.G = saqInicio(n, rnd); M.movs = 0; M.msg.setText(''); dibuja(M.G.map((v, i) => v != null ? i : -1).filter(i => i >= 0)); };
     M.reiniciar = () => { if (M.esperando) return; rnd = rndSemilla(A.semilla || 9); vueltas = 0; nuevo(); };
@@ -15774,6 +15810,8 @@ class Game extends Phaser.Scene {
     this.input.on('pointerdown', down); this.input.on('pointermove', move); this.input.on('pointerup', up);
     M.limpiar = () => { this.input.off('pointerdown', down); this.input.off('pointermove', move); this.input.off('pointerup', up); };
     // pista: la jugada del camino más corto a la salida desde como esté ahora el tablero
+    // chispas y temblor (animarMini): dónde está cada casilla
+    M.nCasillas = n * n; M.pos = i => ({ x: x0 + (i % n + 0.5) * cel, y: y0 + (Math.floor(i / n) + 0.5) * cel });
     M.pista = () => { if (M.resuelto || M.gano) return; const r = atsPista(M.P, n); if (r.jugada) M.mueve(r.jugada.k, r.jugada.p); };
     M.reiniciar = () => { if (M.resuelto || M.gano) return; arr = null; M.P = gen.P.map(q => ({ ...q })); M.movs = 0; M.msg.setText(''); dibuja(); };
     M.reiniciar();
@@ -15837,6 +15875,8 @@ class Game extends Phaser.Scene {
     this.input.on('pointerdown', down); this.input.on('pointerup', up);
     M.limpiar = () => { this.input.off('pointerdown', down); this.input.off('pointerup', up); };
     // pista: hace el cambio que más carretes quita de una vez
+    // chispas y temblor (animarMini): dónde está cada casilla
+    M.nCasillas = n * n; M.pos = i => ({ x: cx(i), y: cy(i) });
     M.pista = () => { if (M.resuelto || M.ocupado) return; const p = tefPista(M.B, n); if (p) M.cambiar(p.a, p.b); };
     const nuevo = () => { M.B = tefNuevo(n, col, rnd); M.junt = 0; M.quedan = jug; elegir(-1); M.msg.setText(''); dibuja(); };
     M.reiniciar = () => { if (M.ocupado) return; rnd = rndSemilla(A.semilla || 7); vueltas = 0; nuevo(); };
@@ -15888,6 +15928,8 @@ class Game extends Phaser.Scene {
     this.input.on('pointerdown', down); this.input.on('pointermove', move); this.input.on('pointerup', up);
     M.limpiar = () => { this.input.off('pointerdown', down); this.input.off('pointermove', move); this.input.off('pointerup', up); };
     // pista: dónde empezar; luego el hilo que no deja ninguno sin poder bordar; si ya no se puede acabar, deshace uno
+    // chispas y temblor (animarMini): dónde está cada casilla
+    M.nCasillas = n * n; M.pos = v => ({ x: px(v), y: py(v) });
     M.pista = () => { if (M.resuelto) return; const r = trzPista(E, M.hechos, M.camino);
       if (r.empezar != null) M.paso(r.empezar, true); else if (r.ir != null) M.paso(r.ir, false);
       else if (M.camino.length > 1) M.paso(M.camino[M.camino.length - 2], false); else { M.camino = []; dibuja(); } };
@@ -15904,12 +15946,23 @@ class Game extends Phaser.Scene {
     const cel = Math.min(30, 264 / Math.max(w, h)), x0 = 180 - w * cel / 2, y0 = 300 - h * cel / 2, VIDAS = A.vidas || 3;
     const COL = ['', '#3b6fd1', '#2f8f3a', '#d1433b', '#6a2f9a', '#9a3b1a', '#1a8a8a', '#3a1e14', '#7a7a7a'];
     const g = sf(this.add.graphics().setDepth(D + 3)), gm = sf(this.add.graphics().setDepth(D + 5));
+    // Cap. IV: casillas tapadas y destapadas, alfiler y polilla de Yesli (acertijos4); la polilla que escapa aletea
+    const T = arte4(this) ? arteMini(this, M, w, x0, y0, cel, 0x3a1a40, ARTE4) : null, capa = T && T.capa(5);
     const nums = Array.from({ length: w * h }, (_, i) => sf(this.add.text(s(x0 + (i % w + 0.5) * cel), s(y0 + (Math.floor(i / w) + 0.5) * cel), '', { fontFamily: TITLE_FONT, fontSize: s(cel * 0.58) + 'px', color: '#3a1e14', fontStyle: 'bold' }).setOrigin(0.5).setDepth(D + 4)));
     const info = sf(this.add.text(s(180), s(y0 - 18), '', { fontFamily: FONT, fontSize: s(11) + 'px', color: '#fff1b0', fontStyle: 'bold', stroke: '#2a1430', strokeThickness: s(3) }).setOrigin(0.5).setDepth(D + 7));
     const polilla = (gr, cx, cy, r, a = 1) => { gr.fillStyle(0xcdb8e8, a); gr.fillEllipse(s(cx - r * 0.45), s(cy), s(r * 0.95), s(r * 1.25)); gr.fillEllipse(s(cx + r * 0.45), s(cy), s(r * 0.95), s(r * 1.25));
       gr.fillStyle(0x5a3a6a, a); gr.fillEllipse(s(cx), s(cy), s(r * 0.32), s(r * 1.1)); gr.lineStyle(s(1), 0x5a3a6a, a); gr.lineBetween(s(cx), s(cy - r * 0.5), s(cx - r * 0.35), s(cy - r * 0.85)); gr.lineBetween(s(cx), s(cy - r * 0.5), s(cx + r * 0.35), s(cy - r * 0.85)); };
     const alfiler = (gr, cx, cy, r) => { gr.lineStyle(s(1.6), 0xd9d9e6, 1); gr.lineBetween(s(cx - r * 0.25), s(cy + r * 0.55), s(cx + r * 0.2), s(cy - r * 0.2)); gr.fillStyle(0xe0566a, 1); gr.fillCircle(s(cx + r * 0.22), s(cy - r * 0.25), s(r * 0.28)); };
     const dibuja = () => { g.clear(); gm.clear();
+      if (T) { capa.empieza();
+        for (let i = 0; i < w * h; i++) { const cx = x0 + (i % w + 0.5) * cel, cy = y0 + (Math.floor(i / w) + 0.5) * cel, n = G.num[i], ab = M.abiertas.has(i);
+          T.casilla(i, ab || M.escapadas.has(i) ? 'casilla_abierta' : 'casilla_tapada', M.escapadas.has(i) ? 0xf2b8c0 : null);
+          nums[i].setText(ab && n ? String(n) : '').setColor(COL[n] || '#3a1e14').setDepth(D + 6);
+          if (M.escapadas.has(i)) capa.pon('p' + i, 'polilla', cx, cy, cel * 0.8);
+          else if (M.alfileres.has(i)) capa.pon('a' + i, 'alfiler', cx, cy, cel * 0.78); }
+        capa.fin();
+        info.setText(`Polillas: ${M.alfileres.size + M.escapadas.size} / ${G.n}   ·   Hilos: ${'♥'.repeat(M.vidas)}${'♡'.repeat(VIDAS - M.vidas)}`);
+        modos.forEach(([o, t, m]) => { const si = M.modo === m; o.setFillStyle(si ? 0xf2c94c : 0x5a3a6a, 1); t.setColor(si ? '#3a1e14' : '#fbe9c6'); }); return; }
       g.fillStyle(0x3a1a40, 0.95); g.fillRoundedRect(s(x0 - 8), s(y0 - 8), s(w * cel + 16), s(h * cel + 16), s(10));
       for (let i = 0; i < w * h; i++) { const px = x0 + (i % w) * cel, py = y0 + Math.floor(i / w) * cel, ab = M.abiertas.has(i), cx = px + cel / 2, cy = py + cel / 2;
         if (ab) { g.fillStyle(0xf6e7c8, 1); g.fillRoundedRect(s(px + 1), s(py + 1), s(cel - 2), s(cel - 2), s(3)); }
@@ -15931,7 +15984,9 @@ class Game extends Phaser.Scene {
       if (modo === 'alfiler') { if (M.alfileres.has(i)) M.alfileres.delete(i); else M.alfileres.add(i); Sfx.tone(700, 0.04, 'triangle', 0.04); M.msg.setText(''); dibuja(); return; }
       if (M.alfileres.has(i)) { M.fallo('Esa casilla tiene un alfiler: quítalo con «Alfiler» si quieres destaparla'); return; }
       if (G.P[i]) { M.vidas--; M.escapadas.add(i); dibuja();
-        const cx = x0 + (i % w + 0.5) * cel, cy = y0 + (Math.floor(i / w) + 0.5) * cel, vu = sf(this.add.graphics().setDepth(D + 9)); polilla(vu, 0, 0, cel * 0.5); vu.setPosition(s(cx), s(cy));
+        const cx = x0 + (i % w + 0.5) * cel, cy = y0 + (Math.floor(i / w) + 0.5) * cel, vu = T ? sf(this.add.image(s(cx), s(cy), ARTE4 + 'polilla').setDepth(D + 9)) : sf(this.add.graphics().setDepth(D + 9));
+        if (T) { vu.setScale(s(cel * 1.1) / vu.width); let k = 0; const ev = this.time.addEvent({ delay: 90, repeat: 9, callback: () => { if (vu.active) vu.setTexture(ARTE4 + (++k % 2 ? 'polilla_cierra' : 'polilla')); } }); }
+        else { polilla(vu, 0, 0, cel * 0.5); vu.setPosition(s(cx), s(cy)); }
         this.tweens.add({ targets: vu, x: vu.x + s(60), y: vu.y - s(120), alpha: 0, duration: 900, onComplete: () => vu.destroy() });
         if (M.vidas > 0) { M.fallo(M.vidas === 1 ? '¡Una polilla se escapó! Te queda 1 hilo' : `¡Una polilla se escapó! Te quedan ${M.vidas} hilos`); return; }
         M.fallo('Se acabaron los hilos: la tela se vuelve a tapar'); M.ocupado = true; this.time.delayedCall(1300, () => { M.ocupado = false; M.reiniciar(); }); return; }
@@ -15945,6 +16000,11 @@ class Game extends Phaser.Scene {
       if (!r) return; if (r.quitar != null) M.tocar(r.quitar, 'alfiler'); else if (r.abrir != null) M.tocar(r.abrir, 'abrir'); else M.tocar(r.alfiler, 'alfiler'); };
     M.reiniciar = () => { if (M.resuelto) return; M.abiertas = new Set(); M.alfileres = new Set(); M.escapadas = new Set(); M.vidas = VIDAS; M.modo = 'abrir'; M.msg.setText('');
       polAbrir(G, M.abiertas, G.inicio); dibuja(); };
+    M.nCasillas = w * h; M.pos = i => ({ x: x0 + (i % w + 0.5) * cel, y: y0 + (Math.floor(i / w) + 0.5) * cel });
+    // las polillas escapadas aletean despacio (cambian de cuadro cada ~1 s, cada una a su ritmo)
+    if (T) T.ciclo(1100, t => capa.todas().forEach((im, k) => { if (im.__k === ARTE4 + 'polilla' || im.__k === ARTE4 + 'polilla_cierra') {
+      const nom = ARTE4 + ((t + k * 0.37) % 1 < 0.18 ? 'polilla_cierra' : 'polilla'); if (im.texture.key !== nom) im.setTexture(nom); } }));
+    M.limpiar0 = M.limpiar; M.limpiar = () => { if (T) T.quitar(); M.limpiar0(); };
     M.G = G; M.reiniciar();
   }
 
@@ -15956,16 +16016,27 @@ class Game extends Phaser.Scene {
     const cel = Math.min(36, 266 / n), x0 = 180 - n * cel / 2, y0 = 300 - n * cel / 2;
     const kf = this.L && this.L.kit && 'a/arboles/' + this.L.kit + '_farol', arte = kf && this.textures.exists(kf) ? kf : null;
     const g = sf(this.add.graphics().setDepth(D + 3)), gm = sf(this.add.graphics().setDepth(D + 5)), cx = i => x0 + (i % n + 0.5) * cel, cy = i => y0 + (Math.floor(i / n) + 0.5) * cel;
+    // Cap. IV: piedra, casillas oscuras y alumbradas, y el farol encendido de Yesli (acertijos4); los faroles titilan
+    const T = arte4(this) ? arteMini(this, M, n, x0, y0, cel, 0x24142e, ARTE4) : null;
     const nums = G.M.map((v, i) => v >= 0 && v <= 4 ? sf(this.add.text(s(cx(i)), s(cy(i)), String(v), { fontFamily: TITLE_FONT, fontSize: s(cel * 0.56) + 'px', color: '#fbe9c6', fontStyle: 'bold' }).setOrigin(0.5).setDepth(D + 4)) : null);
     const info = sf(this.add.text(s(180), s(y0 - 18), '', { fontFamily: FONT, fontSize: s(11) + 'px', color: '#fff1b0', fontStyle: 'bold', stroke: '#2a1430', strokeThickness: s(3) }).setOrigin(0.5).setDepth(D + 7));
     const imgs = new Map();   // farol colgado → su dibujo
-    const farol = i => { if (arte) { const im = sf(this.add.image(s(cx(i)), s(cy(i) + cel * 0.04), arte).setDepth(D + 6)); im.setScale(s(cel * 0.86) / Math.max(im.width, im.height)); return im; }
+    const farol = i => { if (T) { const im = sf(this.add.image(s(cx(i)), s(cy(i)), ARTE4 + 'farol_encendido').setDepth(D + 6)); im.__s = s(cel * 0.86) / Math.max(im.width, im.height);
+        im.setScale(im.__s * 0.4); this.tweens.add({ targets: im, scale: im.__s, duration: 240, ease: 'Back.easeOut' }); return im; }
+      if (arte) { const im = sf(this.add.image(s(cx(i)), s(cy(i) + cel * 0.04), arte).setDepth(D + 6)); im.setScale(s(cel * 0.86) / Math.max(im.width, im.height)); return im; }
       const gr = sf(this.add.graphics().setDepth(D + 6)); gr.setPosition(s(cx(i)), s(cy(i)));
       gr.fillStyle(0x3a1e14, 1); gr.fillRoundedRect(s(-cel * 0.2), s(-cel * 0.34), s(cel * 0.4), s(cel * 0.1), s(2)); gr.fillRoundedRect(s(-cel * 0.2), s(cel * 0.24), s(cel * 0.4), s(cel * 0.1), s(2));
       gr.fillStyle(0xffd36a, 1); gr.fillRoundedRect(s(-cel * 0.16), s(-cel * 0.24), s(cel * 0.32), s(cel * 0.48), s(4)); gr.lineStyle(s(1.4), 0x3a1e14, 1); gr.strokeRoundedRect(s(-cel * 0.16), s(-cel * 0.24), s(cel * 0.32), s(cel * 0.48), s(4)); return gr; };
     const dibuja = () => { const e = farEstado(G, M.luces); g.clear(); gm.clear();
       g.fillStyle(0x24142e, 0.97); g.fillRoundedRect(s(x0 - 8), s(y0 - 8), s(n * cel + 16), s(n * cel + 16), s(10));
       let oscuras = 0;
+      if (T) { G.M.forEach((v, i) => { const px = x0 + (i % n) * cel, py = y0 + Math.floor(i / n) * cel;
+          if (v >= 0) { T.casilla(i, 'piedra'); if (nums[i]) nums[i].setDepth(D + 6).setColor(e.demas.has(i) ? '#ff8a8a' : e.justas.has(i) ? '#b8f5a0' : '#fbe9c6').setStroke('#2a1430', s(3)); return; }
+          const luz = e.luz.has(i); if (!luz) oscuras++;
+          T.casilla(i, luz ? 'casilla_abierta' : 'casilla_tapada', luz ? 0xffeab0 : 0x8a6aa0);
+          if (luz && !M.luces.has(i)) { gm.fillStyle(0xfff6d8, 0.6); gm.fillCircle(s(px + cel / 2), s(py + cel / 2), s(cel * 0.12)); }
+          if (e.choque.has(i)) { gm.lineStyle(s(2.4), 0xe0566a, 1); gm.strokeRoundedRect(s(px + 2.5), s(py + 2.5), s(cel - 5), s(cel - 5), s(4)); } });
+        info.setText(oscuras ? (oscuras === 1 ? 'Queda 1 casilla a oscuras' : `Quedan ${oscuras} casillas a oscuras`) : 'Todo alumbrado'); return; }
       G.M.forEach((v, i) => { const px = x0 + (i % n) * cel, py = y0 + Math.floor(i / n) * cel;
         if (v >= 0) { g.fillStyle(0x6e6478, 1); g.fillRoundedRect(s(px + 1.5), s(py + 1.5), s(cel - 3), s(cel - 3), s(5)); g.fillStyle(0x8a8096, 1); g.fillRoundedRect(s(px + 4), s(py + 3), s(cel - 9), s(cel * 0.32), s(4));
           if (nums[i]) nums[i].setColor(e.demas.has(i) ? '#ff8a8a' : e.justas.has(i) ? '#b8f5a0' : '#fbe9c6'); return; }
@@ -15986,6 +16057,10 @@ class Game extends Phaser.Scene {
     M.limpiar = () => { this.input.off('pointerdown', down); };
     M.pista = () => { if (M.resuelto || M.ocupado) return; const r = farPista(G, M.luces); if (!r) return; M.tocar(r.quitar != null ? r.quitar : r.poner); };
     M.reiniciar = () => { if (M.resuelto || M.ocupado) return; imgs.forEach(im => im.destroy()); imgs.clear(); M.luces = new Set(); M.msg.setText(''); dibuja(); };
+    M.nCasillas = n * n; M.pos = i => ({ x: cx(i), y: cy(i) });
+    // los faroles titilan: cada uno sube y baja su brillo a su ritmo
+    if (T) T.ciclo(1400, t => { let k = 0; imgs.forEach(im => { if (im.active && !this.tweens.isTweening(im)) im.setAlpha(0.86 + 0.14 * Math.sin((t + k++ * 0.29) * Math.PI * 2)); }); });
+    M.limpiar0 = M.limpiar; M.limpiar = () => { if (T) T.quitar(); M.limpiar0(); };
     M.G = G; M.luces = new Set(); dibuja();
   }
 
@@ -15998,10 +16073,16 @@ class Game extends Phaser.Scene {
     const COL = [0xf2a7b8, 0xa8d8f0, 0xf7d58a, 0xb8e0a8, 0xd4b8f0, 0xf5c09a, 0x9fd8cc, 0xe8b0d8];
     const g = sf(this.add.graphics().setDepth(D + 3)), gb = sf(this.add.graphics().setDepth(D + 5));
     const info = sf(this.add.text(s(180), s(y0 - 18), '', { fontFamily: FONT, fontSize: s(11) + 'px', color: '#fff1b0', fontStyle: 'bold', stroke: '#2a1430', strokeThickness: s(3) }).setOrigin(0.5).setDepth(D + 7));
-    const costura = (ax, ay, bx, by) => { const L = Math.hypot(bx - ax, by - ay), k = Math.max(2, Math.round(L / 6));
+    // Cap. IV: retazos de lino de Yesli teñidos del color de cada retazo, costuras encima y el botón dorado de Yesli (acertijos4)
+    const T = arte4(this) ? arteMini(this, M, n, x0, y0, cel, 0x3a1a40, ARTE4) : null, capa = T && T.capa(5), gs = T ? sf(this.add.graphics().setDepth(D + 4)) : g;
+    const costura = (ax, ay, bx, by) => { const g = gs; const L = Math.hypot(bx - ax, by - ay), k = Math.max(2, Math.round(L / 6));
       g.lineStyle(s(3.2), 0x3a1e14, 1); g.lineBetween(s(ax), s(ay), s(bx), s(by)); g.lineStyle(s(1.3), 0xfff1c8, 1);
       for (let t = 0; t < k; t += 2) g.lineBetween(s(ax + (bx - ax) * t / k), s(ay + (by - ay) * t / k), s(ax + (bx - ax) * (t + 1) / k), s(ay + (by - ay) * (t + 1) / k)); };
-    const dibujaTela = () => { g.clear(); g.fillStyle(0x3a1a40, 0.96); g.fillRoundedRect(s(x0 - 8), s(y0 - 8), s(n * cel + 16), s(n * cel + 16), s(10));
+    const dibujaTela = () => { if (T) { gs.clear(); G.R.forEach((r, i) => T.casilla(i, 'casilla_lino', COL[r % COL.length]));
+        G.R.forEach((r, i) => { const f = Math.floor(i / n), c = i % n, px = x0 + c * cel, py = y0 + f * cel;
+          if (c < n - 1 && G.R[i + 1] !== r) costura(px + cel, py, px + cel, py + cel);
+          if (f < n - 1 && G.R[i + n] !== r) costura(px, py + cel, px + cel, py + cel); }); return; }
+      g.clear(); g.fillStyle(0x3a1a40, 0.96); g.fillRoundedRect(s(x0 - 8), s(y0 - 8), s(n * cel + 16), s(n * cel + 16), s(10));
       G.R.forEach((r, i) => { const px = x0 + (i % n) * cel, py = y0 + Math.floor(i / n) * cel; g.fillStyle(COL[r % COL.length], 1); g.fillRect(s(px), s(py), s(cel), s(cel));
         g.fillStyle(0xffffff, 0.12); g.fillRect(s(px + 2), s(py + 2), s(cel - 4), s(cel * 0.18)); });   // brillito del fieltro
       g.lineStyle(s(0.8), 0x5a3a4a, 0.35); for (let k = 1; k < n; k++) { g.lineBetween(s(x0 + k * cel), s(y0), s(x0 + k * cel), s(y0 + n * cel)); g.lineBetween(s(x0), s(y0 + k * cel), s(x0 + n * cel), s(y0 + k * cel)); }
@@ -16015,7 +16096,8 @@ class Game extends Phaser.Scene {
       gb.fillStyle(rojo ? 0x8a2030 : 0x7a5210, 1); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => gb.fillCircle(s(x + a * r * 0.24), s(y + b * r * 0.24), s(r * 0.12))); };
     const dibuja = () => { const e = edrEstado(G, M.botones); gb.clear();
       M.marcas.forEach(i => { const x = cx(i), y = cy(i), r = cel * 0.17; gb.lineStyle(s(2), 0x6a3a5a, 0.75); gb.lineBetween(s(x - r), s(y - r), s(x + r), s(y + r)); gb.lineBetween(s(x - r), s(y + r), s(x + r), s(y - r)); });
-      M.botones.forEach(i => boton(i, e.choque.has(i)));
+      if (T) { capa.empieza(); M.botones.forEach(i => capa.pon(i, 'boton_oro', cx(i), cy(i), cel * 0.78, { tinte: e.choque.has(i) ? 0xff7a7a : null })); capa.fin(); }
+      else M.botones.forEach(i => boton(i, e.choque.has(i)));
       info.setText(`Botones: ${M.botones.size} / ${n}`); return e; };
     M.tocar = (i, a) => { if (M.resuelto || M.ocupado || i < 0 || i >= n * n) return;
       const ya = M.botones.has(i), marca = M.marcas.has(i), que = a || (ya ? 'marca' : marca ? 'nada' : 'boton');
@@ -16030,6 +16112,8 @@ class Game extends Phaser.Scene {
     M.limpiar = () => { this.input.off('pointerdown', down); };
     M.pista = () => { if (M.resuelto || M.ocupado) return; const r = edrPista(G, M.botones); if (!r) return; if (r.quitar != null) M.tocar(r.quitar, 'nada'); else M.tocar(r.poner, 'boton'); };
     M.reiniciar = () => { if (M.resuelto || M.ocupado) return; M.botones = new Set(); M.marcas = new Set(); M.msg.setText(''); dibuja(); };
+    M.nCasillas = n * n; M.pos = i => ({ x: cx(i), y: cy(i) });
+    M.limpiar0 = M.limpiar; M.limpiar = () => { if (T) T.quitar(); M.limpiar0(); };
     M.G = G; M.botones = new Set(); M.marcas = new Set(); dibujaTela(); dibuja();
   }
 
@@ -16041,6 +16125,9 @@ class Game extends Phaser.Scene {
     const cel = Math.min(42, 292 / (n + 2)), x0 = 180 - n * cel / 2, y0 = 286 - n * cel / 2, cx = i => x0 + (i % n + 0.5) * cel, cy = i => y0 + (Math.floor(i / n) + 0.5) * cel;
     const COLR = [0xf2a7b8, 0xf7d58a, 0xb8e0a8, 0xa8d8f0, 0xd4b8f0, 0xf5c09a, 0x9fd8cc];
     const g = sf(this.add.graphics().setDepth(D + 3)), gt = sf(this.add.graphics().setDepth(D + 5));
+    // Cap. IV: casillas de lino y el carrete de Yesli (acertijos4); la torre es un carrete más alto cuanto más alta es, teñido
+    // de su color, que crece con un rebote al ponerlo
+    const T = arte4(this) ? arteMini(this, M, n, x0, y0, cel, 0x3a1a40, ARTE4) : null, capa = T && T.capa(5);
     const txt = (x, y, t, tam, col) => sf(this.add.text(s(x), s(y), t, { fontFamily: TITLE_FONT, fontSize: s(tam) + 'px', color: col, fontStyle: 'bold', stroke: '#2a1430', strokeThickness: s(2) }).setOrigin(0.5).setDepth(D + 6));
     // los números del borde: arriba, abajo, izquierda, derecha
     const bordes = [0, 1, 2, 3].map(lado => G.P[lado].map((p, k) => !p ? null : txt(lado < 2 ? x0 + (k + 0.5) * cel : lado === 2 ? x0 - cel * 0.45 : x0 + n * cel + cel * 0.45,
@@ -16052,11 +16139,19 @@ class Game extends Phaser.Scene {
         gt.fillStyle(mal ? 0xe0566a : c, 1); gt.fillRect(s(x - w * 0.36), s(y + h * 0.22), s(w * 0.72), s(h * 0.56));
         gt.lineStyle(s(0.8), 0x3a1e14, 0.6); gt.lineBetween(s(x - w * 0.36), s(y + h * 0.5), s(x + w * 0.36), s(y + h * 0.5)); } };
     const dibuja = () => { const e = torEstado(G, M.V); g.clear(); gt.clear();
+      if (T) { capa.empieza();
+        M.V.forEach((v, i) => { const px = x0 + (i % n) * cel, py = y0 + Math.floor(i / n) * cel, sel = M.sel === i;
+          T.casilla(i, 'casilla_lino', G.D.has(i) ? 0xd9c8a8 : sel ? 0xfff1b0 : null);
+          if (sel) { gt.lineStyle(s(2.4), 0xf2994a, 1); gt.strokeRoundedRect(s(px + 2), s(py + 2), s(cel - 4), s(cel - 4), s(4)); }
+          if (v) { const al = cel * (0.32 + 0.56 * v / n), an = cel * 0.5; capa.pon(i + ':' + v, 'carrete', cx(i) - cel * 0.08, py + cel - 3 - al / 2, 0, { ancho: an, alto: al, tinte: e.rep.has(i) ? 0xff6a6a : T.claro(COLR[(v - 1) % COLR.length], 0.15) }); }
+          nums[i].setText(v ? String(v) : ''); });
+        capa.fin(); }
+      else {
       g.fillStyle(0x3a1a40, 0.96); g.fillRoundedRect(s(x0 - 8), s(y0 - 8), s(n * cel + 16), s(n * cel + 16), s(10));
       M.V.forEach((v, i) => { const px = x0 + (i % n) * cel, py = y0 + Math.floor(i / n) * cel, sel = M.sel === i;
         g.fillStyle(G.D.has(i) ? 0xd9c8a8 : sel ? 0xfff1b0 : (i % n + Math.floor(i / n)) % 2 ? 0xf6e7c8 : 0xefdcb8, 1); g.fillRoundedRect(s(px + 1.5), s(py + 1.5), s(cel - 3), s(cel - 3), s(4));
         if (sel) { g.lineStyle(s(2.4), 0xf2994a, 1); g.strokeRoundedRect(s(px + 2), s(py + 2), s(cel - 4), s(cel - 4), s(4)); }
-        if (v) torre(i, v, e.rep.has(i)); nums[i].setText(v ? String(v) : ''); });
+        if (v) torre(i, v, e.rep.has(i)); nums[i].setText(v ? String(v) : ''); }); }
       const mal = new Set(e.malBorde.map(([l, k]) => l + ':' + k));
       bordes.forEach((L, lado) => L.forEach((t, k) => { if (!t) return; const lleno = torLinea(M.V, n, lado, k).every(v => v); t.setColor(mal.has(lado + ':' + k) ? '#ff8a8a' : lleno ? '#b8f5a0' : '#fff1b0'); }));
       return e; };
@@ -16078,6 +16173,8 @@ class Game extends Phaser.Scene {
     M.limpiar = () => { this.input.off('pointerdown', down); };
     M.pista = () => { if (M.resuelto || M.ocupado) return; const r = torPista(G, M.V); if (!r) return; M.sel = r.casilla; M.poner(r.casilla, r.valor); };
     M.reiniciar = () => { if (M.resuelto || M.ocupado) return; M.V = Array.from({ length: n * n }, (_, i) => G.D.get(i) || 0); M.sel = -1; M.msg.setText(''); dibuja(); };
+    M.nCasillas = n * n; M.pos = i => ({ x: cx(i), y: cy(i) });
+    M.limpiar0 = M.limpiar; M.limpiar = () => { if (T) T.quitar(); M.limpiar0(); };
     M.G = G; M.V = Array.from({ length: n * n }, (_, i) => G.D.get(i) || 0); M.sel = -1; dibuja();
   }
 
@@ -16088,6 +16185,8 @@ class Game extends Phaser.Scene {
     const { sf, D, A } = M, G = dedGenerar({ lado: A.lado || 6, carretes: A.carretes || 7, semilla: A.semilla || 7 }), n = G.n, car = new Set(G.C);
     const cel = Math.min(40, 270 / (n + 1)), x0 = 180 - (n - 1) * cel / 2, y0 = 300 - (n - 1) * cel / 2, cx = i => x0 + (i % n + 0.5) * cel, cy = i => y0 + (Math.floor(i / n) + 0.5) * cel;
     const g = sf(this.add.graphics().setDepth(D + 3)), gd = sf(this.add.graphics().setDepth(D + 5));
+    // Cap. IV: casillas de lino verde, el carrete y el dedal de Yesli (acertijos4); el dedal cae con un rebote
+    const T = arte4(this) ? arteMini(this, M, n, x0, y0, cel, 0x24402a, ARTE4) : null, capa = T && T.capa(5), capaC = T && T.capa(4);
     const txt = (x, y, t) => sf(this.add.text(s(x), s(y), t, { fontFamily: TITLE_FONT, fontSize: s(cel * 0.5) + 'px', color: '#fff1b0', fontStyle: 'bold', stroke: '#2a1430', strokeThickness: s(2) }).setOrigin(0.5).setDepth(D + 6));
     const nCol = G.col.map((v, c) => txt(x0 + (c + 0.5) * cel, y0 - cel * 0.5, String(v))), nFil = G.fil.map((v, r) => txt(x0 - cel * 0.5, y0 + (r + 0.5) * cel, String(v)));
     const carrete = i => { const x = cx(i), y = cy(i), w = cel * 0.56, h = cel * 0.64;
@@ -16100,13 +16199,19 @@ class Game extends Phaser.Scene {
       gd.fillStyle(mal ? 0xa02838 : 0x8a90a0, 1); gd.fillRect(s(x - r * 0.85), s(y + r * 0.55), s(r * 1.7), s(r * 0.3));
       gd.fillStyle(mal ? 0xa02838 : 0x9aa0b0, 1); for (let a = -1; a <= 1; a++) for (let b = 0; b < 3; b++) gd.fillCircle(s(x + a * r * 0.38), s(y - r * 0.45 + b * r * 0.32), s(r * 0.08)); };
     const dibuja = () => { const e = dedEstado(G, M.dedales); g.clear(); gd.clear();
+      if (T) { capa.empieza(); capaC.empieza();
+        for (let i = 0; i < n * n; i++) { T.casilla(i, 'casilla_lino', (i % n + Math.floor(i / n)) % 2 ? 0xc8e4b0 : 0xd4ecbe); if (car.has(i)) capaC.pon(i, 'carrete', cx(i), cy(i), cel * 0.78); }
+        M.marcas.forEach(i => { gd.fillStyle(0x3a6a2a, 0.8); gd.fillCircle(s(cx(i)), s(cy(i)), s(cel * 0.07)); });
+        M.dedales.forEach(i => capa.pon(i, 'dedal', cx(i), cy(i), cel * 0.8, { tinte: e.toca.has(i) || e.suelto.has(i) ? 0xff7a7a : null }));
+        capa.fin(); capaC.fin(); }
+      else {
       g.fillStyle(0x24402a, 0.96); g.fillRoundedRect(s(x0 - 8), s(y0 - 8), s(n * cel + 16), s(n * cel + 16), s(10));
       for (let i = 0; i < n * n; i++) { const px = x0 + (i % n) * cel, py = y0 + Math.floor(i / n) * cel;
         g.fillStyle((i % n + Math.floor(i / n)) % 2 ? 0xa8d08a : 0xb8dc98, 1); g.fillRoundedRect(s(px + 1), s(py + 1), s(cel - 2), s(cel - 2), s(4));
         g.lineStyle(s(0.8), 0x5a8a4a, 0.6); g.strokeRoundedRect(s(px + 3.5), s(py + 3.5), s(cel - 7), s(cel - 7), s(2));
         if (car.has(i)) carrete(i); }
       M.marcas.forEach(i => { gd.fillStyle(0x3a6a2a, 0.8); gd.fillCircle(s(cx(i)), s(cy(i)), s(cel * 0.07)); });
-      M.dedales.forEach(i => dedal(i, e.toca.has(i) || e.suelto.has(i)));
+      M.dedales.forEach(i => dedal(i, e.toca.has(i) || e.suelto.has(i))); }
       nCol.forEach((t, c) => t.setColor(e.K[c] > G.col[c] ? '#ff8a8a' : e.K[c] === G.col[c] ? '#b8f5a0' : '#fff1b0'));
       nFil.forEach((t, r) => t.setColor(e.F[r] > G.fil[r] ? '#ff8a8a' : e.F[r] === G.fil[r] ? '#b8f5a0' : '#fff1b0'));
       return e; };
@@ -16123,6 +16228,8 @@ class Game extends Phaser.Scene {
     M.limpiar = () => { this.input.off('pointerdown', down); };
     M.pista = () => { if (M.resuelto || M.ocupado) return; const r = dedPista(G, M.dedales); if (!r) return; if (r.quitar != null) M.tocar(r.quitar, 'nada'); else M.tocar(r.poner, 'dedal'); };
     M.reiniciar = () => { if (M.resuelto || M.ocupado) return; M.dedales = new Set(); M.marcas = new Set(); M.msg.setText(''); dibuja(); };
+    M.nCasillas = n * n; M.pos = i => ({ x: cx(i), y: cy(i) });
+    M.limpiar0 = M.limpiar; M.limpiar = () => { if (T) T.quitar(); M.limpiar0(); };
     M.G = G; M.dedales = new Set(); M.marcas = new Set(); dibuja();
   }
 
@@ -16135,6 +16242,10 @@ class Game extends Phaser.Scene {
     const deIsla = new Map(I.map((x, k) => [x.c, k]));
     const g = sf(this.add.graphics().setDepth(D + 3)), gi = sf(this.add.graphics().setDepth(D + 5));
     const nums = I.map(x => sf(this.add.text(s(cx(x.c)), s(cy(x.c) + 1), String(x.k), { fontFamily: TITLE_FONT, fontSize: s(cel * 0.46) + 'px', color: '#fff8dc', fontStyle: 'bold', stroke: '#2a1430', strokeThickness: s(2.5) }).setOrigin(0.5).setDepth(D + 6)));
+    // Cap. IV: la islita flotante de Yesli (acertijos4) en cada isla; flotan despacio (sube y baja con su número)
+    const T = arte4(this), ims = T ? I.map((x, k) => { const o = sf(this.add.image(s(cx(x.c)), s(cy(x.c)), ARTE4 + 'isla').setDepth(D + 5.5)); o.setScale(s(cel * 0.98) / Math.max(o.width, o.height));
+      nums[k].setDepth(D + 6).setY(s(cy(x.c) + cel * 0.12));
+      this.tweens.add({ targets: [o, nums[k]], y: '-=' + s(1.6), duration: 1300 + (k % 4) * 170, yoyo: true, repeat: -1, ease: 'Sine.easeInOut', delay: k * 90 }); return o; }) : null;
     const hilo = (e, v) => { const a = I[e.a].c, b = I[e.b].c, x1 = cx(a), y1 = cy(a), x2 = cx(b), y2 = cy(b), d = cel * 0.1;
       const linea = (o, col, w) => { g.lineStyle(s(w), col, 1); if (e.h) g.lineBetween(s(x1), s(y1 + o), s(x2), s(y2 + o)); else g.lineBetween(s(x1 + o), s(y1), s(x2 + o), s(y2)); };
       const os = v === 2 ? [-d, d] : [0]; os.forEach(o => { linea(o, 0x8a5a10, 4); linea(o, 0xf2c94c, 2.2); });
@@ -16142,7 +16253,10 @@ class Game extends Phaser.Scene {
       g.lineStyle(s(1), 0xfff3b0, 0.9); const L = Math.hypot(x2 - x1, y2 - y1), paso = cel * 0.35;
       for (let t = cel * 0.5; t < L - cel * 0.5; t += paso) os.forEach(o => { const px = e.h ? x1 + Math.sign(x2 - x1) * t : x1 + o, py = e.h ? y1 + o : y1 + Math.sign(y2 - y1) * t;
         if (e.h) g.lineBetween(s(px - 2), s(py - 1.2), s(px + 2), s(py + 1.2)); else g.lineBetween(s(px - 1.2), s(py - 2), s(px + 1.2), s(py + 2)); }); };
-    const isla = (k, sel, mal, justa) => { const x = cx(I[k].c), y = cy(I[k].c), r = cel * 0.4;
+    const isla = (k, sel, mal, justa) => { if (ims) { const x = cx(I[k].c), y = cy(I[k].c), o = ims[k];
+        if (mal) o.setTint(0xff8a8a); else if (justa) o.setTint(0xd8ffc8); else o.clearTint();
+        if (sel) { gi.lineStyle(s(3), 0xffd54a, 1); gi.strokeCircle(s(x), s(y), s(cel * 0.5)); } return; }
+      const x = cx(I[k].c), y = cy(I[k].c), r = cel * 0.4;
       gi.fillStyle(0x000000, 0.18); gi.fillEllipse(s(x + 1.5), s(y + r * 0.95), s(r * 1.9), s(r * 0.55));
       gi.fillStyle(0x8a5a32, 1); gi.fillEllipse(s(x), s(y + r * 0.35), s(r * 1.7), s(r * 1.1));          // tierra
       gi.fillStyle(mal ? 0xc94a5a : justa ? 0x6fbf5a : 0x7fae4a, 1); gi.fillCircle(s(x), s(y), s(r * 0.88)); // fieltro verde
@@ -16180,6 +16294,7 @@ class Game extends Phaser.Scene {
     M.limpiar = () => { this.input.off('pointerdown', down); };
     M.pista = () => { if (M.resuelto || M.ocupado) return; const r = islPista(G, M.H); if (r) { M.sel = null; M.poner(r.e, r.v); } };
     M.reiniciar = () => { if (M.resuelto || M.ocupado) return; M.H = E.map(() => 0); M.sel = null; M.msg.setText(''); dibuja(); };
+    M.nCasillas = n * n; M.pos = i => ({ x: cx(i), y: cy(i) });
     M.G = G; M.H = E.map(() => 0); M.sel = null; dibuja();
   }
 
@@ -16192,11 +16307,20 @@ class Game extends Phaser.Scene {
     const TELAS = [0xf2a3b5, 0x9fd3e8, 0xb8e08a, 0xf7d27a, 0xc9a8e8, 0xf5b886, 0x8fd9c4, 0xe8a0d0, 0xa9c4f5, 0xe0d080];
     const g = sf(this.add.graphics().setDepth(D + 3)), gt = sf(this.add.graphics().setDepth(D + 5)), info = sf(this.add.text(s(180), s(y0 - 18), '', { fontFamily: FONT, fontSize: s(11) + 'px', color: '#fff1b0', fontStyle: 'bold', stroke: '#2a1430', strokeThickness: s(3) }).setOrigin(0.5).setDepth(D + 7));
     const nums = G.P.map(p => sf(this.add.text(s(x0 + (p.i % n + 0.5) * cel), s(y0 + (Math.floor(p.i / n) + 0.5) * cel), String(p.k), { fontFamily: TITLE_FONT, fontSize: s(cel * 0.5) + 'px', color: '#4a2a3a', fontStyle: 'bold', stroke: '#fff8ec', strokeThickness: s(2.5) }).setOrigin(0.5).setDepth(D + 6)));
+    // Cap. IV: la colcha es de casillas de fieltro crema y cada retazo cortado es el lino cosido de Yesli (acertijos4) estirado
+    // al tamaño del corte y teñido de su color; entra con un rebote
+    const T = arte4(this) ? arteMini(this, M, n, x0, y0, cel, 0x6a3f2a, ARTE4) : null, capa = T && T.capa(4);
+    if (T) for (let i = 0; i < n * n; i++) T.casilla(i, 'casilla_abierta');
     const caja = (gr, r, pad) => [x0 + r.c * cel + pad, y0 + r.f * cel + pad, r.ancho * cel - pad * 2, r.alto * cel - pad * 2];
     const puntadas = (gr, x, y, w, h, col) => { gr.lineStyle(s(1.2), col, 0.9); const paso = 6;
       for (let t = 0; t < w - 3; t += paso) { gr.lineBetween(s(x + t), s(y), s(x + Math.min(t + 3, w)), s(y)); gr.lineBetween(s(x + t), s(y + h), s(x + Math.min(t + 3, w)), s(y + h)); }
       for (let t = 0; t < h - 3; t += paso) { gr.lineBetween(s(x), s(y + t), s(x), s(y + Math.min(t + 3, h))); gr.lineBetween(s(x + w), s(y + t), s(x + w), s(y + Math.min(t + 3, h))); } };
     const dibuja = () => { const e = retEstado(G, M.R); g.clear(); gt.clear();
+      if (T) { capa.empieza();
+        M.R.forEach((r, x) => { const [bx, by, bw, bh] = caja(g, r, 1); capa.pon([r.f, r.c, r.alto, r.ancho].join(','), 'casilla_lino', bx + bw / 2, by + bh / 2, 0, { ancho: bw, alto: bh, tinte: e.mal.has(x) ? 0xe06a78 : T.claro(M.color[x], 0.2) }); });
+        capa.fin();
+        if (M.arr) { const [bx, by, bw, bh] = caja(gt, M.arr, 1); gt.lineStyle(s(3), 0xffd54a, 1); gt.strokeRoundedRect(s(bx), s(by), s(bw), s(bh), s(5)); }
+        info.setText(`Casillas cubiertas: ${e.cubiertas} / ${n * n}`); return e; }
       g.fillStyle(0x6a3f2a, 0.96); g.fillRoundedRect(s(x0 - 8), s(y0 - 8), s(n * cel + 16), s(n * cel + 16), s(10));
       g.fillStyle(0xfff4e0, 1); g.fillRect(s(x0), s(y0), s(n * cel), s(n * cel));
       g.lineStyle(s(0.8), 0xd8c4a0, 0.8); for (let k = 1; k < n; k++) { g.lineBetween(s(x0 + k * cel), s(y0), s(x0 + k * cel), s(y0 + n * cel)); g.lineBetween(s(x0), s(y0 + k * cel), s(x0 + n * cel), s(y0 + k * cel)); }
@@ -16229,6 +16353,8 @@ class Game extends Phaser.Scene {
     M.limpiar = () => { this.input.off('pointerdown', down); this.input.off('pointermove', move); this.input.off('pointerup', up); };
     M.pista = () => { if (M.resuelto || M.ocupado) return; const r = retPista(G, M.R); if (!r) return; if (r.quitar != null) M.quitar(r.quitar); else M.cortar({ ...r.poner }); };
     M.reiniciar = () => { if (M.resuelto || M.ocupado) return; M.R = []; M.color = []; M.arr = null; M.msg.setText(''); dibuja(); };
+    M.nCasillas = n * n; M.pos = i => ({ x: x0 + (i % n + 0.5) * cel, y: y0 + (Math.floor(i / n) + 0.5) * cel });
+    M.limpiar0 = M.limpiar; M.limpiar = () => { if (T) T.quitar(); M.limpiar0(); };
     M.G = G; M.R = []; M.color = []; M.arr = null; dibuja();
   }
 
@@ -16240,6 +16366,9 @@ class Game extends Phaser.Scene {
     const cel = Math.min(40, 280 / n), x0 = 180 - n * cel / 2, y0 = 300 - n * cel / 2, cx = i => x0 + (i % n + 0.5) * cel, cy = i => y0 + (Math.floor(i / n) + 0.5) * cel;
     const COLOR = [0, 0xe8838f, 0x7fb8e0, 0x9ccf6e, 0xf2c84b, 0xb79ae0, 0xf0a36a, 0x6cc9b4, 0xe08fc8, 0xa0a8e8];
     const g = sf(this.add.graphics().setDepth(D + 3)), gp = sf(this.add.graphics().setDepth(D + 7));
+    // Cap. IV: casillas de lino, el botón de madera de Yesli teñido del color de su número y el parche de cuadros de Yesli
+    // (acertijos4) que cae con un rebote
+    const T = arte4(this) ? arteMini(this, M, n, x0, y0, cel, 0x3a2a4a, ARTE4) : null, capaB = T && T.capa(4), capa = T && T.capa(6.5), gm = T && sf(this.add.graphics().setDepth(D + 5.5));
     const nums = G.V.map((v, i) => sf(this.add.text(s(cx(i)), s(cy(i) + 1), String(v), { fontFamily: TITLE_FONT, fontSize: s(cel * 0.42) + 'px', color: '#3a2238', fontStyle: 'bold' }).setOrigin(0.5).setDepth(D + 6)));
     const parche = (i, mal) => { const x = cx(i), y = cy(i), w = cel * 0.86;
       gp.fillStyle(0x000000, 0.22); gp.fillRoundedRect(s(x - w / 2 + 1.5), s(y - w / 2 + 2), s(w), s(w), s(5));
@@ -16247,6 +16376,13 @@ class Game extends Phaser.Scene {
       gp.lineStyle(s(1.2), mal ? 0xffd0d8 : 0xe8d8ff, 0.9); const q = w / 2 - 4, paso = 5;
       for (let t = -q; t < q - 2; t += paso) { gp.lineBetween(s(x + t), s(y - q), s(x + t + 2.5), s(y - q)); gp.lineBetween(s(x + t), s(y + q), s(x + t + 2.5), s(y + q)); gp.lineBetween(s(x - q), s(y + t), s(x - q), s(y + t + 2.5)); gp.lineBetween(s(x + q), s(y + t), s(x + q), s(y + t + 2.5)); } };
     const dibuja = () => { const e = parEstado(G, M.tapa, M.marca); g.clear(); gp.clear();
+      if (T) { gm.clear(); capaB.empieza(); capa.empieza();
+        for (let i = 0; i < n * n; i++) { const x = cx(i), y = cy(i), r = cel * 0.4;
+          capaB.pon(i, 'boton_madera', x, y, cel * 0.84, { tinte: T.claro(COLOR[G.V[i] % COLOR.length] || 0xdddddd, 0.25) });
+          if (M.marca.has(i)) { gm.lineStyle(s(2.5), e.repMarca.has(i) ? 0xd03040 : 0x3a9a4a, 1); gm.strokeCircle(s(x), s(y), s(r + 1)); }
+          nums[i].setVisible(!M.tapa.has(i)).setColor(e.repMarca.has(i) ? '#c02030' : '#3a2238'); }
+        M.tapa.forEach(i => capa.pon(i, 'parche', cx(i), cy(i), cel * 0.9, { tinte: e.toca.has(i) ? 0xff7a7a : null }));
+        capaB.fin(); capa.fin(); return e; }
       g.fillStyle(0x3a2a4a, 0.96); g.fillRoundedRect(s(x0 - 8), s(y0 - 8), s(n * cel + 16), s(n * cel + 16), s(10));
       g.fillStyle(0xf5ead8, 1); g.fillRect(s(x0), s(y0), s(n * cel), s(n * cel));
       for (let i = 0; i < n * n; i++) { const x = cx(i), y = cy(i), r = cel * 0.38;
@@ -16271,6 +16407,8 @@ class Game extends Phaser.Scene {
     M.pista = () => { if (M.resuelto || M.ocupado) return; const r = parPista(G, M.tapa, M.marca); if (!r) return;
       if (r.quitar != null) M.tocar(r.quitar, 'nada'); else if (r.desmarcar != null) M.tocar(r.desmarcar, 'nada'); else M.tocar(r.poner, 'parche'); };
     M.reiniciar = () => { if (M.resuelto || M.ocupado) return; M.tapa = new Set(); M.marca = new Set(); M.msg.setText(''); dibuja(); };
+    M.nCasillas = n * n; M.pos = i => ({ x: cx(i), y: cy(i) });
+    M.limpiar0 = M.limpiar; M.limpiar = () => { if (T) T.quitar(); M.limpiar0(); };
     M.G = G; M.tapa = new Set(); M.marca = new Set(); dibuja();
   }
 
@@ -16282,12 +16420,19 @@ class Game extends Phaser.Scene {
     const cel = Math.min(40, 270 / n), x0 = 180 - n * cel / 2, y0 = 300 - n * cel / 2;
     const mitad = e => e < R.H ? [x0 + (e % n + 0.5) * cel, y0 + Math.floor(e / n) * cel] : [x0 + ((e - R.H) % (n + 1)) * cel, y0 + (Math.floor((e - R.H) / (n + 1)) + 0.5) * cel];
     const g = sf(this.add.graphics().setDepth(D + 3)), gc = sf(this.add.graphics().setDepth(D + 5));
+    // Cap. IV: casillas de fieltro crema y la costura de cuerda de Yesli (acertijos4) en cada raya cosida, que entra con un rebote
+    const T = arte4(this) ? arteMini(this, M, n, x0, y0, cel, 0x4a3a6a, ARTE4) : null, capa = T && T.capa(4.8), gpt = T && sf(this.add.graphics().setDepth(D + 4.5));
+    if (T) for (let i = 0; i < n * n; i++) T.casilla(i, 'casilla_abierta');
     const nums = G.N.map((k, c) => k == null ? null : sf(this.add.text(s(x0 + (c % n + 0.5) * cel), s(y0 + (Math.floor(c / n) + 0.5) * cel), String(k), { fontFamily: TITLE_FONT, fontSize: s(cel * 0.48) + 'px', color: '#5a3a2a', fontStyle: 'bold' }).setOrigin(0.5).setDepth(D + 6)));
     const costura = e => { const [mx, my] = mitad(e), h = e < R.H, a = cel / 2, p = cel / 6;
       gc.lineStyle(s(4.5), 0x8a5a10, 1); if (h) gc.lineBetween(s(mx - a), s(my), s(mx + a), s(my)); else gc.lineBetween(s(mx), s(my - a), s(mx), s(my + a));
       gc.lineStyle(s(2.6), 0xf2c94c, 1); for (let t = -a + 2; t < a - 2; t += p * 2) { if (h) gc.lineBetween(s(mx + t), s(my), s(mx + Math.min(t + p * 1.3, a - 2)), s(my)); else gc.lineBetween(s(mx), s(my + t), s(mx), s(my + Math.min(t + p * 1.3, a - 2))); } };
     const cruz = e => { const [mx, my] = mitad(e), r = cel * 0.09; gc.lineStyle(s(1.6), 0xb05a5a, 0.9); gc.lineBetween(s(mx - r), s(my - r), s(mx + r), s(my + r)); gc.lineBetween(s(mx - r), s(my + r), s(mx + r), s(my - r)); };
     const dibuja = () => { const e = borEstado(G, M.S); g.clear(); gc.clear();
+      if (T) { gpt.clear(); capa.empieza();
+        R.punto.forEach((L, p) => { const f = Math.floor(p / (n + 1)), c = p % (n + 1); gpt.fillStyle(e.choque.has(p) ? 0xd03040 : 0x6a5a7a, 1); gpt.fillCircle(s(x0 + c * cel), s(y0 + f * cel), s(e.choque.has(p) ? 3.6 : 2.6)); });
+        M.X.forEach(cruz); M.S.forEach(x => { const [mx, my] = mitad(x); capa.pon(x, 'costura', mx, my, 0, { ancho: cel * 1.04, alto: cel * 0.22, angulo: x < R.H ? 0 : 90 }); });
+        capa.fin(); nums.forEach((t, c) => t && t.setColor(e.sobra.has(c) ? '#d03040' : e.justa.has(c) ? '#2a8a3a' : '#5a3a2a')); return e; }
       g.fillStyle(0x4a3a6a, 0.96); g.fillRoundedRect(s(x0 - 14), s(y0 - 14), s(n * cel + 28), s(n * cel + 28), s(12));
       g.fillStyle(0xf8eedc, 1); g.fillRoundedRect(s(x0 - 8), s(y0 - 8), s(n * cel + 16), s(n * cel + 16), s(8));
       R.punto.forEach((L, p) => { const f = Math.floor(p / (n + 1)), c = p % (n + 1); g.fillStyle(e.choque.has(p) ? 0xd03040 : 0x8a7a9a, 1); g.fillCircle(s(x0 + c * cel), s(y0 + f * cel), s(e.choque.has(p) ? 3.6 : 2.4)); });
@@ -16311,6 +16456,8 @@ class Game extends Phaser.Scene {
     M.pista = () => { if (M.resuelto || M.ocupado) return; const r = borPista(G, M.S, M.X); if (!r) return;
       if (r.quitar != null) M.tocar(r.quitar, 'nada'); else if (r.desmarcar != null) M.tocar(r.desmarcar, 'nada'); else M.tocar(r.poner, 'cose'); };
     M.reiniciar = () => { if (M.resuelto || M.ocupado) return; M.S = new Set(); M.X = new Set(); M.msg.setText(''); dibuja(); };
+    M.nCasillas = R.total; M.pos = x => { const [mx, my] = mitad(x); return { x: mx, y: my }; };
+    M.limpiar0 = M.limpiar; M.limpiar = () => { if (T) T.quitar(); M.limpiar0(); };
     M.G = G; M.R = R; M.mitad = mitad; M.S = new Set(); M.X = new Set(); dibuja();
   }
 
@@ -16321,12 +16468,23 @@ class Game extends Phaser.Scene {
     const { sf, D, A } = M, G = sumGenerar({ lado: A.lado || 6, hasta: A.hasta || 6, negras: A.negras == null ? 0.15 : A.negras, semilla: A.semilla || 7 }), n = G.n;
     const cel = Math.min(42, 264 / n), x0 = 180 - n * cel / 2, y0 = 290 - n * cel / 2;
     const g = sf(this.add.graphics().setDepth(D + 3));
+    // Cap. IV: las cajitas son el cofrecito de Yesli (oscurecido para leer las sumas) y las casillas, su lino (acertijos4)
+    const T = arte4(this) ? arteMini(this, M, n, x0, y0, cel, 0x3a1a40, ARTE4) : null, gs = T && sf(this.add.graphics().setDepth(D + 5));
     const txt = (x, y, t, tam, col) => sf(this.add.text(s(x), s(y), t, { fontFamily: TITLE_FONT, fontSize: s(tam) + 'px', color: col, fontStyle: 'bold' }).setOrigin(0.5).setDepth(D + 6));
     // las sumas de las cajitas: la de lado arriba a la derecha, la de abajo abajo a la izquierda
     const claves = G.T.map(t => { const f = Math.floor(t.clave / n), c = t.clave % n;
       return txt(x0 + (c + (t.h ? 0.7 : 0.3)) * cel, y0 + (f + (t.h ? 0.3 : 0.72)) * cel, String(t.suma), cel * 0.27, '#fff1b0'); });
+    if (T) claves.forEach(t => t.setStroke('#2a1430', s(3)));
     const nums = Array.from({ length: n * n }, (_, i) => G.B.has(i) ? null : txt(x0 + (i % n + 0.5) * cel, y0 + (Math.floor(i / n) + 0.5) * cel, '', cel * 0.5, '#5a3a2a'));
     const dibuja = () => { const e = sumEstado(G, M.V); g.clear();
+      if (T) { gs.clear();
+        for (let i = 0; i < n * n; i++) { const px = x0 + (i % n) * cel, py = y0 + Math.floor(i / n) * cel;
+          if (G.B.has(i)) { const tiene = G.T.some(t => t.clave === i); T.casilla(i, 'cajita', tiene ? 0x8a6a7a : 0x5a4050);
+            if (tiene) { gs.lineStyle(s(1.4), 0xf2d8e8, 0.7); gs.lineBetween(s(px + 4), s(py + 4), s(px + cel - 4), s(py + cel - 4)); } continue; }
+          const sel = M.sel === i; T.casilla(i, 'casilla_lino', sel ? 0xfff1b0 : null);
+          if (sel) { gs.lineStyle(s(2.4), 0xf2994a, 1); gs.strokeRoundedRect(s(px + 2), s(py + 2), s(cel - 4), s(cel - 4), s(4)); }
+          nums[i].setText(M.V[i] ? String(M.V[i]) : '').setColor(e.rep.has(i) ? '#d03040' : '#5a3a2a'); }
+        G.T.forEach((t, x) => claves[x].setColor(e.mal.has(x) ? '#ff8a8a' : e.justo.has(x) ? '#b8f5a0' : '#fff1b0')); return e; }
       g.fillStyle(0x3a1a40, 0.96); g.fillRoundedRect(s(x0 - 8), s(y0 - 8), s(n * cel + 16), s(n * cel + 16), s(10));
       for (let i = 0; i < n * n; i++) { const px = x0 + (i % n) * cel, py = y0 + Math.floor(i / n) * cel;
         if (G.B.has(i)) { const tiene = G.T.some(t => t.clave === i); g.fillStyle(tiene ? 0x6a3a5a : 0x4a2a4a, 1); g.fillRoundedRect(s(px + 1.5), s(py + 1.5), s(cel - 3), s(cel - 3), s(4));
@@ -16354,6 +16512,8 @@ class Game extends Phaser.Scene {
     M.limpiar = () => { this.input.off('pointerdown', down); };
     M.pista = () => { if (M.resuelto || M.ocupado) return; const r = sumPista(G, M.V); if (!r) return; M.sel = r.casilla; M.poner(r.casilla, r.valor); };
     M.reiniciar = () => { if (M.resuelto || M.ocupado) return; M.V = Array(n * n).fill(0); M.sel = -1; M.msg.setText(''); dibuja(); };
+    M.nCasillas = n * n; M.pos = i => ({ x: x0 + (i % n + 0.5) * cel, y: y0 + (Math.floor(i / n) + 0.5) * cel });
+    M.limpiar0 = M.limpiar; M.limpiar = () => { if (T) T.quitar(); M.limpiar0(); };
     M.G = G; M.V = Array(n * n).fill(0); M.sel = -1; dibuja();
   }
 
@@ -16364,12 +16524,19 @@ class Game extends Phaser.Scene {
     const { sf, D, A } = M, G = tinGenerar({ lado: A.lado || 6, mayor: A.mayor || 6, semilla: A.semilla || 7 }), n = G.n, clave = new Map(G.N.map(x => [x.i, x.k]));
     const cel = Math.min(40, 280 / n), x0 = 180 - n * cel / 2, y0 = 300 - n * cel / 2, cx = i => x0 + (i % n + 0.5) * cel, cy = i => y0 + (Math.floor(i / n) + 0.5) * cel;
     const g = sf(this.add.graphics().setDepth(D + 3)), gt = sf(this.add.graphics().setDepth(D + 5));
+    // Cap. IV: casillas de fieltro crema y la casilla de tinta de Yesli (acertijos4); la tinta se mueve (2 cuadros: tinta, tinta_1)
+    const AR = arte4(this) ? arteMini(this, M, n, x0, y0, cel, 0x3a2a4a, ARTE4) : null, gp = AR && sf(this.add.graphics().setDepth(D + 5));
+    let ola = 0;
     const nums = G.N.map(x => sf(this.add.text(s(cx(x.i)), s(cy(x.i) + 1), String(x.k), { fontFamily: TITLE_FONT, fontSize: s(cel * 0.5) + 'px', color: '#5a3a2a', fontStyle: 'bold' }).setOrigin(0.5).setDepth(D + 6)));
     // una mancha de tinta: un charco redondeado con dos gotitas de brillo
     const mancha = (i, mal) => { const x = cx(i), y = cy(i), w = cel * 0.92;
       gt.fillStyle(mal ? 0x8a2a4a : 0x2a2a5a, 1); gt.fillRoundedRect(s(x - w / 2), s(y - w / 2), s(w), s(w), s(cel * 0.28));
       gt.fillStyle(0xffffff, 0.22); gt.fillCircle(s(x - w * 0.2), s(y - w * 0.2), s(w * 0.1)); gt.fillCircle(s(x - w * 0.05), s(y - w * 0.28), s(w * 0.05)); };
     const dibuja = () => { const e = tinEstado(G, M.T, M.P); g.clear(); gt.clear();
+      if (AR) { gp.clear();
+        for (let i = 0; i < n * n; i++) { if (M.T.has(i)) AR.casilla(i, (i + ola) % 2 ? 'tinta_1' : 'tinta', e.cuadro.has(i) ? 0xff8a9a : null);
+          else { AR.casilla(i, 'casilla_abierta'); if (M.P.has(i)) { gp.fillStyle(0x8a6a4a, 1); gp.fillCircle(s(cx(i)), s(cy(i)), s(cel * 0.08)); } } }
+        G.N.forEach((x, k) => nums[k].setDepth(D + 6).setColor(e.dos.has(x.i) || e.grande.has(x.i) ? '#d03040' : '#5a3a2a')); return e; }
       g.fillStyle(0x3a2a4a, 0.96); g.fillRoundedRect(s(x0 - 8), s(y0 - 8), s(n * cel + 16), s(n * cel + 16), s(10));
       for (let i = 0; i < n * n; i++) { const px = x0 + (i % n) * cel, py = y0 + Math.floor(i / n) * cel;
         g.fillStyle((i % n + Math.floor(i / n)) % 2 ? 0xf6e7c8 : 0xefdcb8, 1); g.fillRoundedRect(s(px + 1), s(py + 1), s(cel - 2), s(cel - 2), s(3));
@@ -16392,6 +16559,10 @@ class Game extends Phaser.Scene {
     M.pista = () => { if (M.resuelto || M.ocupado) return; const r = tinPista(G, M.T, M.P); if (!r) return;
       if (r.quitar != null) M.tocar(r.quitar, 'nada'); else if (r.desmarcar != null) M.tocar(r.desmarcar, 'nada'); else M.tocar(r.poner, 'tinta'); };
     M.reiniciar = () => { if (M.resuelto || M.ocupado) return; M.T = new Set(); M.P = new Set(); M.msg.setText(''); dibuja(); };
+    M.nCasillas = n * n; M.pos = i => ({ x: cx(i), y: cy(i) });
+    // la tinta se mueve: cada 450 ms las casillas manchadas cambian de cuadro (alternadas, como una ola)
+    if (AR) AR.ciclo(900, t => { const o = t < 0.5 ? 0 : 1; if (o !== ola) { ola = o; if (M.T && M.T.size) dibuja(); } });
+    M.limpiar0 = M.limpiar; M.limpiar = () => { if (AR) AR.quitar(); M.limpiar0(); };
     M.G = G; M.T = new Set(); M.P = new Set(); dibuja();
   }
 
@@ -16404,11 +16575,24 @@ class Game extends Phaser.Scene {
     const COLR = [0xf2a7b8, 0xf7d58a, 0xb8e0a8, 0xa8d8f0, 0xd4b8f0, 0xf5c09a, 0x9fd8cc, 0xe8b0d8];
     const g = sf(this.add.graphics().setDepth(D + 3));
     const txt = (x, y, t, tam, col) => sf(this.add.text(s(x), s(y), t, { fontFamily: TITLE_FONT, fontSize: s(tam) + 'px', color: col, fontStyle: 'bold' }).setOrigin(0.5).setDepth(D + 6));
+    // Cap. IV: casillas de lino, el botón de madera de Yesli teñido del color de su número y la flecha de fieltro de Yesli
+    // (acertijos4) entre las casillas, con la punta hacia el número más chico; el botón entra con un rebote
+    const AR = arte4(this) ? arteMini(this, M, n, x0, y0, cel, 0x3a1a40, ARTE4) : null, capa = AR && AR.capa(4.5), gs = AR && sf(this.add.graphics().setDepth(D + 5));
     const nums = Array.from({ length: n * n }, (_, i) => txt(cx(i), cy(i) + 1, '', cel * 0.42, '#3a2238'));
     // las flechitas, en el borde entre las dos casillas: la punta hacia el número más chico
     const flechas = G.S.map(({ a, b }) => { const h = Math.abs(a - b) === 1, x = (cx(a) + cx(b)) / 2, y = (cy(a) + cy(b)) / 2;
       return txt(x, y, h ? (a < b ? '<' : '>') : (a < b ? '∧' : '∨'), cel * 0.36, '#fff1b0'); });
+    const fl = AR ? G.S.map(({ a, b }, k) => { flechas[k].setVisible(false); const x = (cx(a) + cx(b)) / 2, y = (cy(a) + cy(b)) / 2;
+      const o = sf(this.add.image(s(x), s(y), ARTE4 + 'flecha').setDepth(D + 6)); o.setScale(s(cel * 0.44) / o.width);
+      o.setAngle(Math.abs(a - b) === 1 ? (cx(a) < cx(b) ? 180 : 0) : (cy(a) < cy(b) ? -90 : 90)); return o; }) : null;
     const dibuja = () => { const e = mayEstado(G, M.V); g.clear();
+      if (AR) { gs.clear(); capa.empieza();
+        for (let i = 0; i < n * n; i++) { const px = x0 + (i % n) * cel, py = y0 + Math.floor(i / n) * cel, sel = M.sel === i, v = M.V[i];
+          AR.casilla(i, 'casilla_lino', G.D.has(i) ? 0xd9c8a8 : sel ? 0xfff1b0 : null);
+          if (v) capa.pon(i + ':' + v, 'boton_madera', cx(i), cy(i), cel * 0.74, { tinte: e.rep.has(i) ? 0xff6a6a : AR.claro(COLR[(v - 1) % COLR.length], 0.15) });
+          if (sel) { gs.lineStyle(s(2.4), 0xf2994a, 1); gs.strokeRoundedRect(s(px + 3), s(py + 3), s(cel - 6), s(cel - 6), s(5)); }
+          nums[i].setText(v ? String(v) : ''); }
+        capa.fin(); G.S.forEach((x, k) => { if (e.malS.has(k)) fl[k].setTint(0xff6a6a); else fl[k].clearTint(); }); return e; }
       g.fillStyle(0x3a1a40, 0.96); g.fillRoundedRect(s(x0 - 8), s(y0 - 8), s(n * cel + 16), s(n * cel + 16), s(10));
       for (let i = 0; i < n * n; i++) { const px = x0 + (i % n) * cel, py = y0 + Math.floor(i / n) * cel, sel = M.sel === i, v = M.V[i];
         g.fillStyle(G.D.has(i) ? 0xd9c8a8 : sel ? 0xfff1b0 : 0xf6e7c8, 1); g.fillRoundedRect(s(px + 4), s(py + 4), s(cel - 8), s(cel - 8), s(5));
@@ -16436,6 +16620,8 @@ class Game extends Phaser.Scene {
     M.limpiar = () => { this.input.off('pointerdown', down); };
     M.pista = () => { if (M.resuelto || M.ocupado) return; const r = mayPista(G, M.V); if (!r) return; M.sel = r.casilla; M.poner(r.casilla, r.valor); };
     M.reiniciar = () => { if (M.resuelto || M.ocupado) return; M.V = Array.from({ length: n * n }, (_, i) => G.D.get(i) || 0); M.sel = -1; M.msg.setText(''); dibuja(); };
+    M.nCasillas = n * n; M.pos = i => ({ x: cx(i), y: cy(i) });
+    M.limpiar0 = M.limpiar; M.limpiar = () => { if (AR) AR.quitar(); M.limpiar0(); };
     M.G = G; M.V = Array.from({ length: n * n }, (_, i) => G.D.get(i) || 0); M.sel = -1; dibuja();
   }
 
@@ -17031,8 +17217,9 @@ class Game extends Phaser.Scene {
   //  · al ganar: ola de chispas por todas las casillas, de arriba a la izquierda a abajo a la derecha (en 600 ms), y un destello
   // Todo usa una sola textura chica hecha en código ('mini_chispa', 36 × 36, se ve de 12 u) e imágenes que se destruyen al terminar.
   animarMini(M, n0) {
-    if (!M.pos || !M.G) return;
-    const D = M.D, n = M.G.n || 0, tablero0 = M.parts.slice(n0).filter(o => o.setX && o !== M.msg), vivos = [];
+    if (!M.pos || !(M.G || M.nCasillas)) return;
+    // Caps. III y IV: muchos tableros no son de n × n; M.nCasillas dice cuántas casillas tiene (y M.pos(i) dónde está cada una)
+    const D = M.D, n = (M.G && M.G.n) || 0, total = M.nCasillas || n * n, tablero0 = M.parts.slice(n0).filter(o => o.setX && o !== M.msg), vivos = [];
     if (!this.textures.exists('mini_chispa')) { const g = this.make.graphics({ add: false }); g.fillStyle(0xfff1b0, 1);
       g.fillPoints([[6, 0], [7.6, 4.4], [12, 6], [7.6, 7.6], [6, 12], [4.4, 7.6], [0, 6], [4.4, 4.4]].map(([x, y]) => ({ x: x * 3, y: y * 3 })), true);
       g.fillStyle(0xffffff, 1); g.fillCircle(18, 18, 4.8); g.generateTexture('mini_chispa', 36, 36); g.destroy(); }
@@ -17051,17 +17238,22 @@ class Game extends Phaser.Scene {
     const estado = () => Object.keys(M).filter(k => k !== 'parts' && (Array.isArray(M[k]) || M[k] instanceof Set || M[k] instanceof Map)).map(k => k + ':' + plano(M[k])).join('/');
     // casilla que cambió: en los tableros de n × n casilla por casilla, y en los grupos de casillas (Set) la que entró o salió
     const cambio = (antes, despues) => { for (const k of Object.keys(despues)) { const a = antes[k], b = despues[k];
-        if (Array.isArray(b) && b.length === n * n && Array.isArray(a)) { const i = b.findIndex((v, i) => plano(v) !== plano(a[i])); if (i >= 0) return i; }
+        if (Array.isArray(b) && b.length === total && Array.isArray(a)) { const i = b.findIndex((v, i) => plano(v) !== plano(a[i])); if (i >= 0) return i; }
         if (b instanceof Set && a instanceof Set) { for (const i of b) if (!a.has(i)) return i; for (const i of a) if (!b.has(i)) return i; } } return -1; };
     const foto = () => { const o = {}; Object.keys(M).forEach(k => { const v = M[k]; if (k !== 'parts' && (Array.isArray(v) || v instanceof Set)) o[k] = v instanceof Set ? new Set(v) : [...v]; }); return o; };
     let enToque = 0;
     const envolver = (nom, donde) => { const f = M[nom]; if (typeof f !== 'function') return;
       M[nom] = (...a) => { const h = estado(), fo = foto(); enToque++; let r; try { r = f(...a); } finally { enToque--; }
         if (!M.resuelto && estado() !== h && !enToque) { const p = donde(fo, ...a); if (p) { pop(p.x, p.y); M.__pop = true; } } return r; }; };
-    const celda = i => typeof i === 'number' && i >= 0 && i < n * n ? M.pos(i) : null;
+    const celda = i => typeof i === 'number' && i >= 0 && i < total ? M.pos(i) : null;
     envolver('tocar', (fo, i) => celda(i));
     envolver('poner', (fo, i) => celda(i));
     envolver('hilo', (fo, a, b) => { const p = M.pos(a), q = M.pos(b); return { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 }; });
+    // Caps. III y IV: las jugadas de dos casillas (de → a) brillan donde llega la pieza; coser, entre las dos
+    ['mover', 'saltar', 'verter', 'cambiar'].forEach(nom => envolver(nom, (fo, a, b) => celda(b)));
+    envolver('coser', (fo, a, b) => { const p = celda(a), q = celda(b); return p && q ? { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 } : p || q; });
+    envolver('paso', (fo, v) => celda(v));
+    envolver('mueve', fo => celda(cambio(fo, foto())));
     // la pista: si no pasó por un toque, la casilla que avisa el minijuego (M.ultima) o la que cambió
     { const f = M.pista; if (typeof f === 'function') M.pista = (...a) => { M.__pop = false; M.ultima = null; const h = estado(), fo = foto(); const r = f(...a);
         if (!M.__pop && !M.resuelto && estado() !== h) { const p = celda(M.ultima != null ? M.ultima : cambio(fo, foto())); if (p) pop(p.x, p.y); } return r; }; }
