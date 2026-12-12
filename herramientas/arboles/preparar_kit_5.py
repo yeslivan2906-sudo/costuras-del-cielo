@@ -133,7 +133,7 @@ d['puerta'] = [d['copa'][0] // 2, round(d['copa'][1] * 0.95), 150]
 # trampas del capítulo (misma escala entre ellas; el bloque queda de 170 px como el del III y el IV)
 T = 'tejido_trampas.png'; FT = 170 / pieza(T, (25, 6, 210, 192)).width
 for nom, box, crudo in [('bloque', (25, 6, 210, 192), False), ('bloque_grieta', (425, 6, 616, 192), False), ('polvo', (627, 5, 827, 192), False),
-                        ('estatua', (440, 417, 532, 604), True), ('rayo', (545, 440, 712, 580), True)]:
+                        ]:   # la estatua (carrete del rayo) y su rayo: ahora salen de preparar_guardian_5.py
     im = (recorte if crudo else pieza)(T, box)
     if nom == 'rayo': im = rayo_rosa(im)
     q(esc(im, FT * (2.4 if nom == 'rayo' else 1)), 'tejido', nom)

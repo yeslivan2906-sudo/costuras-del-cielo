@@ -122,3 +122,12 @@ Animaciones (código en arteMini y animarMini de index.html):
 - Parpadeo del búho: 2 cuadros (buho → buho_cierra 220 ms → buho), todos juntos cada 3,2 s.
 - Pieza que aparece o cambia: rebote de 55 % a su tamaño en 260 ms (Back.easeOut). Barquito que crece: de 70 % a su tamaño.
 - Al ganar: destello que crece de 20 a 150 u, gira 25° y se apaga en 700 ms.
+
+## Carrete del rayo del Capítulo V (assets/tejido, 12 dic 2026)
+Hoja de Yesli (fuentes/tejido_guardian.png), recortada con `python3 -I herramientas/arboles/preparar_guardian_5.py`.
+Reemplaza la estatua y el rayo pequeños que salían de tejido_trampas.png (se veían borrosos).
+- estatua, estatua_aviso, estatua_rayo: el mismo carrete en 3 cuadros de 274 × 284, alineados (boquilla a la derecha; se voltea si dispara a la izquierda).
+- rayo, rayo_1, rayo_2: 3 cuadros de 700 × 70 que se estiran al largo de cada rayo (alto 18 u).
+Animación (carreteRayoCuadro en index.html): libre → apagado; aviso → parpadea apagado/avisando cada 120 ms;
+rayo → disparando, y el rayo cambia de cuadro cada 70 ms (rayo, rayo_1, rayo_2). El carrete mide 49 u de alto y la boquilla queda 24 u sobre el piso.
+Los Caps. III y IV siguen con su estatua búho y su brillo, porque no tienen estatua_aviso.
