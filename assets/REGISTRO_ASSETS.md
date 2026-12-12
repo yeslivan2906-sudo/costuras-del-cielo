@@ -191,3 +191,5 @@ barra de vida y caja de choque por capítulo). Prueba: herramientas/pruebas/enem
 assets/menus/boton_historia.png (256 × 245), de la imagen de Yesli hecha con ChatGPT (herramientas/menus/fuentes/boton_historia.png,
 verde quitado). Va debajo de Misiones en el mapa del Cap. I, a (37, 290), 66 de ancho; al tocarlo se encoge un poco (70 ms) y abre
 la historia. Sin animación propia. Reemplaza el botón café de código, que queda solo si falta la imagen.
+Es el botón de todos los capítulos (pedido de Yesli): en los Caps. II–V va en botonesCapitulo() a (37, 304), solo si el capítulo ya
+tiene historia. Ojo: en los mapas del III (nivel 8 en 73, 254) y del IV (nivel 7 en 85, 298) toca un medallón; moverlo al poner esas historias.

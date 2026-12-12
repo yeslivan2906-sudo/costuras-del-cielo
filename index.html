@@ -11532,8 +11532,6 @@ class Capitulo extends Phaser.Scene {
     if (this.textures.exists('a/ui/estrella_llena')) { const e = this.add.image(s(268), s(62), 'a/ui/estrella_llena').setDepth(10); e.setScale(s(18) / e.width); }
     txt(this, 312, 62, `${estTot} / ${12 * 3}`, 15, '#fff4dc', 10, true, TITLE_FONT).setStroke('#4a1e4a', s(3));
     this.botonesCapitulo(volver, 2);
-    // volver a ver la historia del Capítulo II (y su final, si ya se terminó el nivel 12)
-    uiButton(this, 66, 304, 104, 34, 'Historia', () => verHistoria(2, () => { if (historiaVista('2fin')) verHistoria('2fin'); }), 30, 14);
     // posiciones sobre el camino del árbol de Yesli (de abajo hacia arriba)
     const pos = mapa ? MAPA_CAP2 : [[115, 560], [235, 522], [125, 484], [245, 446], [115, 408], [235, 370], [125, 332], [245, 294], [115, 256], [235, 218], [125, 180], [240, 136]];
     if (!mapa) { const camino = this.add.graphics().setDepth(4); camino.lineStyle(s(3), 0xfff0c8, 0.55);
@@ -11600,6 +11598,15 @@ class Capitulo extends Phaser.Scene {
     pon('cap_apariencias', 37, 168, 66, () => this.scene.start('Tienda', { from: 'Capitulo', back: { cap }, tab: 'capuchas' }));
     pon('cap_misiones', 37, 236, 66, () => ventanaRetos(this, () => this.avisosPremios()));
     pon('cap_mapa_mundo', 318, 588, 72, volver);
+    // HISTORIA: el botón pintado de Yesli (12 dic 2026: «va a quedar predeterminado para todos los cap»), debajo de Misiones.
+    // Solo sale si el capítulo ya tiene historia; muestra la de la entrada y después su final («2fin», …) si ya se vio.
+    if (HISTORIAS[cap]) {
+      const ver = () => verHistoria(cap, () => { if (HISTORIAS[cap + 'fin'] && historiaVista(cap + 'fin')) verHistoria(cap + 'fin'); });
+      if (this.textures.exists('a/menus/boton_historia')) {
+        const bh = this.add.image(s(37), s(304), 'a/menus/boton_historia').setDepth(20); bh.setScale(s(66) / bh.width); const e0 = bh.scale;
+        hotspot(this, 37, 304, 64, 62, ver, 30, 10).on('pointerdown', () => this.tweens.add({ targets: bh, scale: e0 * 0.93, duration: 70, yoyo: true }));
+      } else uiButton(this, 66, 304, 104, 34, 'Historia', ver, 30, 14);
+    }
     this.botonesPremios = [[37, 100], [37, 236]]; this.avisosPremios(); this.regaloAutomatico();
   }
 
