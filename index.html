@@ -11461,7 +11461,12 @@ class Capitulo extends Phaser.Scene {
     hotspot(this, 37, 93, 64, 64, () => ventanaRegalos(this, () => this.avisosPremios()), 30, 10);   // Recompensas → Regalos de Nube
     hotspot(this, 37, 222, 64, 64, () => ventanaRetos(this, () => this.avisosPremios()), 30, 10);     // Misiones → Retos del día
     this.botonesPremios = [[37, 93], [37, 222]]; this.avisosPremios(); this.regaloAutomatico();
-    uiButton(this, 66, 292, 104, 34, 'Historia', () => verHistoria(1), 10, 14);   // volver a ver la historia del capítulo
+    // volver a ver la historia del capítulo: botón pintado de Yesli (ChatGPT, 12 dic 2026), igual a los de Recompensas, Apariencias y
+    // Misiones y debajo de ellos; si falta la imagen, el botón de código de antes
+    if (this.textures.exists('a/menus/boton_historia')) {
+      const bh = this.add.image(s(37), s(290), 'a/menus/boton_historia').setDepth(9); bh.setScale(s(66) / bh.width); const e0 = bh.scale;
+      hotspot(this, 37, 290, 64, 62, () => verHistoria(1), 30, 10).on('pointerdown', () => this.tweens.add({ targets: bh, scale: e0 * 0.93, duration: 70, yoyo: true }));
+    } else uiButton(this, 66, 292, 104, 34, 'Historia', () => verHistoria(1), 10, 14);
     const mw = 62, mh = 46;
     this.casillas = CAP1.map((L, i) => {
       const [cx, cy] = MAPA_CAP1[i];

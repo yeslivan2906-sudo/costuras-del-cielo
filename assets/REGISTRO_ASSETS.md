@@ -186,3 +186,8 @@ herramientas/criaturas/preparar_enemigos_345.py (lienzo común por bicho, pies a
 Animación (igual que la ardilla): quieta 4 cuadros a 200 ms; corre 4 cuadros a 110 ms al patrullar y a 70 ms al lanzarse
 (escala ×0,95); tinte rojizo en el aviso. Código: bichoArdilla() entre ENEMIGO-ARDILLA-INICIO/FIN (arte, tamaño, sombra,
 barra de vida y caja de choque por capítulo). Prueba: herramientas/pruebas/enemigos_cap3_5.js.
+
+## Botón «Historia» del mapa del Cap. I (12 dic 2026)
+assets/menus/boton_historia.png (256 × 245), de la imagen de Yesli hecha con ChatGPT (herramientas/menus/fuentes/boton_historia.png,
+verde quitado). Va debajo de Misiones en el mapa del Cap. I, a (37, 290), 66 de ancho; al tocarlo se encoge un poco (70 ms) y abre
+la historia. Sin animación propia. Reemplaza el botón café de código, que queda solo si falta la imagen.
