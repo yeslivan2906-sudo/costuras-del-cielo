@@ -164,3 +164,9 @@ Animaciones (todas con tweens de Phaser, sin hojas de cuadros nuevas):
 - Toda pieza nueva entra con un rebote (Back.easeOut, 260 ms).
 - Todos los minijuegos de los Caps. III y IV (MINI_ANIMADOS): chispas y anillo en cada jugada, temblor del tablero en cada aviso de error, chispa en reposo cada 1,4 s y ola de chispas al ganar.
 Pruebas: `node herramientas/pruebas/minijuegos_arte_cap3_4.js`.
+
+## Cap. III: fondo y plataformas en alta resolución (12 dic 2026)
+Las primeras salían de una hoja con todo junto (plataformas de 211 px, fondo de 286 px agrandado 2,5 veces) y se veían pixeladas.
+Yesli hizo con ChatGPT un fondo aparte (fuentes/ruinas_fondo.png, 1024 × 1536) y una hoja de plataformas sobre verde
+(fuentes/ruinas_plataformas.png). `python3 -I herramientas/arboles/preparar_kit_3_hd.py` deja: kit_3_1_fondo.jpg 720 × 1226,
+larga 720 × 129, mediana 440 × 142, corta 300 × 128 (con espejo _d), repisa 200 × 177, puente 400 × 138. Sin animación.
