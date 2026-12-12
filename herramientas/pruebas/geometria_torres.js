@@ -1,7 +1,7 @@
 // REVISIÓN SIN NAVEGADOR de los niveles-torre del Capítulo III con compuertas y palancas (3-6 «La Torre de las Palancas»,
 // 3-7 «Los Puentes del Torreón», 3-8 «La Escalera del Búho»,
 // 3-9 «Las Ocho Torres», 3-10 «La Torre del Telar», 3-11 «El Torreón de los Diez Pisos», 3-12 «La Cima del Torreón»;
-// del Capítulo IV: 4-1 «El Borde de la Fisura» …; y del Capítulo V: 5-1 «El Primer Hilo de Estrellas» …): lee el nivel de index.html, comprueba que cada cosa está sobre su
+// del Capítulo IV: 4-1 «El Borde de la Fisura» …; y del Capítulo V: 5-1 «El Primer Hilo de Estrellas» … 5-12 «El Gran Bastidor»): lee el nivel de index.html, comprueba que cada cosa está sobre su
 // isla y que la torre se puede subir con la física del juego (saltos, hongos, caídas y las tres compuertas con sus palancas).
 // Hace un recorrido de "a dónde se puede llegar" abriendo cada compuerta solo cuando su palanca ya está al alcance, y comprueba
 // que las compuertas de verdad cierran el paso (que no se puedan rodear). No juega el nivel.
@@ -39,7 +39,8 @@ const CONF = { '3_6': { detras: { g1: ['luces', 'frascos'], g2: ['botones'], g3:
                '5_8': { detras: { g1: ['estrellas'], g2: ['barcos'], g3: ['agujas', 'pares'], g4: ['hilonum'], g5: ['cruz'], g6: ['cuentas'], g7: ['islas'], g8: ['retcont'] }, total: 12, antes: '5_7', cap: 'CAP5'  },
                '5_9': { detras: { g1: ['estrellas'], g2: ['barcos'], g3: ['agujas', 'pares', 'dedales'], g4: ['hilonum'], g5: ['cruz'], g6: ['cuentas'], g7: ['retcont'], g8: ['vista'] }, total: 13, antes: '5_8', cap: 'CAP5'  },
                '5_10': { detras: { g1: ['barcos'], g2: ['agujas'], g3: ['pares', 'dedales', 'hilonum'], g4: ['cruz'], g5: ['cuentas'], g6: ['retcont'], g7: ['vista'], g8: ['cajitas'] }, total: 14, antes: '5_9', cap: 'CAP5'  },
-               '5_11': { detras: { g1: ['agujas'], g2: ['pares'], g3: ['dedales', 'hilonum', 'cruz'], g4: ['cuentas'], g5: ['retcont'], g6: ['vista'], g7: ['cajitas'], g8: ['perlas'] }, total: 15, antes: '5_10', cap: 'CAP5' } }[NV];
+               '5_11': { detras: { g1: ['agujas'], g2: ['pares'], g3: ['dedales', 'hilonum', 'cruz'], g4: ['cuentas'], g5: ['retcont'], g6: ['vista'], g7: ['cajitas'], g8: ['perlas'] }, total: 15, antes: '5_10', cap: 'CAP5' },
+               '5_12': { detras: { g1: ['pares'], g2: ['dedales'], g3: ['hilonum', 'cruz', 'cuentas'], g4: ['retcont'], g5: ['vista'], g6: ['cajitas'], g7: ['perlas'], g8: ['byn'] }, total: 16, antes: '5_11', cap: 'CAP5' } }[NV];
 console.log('nivel ' + NV.replace('_', '-') + ' «' + L.name + '»');
 const fallos = []; const ok = (c, m, x) => { if (!c) fallos.push(m); console.log((c ? '  ✓ ' : '  ✗ ') + m + (x !== undefined ? ' ' + JSON.stringify(x) : '')); };
 const PHYS = { gravity: 1000, speed: 120, jump: 400 }, alto = PHYS.jump ** 2 / (2 * PHYS.gravity), alcance = PHYS.speed * 2 * PHYS.jump / PHYS.gravity;
