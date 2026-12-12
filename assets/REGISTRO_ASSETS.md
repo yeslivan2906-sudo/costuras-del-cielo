@@ -170,3 +170,19 @@ Las primeras salían de una hoja con todo junto (plataformas de 211 px, fondo de
 Yesli hizo con ChatGPT un fondo aparte (fuentes/ruinas_fondo.png, 1024 × 1536) y una hoja de plataformas sobre verde
 (fuentes/ruinas_plataformas.png). `python3 -I herramientas/arboles/preparar_kit_3_hd.py` deja: kit_3_1_fondo.jpg 720 × 1226,
 larga 720 × 129, mediana 440 × 142, corta 300 × 128 (con espejo _d), repisa 200 × 177, puente 400 × 138. Sin animación.
+
+## Enemigos nuevos de los Caps. III, IV y V (12 dic 2026)
+Pedido de Yesli: la ardilla de papel queda solo en el Cap. II; en los otros capítulos el mismo enemigo (tipo 'ardilla' en los
+niveles, mismo comportamiento y misma misión 'remendar:ardilla') usa el arte de su capítulo. Hojas suyas hechas con ChatGPT
+sobre verde #00FF00 (herramientas/arboles/fuentes/ruinas_golem.png, fisura_erizo.png, tejido_raton.png), recortadas con
+herramientas/criaturas/preparar_enemigos_345.py (lienzo común por bicho, pies abajo al centro, alto 180 px, miran a la derecha).
+
+| Capítulo | Claves | Tamaño | En el juego |
+|---|---|---|---|
+| III Ruinas | a/ruinas/golem_quieta1-4, golem_corre1-4 | 146 × 180 | gólem de piedra cosida, 42 de alto |
+| IV Fisura | a/fisura/erizo_quieta1-4, erizo_corre1-4 | 214 × 180 | erizo de fieltro con alfileres, 30 de alto |
+| V Tejido | a/tejido/raton_quieta1-4, raton_corre1-4 | 182 × 180 | ratón de hilo con tijeras, 36 de alto |
+
+Animación (igual que la ardilla): quieta 4 cuadros a 200 ms; corre 4 cuadros a 110 ms al patrullar y a 70 ms al lanzarse
+(escala ×0,95); tinte rojizo en el aviso. Código: bichoArdilla() entre ENEMIGO-ARDILLA-INICIO/FIN (arte, tamaño, sombra,
+barra de vida y caja de choque por capítulo). Prueba: herramientas/pruebas/enemigos_cap3_5.js.
