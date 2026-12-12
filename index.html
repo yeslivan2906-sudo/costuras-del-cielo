@@ -10698,9 +10698,10 @@ class Title extends Phaser.Scene {
     this.add.image(0, 0, 'title_bg').setOrigin(0).setDisplaySize(s(W), s(H)).setDepth(0);
     // PORTADA EN MOVIMIENTO: video de Yesli (Gemini) en bucle continuo, sin sonido; se ve encima de la imagen fija en cuanto
     // empieza a reproducirse (si el teléfono no puede, queda la imagen). herramientas/videos: titulo_video.mp4
-    // 12 dic 2026: la portada nueva de Yesli (cosida, herramientas/portada/portada_cosida.png) no tiene video todavía; el video
-    // viejo mostraría la portada anterior encima. Con un video nuevo de esta portada, se vuelve a poner en true.
-    const PORTADA_VIDEO = false;
+    // 12 dic 2026: video de Gemini de la portada cosida (Yesli). Se le quitó el sonido y se cerró el bucle: empieza en 0,6 s
+    // y el final se funde 0,6 s con el comienzo, así no salta al repetirse (9,4 s, 720 × 1280, 24 cuadros/s).
+    // Los botones, el título y el nombre del estudio quedan quietos en el video, en el mismo lugar que en la imagen.
+    const PORTADA_VIDEO = true;
     if (PORTADA_VIDEO && !window.__sinVideoTitulo && location.protocol !== 'file:') try {   // abierto como archivo suelto, WebGL no deja usar el video
       const v = this.add.video(s(W) / 2, s(H) / 2).setDepth(1).setAlpha(0);
       v.loadURL('assets/menus/titulo_video.mp4', true);
