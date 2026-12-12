@@ -130,4 +130,12 @@ Reemplaza la estatua y el rayo pequeños que salían de tejido_trampas.png (se v
 - rayo, rayo_1, rayo_2: 3 cuadros de 700 × 70 que se estiran al largo de cada rayo (alto 18 u).
 Animación (carreteRayoCuadro en index.html): libre → apagado; aviso → parpadea apagado/avisando cada 120 ms;
 rayo → disparando, y el rayo cambia de cuadro cada 70 ms (rayo, rayo_1, rayo_2). El carrete mide 49 u de alto y la boquilla queda 24 u sobre el piso.
-Los Caps. III y IV siguen con su estatua búho y su brillo, porque no tienen estatua_aviso.
+
+### Trampa del rayo de los Caps. III y IV (12 dic 2026, hojas de Yesli con ChatGPT; herramientas/arboles/preparar_guardian_34.py)
+- assets/ruinas (Cap. III): el búho de fieltro. estatua, estatua_aviso, estatua_rayo: 3 cuadros de 264 × 260 (apagado; ojos y joya rosados; destello de la joya).
+  rayo, rayo_1, rayo_2: 3 cuadros de 700 × 45, hilo rosado.
+- assets/fisura (Cap. IV): el encapuchado con la estrella de 8 puntas cruzada por el hilo roto. estatua, estatua_aviso, estatua_rayo: 3 cuadros de 207 × 260.
+  rayo, rayo_1, rayo_2: 3 cuadros de 700 × 51, hilo dorado.
+Misma animación que el carrete (carreteRayoCuadro: 2 cuadros de aviso cada 120 ms, 3 cuadros de rayo cada 70 ms). Medidas en GUARDIAN_RAYO:
+el búho mide 37 u de alto y el encapuchado 42,5 u; la joya del pecho queda 18 u sobre el piso. El rayo se dibuja desde la joya y hiere
+desde 14 u del centro, igual que la estatua de antes, así que los niveles no cambian. Las estatuas de antes quedaron en el historial de git.
