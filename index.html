@@ -8041,6 +8041,8 @@ const capDe = L => (typeof CAP5 !== 'undefined' && CAP5.includes(L)) ? 5 : (type
 const numNivel = L => CAP1.includes(L) ? '1-' + (CAP1.indexOf(L) + 1) : (typeof CAP2 !== 'undefined' && CAP2.includes(L)) ? '2-' + (CAP2.indexOf(L) + 1) : (typeof CAP3 !== 'undefined' && CAP3.includes(L)) ? '3-' + (CAP3.indexOf(L) + 1) : (typeof CAP4 !== 'undefined' && CAP4.includes(L)) ? '4-' + (CAP4.indexOf(L) + 1) : (typeof CAP5 !== 'undefined' && CAP5.includes(L)) ? '5-' + (CAP5.indexOf(L) + 1) : '';
 // RELOJ Y ESTRELLAS: [★★★ si terminas antes de…, ★★ si terminas antes de…] en segundos de juego (sin pausas ni diálogos).
 // Terminar el nivel siempre da ★. PROVISIONAL: ajustar cuando Yesli juegue los niveles en el teléfono.
+// minijuegos del Cap. V con animación común (chispas al coser, temblor al equivocarse, titileo y celebración al ganar)
+const MINI_ANIMADOS = new Set(['estrellas', 'barcos', 'agujas', 'pares', 'hilonum', 'cruz', 'cuentas', 'retcont', 'vista', 'cajitas', 'perlas', 'byn']);
 const RELOJ = { aldea: [90, 150], puntada: [180, 300], tendederos: [180, 300], arroyo: [200, 330], faroles: [210, 340], engranajes: [210, 340], desvan: [230, 360], agujas: [240, 380], pasillo: [300, 460], bosque2_1: [330, 500], bosque2_2: [420, 620], bosque2_3: [480, 700], bosque2_4: [520, 760], bosque2_5: [600, 880], bosque2_6: [600, 880], ruinas3_1: [600, 880], ruinas3_2: [720, 1050], ruinas3_3: [760, 1100], ruinas3_4: [820, 1200], ruinas3_5: [900, 1300], ruinas3_6: [960, 1400], ruinas3_7: [1080, 1560], ruinas3_8: [1200, 1740], ruinas3_9: [1320, 1920], ruinas3_10: [1440, 2100], ruinas3_11: [1560, 2280], ruinas3_12: [1680, 2460], fisura4_1: [720, 1050], fisura4_2: [840, 1220], fisura4_3: [960, 1400], fisura4_4: [1080, 1560], fisura4_5: [1200, 1740], fisura4_6: [1320, 1900], fisura4_7: [1440, 2060], fisura4_8: [1560, 2240], fisura4_9: [1680, 2400], fisura4_10: [1800, 2560], fisura4_11: [1920, 2720], fisura4_12: [2040, 2880], tejido5_1: [860, 1250], tejido5_2: [980, 1430], tejido5_3: [1100, 1590], tejido5_4: [1220, 1770], tejido5_5: [1340, 1930], tejido5_6: [1460, 2090], tejido5_7: [1580, 2270], tejido5_8: [1700, 2430], tejido5_9: [1820, 2590], tejido5_10: [1940, 2750], tejido5_11: [2060, 2910], tejido5_12: [2180, 3070], bosque2_7: [660, 960], bosque2_8: [730, 1050], bosque2_9: [810, 1150], bosque2_10: [900, 1260], bosque2_11: [1000, 1380], bosque2_12: [1110, 1510], bosque: [240, 390], torre: [270, 420], corazon: [300, 480] };
 // cascadas animadas del 1-3 (salida de herramientas/videos/cascadas_bosque.py; x, y, w, h en píxeles de bosque_medio)
 const CASCADAS_BOSQUE = {"n": 16, "fps": 12, "cascadas": [{"k": "bosque_cascada1", "x": 336, "y": 490, "w": 88, "h": 438}, {"k": "bosque_cascada2", "x": 636, "y": 340, "w": 106, "h": 325}, {"k": "bosque_cascada3", "x": 549, "y": 915, "w": 144, "h": 488}]};
@@ -14626,8 +14628,9 @@ class Game extends Phaser.Scene {
       M.caja = this.add.container(s(180 * (1 - k)), s(ty - c * k)).setScrollFactor(0).setDepth(D + 3).setScale(k); parts.push(M.caja);
       M.mapY = y => (ty - c * k) + y * k;
     }
-    M.enCont = true;
+    M.enCont = true; const n0 = parts.length;
     if (juego) juego();
+    if (MINI_ANIMADOS.has(A.tipo)) this.animarMini(M, n0);
     M.enCont = false;
     if (M.caja) M.msg.setY(s(Math.min(512, M.mapY(M.msg.y / s(1)))));
     M.bRest = boton(M.comprobar ? 96 : 180, 594, 'a/menus/boton_restablecer', () => { M.msg.setText(''); M.reiniciar && M.reiniciar(); });
@@ -16389,7 +16392,7 @@ class Game extends Phaser.Scene {
     M.limpiar = () => { this.input.off('pointerdown', down); };
     M.pista = () => { if (M.resuelto || M.ocupado) return; const r = estPista(G, M.estrellas); if (!r) return; if (r.quitar != null) M.tocar(r.quitar, 'nada'); else M.tocar(r.poner, 'estrella'); };
     M.reiniciar = () => { if (M.resuelto || M.ocupado) return; M.estrellas = new Set(); M.marcas = new Set(); M.msg.setText(''); dibuja(); };
-    M.G = G; M.estrellas = new Set(); M.marcas = new Set(); dibuja();
+    M.pos = i => ({ x: x0 + (i % n + 0.5) * cel, y: y0 + (Math.floor(i / n) + 0.5) * cel }); M.G = G; M.estrellas = new Set(); M.marcas = new Set(); dibuja();
   }
   // LOS BARQUITOS DE PAPEL (nuevo, 5-2): un estanque de fieltro azul donde se esconden barquitos de papel rectos. Los números
   // de arriba y de la izquierda dicen cuántos trocitos de barco hay en cada columna y fila; dos barquitos nunca se tocan, ni en
@@ -16440,7 +16443,7 @@ class Game extends Phaser.Scene {
     M.limpiar = () => { this.input.off('pointerdown', down); };
     M.pista = () => { if (M.resuelto || M.ocupado) return; const r = barPista(G, new Set([...M.barcos, ...G.barco])); if (!r) return; if (r.quitar != null) M.tocar(r.quitar, 'nada'); else M.tocar(r.poner, 'barco'); };
     M.reiniciar = () => { if (M.resuelto || M.ocupado) return; M.barcos = new Set(); M.agua = new Set(); M.msg.setText(''); dibuja(); };
-    M.G = G; M.barcos = new Set(); M.agua = new Set(); dibuja();
+    M.pos = i => ({ x: x0 + (i % n + 0.5) * cel, y: y0 + (Math.floor(i / n) + 0.5) * cel }); M.G = G; M.barcos = new Set(); M.agua = new Set(); dibuja();
   }
   // LAS AGUJAS ENHEBRADAS (nuevo, 5-3): un costurero lleno de agujas de tejer rectas. El hilo entra por el ojo de cada aguja y
   // la llena desde ahí, sin saltarse casillas. Los números de arriba y de la izquierda dicen cuántas casillas con hilo hay en
@@ -16484,9 +16487,9 @@ class Game extends Phaser.Scene {
     this.input.on('pointerdown', down);
     M.msg.setY(s(y0 + n * cel + 30));
     M.limpiar = () => { this.input.off('pointerdown', down); };
-    M.pista = () => { if (M.resuelto || M.ocupado) return; const r = aguPista(G, M.q); if (!r) return; M.q = [...M.q]; M.q[r.aguja] = r.q; Sfx.tone(700, 0.05, 'triangle', 0.04); tras(); };
+    M.pista = () => { if (M.resuelto || M.ocupado) return; const r = aguPista(G, M.q); if (!r) return; M.ultima = G.T[r.aguja][Math.max(r.q, M.q[r.aguja]) - 1]; M.q = [...M.q]; M.q[r.aguja] = r.q; Sfx.tone(700, 0.05, 'triangle', 0.04); tras(); };
     M.reiniciar = () => { if (M.resuelto || M.ocupado) return; M.q = G.T.map(() => 0); M.msg.setText(''); dibuja(); };
-    M.G = G; M.q = G.T.map(() => 0); dibuja();
+    M.pos = i => ({ x: x0 + (i % n + 0.5) * cel, y: y0 + (Math.floor(i / n) + 0.5) * cel }); M.G = G; M.q = G.T.map(() => 0); dibuja();
   }
   // LOS BOTONES EN PAREJA (nuevo, 5-4): una colcha partida en retazos de colores. En cada retazo se cosen justo 2 botones, y
   // cada botón va pegado de lado a otro botón y a ninguno más: los botones van en parejas. Un toque cose un botón, otro pone
@@ -16533,7 +16536,7 @@ class Game extends Phaser.Scene {
     M.limpiar = () => { this.input.off('pointerdown', down); };
     M.pista = () => { if (M.resuelto || M.ocupado) return; const B = new Set([...M.botones, ...[...G.fijo].filter(([, v]) => v).map(([i]) => i)]), r = prjPista(G, B); if (!r) return; if (r.quitar != null) M.tocar(r.quitar, 'nada'); else M.tocar(r.poner, 'boton'); };
     M.reiniciar = () => { if (M.resuelto || M.ocupado) return; M.botones = new Set(); M.marcas = new Set(); M.msg.setText(''); dibuja(); };
-    M.G = G; M.botones = new Set(); M.marcas = new Set(); dibuja();
+    M.pos = i => ({ x: x0 + (i % n + 0.5) * cel, y: y0 + (Math.floor(i / n) + 0.5) * cel }); M.G = G; M.botones = new Set(); M.marcas = new Set(); dibuja();
   }
   // EL HILO DE LOS NÚMEROS (nuevo, 5-5): un solo hilo pasa por todas las casillas, de lado, contando 1, 2, 3… y tiene que
   // pasar por los números bordados en su turno. El hilo sale del 1: se alarga tocando (o arrastrando) a una casilla vecina, y
@@ -16573,9 +16576,9 @@ class Game extends Phaser.Scene {
     this.input.on('pointerdown', down); this.input.on('pointermove', move); this.input.on('pointerup', up);
     M.msg.setY(s(y0 + n * cel + 26));
     M.limpiar = () => { this.input.off('pointerdown', down); this.input.off('pointermove', move); this.input.off('pointerup', up); };
-    M.pista = () => { if (M.resuelto || M.ocupado) return; M.cam = hnPista(G, M.cam); Sfx.tone(700, 0.05, 'triangle', 0.04); M.msg.setText(''); tras(); };
+    M.pista = () => { if (M.resuelto || M.ocupado) return; M.cam = hnPista(G, M.cam); M.ultima = M.cam[M.cam.length - 1]; Sfx.tone(700, 0.05, 'triangle', 0.04); M.msg.setText(''); tras(); };
     M.reiniciar = () => { if (M.resuelto || M.ocupado) return; M.cam = [uno]; M.msg.setText(''); dibuja(); };
-    M.G = G; M.cam = [uno]; dibuja();
+    M.pos = i => ({ x: x0 + (i % n + 0.5) * cel, y: y0 + (Math.floor(i / n) + 0.5) * cel }); M.G = G; M.cam = [uno]; dibuja();
   }
   // EL PUNTO DE CRUZ (nuevo, 5-6): en cada casilla de la tela va una puntada en diagonal, «/» o «\». Los números de las
   // esquinas dicen cuántas puntadas llegan a esa esquina, y las puntadas nunca cierran un lazo. Un toque cose «/», otro «\» y
@@ -16610,7 +16613,7 @@ class Game extends Phaser.Scene {
     M.limpiar = () => { this.input.off('pointerdown', down); };
     M.pista = () => { if (M.resuelto || M.ocupado) return; const r = cruzPista(G, M.S); if (r) M.tocar(r.casilla, r.v); };
     M.reiniciar = () => { if (M.resuelto || M.ocupado) return; M.S = new Array(n * n).fill(0); M.msg.setText(''); dibuja(); };
-    M.G = G; M.S = new Array(n * n).fill(0); dibuja();
+    M.pos = i => ({ x: x0 + (i % n + 0.5) * cel, y: y0 + (Math.floor(i / n) + 0.5) * cel }); M.G = G; M.S = new Array(n * n).fill(0); dibuja();
   }
   // LAS CUENTAS DEL TELAR (nuevo, 5-7): un telar de casillas. Cada columna vale 1, 2, 3… (arriba) y cada fila 1, 2, 3… (a la
   // izquierda). Se cosen cuentas: el número de la derecha de una fila suma lo que valen las columnas de sus cuentas y el de abajo de
@@ -16652,7 +16655,7 @@ class Game extends Phaser.Scene {
     const inicio = () => Array.from({ length: n * n }, (_, i) => G.fijo.has(i) ? (G.fijo.get(i) ? 1 : 2) : 0);
     M.pista = () => { if (M.resuelto || M.ocupado) return; const r = cuePista(G, M.P); if (r) M.tocar(r.casilla, r.v); };
     M.reiniciar = () => { if (M.resuelto || M.ocupado) return; M.P = inicio(); M.msg.setText(''); dibuja(); };
-    M.G = G; M.P = inicio(); dibuja();
+    M.pos = i => ({ x: x0 + (i % n + 0.5) * cel, y: y0 + (Math.floor(i / n) + 0.5) * cel }); M.G = G; M.P = inicio(); dibuja();
   }
   // LOS RETAZOS CONTADOS (nuevo, 5-8): un tablero donde cada casilla lleva un número, y las casillas vecinas con el mismo número
   // forman un retazo de justo esa cantidad de casillas. Dos retazos del mismo tamaño no se tocan de lado. Se elige un número abajo
@@ -16698,7 +16701,7 @@ class Game extends Phaser.Scene {
     M.limpiar = () => { this.input.off('pointerdown', down); this.input.off('pointermove', move); this.input.off('pointerup', up); };
     M.pista = () => { if (M.resuelto || M.ocupado) return; const r = flnPista(G, M.V); if (r) M.poner(r.casilla, r.v); };
     M.reiniciar = () => { if (M.resuelto || M.ocupado) return; M.V = [...G.dado]; M.msg.setText(''); dibuja(); };
-    M.G = G; M.sel = 1; M.modo = 1; M.V = [...G.dado]; dibuja();
+    M.pos = i => ({ x: x0 + (i % n + 0.5) * cel, y: y0 + (Math.floor(i / n) + 0.5) * cel }); M.G = G; M.sel = 1; M.modo = 1; M.V = [...G.dado]; dibuja();
   }
   // LO QUE VE EL BÚHO (nuevo, 5-9): búhos de fieltro en un tablero. Cada búho mira arriba, abajo y a los lados, y su número dice
   // cuántas casillas ve contando la suya, hasta un parche oscuro o el borde. Un toque pone un parche, otro marca la casilla libre y
@@ -16742,7 +16745,7 @@ class Game extends Phaser.Scene {
     M.limpiar = () => { this.input.off('pointerdown', down); };
     M.pista = () => { if (M.resuelto || M.ocupado) return; const r = visPista(G, M.P); if (r) M.tocar(r.casilla, r.v); };
     M.reiniciar = () => { if (M.resuelto || M.ocupado) return; M.P = new Array(n * n).fill(0); M.mira = -1; M.msg.setText(''); dibuja(); };
-    M.G = G; M.mira = -1; M.P = new Array(n * n).fill(0); dibuja();
+    M.pos = i => ({ x: x0 + (i % n + 0.5) * cel, y: y0 + (Math.floor(i / n) + 0.5) * cel }); M.G = G; M.mira = -1; M.P = new Array(n * n).fill(0); dibuja();
   }
   // LAS CAJITAS DE BOTONES (nuevo, 5-10): en cada fila y cada columna van los botones del 1 al lado, sin repetir. Cada cajita
   // dice un número y una cuenta (+ suma, × multiplica, − resta, ÷ divide) que tienen que dar sus botones. Se elige un botón abajo
@@ -16786,7 +16789,7 @@ class Game extends Phaser.Scene {
     M.limpiar = () => { this.input.off('pointerdown', down); };
     M.pista = () => { if (M.resuelto || M.ocupado) return; const r = cajPista(G, M.V); if (r) M.poner(r.casilla, r.v); };
     M.reiniciar = () => { if (M.resuelto || M.ocupado) return; M.V = new Array(n * n).fill(0); M.msg.setText(''); dibuja(); };
-    M.G = G; M.sel = 1; M.V = new Array(n * n).fill(0); dibuja();
+    M.pos = i => ({ x: x0 + (i % n + 0.5) * cel, y: y0 + (Math.floor(i / n) + 0.5) * cel }); M.G = G; M.sel = 1; M.V = new Array(n * n).fill(0); dibuja();
   }
   // EL COLLAR DE PERLAS (nuevo, 5-11): se cose un solo collar cerrado de casilla en casilla que pasa por todas las perlas. En una
   // perla blanca el collar pasa derecho y gira justo antes o justo después; en una negra gira, y sigue derecho en las dos casillas
@@ -16836,7 +16839,7 @@ class Game extends Phaser.Scene {
     M.limpiar = () => { this.input.off('pointerdown', down); this.input.off('pointermove', move); this.input.off('pointerup', up); };
     M.pista = () => { if (M.resuelto || M.ocupado) return; const r = perPista(G, M.H, M.Vt); if (r) M.hilo(r.i, r.tipo === 'H' ? r.i + 1 : r.i + n, r.v); };
     M.reiniciar = () => { if (M.resuelto || M.ocupado) return; M.H = new Array(N2).fill(0); M.Vt = new Array(N2).fill(0); M.msg.setText(''); dibuja(); };
-    M.G = G; M.H = new Array(N2).fill(0); M.Vt = new Array(N2).fill(0); dibuja();
+    M.pos = i => ({ x: x0 + (i % n + 0.5) * cel, y: y0 + (Math.floor(i / n) + 0.5) * cel }); M.G = G; M.H = new Array(N2).fill(0); M.Vt = new Array(N2).fill(0); dibuja();
   }
   // LOS BOTONES BLANCOS Y NEGROS (nuevo, 5-12): en cada casilla va un botón blanco o uno negro. Todos los negros quedan unidos de
   // lado, todos los blancos también, y nunca hay cuatro del mismo color en un cuadrito de 2 × 2. Un toque cose un botón negro, otro
@@ -16870,8 +16873,65 @@ class Game extends Phaser.Scene {
     M.limpiar = () => { this.input.off('pointerdown', down); };
     M.pista = () => { if (M.resuelto || M.ocupado) return; const r = bynPista(G, M.B); if (r) M.tocar(r.casilla, r.v); };
     M.reiniciar = () => { if (M.resuelto || M.ocupado) return; M.B = [...G.dado]; M.msg.setText(''); dibuja(); };
-    M.G = G; M.B = [...G.dado]; dibuja();
+    M.pos = i => ({ x: x0 + (i % n + 0.5) * cel, y: y0 + (Math.floor(i / n) + 0.5) * cel }); M.G = G; M.B = [...G.dado]; dibuja();
   }
+  // ANIMACIÓN COMÚN DE LOS MINIJUEGOS DEL CAP. V (pedido de Yesli: «más bonitos y en animación»). No cambia las reglas:
+  //  · al coser o cambiar una pieza: anillo dorado que se abre (220 ms) y 6 chispas que saltan y se apagan (380 ms)
+  //  · si aparece un aviso de error: el tablero tiembla 3 veces (3 u, 45 ms cada ida)
+  //  · en reposo: una chispa titila en una casilla al azar cada 1,4 s (fade 600 ms)
+  //  · al ganar: ola de chispas por todas las casillas, de arriba a la izquierda a abajo a la derecha (en 600 ms), y un destello
+  // Todo usa una sola textura chica hecha en código ('mini_chispa', 36 × 36, se ve de 12 u) e imágenes que se destruyen al terminar.
+  animarMini(M, n0) {
+    if (!M.pos || !M.G) return;
+    const D = M.D, n = M.G.n || 0, tablero = M.parts.slice(n0).filter(o => o.setX && o !== M.msg), vivos = [];
+    if (!this.textures.exists('mini_chispa')) { const g = this.make.graphics({ add: false }); g.fillStyle(0xfff1b0, 1);
+      g.fillPoints([[6, 0], [7.6, 4.4], [12, 6], [7.6, 7.6], [6, 12], [4.4, 7.6], [0, 6], [4.4, 4.4]].map(([x, y]) => ({ x: x * 3, y: y * 3 })), true);
+      g.fillStyle(0xffffff, 1); g.fillCircle(18, 18, 4.8); g.generateTexture('mini_chispa', 36, 36); g.destroy(); }
+    const chispa = (x, y, tw) => { const o = this.add.image(s(x), s(y), 'mini_chispa').setScrollFactor(0).setDepth(D + 6).setScale(s(1) / 3);
+      if (tw.scale) tw = { ...tw, scale: { from: s(tw.scale.from) / 3, to: s(tw.scale.to) / 3 } };
+      vivos.push(o); this.tweens.add({ ...tw, targets: o, onComplete: () => { const k = vivos.indexOf(o); if (k >= 0) vivos.splice(k, 1); o.destroy(); } }); return o; };
+    const pop = (x, y) => { const g = this.add.graphics().setScrollFactor(0).setDepth(D + 6); vivos.push(g);
+      const r = { v: 4 }; this.tweens.add({ targets: r, v: 20, duration: 220, ease: 'Quad.easeOut', onUpdate: () => { g.clear(); g.lineStyle(s(2), 0xf2c14e, 1 - (r.v - 4) / 16); g.strokeCircle(s(x), s(y), s(r.v)); },
+        onComplete: () => { const k = vivos.indexOf(g); if (k >= 0) vivos.splice(k, 1); g.destroy(); } });
+      for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 + Math.random() * 0.5, d = 14 + Math.random() * 8;
+        chispa(x, y, { x: s(x + Math.cos(a) * d), y: s(y + Math.sin(a) * d), alpha: { from: 1, to: 0 }, angle: 90, scale: { from: 1, to: 0.4 }, duration: 380, ease: 'Quad.easeOut' }); } };
+    // ¿cambió algo? (copia de los arreglos de números del minijuego antes y después del toque)
+    const plano = v => Array.isArray(v) ? v.map(plano).join(',') : v instanceof Set ? [...v].sort((a, b) => a - b).join(',') : v instanceof Map ? [...v].map(plano).join(';') : (v && typeof v === 'object') ? '' : String(v);
+    const estado = () => Object.keys(M).filter(k => k !== 'parts' && (Array.isArray(M[k]) || M[k] instanceof Set || M[k] instanceof Map)).map(k => k + ':' + plano(M[k])).join('/');
+    // casilla que cambió: en los tableros de n × n casilla por casilla, y en los grupos de casillas (Set) la que entró o salió
+    const cambio = (antes, despues) => { for (const k of Object.keys(despues)) { const a = antes[k], b = despues[k];
+        if (Array.isArray(b) && b.length === n * n && Array.isArray(a)) { const i = b.findIndex((v, i) => plano(v) !== plano(a[i])); if (i >= 0) return i; }
+        if (b instanceof Set && a instanceof Set) { for (const i of b) if (!a.has(i)) return i; for (const i of a) if (!b.has(i)) return i; } } return -1; };
+    const foto = () => { const o = {}; Object.keys(M).forEach(k => { const v = M[k]; if (k !== 'parts' && (Array.isArray(v) || v instanceof Set)) o[k] = v instanceof Set ? new Set(v) : [...v]; }); return o; };
+    let enToque = 0;
+    const envolver = (nom, donde) => { const f = M[nom]; if (typeof f !== 'function') return;
+      M[nom] = (...a) => { const h = estado(), fo = foto(); enToque++; let r; try { r = f(...a); } finally { enToque--; }
+        if (!M.resuelto && estado() !== h && !enToque) { const p = donde(fo, ...a); if (p) { pop(p.x, p.y); M.__pop = true; } } return r; }; };
+    const celda = i => typeof i === 'number' && i >= 0 && i < n * n ? M.pos(i) : null;
+    envolver('tocar', (fo, i) => celda(i));
+    envolver('poner', (fo, i) => celda(i));
+    envolver('hilo', (fo, a, b) => { const p = M.pos(a), q = M.pos(b); return { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 }; });
+    // la pista: si no pasó por un toque, la casilla que avisa el minijuego (M.ultima) o la que cambió
+    { const f = M.pista; if (typeof f === 'function') M.pista = (...a) => { M.__pop = false; M.ultima = null; const h = estado(), fo = foto(); const r = f(...a);
+        if (!M.__pop && !M.resuelto && estado() !== h) { const p = celda(M.ultima != null ? M.ultima : cambio(fo, foto())); if (p) pop(p.x, p.y); } return r; }; }
+    // temblor con cada aviso nuevo de error
+    tablero.forEach(o => { o.__bx = o.x; });
+    let ultimo = ''; const setText = M.msg.setText.bind(M.msg);
+    M.msg.setText = tx => { const r = setText(tx); if (tx && tx !== ultimo && !M.resuelto) { this.tweens.killTweensOf(tablero); tablero.forEach(o => { o.x = o.__bx; });
+      this.tweens.add({ targets: tablero, x: '+=' + s(3), duration: 45, yoyo: true, repeat: 2, onComplete: () => tablero.forEach(o => { o.x = o.__bx; }) }); } ultimo = tx || ''; return r; };
+    // titileo en reposo
+    const reposo = this.time.addEvent({ delay: 1400, loop: true, callback: () => { if (M.resuelto || !n) return; const p = M.pos(Math.floor(Math.random() * n * n));
+      chispa(p.x + (Math.random() - 0.5) * 16, p.y + (Math.random() - 0.5) * 16, { alpha: { from: 0, to: 0.9 }, scale: { from: 0.5, to: 1.1 }, angle: 45, duration: 600, yoyo: true, ease: 'Sine.easeInOut' }); } });
+    // celebración al ganar
+    const exito = M.exito; M.exito = () => { if (M.resuelto) return; exito();
+      for (let i = 0; i < n * n; i++) { const p = M.pos(i), d = ((i % n) + Math.floor(i / n)) / Math.max(1, 2 * n - 2) * 600;
+        this.time.delayedCall(d, () => { if (!M.parts[0] || !M.parts[0].active) return; chispa(p.x, p.y, { y: s(p.y - 14), alpha: { from: 1, to: 0 }, scale: { from: 0.6, to: 1.4 }, angle: 120, duration: 420, ease: 'Quad.easeOut' }); }); }
+      const c = M.pos(Math.floor(n / 2) * n + Math.floor(n / 2)), g = this.add.graphics().setScrollFactor(0).setDepth(D + 6); vivos.push(g); const r = { v: 10 };
+      this.tweens.add({ targets: r, v: 150, duration: 700, ease: 'Quad.easeOut', onUpdate: () => { g.clear(); g.lineStyle(s(4), 0xfff1b0, 1 - r.v / 150); g.strokeCircle(s(c.x), s(c.y), s(r.v)); },
+        onComplete: () => { const k = vivos.indexOf(g); if (k >= 0) vivos.splice(k, 1); g.destroy(); } }); };
+    const limpiar = M.limpiar; M.limpiar = () => { if (limpiar) limpiar(); reposo.remove(); vivos.splice(0).forEach(o => { this.tweens.killTweensOf(o); o.destroy(); }); this.tweens.killTweensOf(tablero); };
+  }
+
   // TEÑIR LA TELA (nuevo, 2-10): una tela de cuadritos de colores. Al elegir un color, la mancha de la esquina de arriba a
   // la izquierda se tiñe de ese color y se une con los cuadritos vecinos iguales. Hay que teñir TODA la tela con pocas tintas.
   miniTenir(M) {
