@@ -76,3 +76,32 @@ Imágenes de Yesli (ChatGPT, fondo verde) en `fuentes/cap3`:
 | — | Título | — | Cinta «CAPÍTULO III», «¡Ruinas cosidas!» y «Continuar». |
 
 Botón **Historia** del mapa del Cap. III: en (37, 360), entre los niveles 8 y 3 (en (37, 304) tocaba el nivel 8).
+
+## Capítulo IV · «La Fisura» (13 dic 2026)
+Guion de Claude (13 dic); Yesli dijo «Sigamos con el 4» e hizo sus 4 imágenes. Se ve la primera vez que se entra al Cap. IV
+(`HISTORIAS[4]`, 5 escenas) y al ganar el 4-12 (`HISTORIAS['4fin']`, 4 escenas). Coreografía en `DIRIGE4` y `DIRIGE4F` (con `GRIETA4`,
+el camino de la grieta de abajo hacia arriba, `grieta4()` y `puntadas4()`); prueba: `node herramientas/pruebas/historia_cap4.js`.
+
+Imágenes de Yesli (ChatGPT, fondo verde) en `fuentes/cap4`:
+| Pieza | Fuente | Cómo se preparó |
+|---|---|---|
+| `cap4_fisura_gris.jpg` (752 × 1280) | `assets/arboles/kit_4_1_fondo.jpg` (el fondo de sus niveles) | `preparar_fondos_cap4.py`: casi sin color y más oscuro, la grieta rosa queda |
+| `cap4_fisura_cosida.jpg` (752 × 1280) | `fisura_cosida.png` | `preparar_fondos_cap4.py` (solo se escala; coincide con el fondo de arriba) |
+| `cap4_alguien_corta.webp` (900) | `encapuchado_corta.png` | `ALTO=900 recortar_verde.py … 0 0 1024 1536 cap4_alguien_corta`; las puntas del hilo dorado se desvanecen (12 % de cada lado) |
+| `cap4_alguien_rasgada.webp` (760) | `encapuchado_capucha_rasgada.png` | `ALTO=760 recortar_verde.py … 0 0 1199 1312 cap4_alguien_rasgada abajo` |
+| `cap4_dedal.webp` (420) | `dedal_tejedores.png` | `ALTO=420 recortar_verde.py … 4 4 1195 1308 cap4_dedal` (su estrella salió de 7 puntas; Yesli puede mandar otra) |
+
+| # | Fondo | Quién habla | Animación |
+|---|---|---|---|
+| 1 | fisura gris | Nube | Lumi de espaldas con la aguja y Nube preocupada aparecen; la grieta rosa late y pedacitos lilas entran a ella desde los lados. |
+| 2 | fisura gris (de cerca) | Eryndor preocupado | Eryndor entra volando (150–1450); al hablar (texto + 1200, mínimo 2800) la grieta se abre más y la cámara se sacude. |
+| 3 | fisura oscura | ??? | El encapuchado sale de la sombra (300–1800), ojos dorados; chispas en la tijera; al cortar (texto + 900, mínimo 2600) ris-ras, estallido de chispas y hebras grises, la cámara se sacude. |
+| 4 | fisura borrosa | Nube | El dedal cae girando (400–1100), rebota y su estrella brilla (desde 1900); Lumi asombrada, Nube pregunta. |
+| 5 | fisura gris | Lumi | Lumi decide (salto con chispas); la primera puntada dorada entra por abajo de la grieta con la aguja; Nube la anima. |
+| 6 | fisura, de gris a cosida | — | La aguja cose la grieta de abajo hacia arriba (900–5900) con puntadas en cruz; el gris se va; luciérnagas. |
+| 7 | cielo cosido oscuro | ??? | El encapuchado con la capucha rasgada aparece (300–1700), la capa ondea; hebras grises salen del carrete; Lumi y Nube tiemblan; un sacudón. |
+| 8 | igual, borroso | Eryndor preocupado | Eryndor entra volando y tiembla; arriba, lejos, la luz dorada del Gran Telar y hebras grises que suben hacia ella. |
+| 9 | cielo cosido | Lumi | Lumi decide (salto); un hilo dorado sube hacia el Gran Telar; Nube feliz. |
+| — | Título | — | Cinta «CAPÍTULO IV», «¡Fisura cosida!» y «Continuar». |
+
+Botón **Historia** del mapa del Cap. IV: en (37, 390) (en (37, 304) tocaba el nivel 7; el más cercano queda a 84 px).
