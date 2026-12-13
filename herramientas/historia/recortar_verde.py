@@ -15,7 +15,7 @@ from scipy import ndimage
 HOJA, X0, Y0, X1, Y1, NOMBRE = sys.argv[1], *map(int, sys.argv[2:6]), sys.argv[6]
 DESV = sys.argv[7] if len(sys.argv) > 7 else ''
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'assets', 'historia')
-ALTO, FRANJA, CERCA, LEJOS = 520, 4, 60, 200
+ALTO, FRANJA, CERCA, LEJOS = int(os.environ.get('ALTO', 520)), 4, 60, 200   # ALTO=… para piezas grandes (el mapa del Cap. III)
 a = np.array(Image.open(HOJA).convert('RGB')).astype(float)[Y0:Y1, X0:X1]
 borde = np.concatenate([a[:6].reshape(-1, 3), a[-6:].reshape(-1, 3), a[:, :6].reshape(-1, 3), a[:, -6:].reshape(-1, 3)])
 verdes = borde[(borde[:, 1] > 200) & (borde[:, 0] < 80) & (borde[:, 2] < 80)]

@@ -46,3 +46,31 @@ Dibujos de Yesli (3 poses en una hoja, fondo magenta): `alguien_llega` (de pie c
 `alguien_corta` (cortando un hilo dorado), `alguien_huye` (corriendo con el saco de carretes).
 Se muestran a 280 px de alto (en la imagen de 720) con un leve brillo morado alrededor.
 Si alguna imagen faltara, se dibuja una sombra con capucha y tijeras hecha con código (`sombra()` en historia.js).
+
+## Capítulo III · «Ruinas del Cielo» (13 dic 2026)
+Guion de Claude (12 dic, Yesli no lo cambió) con la idea de Yesli de la **rasgadura** (13 dic: «por la rasgadura de los mundos se está
+absorbiendo todo, por eso hay que volver a coser»). Se ve la primera vez que se entra al Cap. III (`HISTORIAS[3]`, 5 escenas) y al ganar
+el 3-12 (`HISTORIAS['3fin']`, 3 escenas). Coreografía en `DIRIGE3` y `DIRIGE3F`; prueba: `node herramientas/pruebas/historia_cap3.js`.
+
+Imágenes de Yesli (ChatGPT, fondo verde) en `fuentes/cap3`:
+| Pieza | Fuente | Cómo se preparó |
+|---|---|---|
+| `cap3_ruinas.jpg` (853 × 1280) | `ruinas_fondo.png` | `preparar_fondos_cap3.py` (solo se escala) |
+| `cap3_ruinas_gris.jpg` | la misma | sin color, más oscura y con los faroles apagados (`preparar_fondos_cap3.py`) |
+| `cap3_mapa.webp` (720 de alto) | `mapa_rasgadura.png` | `ALTO=720 recortar_verde.py … 4 4 1250 1250 cap3_mapa` |
+| `cap3_puerta.webp` (640) | `puerta_estrella.png` | `ALTO=640 recortar_verde.py … 4 4 1250 1250 cap3_puerta` |
+| `cap3_alguien_torre.webp` (960) | `encapuchado_torre.png` → `encapuchado_torre_gris.png` | el carrete salió dorado y se pasó a gris (es el hilo gris que roba); `ALTO=960 recortar_verde.py … 4 4 1020 1536 cap3_alguien_torre abajo` |
+
+| # | Fondo | Quién habla | Animación |
+|---|---|---|---|
+| 1 | ruinas grises | Nube | La grulla con Lumi y Nube llega volando (300–6300, se hace pequeña hacia las ruinas); ráfagas; polvo de piedra que cae; los faroles casi apagados titilan. |
+| 2 | ruinas grises (de cerca) | Eryndor | Eryndor entra volando (200–1600); al hablar, un hilo dorado viejo se dibuja en los arcos y se apaga (4,2 s). |
+| 3 | ruinas grises borrosas | Nube | La puerta sube y aparece (200–1300); al hablar, la estrella de 8 puntas late con luz dorada; Nube la señala. |
+| 4 | ruinas de noche | ??? | El encapuchado en la torre aparece (400–2000), la capa ondea; su emblema brilla apenas; hebras grises se escapan del carrete; viento. |
+| 5 | ruinas grises (la torre) | Lumi | Lumi de espaldas con la aguja; al hablar salta decidida con chispas; la torre más alta «llama» (brilla más); Nube la anima. |
+| 6 | ruinas, de gris a color | — | El hilo dorado cose del farol de la izquierda a la torre (900–5900) con la aguja; cada farol y ventana se enciende al llegar el hilo; el gris se va; luciérnagas. |
+| 7 | ruinas oscuras + mapa | Nube | El mapa roto aparece (200–1200); desde los 1000, la rasgadura del centro se traga pedacitos de piedra lila y chispas doradas en remolino; ruido grave. |
+| 8 | mapa de cerca | Eryndor | El remolino tira más fuerte; Eryndor entra volando; al final del texto, un hilo dorado con la aguja va hacia la rasgadura (lo que viene: coserla). |
+| — | Título | — | Cinta «CAPÍTULO III», «¡Ruinas cosidas!» y «Continuar». |
+
+Botón **Historia** del mapa del Cap. III: en (37, 360), entre los niveles 8 y 3 (en (37, 304) tocaba el nivel 8).

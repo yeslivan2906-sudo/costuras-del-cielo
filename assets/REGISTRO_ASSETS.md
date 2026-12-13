@@ -193,3 +193,8 @@ verde quitado). Va debajo de Misiones en el mapa del Cap. I, a (37, 290), 66 de 
 la historia. Sin animación propia. Reemplaza el botón café de código, que queda solo si falta la imagen.
 Es el botón de todos los capítulos (pedido de Yesli): en los Caps. II–V va en botonesCapitulo() a (37, 304), solo si el capítulo ya
 tiene historia. Ojo: en los mapas del III (nivel 8 en 73, 254) y del IV (nivel 7 en 85, 298) toca un medallón; moverlo al poner esas historias.
+
+## Historia del Cap. III (13 dic 2026)
+assets/historia: `cap3_ruinas.jpg`, `cap3_ruinas_gris.jpg` (853 × 1280), `cap3_mapa.webp` (895 × 720), `cap3_puerta.webp` (581 × 640),
+`cap3_alguien_torre.webp` (557 × 960). Imágenes de Yesli (ChatGPT). Sin fotogramas: se animan por código (escala, giro, opacidad, partículas);
+tiempos de cada escena en herramientas/historia/LEEME.md. Fuentes en herramientas/historia/fuentes/cap3.

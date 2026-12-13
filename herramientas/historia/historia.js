@@ -1,4 +1,4 @@
-// ---------- HISTORIA DE LOS CAPÍTULOS (Capítulo I y Capítulo II) ----------
+// ---------- HISTORIA DE LOS CAPÍTULOS (Capítulos I, II y III) ----------
 // Fuente: herramientas/historia/historia.js → la mete en index.html herramientas/historia/aplicar_historia.py (NO editar en index.html).
 // Es una capa HTML encima del juego (no una escena de Phaser): imágenes de Yesli (assets/historia), personajes recortados que
 // respiran y se mueven, partículas, texto letra a letra en el panel de lienzo (assets/ui/dialogo), una tela de lienzo que pasa
@@ -46,6 +46,22 @@ const HISTORIAS = {
   '2fin': { titulo: 'Bosque de Papel', romano: 'II', cinta: 'Capítulo II', grande: '¡Bosque cosido!', boton: 'Continuar', escenas: [
     { img: 'cap2_color', antes: 'cap2_gris', tam: [720, 1599], base: [0, -50], pan: [0, -10], fijos: ['lumi_espalda_aguja', 'nube_feliz'], t: 'Con los cuatro carretes, Lumi cosió el bosque otra vez. Las hojas volvieron a sus ramas, las luciérnagas se encendieron y el Bosque de Papel regresó al cielo.' },
     { img: 'cap2_color', tam: [720, 1599], base: [-20, -40], zoom: 1.3, origen: '75% 30%', pan: [0, -6], q: 'Nube', fijos: ['cap2_capa_rama', 'nube_habla'], t: 'Mira, Lumi: un pedazo de su capa, con una estrella bordada. Cada isla que cosemos nos acerca a saber quién es.' }
+  ] },
+  // ---------- CAPÍTULO III («Ruinas del Cielo»): guion de Claude (12 dic 2026, Yesli no lo cambió) con la idea de Yesli de la rasgadura
+  //   (13 dic: «por la rasgadura de los mundos se está absorbiendo todo, por eso hay que volver a coser»). 4 imágenes de Yesli (ChatGPT,
+  //   13 dic) en fuentes/cap3: fondo de ruinas → preparar_fondos_cap3.py; mapa, puerta y encapuchado en la torre → recortar_verde.py.
+  //   El carrete del encapuchado salió dorado y se pasó a gris (es el hilo gris que roba): encapuchado_torre_gris.png.
+  3: { titulo: 'Ruinas del Cielo', romano: 'III', escenas: [
+    { img: 'cap3_ruinas_gris', tam: [853, 1280], base: [-66, 0], pan: [-20, -6], triste: 1, q: 'Nube', actores: ['cap2_lumi_grulla', 'nube_feliz'], t: 'Aquí no hay árboles ni flores… solo piedras que se caen a pedazos.' },
+    { img: 'cap3_ruinas_gris', tam: [853, 1280], base: [-120, 20], zoom: 1.08, origen: '70% 30%', pan: [10, -8], triste: 1, q: 'Eryndor', fijos: ['cap2_eryndor'], t: 'Estas eran las torres de los tejedores del cielo. Ellos hicieron las primeras costuras. Un día se fueron, y nadie volvió a nombrarlos.' },
+    { img: 'cap3_ruinas_gris', tam: [853, 1280], base: [-66, -10], pan: [0, -8], triste: 1, filtro: 'brightness(.8) blur(1.5px)', q: 'Nube', actores: ['cap3_puerta'], fijos: ['nube_habla'], t: '¡Lumi, mira! La estrella de su capa, tallada en la piedra.' },
+    { img: 'cap3_ruinas_gris', tam: [853, 1280], base: [-90, 0], pan: [6, -10], triste: 1, filtro: 'brightness(.55) saturate(.7)', q: '???', actores: ['cap3_alguien_torre'], t: 'Ustedes cosen el cielo… pero nadie se acuerda de quién lo tejió primero.' },
+    { img: 'cap3_ruinas_gris', tam: [853, 1280], base: [-133, -40], zoom: 1.12, origen: '75% 20%', pan: [4, -6], q: 'Lumi', fijos: ['lumi_espalda_aguja', 'nube_feliz'], t: 'Subiré cada torre. Estas ruinas volverán a brillar.' }
+  ] },
+  '3fin': { titulo: 'Ruinas del Cielo', romano: 'III', cinta: 'Capítulo III', grande: '¡Ruinas cosidas!', boton: 'Continuar', escenas: [
+    { img: 'cap3_ruinas', antes: 'cap3_ruinas_gris', tam: [853, 1280], base: [-66, 0], pan: [0, -10], fijos: ['lumi_espalda_aguja', 'nube_feliz'], t: 'Con el último carrete, Lumi cosió las torres otra vez. Las piedras recuperaron su color y los faroles de papel se encendieron uno a uno.' },
+    { img: 'cap3_ruinas', tam: [853, 1280], base: [-66, 0], pan: [0, -6], filtro: 'brightness(.5) saturate(.8) blur(2px)', q: 'Nube', actores: ['cap3_mapa'], fijos: ['nube_habla'], t: 'Islas que nunca hemos visto… y en el medio, una rasgadura enorme que se está llevando pedazos del cielo.' },
+    { img: 'cap3_ruinas', tam: [853, 1280], base: [-66, 0], zoom: 1.25, origen: '50% 52%', pan: [0, -4], filtro: 'brightness(.45) saturate(.8) blur(2px)', q: 'Eryndor', actores: ['cap3_mapa'], fijos: ['cap2_eryndor'], t: 'Cada hilo que él corta abre más la rasgadura, y la rasgadura se lo traga todo. Por eso hay que volver a coser.' }
   ] }
 };
 const historiaVista = cap => !!(Save.data && (Save.data.historias || {})[cap]);
@@ -511,7 +527,99 @@ function verHistoria(cap, alTerminar) {
       if (R() < .05) part({ x: -20, y: R() * 600, vx: 1.5 + R(), vy: .3, max: 400, s: 8 + R() * 5, tipo: 'hoja', c: R() < .5 ? '150,200,90' : '240,150,190', giro: .05, ondea: 1, f: R() * 99 });
     }
   ];
-  const DIRIGE = cap1 ? DIRIGE1 : String(cap) === '2' ? DIRIGE2 : String(cap) === '2fin' ? DIRIGE2F : [];
+  // ---------- CAPÍTULO III: coordenadas de la cámara en px del fondo de ruinas (853 × 1280); los «fijos», en px de la pantalla de 720 ----------
+  const FAROLES3 = [[158, 380], [700, 575], [781, 140], [800, 196]];               // faroles y ventanas de la torre
+  const HILO3 = [curva([[158, 380], [300, 250], [470, 330], [600, 470], [700, 575]]), curva([[700, 575], [740, 420], [700, 300], [781, 140]])];
+  const polvo3 = (x, y) => part({ x, y, vx: (R() - .5) * .4, vy: .35 + R() * .5, s: 1.5 + R() * 2, max: 260, c: R() < .5 ? '190,180,205' : '160,150,175' });
+  function remolino(c, t, d, cx, cy, fuerza) {   // la rasgadura: pedacitos (piedra lila y chispas doradas) que giran y se van hacia adentro
+    d.rem = d.rem || []; if (d.rem.length < 46 * fuerza && R() < .5) { const a = R() * TAU; d.rem.push({ a, r: 150 + R() * 170, s: 3 + R() * 5, oro: R() < .35, giro: R() * TAU }); }
+    brillo(c, cx, cy, 120, '120,40,170', (.35 + .12 * Math.sin(t / 300)) * fuerza); brillo(c, cx, cy, 38, '255,150,230', (.5 + .25 * Math.sin(t / 170)) * fuerza);
+    d.rem = d.rem.filter(q => { q.a += (.012 + 1.6 / Math.max(q.r, 20)) * fuerza; q.r -= (.45 + 30 / Math.max(q.r, 20)) * fuerza; q.giro += .08;
+      if (q.r < 8) return false; const k = Math.min(1, q.r / 60), x = cx + Math.cos(q.a) * q.r, y = cy + Math.sin(q.a) * q.r * .62;
+      c.save(); c.globalAlpha = .9 * k; c.translate(x, y); c.rotate(q.giro);
+      if (q.oro) { c.restore(); destello(c, x, y, q.s * k, .8 * k); return true; }
+      c.fillStyle = '#b98ad6'; c.strokeStyle = '#6d3f8f'; c.lineWidth = 1; c.beginPath(); c.moveTo(-q.s * k, -q.s * .6 * k); c.lineTo(q.s * k, -q.s * .3 * k); c.lineTo(q.s * .5 * k, q.s * .7 * k); c.lineTo(-q.s * .7 * k, q.s * .5 * k); c.closePath(); c.fill(); c.stroke(); c.restore(); return true; });
+  }
+  const DIRIGE3 = [
+    (c, t, d) => {   // 1 · la grulla llega volando a las ruinas grises; polvo de piedra que cae; Nube se preocupa
+      if (!d.v) { d.v = 1; sViento(); }
+      const K = ease((t - 300) / 6000), x = -200 + 720 * K, h = 430 - 290 * K, y = 820 - 300 * K + 14 * Math.sin(t / 380) * (1 - .5 * K);
+      pon('cap2_lumi_grulla', x, y, h, { a: ease(t / 500), rot: -4 + 3 * Math.sin(t / 520) });
+      pon('nube_feliz', x - h * .62, y - h * .42 - salto(t, tHabla) * .5 + 10 * Math.sin(t / 330), h * .42, { a: ease((t - 300) / 700), rot: 5 * Math.sin(t / 450) });
+      rafagas(c, t, 180);
+      if (R() < .25) polvo3(R() * 853, R() * 500);
+      FAROLES3.forEach((p, i) => brillo(c, p[0], p[1], 40, '230,220,255', .06 + .04 * Math.sin(t / 260 + i * 2)));   // los faroles casi apagados
+    },
+    (c, t, d) => {   // 2 · Eryndor entra volando y cuenta de los tejedores; un hilo dorado viejo se dibuja apenas en el arco y se apaga
+      const K = ease((t - 200) / 1400);
+      pon('cap2_eryndor', 380 + 420 * (1 - K), 680 - salto(t, tHabla) * .5 + 14 * Math.sin(t / 480), 320, { a: K, rot: 3 * Math.sin(t / 600) + 8 * (1 - K) });
+      if (t > 300 && !d.al) { d.al = 1; sVuelo(); }
+      if (t > tHabla) { const k = (t - tHabla) / 4200, a = k < 1 ? Math.sin(k * Math.PI) * .55 : 0; if (a > 0) hilo(c, HILO3[0], Math.min(1, k * 1.4), a, 4); }
+      if (R() < .2) polvo3(R() * 853, R() * 400);
+    },
+    (c, t, d) => {   // 3 · la puerta de piedra con la estrella de 8 puntas y el hilo roto: la estrella late con luz dorada; Nube la señala
+      const pu = ES[n].pj.cap3_puerta, ka = ease((t - 200) / 1100), x = 426, y = 900, h = 580;
+      pon('cap3_puerta', x, y + 30 * (1 - ka), h, { a: ka });
+      if (pu) pu.style.filter = `drop-shadow(0 6px 8px rgba(30,10,50,.5))`;
+      const lat = t > tHabla ? .35 + .25 * Math.sin(t / 260) : .12;
+      brillo(c, x, y - .48 * h, 170, '255,200,100', lat * ka); if (t > tHabla && !d.b) { d.b = 1; sBrillo(); }
+      const kn = ease((t - 600) / 900); pon('nube_habla', 590, 600 - salto(t, tHabla) + 12 * Math.sin(t / 450) + 60 * (1 - kn), 210, { flip: 1, a: kn, rot: 4 * Math.sin(t / 650) });
+      if (R() < .2) polvo3(200 + R() * 450, 300 + R() * 200);
+    },
+    (c, t, d) => {   // 4 · de noche, el encapuchado en lo alto de la torre con el carrete gris; su emblema brilla apenas, hebras grises se le escapan
+      const h = 1040, x = 470, y = 1330, a = ease((t - 400) / 1600);
+      pon('cap3_alguien_torre', x, y, h, { a, rot: .5 * Math.sin(t / 900), sx: 1 + .008 * Math.sin(t / 650) });
+      brillo(c, x - .03 * h, y - .66 * h, 80, '255,190,90', .3 * a * (.7 + .3 * Math.sin(t / 520)));                     // la estrella de 8 puntas
+      if (t > 600 && !d.v) { d.v = 1; sViento(); }
+      if (t > tHabla + 200 && !d.h) { d.h = 1; ruidoSuave(1.6, .08, 120, 300, 'lowpass', 0, .7); }
+      if (R() < .25 * a) part({ x: x + .2 * h + (R() - .5) * 40, y: y - .72 * h + (R() - .5) * 60, vx: -.6 - R(), vy: -.2 + R() * .3, s: 2 + R() * 2, max: 140, c: '185,185,200' });   // hebras del hilo gris
+      if (R() < .06) part({ x: 900, y: R() * 700, vx: -2 - R() * 2, vy: .4, max: 300, s: 3 + R() * 2, c: '150,140,175' });
+    },
+    (c, t, d) => {   // 5 · Lumi mira la torre más alta, aguja en mano, y decide subir; Nube la anima; la torre «llama»
+      const ka = ease(t / 900), decide = tHabla + 250;
+      if (t < decide) pon('lumi_espalda_aguja', 400, 930 + 60 * (1 - ka), 440, { a: ka, sy: resp(t) });
+      else { const r = rebote(t, decide); pon('lumi_espalda_aguja', 400, 930 - salto(t, decide), 440, { sx: 1 + r, sy: (1 - r) * resp(t) });
+        if (!d.dec) { d.dec = 1; sBrillo(); for (let j = 0; j < 30; j++) part({ x: 520 + (R() - .5) * 200, y: 900 + (R() - .5) * 140, vx: (R() - .5) * 3, vy: -1 - R() * 2, g: .03, max: 70, s: 2 + R() * 2, tipo: R() < .4 ? 'destello' : '' }); } }
+      const kn = ease((t - 600) / 900); pon('nube_feliz', 160, 640 + 12 * Math.sin(t / 470) + 60 * (1 - kn), 200, { a: kn, rot: 5 * Math.sin(t / 600) });
+      FAROLES3.slice(2).forEach((p, i) => brillo(c, p[0], p[1], 70, '255,215,120', .12 + .08 * Math.sin(t / 500 + i) + (t > decide ? .18 : 0)));
+      if (R() < .12) polvo3(R() * 853, 200 + R() * 600);
+    }
+  ];
+  const DIRIGE3F = [
+    (c, t, d) => {   // 6 · el hilo dorado cose del farol de la izquierda a la torre; el gris se va y los faroles se encienden uno a uno
+      const ini = 900, dur = 5000, k = ease((t - ini) / dur);
+      HILO3.forEach((ps, s) => { const ks = Math.min(1, Math.max(0, k * 2 - s)); if (ks <= 0) return; const pt = hilo(c, ps, ks, .95, 6);
+        if (ks < 1) { const q = ps[Math.max(0, Math.floor(ps.length * ks) - 3)]; aguja(c, pt[0], pt[1], Math.atan2(pt[1] - q[1], pt[0] - q[0])); if (!d['p' + s]) { d['p' + s] = 1; sPuntada(); } }
+        else for (let j = 0; j < 2; j++) { const f = ((t / 2600 + s * .23 + j * .5) % 1), q = ps[Math.floor(f * (ps.length - 1))]; brillo(c, q[0], q[1], 16, '255,240,180', .9); } });
+      let color = 0;
+      FAROLES3.forEach((p, j) => { const tj = ini + dur * [0, .5, .85, 1][j]; if (t < tj) return; const kj = ease((t - tj) / 900); color += kj / 4;
+        if (!d['f' + j]) { d['f' + j] = 1; sBrillo(); for (let i = 0; i < 22; i++) part({ x: p[0], y: p[1], vx: (R() - .5) * 5, vy: (R() - .5) * 4, max: 55, s: 2 + R() * 2, tipo: R() < .4 ? 'destello' : '' }); }
+        brillo(c, p[0], p[1], 110, '255,225,140', (.4 + .06 * Math.sin(t / 300 + j)) * kj); });
+      if (ES[n].antes) ES[n].antes.style.opacity = 1 - color;
+      if (color > .99 && R() < .5) luciernaga(R() * 853, 150 + R() * 800, 140);
+      else if (R() < .1) polvo3(R() * 853, R() * 300);
+      pon('lumi_espalda_aguja', 370, 930 + 50 * (1 - ease(t / 900)), 330, { a: ease(t / 900), sy: resp(t) });
+      const kn = ease((t - 500) / 900); pon('nube_feliz', 600, 700 + 12 * Math.sin(t / 470) + 60 * (1 - kn), 180, { flip: 1, a: kn, rot: 5 * Math.sin(t / 600) });
+    },
+    (c, t, d) => {   // 7 · Nube trae un mapa roto: en el medio, la rasgadura se traga pedacitos de piedra y chispas
+      const ka = ease((t - 200) / 1000), x = 426, y = 860, h = 560;
+      pon('cap3_mapa', x, y + 40 * (1 - ka), h, { a: ka, rot: -2 * (1 - ka) + .6 * Math.sin(t / 900) });
+      if (t > 1000) remolino(c, t, d, x - 7, y - .34 * h, ease((t - 1000) / 1500));
+      if (t > 1000 && !d.v) { d.v = 1; ruidoSuave(2.6, .09, 90, 260, 'lowpass', 0, .8); }
+      const kn = ease((t - 600) / 900); pon('nube_habla', 130, 1000 - salto(t, tHabla) + 12 * Math.sin(t / 450) + 60 * (1 - kn), 210, { a: kn, rot: 4 * Math.sin(t / 650) });
+    },
+    (c, t, d) => {   // 8 · Eryndor explica la rasgadura; el remolino tira más fuerte; un hilo dorado se acerca a coserla (es lo que viene)
+      const x = 426, y = 860, h = 560, cx = x - 7, cy = y - .34 * h;
+      pon('cap3_mapa', x, y, h, { rot: .6 * Math.sin(t / 900) });
+      remolino(c, t, d, cx, cy, 1 + .4 * ease(t / 4000));
+      if (!d.v) { d.v = 1; ruidoSuave(3.2, .1, 80, 220, 'lowpass', 0, .8); }
+      const K = ease((t - 200) / 1400);
+      pon('cap2_eryndor', 540 + 300 * (1 - K), 600 - salto(t, tHabla) * .5 + 14 * Math.sin(t / 480), 300, { flip: 1, a: K, rot: 3 * Math.sin(t / 600) + 8 * (1 - K) });
+      if (t > tHabla + 2500) { const k = ease((t - tHabla - 2500) / 3000), ps = curva([[120, 420], [260, 470], [cx - 40, cy - 30]]), pt = hilo(c, ps, k, .9, 5);
+        if (k < 1) { const q = ps[Math.max(0, Math.floor(ps.length * k) - 3)]; aguja(c, pt[0], pt[1], Math.atan2(pt[1] - q[1], pt[0] - q[0])); if (!d.p) { d.p = 1; sPuntada(); } } }
+    }
+  ];
+  const DIRIGE = cap1 ? DIRIGE1 : String(cap) === '2' ? DIRIGE2 : String(cap) === '2fin' ? DIRIGE2F : String(cap) === '3' ? DIRIGE3 : String(cap) === '3fin' ? DIRIGE3F : [];
 
   // ---------- tomas anchas: quieta 1,7 s → paneo suave 3,6 s (con un poco de acercamiento) → quieta → se desvanece en 0,8 s ----------
   function toma(m, es, t, cierre) {
