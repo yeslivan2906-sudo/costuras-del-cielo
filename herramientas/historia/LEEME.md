@@ -168,3 +168,22 @@ luego `conHistoria(cap, …)` abre la historia (si toca) y entra al capítulo. S
 anterior, `caerAlCapituloNubes`. Sin probar todavía en teléfono.
 
 Escenas del 5fin con Lumi de frente (13 dic, a pedido de Yesli): «Yo sí te recuerdo ahora…» usa `cap5_lumi_ofrece` en (170→200, 1005, alto 440) y el hilo dorado sale de su mano abierta hacia él; «No voy a permitir que lo destruyas» usa `cap5_lumi_alto` en (250, 1000, alto 480), las chispas salen de su aguja. Nube sube arriba a la izquierda (≈ 70, 490, alto 150) para no tapar la aguja.
+
+## Tutorial de Tilo en el nivel 1-1 (13 dic 2026)
+Pedido de Yesli: el primer nivel es un tutorial donde Tilo le explica todo a Lumi. Código entre `TUTORIAL-TILO-INICIO` y
+`TUTORIAL-TILO-FIN` (métodos de la escena Game). Tilo va delante y espera en 8 paradas (unidades base):
+1. x 200 (empieza sola a los 1,9 s): caminar ◀ ▶ y saltar ↑ → sigue al saltar. Barrera invisible en x 250.
+2. x 440: monedas (Taller de Nube) y hojas doradas (Galería) → sigue al tomar una hoja (la del molino). Barrera en x 515.
+3. sube por los tablones (565,540 → 650,480) hasta 712,440: corazones y poción → sigue al tomar la poción.
+4. 745,440: el carrete dorado del tablón → sigue al tomarlo.
+5. 872,440: anclaje ✦ y botón del carrete → sigue al coser el puente (desde aquí puede salir la guía automática).
+6. cruza el puente a 1085,440: la aguja contra el lobo descosido → sigue al remendarlo.
+7. 1290,440: la puerta sellada con el telar → sigue al resolverlo.
+8. despedida: estrellas por tiempo, repetir en el mapa, Taller de Nube, ¡cruza la puerta!
+Si Lumi ya hizo algo antes de llegar, Tilo lo nombra en una línea («ya») y sigue. «Hablar» repite la explicación.
+A los 15 s sin practicar sale una pista. Solo la primera vez (`Save.data.tutoTilo`, se guarda al ganar el 1-1) y con
+Tutoriales encendido; si no, Tilo se queda junto a su taller con la charla de siempre. En la página de prueba
+(`#nivel-1-1`) sale siempre. Tilo solo aparece en el 1-1.
+Arte provisional: historia/tilo_senala (quieto, 58 de alto, respira ±1,8 %, mira a Lumi) y historia/tilo_corre (al
+caminar; brinquitos de 3, saltos en arco de 40 en 520 ms). Cara del diálogo: historia/cap1_tilo_cara (170 × 170, recorte
+de tilo_senala 25,5–365,345). Prueba: `node herramientas/pruebas/tutorial_tilo.js`.
