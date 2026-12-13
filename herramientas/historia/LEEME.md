@@ -184,6 +184,7 @@ Si Lumi ya hizo algo antes de llegar, Tilo lo nombra en una línea («ya») y si
 A los 15 s sin practicar sale una pista. Solo la primera vez (`Save.data.tutoTilo`, se guarda al ganar el 1-1) y con
 Tutoriales encendido; si no, Tilo se queda junto a su taller con la charla de siempre. En la página de prueba
 (`#nivel-1-1`) sale siempre. Tilo solo aparece en el 1-1.
-Arte provisional: historia/tilo_senala (quieto, 58 de alto, respira ±1,8 %, mira a Lumi) y historia/tilo_corre (al
+Arte: poses de Yesli historia/cap1_tilo_explica (quieto), cap1_tilo_camina (al caminar) y cap1_tilo_celebra (al acertar Lumi,
+con dos brinquitos y chispas); si faltan, historia/tilo_senala (quieto, 58 de alto, respira ±1,8 %) y historia/tilo_corre (al
 caminar; brinquitos de 3, saltos en arco de 40 en 520 ms). Cara del diálogo: historia/cap1_tilo_cara (170 × 170, recorte
 de tilo_senala 25,5–365,345). Prueba: `node herramientas/pruebas/tutorial_tilo.js`.

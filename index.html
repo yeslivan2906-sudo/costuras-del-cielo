@@ -13700,15 +13700,19 @@ class Game extends Phaser.Scene {
   // diálogo: historia/cap1_tilo_cara. Unidades base (×2 = px). Estados: inicio → espera → hablando → practica → (ir) → …
   crearTutorial() {
     const n = this.npcs.find(x => x.id === 'tilo'); if (!n) return;
-    const kq = 'a/historia/tilo_senala', kc = 'a/historia/tilo_corre';
-    if (!this.textures.exists(kq) || !this.textures.exists(kc)) return;   // sin el arte: el Tilo de siempre
+    // poses tranquilas de Yesli (13 dic 2026): T1 explicando, T2 caminando, T3 celebrando; si faltan, las de la historia
+    const ex = k => this.textures.exists(k), nuevas = ex('a/historia/cap1_tilo_explica') && ex('a/historia/cap1_tilo_camina');
+    const kq = nuevas ? 'a/historia/cap1_tilo_explica' : 'a/historia/tilo_senala', kc = nuevas ? 'a/historia/cap1_tilo_camina' : 'a/historia/tilo_corre';
+    if (!ex(kq) || !ex(kc)) return;   // sin el arte: el Tilo de siempre
+    n.kq = kq; n.kc = kc; n.kf = ex('a/historia/cap1_tilo_celebra') ? 'a/historia/cap1_tilo_celebra' : null; n.brinco = -1e9;
     this.tweens.killTweensOf(n.o); this.tweens.killTweensOf(n.bub);
     n.o.setTexture(kq); n.esc = s(58) / n.o.height;
     // respira quieto, rebota al caminar; el «!» flota sobre su cabeza
     const pose = () => {
       if (!n.o.active) { this.events.off('update', pose); return; }
-      const t = this.time.now, r = n.mueve ? 1 : 1 + 0.018 * Math.sin(t / 420);
-      n.o.setPosition(s(n.x), s(n.y)).setScale(n.esc, n.esc * r);
+      const t = this.time.now, r = n.mueve ? 1 : 1 + 0.018 * Math.sin(t / 420), kb = (t - n.brinco) / 520;
+      const alto = kb >= 0 && kb < 1 ? 16 * Math.sin(Math.PI * kb) : 0;   // brinquito al celebrar
+      n.o.setPosition(s(n.x), s(n.y - alto)).setScale(n.esc, n.esc * r);
       n.bub.setPosition(s(n.x), s(n.y - 66 + 3 * Math.sin(t / 300)));
     };
     this.events.on('update', pose);
@@ -13836,9 +13840,16 @@ class Game extends Phaser.Scene {
       return;
     }
     if (T.estado === 'practica') {
-      if (P.listo()) { T.estado = 'hablando'; if (P.bien.length) this.talk(P.bien, () => this.tutSiguiente()); else this.tutSiguiente(); return; }
+      if (P.listo()) { T.estado = 'hablando'; this.tutCelebra(); if (P.bien.length) this.talk(P.bien, () => this.tutSiguiente()); else this.tutSiguiente(); return; }
       if (P.pista && !T.pistaDada && this.time.now - T.desde > 15000) { T.pistaDada = true; this.hint(P.pista, 5000); }
     }
+  }
+
+  // Tilo celebra (pose T3 y dos brinquitos) cuando Lumi hace bien lo que le enseñó
+  tutCelebra() {
+    const n = this.tut.n; if (!n.kf) return;
+    n.o.setTexture(n.kf); n.brinco = this.time.now; this.time.delayedCall(560, () => { n.brinco = this.time.now; });
+    this.sparks.explode(10, n.o.x, n.o.y - s(40));
   }
 
   tutSiguiente() {
@@ -13847,7 +13858,7 @@ class Game extends Phaser.Scene {
     T.i++;
     if (T.i >= T.paradas.length) { T.fin = true; T.n.bub.setVisible(false); return; }
     const P = T.paradas[T.i];
-    if (!P.camino) { T.estado = 'espera'; return; }
+    if (!P.camino) { T.n.o.setTexture(T.n.kq); T.estado = 'espera'; return; }
     T.estado = 'ir';
     this.moverTilo(P.camino, () => { T.estado = 'espera'; T.n.bub.setVisible(true); });
   }
@@ -13856,9 +13867,9 @@ class Game extends Phaser.Scene {
   moverTilo(camino, alLlegar) {
     const n = this.tut.n, o = n.o; let i = 0;
     const paso = () => {
-      if (i >= camino.length) { n.mueve = false; o.setTexture('a/historia/tilo_senala'); if (alLlegar) alLlegar(); return; }
+      if (i >= camino.length) { n.mueve = false; o.setTexture(n.kq); if (alLlegar) alLlegar(); return; }
       const [x1, y1] = camino[i++], x0 = n.x, y0 = n.y, salta = Math.abs(y1 - y0) > 4;
-      n.mueve = true; o.setTexture('a/historia/tilo_corre').setFlipX(x1 < x0);
+      n.mueve = true; o.setTexture(n.kc).setFlipX(x1 < x0);
       const d = { k: 0 };
       this.tweens.add({ targets: d, k: 1, duration: salta ? 520 : Math.max(250, Math.abs(x1 - x0) / 130 * 1000),
         onUpdate: () => {

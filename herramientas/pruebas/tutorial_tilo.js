@@ -28,7 +28,7 @@ const g = Object.assign(new Tut(), {
   npcs: [{ id: 'tilo', x: 345, y: 600, o: img(), bub: img() }],
   criaturas: [{ c: { tipo: 'lobo' }, vivo: true }],
   player: { x: s(70), y: s(575) },
-  time: { now: 0 }, textures: { exists: () => true },
+  time: { now: 0, delayedCall(ms, f) { f(); } }, textures: { exists: () => true }, sparks: { explode() {} },
   tweens: { killTweensOf() {}, add(cfg) { cfg.targets.k = 1; if (cfg.onUpdate) cfg.onUpdate(); cfg.onComplete(); } },
   events: { on() {}, off() {} },
   add: { zone: () => ({ vivo: true, destroy() { this.vivo = false; } }) },
