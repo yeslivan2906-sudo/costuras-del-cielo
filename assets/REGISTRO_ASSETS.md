@@ -203,3 +203,10 @@ tiempos de cada escena en herramientas/historia/LEEME.md. Fuentes en herramienta
 assets/historia: `cap4_fisura_gris.jpg`, `cap4_fisura_cosida.jpg` (752 × 1280), `cap4_alguien_corta.webp` (623 × 900),
 `cap4_alguien_rasgada.webp` (694 × 760), `cap4_dedal.webp` (353 × 420). Imágenes de Yesli (ChatGPT). Sin fotogramas: se animan por código
 (escala, giro, opacidad, partículas); tiempos en herramientas/historia/LEEME.md. Fuentes en herramientas/historia/fuentes/cap4.
+
+## Historia del Cap. V (13 dic 2026)
+assets/historia: `cap5_telar.jpg` (720 × 1280), `cap5_aprendiz_capucha.webp` (830 × 900), `cap5_aprendiz_listo.webp` (527 × 800),
+`cap5_aprendiz_lanza.webp` (688 × 800), `cap5_aprendiz_ataque.webp` (512 × 800), `cap5_aprendiz_golpe.webp` (746 × 800),
+`cap5_aprendiz_cansado.webp` (709 × 700). Imágenes de Yesli (ChatGPT). Sin fotogramas: se animan por código (escala, giro,
+opacidad, partículas); tiempos en herramientas/historia/LEEME.md. Fuentes en herramientas/historia/fuentes/cap5.
+Faltan sus dibujos del recuerdo (R1–R9) y para la batalla jugable el látigo (B4); mientras, el recuerdo usa fondos de otros capítulos en sepia.

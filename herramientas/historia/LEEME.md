@@ -105,3 +105,50 @@ Imágenes de Yesli (ChatGPT, fondo verde) en `fuentes/cap4`:
 | — | Título | — | Cinta «CAPÍTULO IV», «¡Fisura cosida!» y «Continuar». |
 
 Botón **Historia** del mapa del Cap. IV: en (37, 390) (en (37, 304) tocaba el nivel 7; el más cercano queda a 84 px).
+
+## Capítulo V · «El Gran Tejido» (13 dic 2026)
+Cierra la historia de los 5 capítulos (Yesli: «Sí, cerrarla así»; nada perfecto, él no se vuelve bueno). Se ve la primera vez que se
+entra al Cap. V (`HISTORIAS[5]`, 5 escenas) y al ganar el 5-12: `HISTORIAS['5fin']` (16 escenas: se quita la capucha, su recuerdo
+R1–R9, la oferta de Lumi y su «No»), y enseguida `HISTORIAS['5fin2']` (8 escenas: la batalla, el tajo al telar, la huida y la grulla).
+La batalla JUGABLE irá entre las dos partes (pendiente). El botón Historia del mapa repite las tres si ya se vieron.
+Coreografía en `DIRIGE5`, `DIRIGE5F`, `DIRIGE5F2` (con `HILOS5`, `telar5()`, `recuerdo()`, `tejedor()` en silueta sin cara,
+`ESTRELLA8`, `grulla()`, `hebras5()`, `choque5()`); prueba: `node herramientas/pruebas/historia_cap5.js`.
+El recuerdo R1–R9 usa POR AHORA fondos de otros capítulos en sepia (ruinas del III, aldea del I, fisura del IV, el telar) con
+dibujos por código; cuando lleguen los 9 dibujos de Yesli (prompts en la página FegfK1NCWcYUVjHapSrUrZ) se cambian los fondos.
+
+Imágenes de Yesli (ChatGPT, fondo verde) en `fuentes/cap5` (todas miran a la derecha; en la historia van con `flip` hacia Lumi):
+| Pieza | Fuente | Cómo se preparó |
+|---|---|---|
+| `cap5_telar.jpg` (720 × 1280) | `fondo_gran_tejido.jpg` | `preparar_fondos_cap5.py` (estrella del telar ≈ (365, 50); hilos x 272–452, y 92–232) |
+| `cap5_aprendiz_capucha.webp` (830 × 900) | `H1_capucha_estrella_rota.png` | `ALTO=900 recortar_verde.py … 0 0 1199 1312 cap5_aprendiz_capucha abajo,sinverde` (busto; va como fijo, abajo) |
+| `cap5_aprendiz_listo.webp` (527 × 800) | `B1_listo.png` | `ALTO=800 … 0 0 1024 1536 cap5_aprendiz_listo sinverde`; estrella a +.059 h, .68 h sobre los pies |
+| `cap5_aprendiz_lanza.webp` (688 × 800) | `B3_lanza_tijeras.png` | igual; lanza 3 tijeras hacia la derecha |
+| `cap5_aprendiz_ataque.webp` (512 × 800) | `B_ataque_tijera_alto.png` | igual; tijera en alto; estrella a −.063 h, .749 h |
+| `cap5_aprendiz_golpe.webp` (746 × 800) | `B6_golpe.png` | `ALTO=800 … 0 0 1199 1312 cap5_aprendiz_golpe sinverde` |
+| `cap5_aprendiz_cansado.webp` (709 × 700) | `B5_cansado.png` | `ALTO=700 … 0 0 1188 1324 cap5_aprendiz_cansado sinverde` (el aliento quedó gris; hay otra versión herida, `B5_cansado_herido.png`, sin usar) |
+
+| # | Fondo | Quién habla | Animación |
+|---|---|---|---|
+| 1 | telar | Nube | El corazón del telar late y suben chispas por los hilos; Lumi de espaldas y Nube aparecen. |
+| 2 | telar (de cerca) | Eryndor | Eryndor entra volando (150–1450); los hilos del telar brillan uno por uno. |
+| 3 | telar | Lumi | La rasgadura gira detrás del telar y crece; al 1400 sacudón; Lumi y Nube tiemblan. |
+| 4 | telar oscuro | ??? | Él aparece con la capucha rasgada (300–1800), viento, hebras grises; sacudón al hablar + 1500. |
+| 5 | telar | Lumi | Lumi decide (salto); un hilo dorado sube de su aguja al corazón del telar; Nube feliz. |
+| F1 | telar | — | Él espera arriba, de espaldas a la luz; Lumi y Nube llegan. |
+| F2 | telar borroso | ??? | Al hablar + 1700 (mínimo 2600): destello y sacudón, la capucha rasgada se va y aparece su busto quitándose la capucha (dibujo de Yesli). |
+| F3 | telar borroso | El aprendiz | Él quieto, la estrella del pecho late; Lumi asombrada, Nube preocupada. |
+| F4–F12 | recuerdo (sepia, viñeta de foto vieja y polvo dorado) | El aprendiz | R1 tejedores cosiendo hilos entre islas · R2 dedal y carretes que giran · R3 islita cosida de noche · R4 grieta rosa y remolino (sacudones) · R5 tejedores que suben a la grieta y se pierden · R6 días que pasan (luz) y carrete que se pone gris · R7 piedras que caen y herida cosida con hilo gris · R8 lluvia y el niño en silueta caminando solo · R9 estrella de 8 puntas bordada y un hilo gris partido que la cruza. |
+| F13 | telar borroso | El aprendiz | Baja la mirada; hebras grises se van con el viento; Lumi escucha. |
+| F14 | telar | Lumi | Lumi da un paso y le ofrece un hilo dorado que se queda en el aire. |
+| F15 | telar oscuro | El aprendiz | Levanta la tijera: ris-ras, chispas, remolino gris y sacudones; Lumi y Nube tiemblan. |
+| F16 | telar | Lumi | Lumi salta con la aguja en alto: dorado contra gris. Título «¡A la batalla!». |
+| B1 | telar | — | Tres choques aguja–tijera (cada 1800); al 5400 Lumi lo golpea y sale volando (dibujo «golpe»). |
+| B2 | telar | Nube | Lanza tijeritas (900); Lumi salta a un lado. |
+| B3 | telar de cerca | — | Tajo al telar (1500): los hilos del medio caen y se ponen grises; la estrella titila. |
+| B4 | telar | Nube | Él cansado en el suelo (0–2400), se levanta y se va achicando hacia la rasgadura con su estela gris. |
+| B5 | telar | — | Lumi recose cinco hilos; dos quedan rotos y grises. |
+| B6 | telar al amanecer | — | Llega la grulla de papel con un sobre (600–4100). |
+| B7 | igual | Eryndor | Eryndor llega y lee; hebras grises lejos, hacia la tierra vecina. |
+| B8 | igual | Lumi | Lumi decide; un hilo dorado va al horizonte y la grulla lo sigue. Título «Continuará…». |
+
+Botón **Historia** del mapa del Cap. V: en (37, 304) (el nivel más cercano, el 7, queda a 94 px).

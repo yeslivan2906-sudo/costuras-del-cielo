@@ -84,6 +84,53 @@ const HISTORIAS = {
     { img: 'cap4_fisura_cosida', tam: [752, 1280], base: [-16, 0], pan: [0, -4], triste: 1, filtro: 'brightness(.55) saturate(.8) blur(2px)', q: 'Eryndor', fijos: ['cap3_eryndor_miedo', 'lumi_escucha', 'nube_preocupado'], t: 'Va hacia el Gran Telar, el corazón de todo el cielo. Si lo rompe, no habrá hilo que alcance.' },
     { img: 'cap4_fisura_cosida', tam: [752, 1280], base: [-16, 0], pan: [0, -8], q: 'Lumi', fijos: ['lumi_espalda_aguja', 'nube_feliz'], t: 'Entonces llegaremos antes que él.' }
   ] }
+  ,
+  // ---------- CAPÍTULO V («El Gran Tejido»): guion de Claude que Yesli fue armando con él (13 dic 2026). Ella pidió que al final
+  //   «se descubre el tejedor… Lumi le dice que cosan y él dice que quiere destruir todo y volver a construirlo… Lumi le dice que no
+  //   va a permitir… comienza una batalla» y que su historia «tenga más imágenes y una mini historia de lo que pasó» → el recuerdo de
+  //   9 escenas (R1–R9). Fondo: cap5_telar (su fondo del Gran Telar, preparar_fondos_cap5.py). Él, sin capucha: sus 3 dibujos de
+  //   ChatGPT del 13 dic (listo, lanza tijeras, ataque) → recortar_verde.py. IMÁGENES PROVISIONALES: los recuerdos usan fondos de otros
+  //   capítulos en sepia hasta que lleguen sus dibujos R1–R9 (lista en la página de dibujos del Cap. V); solo hay que cambiar «img».
+  //   Orden al ganar el 5-12: '5fin' (hasta «No voy a permitir que lo destruyas») → la batalla jugable (por hacer) → '5fin2'.
+  5: { titulo: 'El Gran Tejido', romano: 'V', escenas: [
+    { img: 'cap5_telar', pan: [0, -10], q: 'Nube', fijos: ['lumi_espalda_aguja', 'nube_habla'], t: 'Lumi… ese es el Gran Telar. De ahí salen los hilos de todas las islas.' },
+    { img: 'cap5_telar', zoom: 1.25, origen: '50% 8%', pan: [0, 6], q: 'Eryndor', fijos: ['cap3_eryndor_miedo'], t: 'Lo tejieron los tejedores del cielo. Si se rompe su corazón, todas las costuras se sueltan.' },
+    { img: 'cap5_telar', pan: [0, -6], triste: 1, q: 'Lumi', fijos: ['lumi_asombro', 'nube_preocupado'], t: 'La rasgadura está justo detrás… ¡Vamos, antes de que llegue él!' },
+    { img: 'cap5_telar', pan: [0, -6], triste: 1, filtro: 'brightness(.55) saturate(.8)', q: '???', actores: ['cap4_alguien_rasgada'], t: 'Por fin. Aquí empezó todo, y aquí lo voy a terminar.' },
+    { img: 'cap5_telar', pan: [0, -8], q: 'Lumi', fijos: ['lumi_espalda_aguja', 'nube_feliz'], t: 'Último tramo, Nube. Vamos a coser el cielo entero.' }
+  ] },
+  '5fin': { titulo: 'El Gran Tejido', romano: 'V', cinta: 'Capítulo V', grande: '¡A la batalla!', boton: 'Continuar', escenas: [
+    { img: 'cap5_telar', pan: [0, -8], triste: 1, filtro: 'brightness(.7) saturate(.9)', actores: ['cap4_alguien_rasgada'], fijos: ['lumi_espalda_aguja', 'nube_preocupado'], t: 'Lumi llegó a lo alto del Gran Telar. Él la estaba esperando.' },
+    { img: 'cap5_telar', pan: [0, -4], triste: 1, filtro: 'brightness(.6) saturate(.85) blur(1.5px)', q: '???', actores: ['cap4_alguien_rasgada'], fijos: ['cap5_aprendiz_capucha'], t: '¿Quieres saber quién soy?' },
+    { img: 'cap5_telar', pan: [0, -4], triste: 1, filtro: 'brightness(.6) saturate(.85) blur(1.5px)', q: 'El aprendiz', actores: ['cap5_aprendiz_listo'], fijos: ['lumi_asombro', 'nube_preocupado'], t: 'Fui el último aprendiz de los tejedores del cielo.' },
+    // el recuerdo (R1–R9): sepia, bordes de foto vieja; los tejedores solo en silueta y sin cara
+    { img: 'cap3_ruinas', tam: [853, 1280], base: [-33, 0], pan: [-10, -6], triste: 1, filtro: 'sepia(.85) brightness(.85) contrast(.95)', q: 'El aprendiz', t: 'Hace mucho, el cielo no tenía costuras rotas. Los tejedores lo cosían cada noche desde sus torres, con hilo dorado.' },
+    { img: 'cap1_5', zoom: 1.1, origen: '50% 30%', pan: [0, -6], triste: 1, filtro: 'sepia(.85) brightness(.85) contrast(.95)', q: 'El aprendiz', actores: ['cap4_dedal'], t: 'Yo era el aprendiz más pequeño. Todavía no me dejaban coser el cielo: cuidaba los carretes y el dedal con la estrella.' },
+    { img: 'cap3_ruinas', tam: [853, 1280], base: [-33, 0], pan: [0, -8], triste: 1, filtro: 'sepia(.9) brightness(.45) contrast(1.05)', q: 'El aprendiz', t: 'De noche practicaba a escondidas. Soñaba con coser mi primera isla.' },
+    { img: 'cap3_ruinas_gris', tam: [853, 1280], base: [-33, 0], pan: [0, -6], triste: 1, filtro: 'sepia(.85) brightness(.6) contrast(1.05)', q: 'El aprendiz', t: 'Una noche el cielo crujió. Entre los mundos se abrió la rasgadura, y empezó a tragarse las nubes.' },
+    { img: 'cap4_fisura_gris', tam: [752, 1280], base: [-16, 0], pan: [0, -8], triste: 1, filtro: 'sepia(.85) brightness(.6) contrast(1.05)', q: 'El aprendiz', t: 'Los tejedores tomaron sus agujas y fueron a cerrarla. Me dijeron: «Cuida las torres. Volveremos al amanecer».' },
+    { img: 'cap3_ruinas', tam: [853, 1280], base: [-33, 0], pan: [0, -4], triste: 1, filtro: 'sepia(.85) brightness(.85) contrast(.95)', q: 'El aprendiz', t: 'Esperé ese amanecer, y el siguiente, y muchos más. Ninguno volvió. El último carrete dorado se fue poniendo gris.' },
+    { img: 'cap3_ruinas_gris', tam: [853, 1280], base: [-33, 0], pan: [0, -4], triste: 1, filtro: 'sepia(.85) brightness(.6) contrast(1.05)', q: 'El aprendiz', t: 'Sin nadie que las cosiera, las torres se cayeron. Una piedra me abrió la cara, y me cosí la herida yo solo.' },
+    { img: 'cap1_6', zoom: 1.15, origen: '50% 25%', pan: [-8, -4], triste: 1, filtro: 'sepia(.85) brightness(.6) contrast(1.05)', q: 'El aprendiz', t: 'Bajé a las islas a pedir ayuda. Nadie se acordaba de los tejedores. Nadie me abrió la puerta.' },
+    { img: 'cap5_telar', pan: [0, -4], triste: 1, filtro: 'sepia(.9) brightness(.35) contrast(1.1)', q: 'El aprendiz', t: 'Entonces le cosí un hilo roto a la estrella de los tejedores. Desde ese día, es mía.' },
+    // de vuelta en lo alto del telar
+    { img: 'cap5_telar', pan: [0, -4], triste: 1, filtro: 'brightness(.6) saturate(.85) blur(1.5px)', q: 'El aprendiz', actores: ['cap5_aprendiz_listo'], fijos: ['lumi_escucha', 'nube_preocupado'], t: 'Esperé años. Nadie vino. Nadie me recordó.' },
+    { img: 'cap5_telar', pan: [0, -4], filtro: 'brightness(.7) saturate(.9) blur(1.5px)', q: 'Lumi', actores: ['cap5_aprendiz_listo'], fijos: ['lumi_espalda_aguja', 'nube_preocupado'], t: 'Yo sí te recuerdo ahora. Cose con nosotros; el cielo te necesita.' },
+    { img: 'cap5_telar', pan: [0, -4], triste: 1, filtro: 'brightness(.5) saturate(.7) blur(1.5px)', q: 'El aprendiz', actores: ['cap5_aprendiz_ataque'], fijos: ['lumi_asombro', 'nube_preocupado'], t: 'No. Este cielo está roto desde el principio. Voy a deshacerlo todo y tejerlo de nuevo… a mi manera.' },
+    { img: 'cap5_telar', pan: [0, -10], filtro: 'brightness(.75) saturate(.9)', q: 'Lumi', actores: ['cap5_aprendiz_listo'], fijos: ['lumi_espalda_aguja', 'nube_feliz'], t: 'No voy a permitir que lo destruyas.' }
+  ] },
+  // después de la batalla: él rompe parte del telar y huye por la rasgadura; el cielo no queda entero; la grulla trae el mensaje
+  //   de la tierra vecina (Yesli: «siempre va a haber dificultades y nada perfecto»). Termina en «Continuará…».
+  '5fin2': { titulo: 'El Gran Tejido', romano: 'V', cinta: 'Capítulo V', grande: 'Continuará…', boton: 'Continuar', escenas: [
+    { img: 'cap5_telar', pan: [0, -6], triste: 1, filtro: 'brightness(.65) saturate(.9)', actores: ['cap5_aprendiz_ataque', 'cap5_aprendiz_golpe'], fijos: ['lumi_espalda_aguja'], t: 'Su tijera contra la aguja de Lumi. Hilo gris contra hilo dorado.' },
+    { img: 'cap5_telar', pan: [0, -4], triste: 1, filtro: 'brightness(.6) saturate(.85)', q: 'Nube', actores: ['cap5_aprendiz_lanza'], fijos: ['lumi_asombro', 'nube_preocupado'], t: '¡Cuidado, Lumi!' },
+    { img: 'cap5_telar', zoom: 1.2, origen: '50% 10%', pan: [0, 4], triste: 1, filtro: 'brightness(.75)', actores: ['cap5_aprendiz_ataque'], t: 'Con un tajo de sus tijeras, él rompió parte del Gran Telar.' },
+    { img: 'cap5_telar', pan: [0, -4], triste: 1, filtro: 'brightness(.6) saturate(.8)', q: 'Nube', actores: ['cap5_aprendiz_cansado', 'cap5_aprendiz_listo'], fijos: ['lumi_asombro', 'nube_preocupado'], t: '¡Se va por la rasgadura con el hilo gris!' },
+    { img: 'cap5_telar', pan: [0, -8], triste: 1, filtro: 'brightness(.8) saturate(.85)', fijos: ['lumi_espalda_aguja', 'nube_preocupado'], t: 'Lumi cosió todo lo que pudo. El cielo resistió… pero no quedó entero.' },
+    { img: 'cap5_telar', pan: [0, -8], filtro: 'sepia(.35) saturate(1.25) brightness(1.08) hue-rotate(-18deg)', fijos: ['lumi_escucha', 'nube_feliz'], t: 'Al amanecer llegó una grulla de papel con un mensaje.' },
+    { img: 'cap5_telar', pan: [0, -6], filtro: 'sepia(.35) saturate(1.25) brightness(1.08) hue-rotate(-18deg)', q: 'Eryndor', fijos: ['cap3_eryndor_miedo', 'lumi_escucha', 'nube_preocupado'], t: 'Es de la tierra vecina. Allá también están desapareciendo los hilos.' },
+    { img: 'cap5_telar', pan: [0, -10], filtro: 'sepia(.35) saturate(1.25) brightness(1.08) hue-rotate(-18deg)', q: 'Lumi', fijos: ['lumi_espalda_aguja', 'nube_feliz'], t: 'Entonces nuestro viaje no termina aquí.' }
+  ] }
 };
 const historiaVista = cap => !!(Save.data && (Save.data.historias || {})[cap]);
 // la primera vez que se entra a un capítulo con historia, se ve antes; luego sigue lo que iba a pasar
@@ -780,7 +827,342 @@ function verHistoria(cap, alTerminar) {
         if (R() < .3) { const q = ps[Math.floor(R() * Math.max(1, ps.length * k))]; part({ x: q[0], y: q[1], vy: -.5, max: 50, s: 2, tipo: 'destello' }); } }
     }
   ];
-  const DIRIGE = cap1 ? DIRIGE1 : String(cap) === '2' ? DIRIGE2 : String(cap) === '2fin' ? DIRIGE2F : String(cap) === '3' ? DIRIGE3 : String(cap) === '3fin' ? DIRIGE3F : String(cap) === '4' ? DIRIGE4 : String(cap) === '4fin' ? DIRIGE4F : [];
+  // ---------- CAPÍTULO V: el Gran Telar (fondo cap5_telar, 720 × 1280): estrella ≈ (365, 50); hilos del telar entre x 272 y 452, de y 92 a 232 ----------
+  const HILOS5 = Array.from({ length: 13 }, (_, i) => 272 + i * 15);
+  function telar5(c, t, f = 1) {   // el corazón del telar late y suben chispitas doradas por sus hilos
+    brillo(c, 365, 50, 140, '255,215,120', (.26 + .12 * Math.sin(t / 420)) * f);
+    for (let i = 0; i < 5; i++) { const x = HILOS5[(i * 3 + Math.floor(t / 2400)) % 13], y = 232 - ((t / 7 + i * 41) % 140); brillo(c, x, y, 11, '255,235,170', .7 * f); }
+  }
+  function recuerdo(c, t) {   // el recuerdo: bordes oscuros de foto vieja que parpadean un poco y polvo dorado que flota
+    const W = c.canvas.width, g = c.createRadialGradient(W / 2, 470, 180, W / 2, 470, 760);
+    g.addColorStop(0, 'rgba(45,25,8,0)'); g.addColorStop(1, `rgba(45,25,8,${.6 + .04 * Math.sin(t / 70)})`); c.fillStyle = g; c.fillRect(0, 0, W, c.canvas.height);
+    if (R() < .25) part({ x: R() * W, y: 120 + R() * 700, vx: (R() - .5) * .3, vy: -.25, max: 170, s: 1.5 + R() * 1.5, c: '255,220,160' });
+  }
+  // un tejedor del cielo: silueta con capucha y SIN cara (Yesli no quiere personajes nuevos); (x, y) = centro; la aguja brilla.
+  //   chico = el aprendiz de niño, también en silueta: más bajito, sin aguja, con un carretito gris.
+  function tejedor(c, x, y, s, a, t, i = 0, chico = false) {
+    if (a <= 0) return; c.save(); c.globalAlpha = a; c.translate(x, y); c.scale(s, s);
+    c.fillStyle = 'rgba(58,34,14,.94)'; c.beginPath(); c.moveTo(0, -100); c.bezierCurveTo(26, -100, 30, -66, 24, -50); c.bezierCurveTo(44, -20, 52, 30, 44, 60);
+    for (let k = 0; k <= 6; k++) c.lineTo(44 - k * 14.6, 60 + (k % 2 ? 7 : 0) + 3 * Math.sin(t / 300 + k + i));
+    c.bezierCurveTo(-52, 30, -44, -20, -24, -50); c.bezierCurveTo(-30, -66, -26, -100, 0, -100); c.fill();
+    c.fillStyle = 'rgba(18,9,3,.96)'; c.beginPath(); c.ellipse(3, -68, 14, 18, 0, 0, TAU); c.fill();   // el hueco de la capucha
+    c.restore();
+    if (chico) { c.fillStyle = `rgba(150,150,160,${a})`; c.beginPath(); c.arc(x + 30 * s, y + 10 * s, 9 * s, 0, TAU); c.fill(); return; }
+    const ax = x + 40 * s, ay = y - 30 * s; brillo(c, ax, ay, 34 * s, '255,215,120', .75 * a); destello(c, ax, ay, 10 * s, .85 * a);
+  }
+  const ESTRELLA8 = (() => { const p = []; for (let i = 0; i < 16; i++) { const r = i % 2 ? 66 : 160, an = -Math.PI / 2 + i * Math.PI / 8, r2 = (i + 1) % 2 ? 66 : 160, an2 = -Math.PI / 2 + (i + 1) * Math.PI / 8;
+    for (let k = 0; k < 10; k++) { const f = k / 10; p.push([Math.cos(an) * r * (1 - f) + Math.cos(an2) * r2 * f, Math.sin(an) * r * (1 - f) + Math.sin(an2) * r2 * f]); } } p.push(p[0]); return p; })();
+  // la grulla de papel que trae el mensaje (mira a la izquierda): aletea; carta = un sobrecito con lacre colgando del pico
+  function grulla(c, x, y, s, a, t, carta, quieta) {
+    if (a <= 0) return; const al = quieta ? .15 : Math.sin(t / 110) * .9; c.save(); c.globalAlpha = a; c.translate(x, y); c.scale(-s, s);
+    c.strokeStyle = '#b8a48a'; c.lineWidth = 2; c.lineJoin = 'round';
+    const tri = (col, ...p) => { c.fillStyle = col; c.beginPath(); c.moveTo(...p[0]); p.slice(1).forEach(q => c.lineTo(...q)); c.closePath(); c.fill(); c.stroke(); };
+    tri('#e9ddc6', [-6, -6], [20, -6], [-14, -6 - 70 * al]);                 // ala de atrás
+    tri('#f6efe2', [-60, 0], [0, -12], [50, 6], [0, 18]);                     // cuerpo
+    tri('#f6efe2', [44, 4], [70, -42], [78, -44], [58, 2]);                   // cuello
+    tri('#efe4cf', [76, -46], [98, -38], [74, -36]);                          // cabeza
+    tri('#efe4cf', [-58, 0], [-92, -36], [-46, -6]);                          // cola
+    tri('#fffaf0', [-12, 4], [26, 4], [2, 4 - 82 * al]);                      // ala de delante
+    if (carta) { c.strokeStyle = '#8a6a3a'; c.beginPath(); c.moveTo(94, -37); c.lineTo(96, -14); c.stroke(); c.fillStyle = '#f3e3c0'; c.fillRect(84, -14, 26, 18); c.strokeRect(84, -14, 26, 18);
+      c.fillStyle = '#c0392b'; c.beginPath(); c.arc(97, -5, 4, 0, TAU); c.fill(); }
+    c.restore();
+  }
+  function hebras5(c, x, y, a, haciaX = 1) {   // hebras del hilo gris que salen de su carrete
+    if (R() < .3 * a) part({ x: x + (R() - .5) * 30, y: y + (R() - .5) * 40, vx: haciaX * (.6 + R()), vy: -.4 + R() * .5, max: 150, s: 2 + R() * 2, c: '185,185,200' });
+  }
+  function choque5(x, y) {   // aguja contra tijera: chispas doradas y grises
+    for (let j = 0; j < 26; j++) part({ x, y, vx: (R() - .5) * 9, vy: (R() - .5) * 7, g: .06, max: 55, s: 2 + R() * 3, tipo: R() < .5 ? 'destello' : '', c: R() < .5 ? '255,215,110' : '190,190,205' });
+  }
+  const aprendiz = (k, x, y, h, t, o = {}) => pon(k, x, y, h, Object.assign({ flip: 1, sy: resp(t), rot: .6 * Math.sin(t / 700) }, o));   // mira a la izquierda, hacia Lumi
+  const estrellaPecho = (c, x, y, a, t) => brillo(c, x, y, 40, '255,210,110', (.35 + .2 * Math.sin(t / 260)) * a);
+
+  const DIRIGE5 = [
+    (c, t, d) => {   // 1 · llegan al Gran Telar: el corazón dorado late; Lumi de espaldas, Nube le cuenta
+      telar5(c, t, ease(t / 1500)); if (!d.v) { d.v = 1; nota(79, .3, .05, 2); nota(83, .7, .05, 2); }
+      if (R() < .2) luciernaga(R() * 720, 250 + R() * 500, 140);
+      const kl = ease(t / 900); pon('lumi_espalda_aguja', 300, 1000 + 50 * (1 - kl), 430, { a: kl, sy: resp(t) });
+      const kn = ease((t - 400) / 900); pon('nube_habla', 560, 700 - salto(t, tHabla) + 12 * Math.sin(t / 450) + 60 * (1 - kn), 210, { flip: 1, a: kn, rot: 4 * Math.sin(t / 650) });
+    },
+    (c, t, d) => {   // 2 · Eryndor llega volando; la cámara sube al corazón del telar y los hilos brillan uno por uno
+      const ke = ease((t - 150) / 1300), aleteo = t < 1450 ? 6 * Math.sin(t / 60) : 0;
+      pon('cap3_eryndor_miedo', 200 - 260 * (1 - ke), 620 - 180 * (1 - ke) + 9 * Math.sin(t / 380) - salto(t, tHabla) * .6, 330, { a: Math.min(1, ke * 1.6), rot: -8 * (1 - ke) + aleteo * .5, sy: resp(t) });
+      if (t > 150 && !d.vu) { d.vu = 1; sVuelo(); }
+      telar5(c, t, 1.2); const i = Math.floor(t / 260) % 13; hilo(c, [[HILOS5[i], 92], [HILOS5[i], 232]], 1, .8, 4);
+    },
+    (c, t, d) => {   // 3 · detrás del telar se abre la rasgadura y lo jala todo; Lumi y Nube se asustan
+      const f = .4 + .5 * ease((t - 600) / 2500); remolino(c, t, d, 365, 150, f); telar5(c, t, .8);
+      if (t > 1400 && !d.s) { d.s = 1; ES[n].sacudir = performance.now(); sRompe(); ruidoSuave(2.2, .09, 80, 240, 'lowpass', 0, .8); }
+      const asust = t > 1400, temb = asust ? 2 * Math.sin(t / 28) : 0, kl = ease(t / 700);
+      pon('lumi_asombro', 170 + temb, 1000 + 40 * (1 - kl), 320, { a: kl, rot: .8 * temb, sy: resp(t) });
+      const kn = ease((t - 300) / 800), tn = asust ? 2.4 * Math.sin(t / 24 + 1) : 0;
+      pon('nube_preocupado', 560 + tn, 940 + 10 * Math.sin(t / 420) + 50 * (1 - kn), 220, { flip: 1, a: kn, rot: 3 * Math.sin(t / 230) + tn });
+    },
+    (c, t, d) => {   // 4 · él llega a lo alto del telar, con la capucha rasgada; el viento sopla y el hilo gris se deshilacha
+      const h = 640, x = 380, y = 900, a = ease((t - 300) / 1500), vi = Math.sin(t / 140) * .5 + Math.sin(t / 61) * .5;
+      pon('cap4_alguien_rasgada', x, y, h, { a, rot: .8 * vi, sx: 1 + .01 * vi });
+      rafagas(c, t, 200, 1); telar5(c, t, .5); hebras5(c, x + .137 * h, y - .37 * h, a);
+      if (t > 300 && !d.v) { d.v = 1; sViento(); }
+      if (t > tHabla + 1500 && !d.s) { d.s = 1; ES[n].sacudir = performance.now(); ruidoSuave(1.8, .09, 100, 280, 'lowpass', 0, .7); }
+    },
+    (c, t, d) => {   // 5 · Lumi se decide: rebota y un hilo dorado sube desde su aguja hasta el corazón del telar
+      const ka = ease(t / 900), decide = tHabla + 250;
+      if (t < decide) pon('lumi_espalda_aguja', 380, 1000 + 60 * (1 - ka), 450, { a: ka, sy: resp(t) });
+      else { const r = rebote(t, decide); pon('lumi_espalda_aguja', 380, 1000 - salto(t, decide), 450, { sx: 1 + r, sy: (1 - r) * resp(t) }); if (!d.dec) { d.dec = 1; sBrillo(); } }
+      const kn = ease((t - 600) / 900); pon('nube_feliz', 150, 660 + 12 * Math.sin(t / 470) + 60 * (1 - kn), 200, { a: kn, rot: 5 * Math.sin(t / 600) });
+      telar5(c, t, 1);
+      if (t > decide + 400) { const ps = curva([[420, 760], [470, 560], [420, 300], [365, 60]]), k = ease((t - decide - 400) / 3000); hilo(c, ps, k, .9, 5);
+        if (R() < .3) { const q = ps[Math.floor(R() * Math.max(1, ps.length * k))]; part({ x: q[0], y: q[1], vy: -.5, max: 50, s: 2, tipo: 'destello' }); } }
+    }
+  ];
+  const HILOS_R1 = [[[120, 330], [300, 250], [480, 300], [740, 220]], [[150, 520], [380, 430], [560, 470], [780, 400]], [[300, 250], [350, 360], [380, 430]], [[480, 300], [520, 400], [560, 470]]].map(p => curva(p));
+  const DIRIGE5F = [
+    (c, t, d) => {   // 6 · arriba del telar él la espera, de espaldas a la luz; Lumi y Nube llegan despacio
+      const h = 460, x = 470, y = 640, a = ease((t - 600) / 1800), vi = Math.sin(t / 160);
+      pon('cap4_alguien_rasgada', x, y, h, { a, rot: .7 * vi });
+      telar5(c, t, .6); rafagas(c, t, 300, 1); hebras5(c, x + .137 * h, y - .37 * h, a);
+      if (t > 600 && !d.v) { d.v = 1; sViento(); }
+      const kl = ease(t / 1400); pon('lumi_espalda_aguja', 220, 1000 + 70 * (1 - kl), 400, { a: kl, sy: resp(t) });
+      const kn = ease((t - 500) / 1200); pon('nube_preocupado', 90, 760 + 10 * Math.sin(t / 420) + 50 * (1 - kn), 170, { a: kn, rot: 3 * Math.sin(t / 230) });
+    },
+    (c, t, d) => {   // 7 · «¿Quieres saber quién soy?»: un destello, cae la capucha rasgada y aparece él, sin capucha (dibujo de Yesli)
+      const tc = Math.max(tHabla + 1700, 2600), k = ease((t - tc) / 600), vi = Math.sin(t / 140) * .5 + Math.sin(t / 61) * .5;
+      pon('cap4_alguien_rasgada', 400, 900, 640, { a: ease((t - 200) / 1200) * (1 - k), rot: .8 * vi });
+      pon('cap5_aprendiz_capucha', 400, 1010, 840, { a: k, sy: resp(t) });   // su dibujo: se quita la capucha
+      rafagas(c, t, 220, 1); telar5(c, t, .5);
+      if (t > 200 && !d.v) { d.v = 1; sViento(); }
+      if (t > tc - 150 && !d.f) { d.f = 1; sBrillo(); ruidoSuave(1.4, .1, 300, 1400, 'bandpass', 0, .6); ES[n].sacudir = performance.now();
+        for (let j = 0; j < 30; j++) part({ x: 420 + (R() - .5) * 200, y: 520 + (R() - .5) * 300, vx: (R() - .5) * 5, vy: -1 - R() * 3, g: .04, max: 70, s: 2 + R() * 3, tipo: R() < .5 ? 'destello' : '', c: '200,200,215' }); }
+      const fl = 1 - ease((t - tc) / 900); if (t > tc - 150) brillo(c, 420, 560, 420, '255,250,235', .85 * fl);
+      if (k > .5) estrellaPecho(c, 400 + .061 * 840, 1010 - .36 * 840, k, t);
+    },
+    (c, t, d) => {   // 8 · «Fui el último aprendiz…»: él, quieto, con la estrella rota que late; Lumi y Nube lo miran asombradas
+      const k = ease(t / 900); aprendiz('cap5_aprendiz_listo', 470, 910, 700, t, { a: k });
+      estrellaPecho(c, 470 - .059 * 700, 910 - .68 * 700, k, t); hebras5(c, 470 - .1 * 700, 910 - .45 * 700, k, -1); telar5(c, t, .4);
+      const kl = ease((t - 300) / 800); pon('lumi_asombro', 150, 1000 + 40 * (1 - kl), 300, { a: kl, sy: resp(t) });
+      const kn = ease((t - 600) / 800); pon('nube_preocupado', 300, 1000 + 10 * Math.sin(t / 420) + 50 * (1 - kn), 160, { a: kn, rot: 3 * Math.sin(t / 230) });
+    },
+    // ----- el recuerdo -----
+    (c, t, d) => {   // R1 · los tejedores cosen el cielo de noche desde sus torres: hilos dorados largos de isla a isla
+      if (!d.v) { d.v = 1; [72, 76, 79].forEach((m, j) => nota(m, j * .4, .04, 2.4)); }
+      HILOS_R1.forEach((ps, i) => { const k = ease((t - 400 - i * 700) / 3200); if (k <= 0) return; const pt = hilo(c, ps, k, .9, 5);
+        if (i < 3) tejedor(c, pt[0] - 40 * .7, pt[1] + 30 * .7, .7, Math.min(1, k * 4) * (k < 1 ? 1 : .8), t, i);
+        if (k < 1 && R() < .3) part({ x: pt[0], y: pt[1], vx: (R() - .5) * 2, vy: (R() - .5) * 2, max: 40, s: 2, tipo: 'destello' }); });
+      if (R() < .15) destello(c, R() * 853, R() * 400, 4, .8);
+      recuerdo(c, t);
+    },
+    (c, t, d) => {   // R2 · el aprendiz más pequeño cuidaba los carretes y el dedal con la estrella: el dedal flota y los carretes giran alrededor
+      const ka = ease((t - 300) / 1200), y = 780 + 14 * Math.sin(t / 600);
+      pon('cap4_dedal', 360, y, 240, { a: ka, rot: 6 * Math.sin(t / 900) });
+      brillo(c, 360, y - .57 * 240, 90, '255,205,110', (.3 + .15 * Math.sin(t / 300)) * ka);
+      for (let i = 0; i < 5; i++) { const an = t / 1600 + i * TAU / 5, x = 360 + Math.cos(an) * 250, yy = 600 + Math.sin(an) * 80, al = ease((t - 600 - i * 300) / 800);
+        carrete(c, x, yy, 80 + 16 * Math.sin(an), Math.sin(t / 500 + i) * .3, al); }
+      if (t > 900 && !d.b) { d.b = 1; sBrillo(); }
+      recuerdo(c, t);
+    },
+    (c, t, d) => {   // R3 · de noche practicaba a escondidas: una islita de papel se cose con hilo dorado bajo las estrellas
+      const cx = 426, cy = 520, ki = ease((t - 300) / 1000);
+      c.save(); c.globalAlpha = ki; c.fillStyle = '#8a6a44'; c.strokeStyle = '#5a3e22'; c.lineWidth = 3;
+      c.beginPath(); c.moveTo(cx - 120, cy); c.quadraticCurveTo(cx, cy - 40, cx + 120, cy); c.lineTo(cx + 60, cy + 70); c.lineTo(cx, cy + 110); c.lineTo(cx - 60, cy + 66); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = '#a7865a'; c.beginPath(); c.ellipse(cx, cy - 4, 118, 22, 0, 0, TAU); c.fill(); c.restore();
+      const ps = curva([[cx - 118, cy], [cx - 60, cy + 64], [cx, cy + 104], [cx + 60, cy + 64], [cx + 118, cy], [cx, cy - 24], [cx - 118, cy]]), k = ease((t - 1200) / 4500);
+      if (k > 0) { const pt = hilo(c, ps, k, .95, 4); puntadas4(c, ps, k, .8);
+        if (k < 1) { const q = ps[Math.max(0, Math.floor(ps.length * k) - 3)]; aguja(c, pt[0], pt[1], Math.atan2(pt[1] - q[1], pt[0] - q[0])); const s = Math.floor(k * 10); if (s !== d.s) { d.s = s; sPuntada(); } }
+        else { brillo(c, cx, cy + 30, 170, '255,215,120', .3 + .1 * Math.sin(t / 300)); if (!d.b) { d.b = 1; sBrillo(); } } }
+      if (R() < .2) destello(c, 66 + R() * 720, R() * 380, 3 + R() * 3, .9);
+      if (R() < .12) luciernaga(cx + (R() - .5) * 300, cy + (R() - .5) * 200, 110);
+      recuerdo(c, t);
+    },
+    (c, t, d) => {   // R4 · el cielo cruje: una grieta de luz rosa se abre entre los mundos y se traga las nubes
+      const tc = 1300, f = ease((t - tc) / 1800);
+      if (t > 300) { const k = ease((t - 300) / 900); c.save(); c.strokeStyle = `rgba(255,160,225,${.9 * k})`; c.lineWidth = 3 + 6 * f; c.shadowColor = 'rgba(255,120,210,.9)'; c.shadowBlur = 20;
+        const zz = [[260, 300], [330, 350], [380, 330], [440, 400], [500, 370], [580, 430]]; c.beginPath(); c.moveTo(...zz[0]); zz.slice(1, 1 + Math.ceil(5 * k)).forEach(p => c.lineTo(...p)); c.stroke(); c.restore(); }
+      if (t > tc && !d.s) { d.s = 1; ES[n].sacudir = performance.now(); sRompe(); ruidoSuave(2.6, .11, 70, 220, 'lowpass', 0, .8); }
+      if (t > tc) { remolino(c, t, d, 420, 380, .3 + .9 * f); if ((!d.sac || t - d.sac > 2200)) { d.sac = t; ES[n].sacudir = performance.now(); } }
+      recuerdo(c, t);
+    },
+    (c, t, d) => {   // R5 · los tejedores toman sus agujas y suben a cerrarla; se pierden en la luz rosa
+      grieta4(c, t, 1.2);
+      for (let i = 0; i < 4; i++) { const t1 = 500 + i * 500, k = ease((t - t1) / 4200); if (k <= 0) continue; const p = GRIETA4P[2 + i], x0 = 150 + i * 150, y0 = 900;
+        const x = x0 + (p[0] - x0) * k, y = y0 + (p[1] - y0) * k; tejedor(c, x, y, .75 - .35 * k, Math.min(1, k * 5) * (1 - ease((k - .75) / .25)), t, i); }
+      if (t > 500 && !d.v) { d.v = 1; sVuelo(); }
+      recuerdo(c, t);
+    },
+    (c, t, d) => {   // R6 · pasan los días (luz que sube y baja) y el último carrete dorado se va poniendo gris
+      const dia = .5 + .5 * Math.sin(t / 700 - 1.5), img = ES[n].cam && ES[n].cam.firstChild; if (img) img.style.filter = `sepia(.85) brightness(${.45 + .45 * dia}) contrast(.95)`;
+      const k = ease((t - 800) / 7000), x = 426, y = 560, bob = 8 * Math.sin(t / 800);
+      brillo(c, x, y + bob, 170, '255,215,120', .35 * (1 - k));
+      carrete(c, x, y + bob, 300, .06 * Math.sin(t / 1200), ease(t / 800));
+      c.save(); c.globalCompositeOperation = 'source-atop'; c.fillStyle = `rgba(140,140,150,${.9 * k})`; c.fillRect(x - 200, y - 220, 400, 440); c.restore();   // gris solo sobre el carrete
+      if (k > .2 && R() < .2 * k) part({ x: x + (R() - .5) * 120, y: y + (R() - .5) * 200, vx: (R() - .5) * .6, vy: .5, max: 120, s: 2, c: '170,170,180' });
+      recuerdo(c, t);
+    },
+    (c, t, d) => {   // R7 · las torres se caen: piedras que caen y sacudidas; al final, una herida cosida con hilo gris
+      d.st = d.st || []; if (t < 4200 && R() < .25) d.st.push({ x: 66 + R() * 720, y: -30, vy: 2 + R() * 3, s: 8 + R() * 16, g: R() * TAU, vg: (R() - .5) * .2 });
+      d.st = d.st.filter(p => { p.vy += .25; p.y += p.vy; p.g += p.vg; if (p.y > 900) return false; c.save(); c.translate(p.x, p.y); c.rotate(p.g); c.fillStyle = '#8b7d6b'; c.strokeStyle = '#4e4436'; c.lineWidth = 2;
+        c.beginPath(); c.moveTo(-p.s, -p.s * .6); c.lineTo(p.s * .8, -p.s * .8); c.lineTo(p.s, p.s * .5); c.lineTo(-p.s * .5, p.s * .8); c.closePath(); c.fill(); c.stroke(); c.restore(); return true; });
+      if (t < 4200 && (!d.sac || t - d.sac > 1100)) { d.sac = t; ES[n].sacudir = performance.now(); if (t > 300) sRompe(); }
+      const k = ease((t - 4400) / 2600);
+      if (k > 0) { const ps = curva([[300, 420], [380, 470], [470, 500], [560, 560]]);
+        c.save(); c.globalAlpha = Math.min(1, k * 3); c.strokeStyle = 'rgba(120,40,30,.8)'; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.moveTo(...ps[0]); ps.forEach(p => c.lineTo(...p)); c.stroke(); c.restore();
+        const m = Math.floor(ps.length * k); c.save(); c.strokeStyle = 'rgba(200,200,210,.95)'; c.lineWidth = 4; c.lineCap = 'round';
+        for (let i = 6; i < m; i += 8) { const p = ps[i], q = ps[i - 3], an = Math.atan2(p[1] - q[1], p[0] - q[0]) + Math.PI / 2, dx = Math.cos(an) * 20, dy = Math.sin(an) * 20; c.beginPath(); c.moveTo(p[0] - dx, p[1] - dy); c.lineTo(p[0] + dx, p[1] + dy); c.stroke(); }
+        c.restore(); const s = Math.floor(k * 8); if (s !== d.p) { d.p = s; sPuntada(); } }
+      recuerdo(c, t);
+    },
+    (c, t, d) => {   // R8 · baja a las islas a pedir ayuda: llueve, el niño (en silueta) camina solo con su carretito gris
+      lluvia(c, t, .22); if (!d.v) { d.v = 1; ruidoSuave(6, .035, 1500, 5000, 'highpass', 0, .2); }
+      const k = ease(t / 9000), x = 80 + 520 * k, y = 820 + 4 * Math.abs(Math.sin(t / 160));
+      tejedor(c, x, y, .55, ease(t / 900), t, 0, true);
+      if (R() < .2) part({ x: x - 10, y: y + 20, vx: -.8, vy: -.1, max: 120, s: 2, c: '170,170,180' });
+      recuerdo(c, t);
+    },
+    (c, t, d) => {   // R9 · le cose un hilo gris roto a la estrella de los tejedores: la estrella de 8 puntas se borda y la cruza un hilo partido
+      const cx = 360, cy = 470, ke = ease((t - 400) / 3000), m = Math.max(1, Math.floor(ESTRELLA8.length * ke));
+      c.save(); c.translate(cx, cy); c.strokeStyle = '#e9b93a'; c.lineWidth = 8; c.lineCap = 'round'; c.lineJoin = 'round'; c.setLineDash([16, 9]); c.shadowColor = 'rgba(255,200,80,.85)'; c.shadowBlur = 16;
+      c.beginPath(); c.moveTo(...ESTRELLA8[0]); for (let i = 1; i < m; i++) c.lineTo(...ESTRELLA8[i]); c.stroke(); c.restore();
+      if (ke > 0 && ke < 1) { const p = ESTRELLA8[m - 1]; aguja(c, cx + p[0], cy + p[1], 0); const s = Math.floor(ke * 12); if (s !== d.s) { d.s = s; sPuntada(); } }
+      if (ke >= 1) brillo(c, cx, cy, 200, '255,210,110', .25 + .1 * Math.sin(t / 300));
+      const kg = ease((t - 3800) / 2200);   // el hilo gris cruza en diagonal, con un corte en el medio
+      if (kg > 0) { const a1 = [cx - 230, cy + 170], a2 = [cx - 22, cy + 16], b1 = [cx + 22, cy - 16], b2 = [cx + 230, cy - 170];
+        c.save(); c.strokeStyle = 'rgba(190,190,205,.95)'; c.lineWidth = 7; c.lineCap = 'round'; c.setLineDash([14, 8]);
+        const k1 = Math.min(1, kg * 2), k2 = Math.max(0, kg * 2 - 1);
+        c.beginPath(); c.moveTo(...a1); c.lineTo(a1[0] + (a2[0] - a1[0]) * k1, a1[1] + (a2[1] - a1[1]) * k1); c.stroke();
+        if (k2 > 0) { c.beginPath(); c.moveTo(...b1); c.lineTo(b1[0] + (b2[0] - b1[0]) * k2, b1[1] + (b2[1] - b1[1]) * k2); c.stroke(); }
+        c.setLineDash([]); c.lineWidth = 2; [[a2, 1], [b1, -1]].forEach(([p, s], j) => { if (j && !k2) return; for (let i = -2; i <= 2; i++) { c.beginPath(); c.moveTo(...p); c.lineTo(p[0] + s * (6 + 4 * Math.sin(t / 200 + i)), p[1] + s * 4 + i * 5); c.stroke(); } });   // puntas deshilachadas
+        c.restore(); if (!d.g) { d.g = 1; sTijera(); } }
+      recuerdo(c, t);
+    },
+    // ----- de vuelta en lo alto del telar -----
+    (c, t, d) => {   // 12 · «Esperé años…»: él baja la mirada; hebras grises se van con el viento; Lumi escucha
+      const k = ease(t / 900); aprendiz('cap5_aprendiz_listo', 470, 910, 700, t, { a: k, rot: 2 + .5 * Math.sin(t / 700) });
+      estrellaPecho(c, 470 - .059 * 700, 910 - .68 * 700, k * .6, t); hebras5(c, 470 - .1 * 700, 910 - .45 * 700, k, -1);
+      if (R() < .08) part({ x: 720, y: 200 + R() * 500, vx: -1.5 - R(), vy: .2, max: 300, s: 2, c: '170,170,185' });
+      const kl = ease((t - 300) / 800); pon('lumi_escucha', 160, 1000 + 40 * (1 - kl), 300, { a: kl, sy: resp(t) });
+      const kn = ease((t - 600) / 800); pon('nube_preocupado', 310, 1000 + 10 * Math.sin(t / 420) + 50 * (1 - kn), 160, { a: kn, rot: 3 * Math.sin(t / 230) });
+    },
+    (c, t, d) => {   // 13 · Lumi le ofrece coser juntos: un hilo dorado sale de su aguja hacia él… y se queda en el aire
+      const k = ease(t / 900); aprendiz('cap5_aprendiz_listo', 500, 910, 680, t, { a: k });
+      estrellaPecho(c, 500 - .059 * 680, 910 - .68 * 680, k, t);
+      const kl = ease((t - 200) / 900), paso = 30 * ease((t - tHabla) / 900); pon('lumi_espalda_aguja', 210 + paso, 1000 + 50 * (1 - kl), 400, { a: kl, sy: resp(t) });
+      if (t > tHabla + 300) { const ps = curva([[250 + paso, 700], [320, 620], [380, 600], [420, 590]]), kh = .9 * ease((t - tHabla - 300) / 2500); hilo(c, ps, kh, .9, 5); if (!d.h) { d.h = 1; sBrillo(); }
+        const pt = ps[Math.max(0, Math.floor(ps.length * kh) - 1)]; brillo(c, pt[0], pt[1], 26, '255,230,150', .8); }
+      const kn = ease((t - 500) / 800); pon('nube_preocupado', 90, 760 + 10 * Math.sin(t / 420) + 50 * (1 - kn), 170, { a: kn, rot: 3 * Math.sin(t / 230) });
+    },
+    (c, t, d) => {   // 14 · «No.»: levanta las tijeras, el viento gris se arremolina, el hilo dorado de Lumi se corta; todo se sacude
+      const k = ease(t / 600), tc = Math.max(tHabla + 300, 1200);
+      aprendiz('cap5_aprendiz_ataque', 480, 920, 720, t, { a: k, rot: 1.5 * Math.sin(t / 90) * ease((t - tc) / 400) });
+      estrellaPecho(c, 480 + .063 * 720, 920 - .749 * 720, k, t);
+      if (t > tc && !d.c) { d.c = 1; sTijera(); setTimeout(sRompe, 90); ES[n].sacudir = performance.now(); choque5(380, 600); }
+      if (t > tc && (!d.sac || t - d.sac > 2400)) { d.sac = t; ES[n].sacudir = performance.now(); }
+      if (t > tc) { c.save(); c.lineCap = 'round'; for (let i = 0; i < 7; i++) { const f = (t / 1100 + i / 7) % 1, an = i * .9 + t / 900, r = 120 + 260 * f;
+        c.strokeStyle = `rgba(200,200,215,${.35 * Math.sin(f * Math.PI)})`; c.lineWidth = 4; c.beginPath(); c.arc(480, 600, r, an, an + .7); c.stroke(); } c.restore(); hebras5(c, 480, 560, 1, -1); }
+      const asust = t > tc, temb = asust ? 2 * Math.sin(t / 28) : 0, kl = ease(t / 700);
+      pon('lumi_asombro', 150 + temb, 1000 + 40 * (1 - kl), 300, { a: kl, rot: .8 * temb, sy: resp(t) });
+      const kn = ease((t - 300) / 800), tn = asust ? 2.4 * Math.sin(t / 24 + 1) : 0;
+      pon('nube_preocupado', 300 + tn, 1000 + 10 * Math.sin(t / 420) + 50 * (1 - kn), 160, { a: kn, rot: 3 * Math.sin(t / 230) + tn });
+    },
+    (c, t, d) => {   // 15 · «No voy a permitir que lo destruyas»: Lumi rebota con la aguja en alto; dorado contra gris en el cielo
+      const ka = ease(t / 900), decide = tHabla + 250;
+      if (t < decide) pon('lumi_espalda_aguja', 330, 1000 + 60 * (1 - ka), 470, { a: ka, sy: resp(t) });
+      else { const r = rebote(t, decide); pon('lumi_espalda_aguja', 330, 1000 - salto(t, decide), 470, { sx: 1 + r, sy: (1 - r) * resp(t) });
+        if (!d.dec) { d.dec = 1; sBrillo(); for (let j = 0; j < 30; j++) part({ x: 330 + (R() - .5) * 200, y: 700 + (R() - .5) * 140, vx: (R() - .5) * 3, vy: -1 - R() * 2, g: .03, max: 70, s: 2 + R() * 2, tipo: R() < .4 ? 'destello' : '' }); } }
+      aprendiz('cap5_aprendiz_listo', 520, 640, 400, t, { a: ease((t - 300) / 900) });
+      const kn = ease((t - 600) / 900); pon('nube_feliz', 110, 680 + 12 * Math.sin(t / 470) + 60 * (1 - kn), 190, { a: kn, rot: 5 * Math.sin(t / 600) });
+      brillo(c, 330, 640, 160, '255,215,120', .25 + .1 * Math.sin(t / 300)); brillo(c, 520, 420, 140, '180,180,200', .25 + .1 * Math.sin(t / 340));
+      if (R() < .2) part({ x: 330 + (R() - .5) * 120, y: 650, vx: 1 + R(), vy: -1 - R(), max: 60, s: 2, tipo: 'destello' });
+      hebras5(c, 520, 420, 1, -1);
+    }
+  ];
+  const DIRIGE5F2 = [
+    (c, t, d) => {   // 16 · la batalla: él se lanza una y otra vez; aguja contra tijera, chispas doradas y grises
+      const tg = 5400, ciclo = t < tg ? (t % 1800) / 1800 : 0, emb = ciclo < .35 ? ease(ciclo / .35) : 1 - ease((ciclo - .35) / .65), x = 520 - 110 * emb;
+      if (t < tg) aprendiz('cap5_aprendiz_ataque', x, 900, 640, t, { a: ease(t / 500), rot: -6 * emb });
+      else { const e = ease((t - tg) / 700); pon('cap5_aprendiz_golpe', 470 + 130 * e, 860 - 90 * Math.sin(e * Math.PI) + 40 * e, 600, { flip: 1, rot: 10 * e });   // su dibujo: Lumi lo golpea
+        if (!d.gg) { d.gg = 1; choque5(380, 600); ES[n].sacudir = performance.now(); sRompe(); sBrillo(); } }
+      const kl = ease(t / 700), esq = ciclo > .3 && ciclo < .55 ? -25 : 0; pon('lumi_espalda_aguja', 220 + esq, 1000, 380, { a: kl, sy: resp(t), rot: esq ? -4 : 0 });
+      const golpe = Math.floor(t / 1800); if (t > 600 && ciclo > .33 && d.g !== golpe) { d.g = golpe; choque5(330, 620); ES[n].sacudir = performance.now(); golpe % 2 ? sTijera() : sPuntada(); }
+      brillo(c, 330, 620, 120, '255,215,120', .15 + .1 * Math.sin(t / 200)); rafagas(c, t, 300, -1);
+    },
+    (c, t, d) => {   // 17 · «¡Cuidado, Lumi!»: él lanza tijeritas grises; Lumi salta a un lado y Nube grita
+      const k = ease(t / 500); aprendiz('cap5_aprendiz_lanza', 520, 900, 620, t, { a: k });
+      const tl = 900, kv = (t - tl) / 900;
+      if (kv > 0 && kv < 1) { c.save(); c.strokeStyle = 'rgba(210,210,225,.8)'; c.lineWidth = 3; c.lineCap = 'round';
+        for (let i = 0; i < 3; i++) { const y = 520 + i * 70, x = 330 - 330 * kv; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 90, y - 6); c.stroke(); } c.restore(); if (!d.l) { d.l = 1; sTijera(); sViento(); } }
+      const sal = t > tl + 300 ? salto(t, tl + 300) * 2.2 : 0, lado = -60 * ease((t - tl - 300) / 400), kl = ease(t / 600);
+      pon('lumi_asombro', 220 + lado, 1000 - sal, 300, { a: kl, sy: resp(t), rot: lado ? -6 : 0 });
+      const kn = ease((t - 200) / 600), tn = 2.4 * Math.sin(t / 24 + 1); pon('nube_preocupado', 90 + tn, 760 - salto(t, tHabla) + 10 * Math.sin(t / 420) + 50 * (1 - kn), 170, { a: kn, rot: 3 * Math.sin(t / 230) + tn });
+      if (t > tl + 700 && !d.c) { d.c = 1; choque5(150, 560); ES[n].sacudir = performance.now(); }
+    },
+    (c, t, d) => {   // 18 · el tajo al Gran Telar: un corte blanco cruza los hilos; la mitad cae y se vuelve gris; la estrella titila
+      const tc = 1500, kc = ease((t - tc) / 250);
+      pon('cap5_aprendiz_ataque', 180, 560, 420, { a: ease(t / 600), sy: resp(t), rot: t > tc ? -10 * ease((t - tc) / 200) : 4 * Math.sin(t / 120) });
+      brillo(c, 365, 50, 140, '255,215,120', t < tc ? .3 : .3 * (.5 + .5 * Math.sin(t / 60)) * (1 - .6 * ease((t - tc) / 3000)));
+      HILOS5.forEach((x, i) => { const roto = i >= 3 && i <= 9, cy = 150 + (i % 3) * 14; c.save(); c.lineCap = 'round'; c.lineWidth = 4; c.setLineDash([10, 6]);
+        if (!roto || t < tc) { c.strokeStyle = 'rgba(255,214,110,.85)'; c.beginPath(); c.moveTo(x, 92); c.lineTo(x, 232); c.stroke(); }
+        else { const f = (t - tc) / 1000; c.strokeStyle = 'rgba(255,214,110,.85)'; c.beginPath(); c.moveTo(x, 92); c.lineTo(x + 3 * Math.sin(t / 150 + i), cy); c.stroke();
+          const caida = 40 * f * f, gris = Math.min(1, f / 1.5); c.strokeStyle = `rgba(${255 - 70 * gris},${214 - 30 * gris},${110 + 90 * gris},${Math.max(0, .85 - f * .25)})`;
+          c.beginPath(); c.moveTo(x + 6 * Math.sin(t / 120 + i), cy + 8 + caida); c.lineTo(x + 10 * Math.sin(t / 200 + i), 232 + caida); c.stroke(); }
+        c.restore(); });
+      if (t > tc - 120 && !d.ti) { d.ti = 1; sTijera(); }
+      if (t > tc && !d.c) { d.c = 1; sRompe(); ES[n].sacudir = performance.now(); choque5(365, 160); }
+      if (t > tc && t < tc + 500) { c.save(); c.strokeStyle = `rgba(255,255,255,${1 - ease((t - tc) / 500)})`; c.lineWidth = 10; c.lineCap = 'round'; c.shadowColor = '#fff'; c.shadowBlur = 20;
+        c.beginPath(); c.moveTo(300 - 100 * (1 - kc), 120); c.lineTo(300 + 140 * kc, 200); c.stroke(); c.restore(); }
+      if (t > tc && (!d.sac || t - d.sac > 1800)) { d.sac = t; ES[n].sacudir = performance.now(); }
+    },
+    (c, t, d) => {   // 19 · se va por la rasgadura con el hilo gris: se achica hacia la luz rosa, dejando una estela gris
+      const tl = 2400, kf = ease((t - tl - 300) / 3800), x = 470 + (365 - 470) * kf, y = 900 + (180 - 900) * kf, h = 640 * (1 - .88 * kf);
+      remolino(c, t, d, 365, 150, .8 + .6 * kf);
+      pon('cap5_aprendiz_cansado', 480, 960, 420, { flip: 1, a: ease(t / 500) * (1 - ease((t - tl) / 400)), sy: 1 + .03 * Math.sin(t / 300) });   // su dibujo: cansado, en el suelo
+      aprendiz('cap5_aprendiz_listo', x, y, h, t, { a: ease((t - tl) / 400) * (1 - ease((kf - .85) / .15)), rot: -8 * kf });
+      if (kf > 0 && kf < .95 && R() < .5) part({ x: x - .1 * h, y: y - .45 * h, vx: (R() - .5) * .6, vy: .6 + R(), max: 120, s: 2 + R() * 2, c: '185,185,200' });
+      if (t > tl && !d.v) { d.v = 1; sViento(); sVuelo(); }
+      if (kf > .97 && !d.f) { d.f = 1; sRompe(); ES[n].sacudir = performance.now(); }
+      const temb = 2 * Math.sin(t / 28), kl = ease(t / 700); pon('lumi_asombro', 170 + temb, 1000 + 40 * (1 - kl), 300, { a: kl, rot: .8 * temb, sy: resp(t) });
+      const kn = ease((t - 300) / 800), tn = 2.4 * Math.sin(t / 24 + 1); pon('nube_preocupado', 580 + tn, 960 + 10 * Math.sin(t / 420) + 50 * (1 - kn), 200, { flip: 1, a: kn, rot: 3 * Math.sin(t / 230) + tn });
+    },
+    (c, t, d) => {   // 20 · Lumi cose lo que puede: la mayoría de los hilos vuelven a brillar, pero algunos quedan rotos y grises
+      const cosidos = [3, 4, 6, 7, 9], k = ease((t - 600) / 5000);
+      HILOS5.forEach((x, i) => { const roto = i >= 3 && i <= 9; c.save(); c.lineCap = 'round'; c.lineWidth = 4; c.setLineDash([10, 6]);
+        if (!roto) { c.strokeStyle = 'rgba(255,214,110,.85)'; c.beginPath(); c.moveTo(x, 92); c.lineTo(x, 232); c.stroke(); }
+        else { const j = cosidos.indexOf(i), ki = j < 0 ? 0 : Math.max(0, Math.min(1, k * cosidos.length - j));
+          c.strokeStyle = 'rgba(180,180,195,.7)'; c.beginPath(); c.moveTo(x, 92); c.lineTo(x + 2 * Math.sin(t / 300 + i), 150 + (i % 3) * 14); c.stroke();
+          if (ki > 0) { c.strokeStyle = 'rgba(255,214,110,.95)'; c.beginPath(); c.moveTo(x, 92); c.lineTo(x, 92 + 140 * ki); c.stroke(); if (ki < 1) aguja(c, x, 92 + 140 * ki, Math.PI / 2); } }
+        c.restore(); });
+      const s = Math.floor(k * 10); if (k > 0 && k < 1 && s !== d.s) { d.s = s; sPuntada(); }
+      brillo(c, 365, 50, 140, '255,215,120', .15 + .15 * k);
+      const kl = ease(t / 900); pon('lumi_espalda_aguja', 330, 1000 + 50 * (1 - kl), 380, { a: kl, sy: resp(t) });
+      const kn = ease((t - 500) / 900); pon('nube_preocupado', 590, 940 + 10 * Math.sin(t / 420) + 50 * (1 - kn), 190, { flip: 1, a: kn, rot: 3 * Math.sin(t / 230) });
+    },
+    (c, t, d) => {   // 21 · amanece; una grulla de papel llega volando con un sobrecito
+      brillo(c, 720, 520, 420, '255,190,120', .3 + .05 * Math.sin(t / 600));
+      const k = ease((t - 600) / 3500), x = 820 + (430 - 820) * k, y = 300 + (560 - 300) * k + 14 * Math.sin(t / 300) * (1 - k);
+      grulla(c, x, y, .9, ease((t - 600) / 400), t, true, k >= 1);
+      if (t > 600 && !d.v) { d.v = 1; sVuelo(); [76, 79, 83].forEach((m, j) => nota(m, .8 + j * .3, .04, 2)); }
+      if (k >= 1 && !d.l) { d.l = 1; sBrillo(); }
+      const kl = ease((t - 200) / 800); pon('lumi_escucha', 190, 1000 + 40 * (1 - kl), 300, { a: kl, sy: resp(t) });
+      const kn = ease((t - 600) / 900); pon('nube_feliz', 600, 960 + 12 * Math.sin(t / 470) + 60 * (1 - kn), 190, { flip: 1, a: kn, rot: 5 * Math.sin(t / 600) });
+    },
+    (c, t, d) => {   // 22 · Eryndor lee el mensaje: en la tierra vecina también desaparecen los hilos (hebras grises lejos, a la derecha)
+      const ke = ease((t - 150) / 1300), aleteo = t < 1450 ? 6 * Math.sin(t / 60) : 0;
+      pon('cap3_eryndor_miedo', 190 - 240 * (1 - ke), 600 - 160 * (1 - ke) + 9 * Math.sin(t / 380) - salto(t, tHabla) * .6, 300, { a: Math.min(1, ke * 1.6), rot: -8 * (1 - ke) + aleteo * .5, sy: resp(t) });
+      if (t > 150 && !d.vu) { d.vu = 1; sVuelo(); }
+      grulla(c, 470, 800, .8, 1, t, true, true);
+      brillo(c, 720, 520, 420, '255,190,120', .25);
+      if (R() < .15) part({ x: 600 + R() * 120, y: 300 + R() * 300, vx: .8 + R(), vy: -.3, max: 200, s: 2, c: '170,170,185' });
+      const kl = ease((t - 300) / 800); pon('lumi_escucha', 330, 1000 + 40 * (1 - kl), 280, { a: kl, sy: resp(t) });
+      const kn = ease((t - 500) / 800), tn = 1.6 * Math.sin(t / 26); pon('nube_preocupado', 620 + tn, 960 + 10 * Math.sin(t / 420) + 50 * (1 - kn), 180, { flip: 1, a: kn, rot: 3 * Math.sin(t / 230) + tn });
+    },
+    (c, t, d) => {   // 23 · «Entonces nuestro viaje no termina aquí»: Lumi rebota; un hilo dorado va hacia la tierra vecina y la grulla lo sigue
+      const ka = ease(t / 900), decide = tHabla + 250;
+      if (t < decide) pon('lumi_espalda_aguja', 380, 1000 + 60 * (1 - ka), 450, { a: ka, sy: resp(t) });
+      else { const r = rebote(t, decide); pon('lumi_espalda_aguja', 380, 1000 - salto(t, decide), 450, { sx: 1 + r, sy: (1 - r) * resp(t) }); if (!d.dec) { d.dec = 1; sBrillo(); } }
+      const kn = ease((t - 600) / 900); pon('nube_feliz', 150, 660 + 12 * Math.sin(t / 470) + 60 * (1 - kn), 200, { a: kn, rot: 5 * Math.sin(t / 600) });
+      brillo(c, 720, 480, 420, '255,190,120', .32 + .05 * Math.sin(t / 600));
+      if (t > decide + 400) { const ps = curva([[400, 760], [470, 600], [600, 500], [760, 470]]), k = ease((t - decide - 400) / 3000), pt = hilo(c, ps, k, .9, 5);
+        grulla(c, pt[0] + 20, pt[1] - 40, .6, 1, t, false); }
+    }
+  ];
+  const DIRIGE = cap1 ? DIRIGE1 : String(cap) === '2' ? DIRIGE2 : String(cap) === '2fin' ? DIRIGE2F : String(cap) === '3' ? DIRIGE3 : String(cap) === '3fin' ? DIRIGE3F : String(cap) === '4' ? DIRIGE4 : String(cap) === '4fin' ? DIRIGE4F : String(cap) === '5' ? DIRIGE5 : String(cap) === '5fin' ? DIRIGE5F : String(cap) === '5fin2' ? DIRIGE5F2 : [];
 
   // ---------- tomas anchas: quieta 1,7 s → paneo suave 3,6 s (con un poco de acercamiento) → quieta → se desvanece en 0,8 s ----------
   function toma(m, es, t, cierre) {
