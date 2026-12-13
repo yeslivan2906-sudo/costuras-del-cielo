@@ -35,7 +35,7 @@ const mk = new Function('curva', 'pon', 'ocultar', 'part', 'brillo', 'destello',
   src.slice(a, b).replace(/ES\[n\]/g, 'ES[getN()]').replace(/tHabla/g, 'getTH()') + '\nreturn [DIRIGE5, DIRIGE5F, DIRIGE5F2];');
 const ease = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
 const [D5, D5F, D5F2] = mk(curva, pon, stub, stub, stub, stub, hilo, stub, stub, stub, stub, stub, stub, stub, stub, stub, stub, (t, t1) => 0, () => 0, () => 1, ease, Math.random, Math.PI * 2, ES, () => n, () => tHabla, stub, stub, stub, stub);
-const SE_VAN = { '5fin.2': ['cap4_alguien_rasgada'], '5fin2.4': ['cap5_aprendiz_cansado', 'cap5_aprendiz_listo'] };
+const SE_VAN = { '5fin.2': ['cap4_alguien_rasgada'], '5fin2.3': ['cap5_aprendiz_salta'], '5fin2.4': ['cap5_aprendiz_cansado', 'cap5_aprendiz_huye'] };
 ok(D5.length === HISTORIAS[5].escenas.length, 'DIRIGE5 no tiene una coreografía por escena');
 ok(D5F.length === HISTORIAS['5fin'].escenas.length, 'DIRIGE5F no tiene una coreografía por escena');
 ok(D5F2.length === HISTORIAS['5fin2'].escenas.length, 'DIRIGE5F2 no tiene una coreografía por escena');
@@ -54,7 +54,8 @@ for (const [cap, D] of [['5', D5], ['5fin', D5F], ['5fin2', D5F2]]) HISTORIAS[ca
   if (e.antes) ok(+ES[i].antes.style.opacity < .02, `${cap}.${i + 1}: el gris no termina de irse`);
 });
 // el final al ganar el 5-12, el selector de coreografía y el botón del mapa
-ok(/L\.key === 'tejido5_12'[^\n]*verHistoria\('5fin', \(\) => verHistoria\('5fin2'\)\)/.test(html), 'el 5-12 no muestra el final de la historia');
+ok(/L\.key === 'tejido5_12'[^\n]*verHistoria\('5fin', duelo\)[^\n]*level: 'tejido5_jefe'|L\.key === 'tejido5_12'[^\n]*level: 'tejido5_jefe'[^\n]*verHistoria\('5fin', duelo\)/.test(html), 'el 5-12 no lleva a la primera parte del final y a la batalla');
+ok(/L\.key === 'tejido5_jefe'[^\n]*verHistoria\('5fin2'\)/.test(html), 'la batalla no muestra la segunda parte del final');
 ok(src.includes("String(cap) === '5' ? DIRIGE5") && src.includes("String(cap) === '5fin' ? DIRIGE5F") && src.includes("String(cap) === '5fin2' ? DIRIGE5F2"), 'falta el selector de DIRIGE5');
 ok(/verHistoria\(cap \+ 'fin2'\)/.test(html), 'el botón Historia no repite la segunda parte del final');
 ok(/this\.botonesCapitulo\(volver, 5\)/.test(html), 'el mapa del Cap. V no tiene el botón Historia');

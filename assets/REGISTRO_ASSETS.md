@@ -210,4 +210,11 @@ assets/historia: `cap5_telar.jpg` (720 × 1280), `cap5_aprendiz_capucha.webp` (8
 `cap5_aprendiz_cansado.webp` (709 × 700). Imágenes de Yesli (ChatGPT). Sin fotogramas: se animan por código (escala, giro,
 opacidad, partículas); tiempos en herramientas/historia/LEEME.md. Fuentes en herramientas/historia/fuentes/cap5.
 El recuerdo de él de niño: `cap5_r1.jpg` … `cap5_r9.jpg` (720 × 1280), sus 9 dibujos del 13 dic; solo luces y partículas encima.
+Final (13 dic, dibujos H2–H5 de Yesli): `cap5_aprendiz_salta.webp` (541 × 800, salta con las tijeras, mira a la izquierda),
+`cap5_aprendiz_huye.webp` (478 × 800, de espaldas con el hilo gris), `cap5_grulla.webp` (374 × 420, la grulla con el mensaje) con
+recortar_verde.py (ALTO 800 / 420); `cap5_telar_roto.jpg` (720 × 1280, el telar cortado; H3 recortado al centro a 9:16 en
+preparar_fondos_cap5.py). Sin fotogramas.
+Batalla jugable (nivel `tejido5_jefe`): `cap5_tijera.webp` (124 × 72, una tijera gris de su hoja B3, proyectil que gira 14 rad/s) y
+`cap5_aprendiz_cara.webp` (170 × 170, su cara para los diálogos). Poses del jefe = los 6 dibujos de él (listo, ataque, lanza,
+golpe, cansado; sin fotogramas: escala 88 px de alto, 62 cansado, 80 golpe).
 Falta para la batalla jugable el látigo (B4), opcional.

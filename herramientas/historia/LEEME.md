@@ -38,7 +38,8 @@ de abajo difuminado sobre la escena, para que el panel del texto no la tape. Qui
 en px de pantalla) con acercamiento de 1 a 1,06 → quieta → se desvanece en los últimos 800 ms. El reloj de la escena de siempre
 empieza cuando la toma termina (los tiempos de la tabla para esas escenas cuentan desde ahí). El texto sale encima de la toma.
 
-Entre escenas: una tela de lienzo pasa ondeando (1400 ms) y la aguja borda una estrella dorada.
+Entre escenas (Yesli, 13 dic, opción E): una escena se funde en la otra (opacidad 0,95 s) mientras suben chispitas doradas (1300 ms).
+La tela de lienzo con la estrella de antes queda en `costuraTela()`, sin usar.
 Todos los personajes respiran (escala ±1,8 %, ciclo de 2,6 s) y saltan 28 px al hablar.
 
 ## «Alguien» (sin nombre)
@@ -109,8 +110,10 @@ Botón **Historia** del mapa del Cap. IV: en (37, 390) (en (37, 304) tocaba el n
 ## Capítulo V · «El Gran Tejido» (13 dic 2026)
 Cierra la historia de los 5 capítulos (Yesli: «Sí, cerrarla así»; nada perfecto, él no se vuelve bueno). Se ve la primera vez que se
 entra al Cap. V (`HISTORIAS[5]`, 5 escenas) y al ganar el 5-12: `HISTORIAS['5fin']` (16 escenas: se quita la capucha, su recuerdo
-R1–R9, la oferta de Lumi y su «No»), y enseguida `HISTORIAS['5fin2']` (8 escenas: la batalla, el tajo al telar, la huida y la grulla).
-La batalla JUGABLE irá entre las dos partes (pendiente). El botón Historia del mapa repite las tres si ya se vieron.
+R1–R9, la oferta de Lumi, por qué ella sí puede coser —«El hilo dorado guarda su magia. Cose con quien quiere unir, no con quien
+quiere romper»— y su «No»; 18 escenas), luego la batalla JUGABLE (nivel `tejido5_jefe`, `LEVEL_TEJIDO5_JEFE`; prueba
+`node herramientas/pruebas/duelo_cap5.js`) y, al ganarla, `HISTORIAS['5fin2']` (8 escenas: la batalla, el tajo al telar —el fondo pasa a
+`cap5_telar_roto`—, la huida con su dibujo de espaldas y la grulla de Yesli). El botón Historia del mapa repite las tres si ya se vieron.
 Coreografía en `DIRIGE5`, `DIRIGE5F`, `DIRIGE5F2` (con `HILOS5`, `telar5()`, `recuerdo()`, `tejedor()` en silueta sin cara,
 `ESTRELLA8`, `grulla()`, `hebras5()`, `choque5()`); prueba: `node herramientas/pruebas/historia_cap5.js`.
 El recuerdo R1–R9 usa los 9 dibujos de Yesli (ChatGPT, 13 dic; prompts en la página FegfK1NCWcYUVjHapSrUrZ): `cap5_r1`…`cap5_r9`
