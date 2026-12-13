@@ -50,7 +50,7 @@ Si alguna imagen faltara, se dibuja una sombra con capucha y tijeras hecha con c
 ## Capítulo III · «Ruinas del Cielo» (13 dic 2026)
 Guion de Claude (12 dic, Yesli no lo cambió) con la idea de Yesli de la **rasgadura** (13 dic: «por la rasgadura de los mundos se está
 absorbiendo todo, por eso hay que volver a coser»). Se ve la primera vez que se entra al Cap. III (`HISTORIAS[3]`, 5 escenas) y al ganar
-el 3-12 (`HISTORIAS['3fin']`, 3 escenas). Coreografía en `DIRIGE3` y `DIRIGE3F`; prueba: `node herramientas/pruebas/historia_cap3.js`.
+el 3-12 (`HISTORIAS['3fin']`, 4 escenas). Coreografía en `DIRIGE3` y `DIRIGE3F`; prueba: `node herramientas/pruebas/historia_cap3.js`.
 
 Imágenes de Yesli (ChatGPT, fondo verde) en `fuentes/cap3`:
 | Pieza | Fuente | Cómo se preparó |
@@ -69,8 +69,9 @@ Imágenes de Yesli (ChatGPT, fondo verde) en `fuentes/cap3`:
 | 4 | ruinas de noche | ??? | El encapuchado en la torre aparece (400–2000), la capa ondea; su emblema brilla apenas; hebras grises se escapan del carrete; viento. |
 | 5 | ruinas grises (la torre) | Lumi | Lumi de espaldas con la aguja; al hablar salta decidida con chispas; la torre más alta «llama» (brilla más); Nube la anima. |
 | 6 | ruinas, de gris a color | — | El hilo dorado cose del farol de la izquierda a la torre (900–5900) con la aguja; cada farol y ventana se enciende al llegar el hilo; el gris se va; luciérnagas. |
-| 7 | ruinas oscuras + mapa | Nube | El mapa roto aparece (200–1200); desde los 1000, la rasgadura del centro se traga pedacitos de piedra lila y chispas doradas en remolino; ruido grave. |
-| 8 | mapa de cerca | Eryndor | El remolino tira más fuerte; Eryndor entra volando; al final del texto, un hilo dorado con la aguja va hacia la rasgadura (lo que viene: coserla). |
+| 7 | ruinas oscuras + mapa | Lumi | El mapa aparece (200–1200) y desde los 1000 la rasgadura se traga pedacitos de piedra y chispas. Lumi, de espaldas, mira el mapa; al susto (texto + 700, mínimo 2200) se voltea con la pose de asombro, salta hacia atrás, la cámara se sacude y queda temblando; Nube preocupada tiembla con gotitas de sudor; viento que va hacia la rasgadura. (Yesli, 13 dic: que se vean asustados y que Lumi vea el mapa.) |
+| 8 | igual, más oscuro | Nube | «¿Y si también se traga nuestra aldea?»: Lumi (escucha) y Nube tiemblan, la cámara se sacude cada 2,6 s, el remolino tira más. |
+| 9 | mapa de cerca | Eryndor (no se ve: su dibujo sonríe) | Lumi y Nube siguen temblando; el remolino tira cada vez más; al final del texto un hilo dorado con la aguja va hacia la rasgadura. |
 | — | Título | — | Cinta «CAPÍTULO III», «¡Ruinas cosidas!» y «Continuar». |
 
 Botón **Historia** del mapa del Cap. III: en (37, 360), entre los niveles 8 y 3 (en (37, 304) tocaba el nivel 8).

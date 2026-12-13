@@ -60,8 +60,12 @@ const HISTORIAS = {
   ] },
   '3fin': { titulo: 'Ruinas del Cielo', romano: 'III', cinta: 'Capítulo III', grande: '¡Ruinas cosidas!', boton: 'Continuar', escenas: [
     { img: 'cap3_ruinas', antes: 'cap3_ruinas_gris', tam: [853, 1280], base: [-66, 0], pan: [0, -10], fijos: ['lumi_espalda_aguja', 'nube_feliz'], t: 'Con el último carrete, Lumi cosió las torres otra vez. Las piedras recuperaron su color y los faroles de papel se encendieron uno a uno.' },
-    { img: 'cap3_ruinas', tam: [853, 1280], base: [-66, 0], pan: [0, -6], filtro: 'brightness(.5) saturate(.8) blur(2px)', q: 'Nube', actores: ['cap3_mapa'], fijos: ['nube_habla'], t: 'Islas que nunca hemos visto… y en el medio, una rasgadura enorme que se está llevando pedazos del cielo.' },
-    { img: 'cap3_ruinas', tam: [853, 1280], base: [-66, 0], zoom: 1.25, origen: '50% 52%', pan: [0, -4], filtro: 'brightness(.45) saturate(.8) blur(2px)', q: 'Eryndor', actores: ['cap3_mapa'], fijos: ['cap2_eryndor'], t: 'Cada hilo que él corta abre más la rasgadura, y la rasgadura se lo traga todo. Por eso hay que volver a coser.' }
+    // 7–9: Yesli (13 dic): «colocar que Lumi y los personajes están asustados porque se dieron cuenta de que la rasgadura se está
+    //   absorbiendo las tierras… y ese mapa, que Lumi lo vea». Lumi mira el mapa, todos tiemblan, la cámara se sacude.
+    //   El dibujo de Eryndor sonríe, así que en la 9 habla sin verse y se ven Lumi y Nube asustadas.
+    { img: 'cap3_ruinas', tam: [853, 1280], base: [-66, 0], pan: [0, -6], triste: 1, filtro: 'brightness(.5) saturate(.8) blur(2px)', q: 'Lumi', actores: ['cap3_mapa'], fijos: ['lumi_espalda_aguja', 'lumi_asombro', 'nube_preocupado'], t: 'Islas que nunca hemos visto… y en el medio, una rasgadura enorme. ¡Se está tragando pedazos del cielo!' },
+    { img: 'cap3_ruinas', tam: [853, 1280], base: [-66, 0], pan: [0, -4], triste: 1, filtro: 'brightness(.4) saturate(.7) blur(2px)', q: 'Nube', actores: ['cap3_mapa'], fijos: ['lumi_escucha', 'nube_preocupado'], t: '¿Y si también se traga nuestra aldea, Lumi?' },
+    { img: 'cap3_ruinas', tam: [853, 1280], base: [-66, 0], zoom: 1.25, origen: '50% 45%', pan: [0, -4], triste: 1, filtro: 'brightness(.4) saturate(.8) blur(2px)', q: 'Eryndor', actores: ['cap3_mapa'], fijos: ['lumi_escucha', 'nube_preocupado'], t: 'Cada hilo que él corta abre más la rasgadura, y la rasgadura se lo traga todo. Por eso hay que volver a coser.' }
   ] }
 };
 const historiaVista = cap => !!(Save.data && (Save.data.historias || {})[cap]);
@@ -585,6 +589,20 @@ function verHistoria(cap, alTerminar) {
       if (R() < .12) polvo3(R() * 853, 200 + R() * 600);
     }
   ];
+  // miedo: Lumi (pose dada) y Nube preocupada tiemblan ante la rasgadura; al susto (tSusto) Lumi salta hacia atrás, la cámara se sacude,
+  //   a Nube le salen gotitas de sudor y el viento las jala hacia el mapa. Fijos en px de la pantalla de 720.
+  function miedo(c, t, d, cx, cy, tSusto, lumi, lx, ly, lh, yaAsustada) {
+    const kl = ease(t / 700), asust = yaAsustada || t > tSusto, temb = asust ? 2.2 * Math.sin(t / 28) : 0;
+    if (!yaAsustada && t > tSusto && !d.sus) { d.sus = 1; ES[n].sacudir = performance.now(); sRompe(); }
+    if (asust && (!d.sac || t - d.sac > 2600)) { d.sac = t; ES[n].sacudir = performance.now(); }
+    const brinco = yaAsustada ? 0 : salto(t, tSusto) * 1.3, atras = asust ? -14 * ease((t - tSusto) / 400) : 0;
+    pon(lumi, lx + atras + temb, ly - brinco + 40 * (1 - kl), lh, { a: kl, rot: (asust ? -5 : 0) + .8 * temb, sy: resp(t) });
+    const kn = ease((t - 300) / 800), tn = asust ? 2.6 * Math.sin(t / 24 + 1) : 0;
+    pon('nube_preocupado', 590 + tn, 900 + 10 * Math.sin(t / 420) + 50 * (1 - kn), 230, { flip: 1, a: kn, rot: 3 * Math.sin(t / 230) + tn });
+    if (asust && R() < .06) part({ x: 640 + R() * 40, y: 700 + R() * 30, vx: .6, vy: -1.4, g: .06, s: 3, max: 40, c: '140,200,255' });   // gotitas de sudor de Nube (en la cámara)
+    if (asust) { c.save(); c.lineCap = 'round'; for (let i = 0; i < 6; i++) { const f = (t / 1300 + i / 6) % 1, an = i * 1.1 + t / 3000, r = 420 * (1 - f);   // viento que va hacia la rasgadura
+      c.strokeStyle = `rgba(230,200,255,${.3 * Math.sin(f * Math.PI)})`; c.lineWidth = 3; c.beginPath(); c.moveTo(cx + Math.cos(an) * r, cy + Math.sin(an) * r * .7); c.lineTo(cx + Math.cos(an) * (r - 60), cy + Math.sin(an) * (r - 60) * .7); c.stroke(); } c.restore(); }
+  }
   const DIRIGE3F = [
     (c, t, d) => {   // 6 · el hilo dorado cose del farol de la izquierda a la torre; el gris se va y los faroles se encienden uno a uno
       const ini = 900, dur = 5000, k = ease((t - ini) / dur);
@@ -601,20 +619,29 @@ function verHistoria(cap, alTerminar) {
       pon('lumi_espalda_aguja', 370, 930 + 50 * (1 - ease(t / 900)), 330, { a: ease(t / 900), sy: resp(t) });
       const kn = ease((t - 500) / 900); pon('nube_feliz', 600, 700 + 12 * Math.sin(t / 470) + 60 * (1 - kn), 180, { flip: 1, a: kn, rot: 5 * Math.sin(t / 600) });
     },
-    (c, t, d) => {   // 7 · Nube trae un mapa roto: en el medio, la rasgadura se traga pedacitos de piedra y chispas
-      const ka = ease((t - 200) / 1000), x = 426, y = 860, h = 560;
+    (c, t, d) => {   // 7 · Lumi ve el mapa: la rasgadura se traga piedras y chispas; Lumi se asusta (salta hacia atrás y tiembla), Nube tiembla
+      const ka = ease((t - 200) / 1000), x = 426, y = 700, h = 460, cx = x - 6, cy = y - .34 * h;
       pon('cap3_mapa', x, y + 40 * (1 - ka), h, { a: ka, rot: -2 * (1 - ka) + .6 * Math.sin(t / 900) });
-      if (t > 1000) remolino(c, t, d, x - 7, y - .34 * h, ease((t - 1000) / 1500));
+      if (t > 1000) remolino(c, t, d, cx, cy, ease((t - 1000) / 1500) * 1.2);
       if (t > 1000 && !d.v) { d.v = 1; ruidoSuave(2.6, .09, 90, 260, 'lowpass', 0, .8); }
-      const kn = ease((t - 600) / 900); pon('nube_habla', 130, 1000 - salto(t, tHabla) + 12 * Math.sin(t / 450) + 60 * (1 - kn), 210, { a: kn, rot: 4 * Math.sin(t / 650) });
+      const tSusto = Math.max(tHabla + 700, 2200);   // primero Lumi, de espaldas, mira el mapa; al asustarse se voltea (pose de asombro)
+      if (t < tSusto) { ocultar('lumi_asombro'); pon('lumi_espalda_aguja', 330, 1000 + 40 * (1 - ease(t / 700)), 400, { a: ease(t / 700), sy: resp(t) }); }
+      else { ocultar('lumi_espalda_aguja'); miedo(c, t, d, cx, cy, tSusto, 'lumi_asombro', 150, 960, 330); }
+      if (t < tSusto) { const kn = ease((t - 300) / 800); pon('nube_preocupado', 590, 900 + 10 * Math.sin(t / 420) + 50 * (1 - kn), 230, { flip: 1, a: kn, rot: 3 * Math.sin(t / 230) }); }
     },
-    (c, t, d) => {   // 8 · Eryndor explica la rasgadura; el remolino tira más fuerte; un hilo dorado se acerca a coserla (es lo que viene)
-      const x = 426, y = 860, h = 560, cx = x - 7, cy = y - .34 * h;
+    (c, t, d) => {   // 8 · Nube, temblando, teme por la aldea; la rasgadura tira más y todo se sacude
+      const x = 426, y = 700, h = 460, cx = x - 6, cy = y - .34 * h;
       pon('cap3_mapa', x, y, h, { rot: .6 * Math.sin(t / 900) });
-      remolino(c, t, d, cx, cy, 1 + .4 * ease(t / 4000));
+      remolino(c, t, d, cx, cy, 1.3);
+      if (!d.v) { d.v = 1; ruidoSuave(3, .1, 80, 230, 'lowpass', 0, .8); }
+      miedo(c, t, d, cx, cy, 600, 'lumi_escucha', 150, 960, 320, 1);
+    },
+    (c, t, d) => {   // 9 · Eryndor (se le oye) explica la rasgadura; Lumi y Nube tiemblan; al final un hilo dorado va hacia la rasgadura
+      const x = 426, y = 760, h = 520, cx = x - 6, cy = y - .34 * h;
+      pon('cap3_mapa', x, y, h, { rot: .6 * Math.sin(t / 900) });
+      remolino(c, t, d, cx, cy, 1.3 + .4 * ease(t / 4000));
       if (!d.v) { d.v = 1; ruidoSuave(3.2, .1, 80, 220, 'lowpass', 0, .8); }
-      const K = ease((t - 200) / 1400);
-      pon('cap2_eryndor', 540 + 300 * (1 - K), 600 - salto(t, tHabla) * .5 + 14 * Math.sin(t / 480), 300, { flip: 1, a: K, rot: 3 * Math.sin(t / 600) + 8 * (1 - K) });
+      miedo(c, t, d, cx, cy, 600, 'lumi_escucha', 130, 1000, 300, 1);
       if (t > tHabla + 2500) { const k = ease((t - tHabla - 2500) / 3000), ps = curva([[120, 420], [260, 470], [cx - 40, cy - 30]]), pt = hilo(c, ps, k, .9, 5);
         if (k < 1) { const q = ps[Math.max(0, Math.floor(ps.length * k) - 3)]; aguja(c, pt[0], pt[1], Math.atan2(pt[1] - q[1], pt[0] - q[0])); if (!d.p) { d.p = 1; sPuntada(); } } }
     }

@@ -30,10 +30,10 @@ const curva = new Function('return ' + src.slice(src.indexOf('function curva('),
 let puestos = {}, n = 0, tHabla = 1e9; const ES = [];
 const pon = (k, x, y, h, o = {}) => { if (!ES[n].pj[k]) return; puestos[k] = { x, y, h, a: o.a === undefined ? 1 : o.a }; };
 const stub = () => {}, hilo = (c, ps, k) => ps[Math.max(0, Math.floor(ps.length * k) - 1)];
-const mk = new Function('curva', 'pon', 'part', 'brillo', 'destello', 'hilo', 'aguja', 'rafagas', 'luciernaga', 'sViento', 'sVuelo', 'sBrillo', 'sPuntada', 'ruidoSuave', 'salto', 'rebote', 'resp', 'ease', 'R', 'TAU', 'ES', 'getN', 'getTH',
+const mk = new Function('curva', 'pon', 'ocultar', 'part', 'brillo', 'destello', 'hilo', 'aguja', 'rafagas', 'luciernaga', 'sViento', 'sVuelo', 'sBrillo', 'sPuntada', 'sRompe', 'ruidoSuave', 'salto', 'rebote', 'resp', 'ease', 'R', 'TAU', 'ES', 'getN', 'getTH',
   src.slice(a, b).replace(/ES\[n\]/g, 'ES[getN()]').replace(/tHabla/g, 'getTH()') + '\nreturn [DIRIGE3, DIRIGE3F];');
 const ease = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
-const [D3, D3F] = mk(curva, pon, stub, stub, stub, hilo, stub, stub, stub, stub, stub, stub, stub, stub, (t, t1) => 0, () => 0, () => 1, ease, Math.random, Math.PI * 2, ES, () => n, () => tHabla);
+const [D3, D3F] = mk(curva, pon, stub, stub, stub, stub, hilo, stub, stub, stub, stub, stub, stub, stub, stub, stub, (t, t1) => 0, () => 0, () => 1, ease, Math.random, Math.PI * 2, ES, () => n, () => tHabla);
 ok(D3.length === HISTORIAS[3].escenas.length, 'DIRIGE3 no tiene una coreografía por escena');
 ok(D3F.length === HISTORIAS['3fin'].escenas.length, 'DIRIGE3F no tiene una coreografía por escena');
 for (const [cap, D] of [['3', D3], ['3fin', D3F]]) HISTORIAS[cap].escenas.forEach((e, i) => {
