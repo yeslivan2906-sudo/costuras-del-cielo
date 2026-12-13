@@ -53,7 +53,7 @@ for (const [cap, D] of [['3', D3], ['3fin', D3F]]) HISTORIAS[cap].escenas.forEac
 // el final al ganar el 3-12, el selector de coreografía y el botón del mapa
 ok(/L\.key === 'ruinas3_12'[^\n]*verHistoria\('3fin'\)/.test(html), 'el 3-12 no muestra el final de la historia');
 ok(src.includes("String(cap) === '3' ? DIRIGE3") && src.includes("String(cap) === '3fin' ? DIRIGE3F"), 'falta el selector de DIRIGE3');
-const yh = +(/const yh = \{ 3: (\d+) \}/.exec(html) || [])[1]; ok(yh, 'falta la altura del botón del Cap. III');
+const yh = +(/const yh = \{ 3: (\d+)[,} ]/.exec(html) || [])[1]; ok(yh, 'falta la altura del botón del Cap. III');
 const M3 = JSON.parse(/const MAPA_CAP3 = (\[\[.*?\]\]);/.exec(html)[1]);
 M3.forEach(([x, y], i) => ok(Math.hypot(x - 37, y - yh) > 55, `el botón Historia toca el nivel ${i + 1} del Cap. III`));
 console.log(fallos ? fallos + ' FALLAS' : 'TODO CORRECTO');

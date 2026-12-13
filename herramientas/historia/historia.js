@@ -66,6 +66,23 @@ const HISTORIAS = {
     { img: 'cap3_ruinas', tam: [853, 1280], base: [-66, 0], pan: [0, -6], triste: 1, filtro: 'brightness(.5) saturate(.8) blur(2px)', q: 'Lumi', actores: ['cap3_mapa'], fijos: ['lumi_espalda_aguja', 'lumi_asombro', 'nube_preocupado'], t: 'Islas que nunca hemos visto… y en el medio, una rasgadura enorme. ¡Se está tragando pedazos del cielo!' },
     { img: 'cap3_ruinas', tam: [853, 1280], base: [-66, 0], pan: [0, -4], triste: 1, filtro: 'brightness(.4) saturate(.7) blur(2px)', q: 'Nube', actores: ['cap3_mapa'], fijos: ['lumi_escucha', 'nube_preocupado'], t: '¿Y si también se traga nuestra aldea, Lumi?' },
     { img: 'cap3_ruinas', tam: [853, 1280], base: [-66, 0], zoom: 1.25, origen: '50% 45%', pan: [0, -4], triste: 1, filtro: 'brightness(.4) saturate(.8) blur(2px)', q: 'Eryndor', actores: ['cap3_mapa'], fijos: ['cap3_eryndor_miedo', 'lumi_escucha', 'nube_preocupado'], t: 'Cada hilo que él corta abre más la rasgadura, y la rasgadura se lo traga todo. Por eso hay que volver a coser.' }
+  ] },
+  // ---------- CAPÍTULO IV («La Fisura»): guion de Claude (13 dic 2026). Yesli dijo «Sigamos con el 4» e hizo las 4 imágenes del guion.
+  //   Fondo: el de sus niveles del Cap. IV (kit_4_1_fondo) en gris, y su versión con la grieta cosida (fuentes/cap4/fisura_cosida.png)
+  //   → preparar_fondos_cap4.py. Encapuchado cortando, capucha rasgada y dedal (fuentes/cap4) → recortar_verde.py. Eryndor preocupado = el del Cap. III.
+  //   En el final el viento le rasga la capucha: se le ven la boca, la barbilla, el pelo plateado y una cicatriz cosida.
+  4: { titulo: 'La Fisura', romano: 'IV', escenas: [
+    { img: 'cap4_fisura_gris', tam: [752, 1280], base: [-16, 0], pan: [0, -10], triste: 1, q: 'Nube', fijos: ['lumi_espalda_aguja', 'nube_preocupado'], t: 'Lumi… el cielo está partido en dos.' },
+    { img: 'cap4_fisura_gris', tam: [752, 1280], base: [-16, 0], zoom: 1.1, origen: '55% 35%', pan: [0, -6], triste: 1, q: 'Eryndor', fijos: ['cap3_eryndor_miedo'], t: 'Es la rasgadura del mapa. Aquí empieza. Cada noche se abre un poco más, y las islas se alejan unas de otras.' },
+    { img: 'cap4_fisura_gris', tam: [752, 1280], base: [-16, 0], pan: [-6, -8], triste: 1, filtro: 'brightness(.6) saturate(.8)', q: '???', actores: ['cap4_alguien_corta'], t: 'Los tejedores cosieron este cielo, y ustedes los olvidaron. Ahora yo decido qué hilos se quedan.' },
+    { img: 'cap4_fisura_gris', tam: [752, 1280], base: [-16, 0], pan: [0, -6], triste: 1, filtro: 'brightness(.8) blur(1.5px)', q: 'Nube', actores: ['cap4_dedal'], fijos: ['lumi_asombro', 'nube_habla'], t: 'Un dedal con la estrella de los tejedores… ¿Por qué lo tendría él?' },
+    { img: 'cap4_fisura_gris', tam: [752, 1280], base: [-16, 0], pan: [4, -8], q: 'Lumi', fijos: ['lumi_espalda_aguja', 'nube_feliz'], t: 'No dejaré que la fisura se trague más islas. ¡A coser!' }
+  ] },
+  '4fin': { titulo: 'La Fisura', romano: 'IV', cinta: 'Capítulo IV', grande: '¡Fisura cosida!', boton: 'Continuar', escenas: [
+    { img: 'cap4_fisura_cosida', antes: 'cap4_fisura_gris', tam: [752, 1280], base: [-16, 0], pan: [0, -10], fijos: ['lumi_espalda_aguja', 'nube_feliz'], t: 'Puntada a puntada, Lumi cerró el corazón de la fisura. Las islas dejaron de alejarse… por ahora.' },
+    { img: 'cap4_fisura_cosida', tam: [752, 1280], base: [-16, 0], pan: [0, -6], triste: 1, filtro: 'brightness(.5) saturate(.8) blur(1.5px)', q: '???', actores: ['cap4_alguien_rasgada'], fijos: ['lumi_asombro', 'nube_preocupado'], t: 'Coses rápido, niña. Pero el último hilo lo tengo yo, y el Gran Telar me espera.' },
+    { img: 'cap4_fisura_cosida', tam: [752, 1280], base: [-16, 0], pan: [0, -4], triste: 1, filtro: 'brightness(.55) saturate(.8) blur(2px)', q: 'Eryndor', fijos: ['cap3_eryndor_miedo', 'lumi_escucha', 'nube_preocupado'], t: 'Va hacia el Gran Telar, el corazón de todo el cielo. Si lo rompe, no habrá hilo que alcance.' },
+    { img: 'cap4_fisura_cosida', tam: [752, 1280], base: [-16, 0], pan: [0, -8], q: 'Lumi', fijos: ['lumi_espalda_aguja', 'nube_feliz'], t: 'Entonces llegaremos antes que él.' }
   ] }
 };
 const historiaVista = cap => !!(Save.data && (Save.data.historias || {})[cap]);
@@ -649,7 +666,121 @@ function verHistoria(cap, alTerminar) {
         if (k < 1) { const q = ps[Math.max(0, Math.floor(ps.length * k) - 3)]; aguja(c, pt[0], pt[1], Math.atan2(pt[1] - q[1], pt[0] - q[0])); if (!d.p) { d.p = 1; sPuntada(); } } }
     }
   ];
-  const DIRIGE = cap1 ? DIRIGE1 : String(cap) === '2' ? DIRIGE2 : String(cap) === '2fin' ? DIRIGE2F : String(cap) === '3' ? DIRIGE3 : String(cap) === '3fin' ? DIRIGE3F : [];
+  // ---------- Capítulo IV: la fisura (fondo de 752×1280; coordenadas del fondo). GRIETA4 va de abajo hacia arriba, por donde Lumi cose.
+  const GRIETA4 = curva([[156, 900], [203, 861], [258, 783], [313, 689], [329, 595], [344, 501], [368, 407], [423, 336], [438, 258], [548, 133], [618, 0]]);
+  const GRIETA4P = [[156, 900], [258, 783], [313, 689], [344, 501], [368, 407], [438, 258], [548, 133]];
+  function grieta4(c, t, f) {   // la grieta rosa late; pedacitos lilas se van hacia adentro desde los lados
+    GRIETA4P.forEach((p, i) => brillo(c, p[0], p[1], 80 * f, '255,120,210', (.16 + .1 * Math.sin(t / 240 + i * .9)) * Math.min(1, f)));
+    if (R() < .3 * f) { const p = GRIETA4P[Math.floor(R() * GRIETA4P.length)], l = R() < .5 ? -1 : 1;
+      part({ x: p[0] + l * (140 + R() * 180), y: p[1] + (R() - .5) * 140, vx: -l * (1.2 + R() * 1.6) * f, vy: (R() - .5) * .6, max: 100, s: 2 + R() * 2, c: R() < .5 ? '205,165,235' : '150,140,175' }); }
+  }
+  function puntadas4(c, ps, k, a) {   // las puntadas en cruz que quedan sobre la grieta ya cosida
+    const m = Math.floor(ps.length * k); c.save(); c.strokeStyle = `rgba(255,214,110,${a})`; c.lineWidth = 4; c.lineCap = 'round'; c.shadowColor = 'rgba(255,200,80,.8)'; c.shadowBlur = 8;
+    for (let i = 6; i < m; i += 9) { const p = ps[i], q = ps[i - 3], an = Math.atan2(p[1] - q[1], p[0] - q[0]) + Math.PI / 2, dx = Math.cos(an) * 16, dy = Math.sin(an) * 16;
+      c.beginPath(); c.moveTo(p[0] - dx, p[1] - dy); c.lineTo(p[0] + dx, p[1] + dy); c.stroke(); }
+    c.restore();
+  }
+  const DIRIGE4 = [
+    (c, t, d) => {   // 1 · el cielo partido en dos: la grieta late y se traga pedacitos; Lumi de espaldas, aguja en mano; Nube preocupada
+      if (!d.v) { d.v = 1; ruidoSuave(2.6, .08, 90, 260, 'lowpass', 0, .8); }
+      grieta4(c, t, 1);
+      const kl = ease(t / 900); pon('lumi_espalda_aguja', 300, 1000 + 50 * (1 - kl), 420, { a: kl, sy: resp(t) });
+      const kn = ease((t - 400) / 900); pon('nube_preocupado', 570, 880 - salto(t, tHabla) * .6 + 10 * Math.sin(t / 420) + 50 * (1 - kn), 220, { flip: 1, a: kn, rot: 3 * Math.sin(t / 260) });
+    },
+    (c, t, d) => {   // 2 · Eryndor llega preocupado; mientras habla, la grieta se abre un poco más y todo se sacude
+      const ke = ease((t - 150) / 1300), aleteo = t < 1450 ? 6 * Math.sin(t / 60) : 0;
+      pon('cap3_eryndor_miedo', 200 - 260 * (1 - ke), 600 - 180 * (1 - ke) + 9 * Math.sin(t / 380) - salto(t, tHabla) * .6, 330, { a: Math.min(1, ke * 1.6), rot: -8 * (1 - ke) + aleteo * .5, sy: resp(t) });
+      if (t > 150 && !d.vu) { d.vu = 1; sVuelo(); }
+      const ab = Math.max(tHabla + 1200, 2800), f = 1 + .7 * ease((t - ab) / 1500);
+      grieta4(c, t, f);
+      if (t > ab && !d.ab) { d.ab = 1; ES[n].sacudir = performance.now(); sRompe(); ruidoSuave(2.4, .1, 80, 230, 'lowpass', 0, .8); }
+      if (R() < .2) polvo3(R() * 752, R() * 300);
+    },
+    (c, t, d) => {   // 3 · el encapuchado sale de la sombra y corta el hilo dorado: ojos que brillan, chispas y hebras grises; todo se sacude
+      const h = 900, x = 380, y = 1220, a = ease((t - 300) / 1500);
+      pon('cap4_alguien_corta', x, y, h, { a, rot: .4 * Math.sin(t / 900), sx: 1 + .006 * Math.sin(t / 700) });
+      const ey = y - .833 * h, ojo = (.35 + .2 * Math.sin(t / 300)) * a;
+      brillo(c, x - .03 * h, ey, 24, '255,200,80', ojo); brillo(c, x + .03 * h, ey, 24, '255,200,80', ojo);
+      const sx = x + .097 * h, sy = y - .545 * h, tc = Math.max(tHabla + 900, 2600);
+      brillo(c, sx, sy, 90, '255,200,90', (.2 + .15 * Math.sin(t / 120)) * a);
+      if (R() < .25 * a) part({ x: sx, y: sy, vx: (R() - .5) * 4, vy: -1 - R() * 2, g: .08, max: 40, s: 2 + R() * 2, tipo: 'destello' });
+      if (t > 600 && !d.v) { d.v = 1; sViento(); }
+      if (t > tc - 250 && !d.ti) { d.ti = 1; sTijera(); }
+      if (t > tc && !d.c) { d.c = 1; sRompe(); ES[n].sacudir = performance.now();
+        for (let j = 0; j < 40; j++) part({ x: sx, y: sy, vx: (R() - .5) * 8, vy: (R() - .5) * 6, g: .05, max: 70, s: 2 + R() * 3, tipo: R() < .5 ? 'destello' : '' });
+        for (let j = 0; j < 16; j++) part({ x: sx, y: sy, vx: (R() < .5 ? -1 : 1) * (2 + R() * 3), vy: -.5 + R(), g: .02, max: 120, s: 2, c: '185,185,200' }); }
+      if (R() < .06) part({ x: R() * 752, y: R() * 500, vx: -1.5 - R(), vy: .3, max: 260, s: 3, c: '150,140,175' });
+    },
+    (c, t, d) => {   // 4 · un dedal cae del cielo, rebota y su estrella brilla; Lumi se asombra, Nube pregunta
+      const x = 376, piso = 760, h = 300, t0 = 400, k = Math.min(1, Math.max(0, (t - t0) / 700));
+      let y, rot;
+      if (t < t0 + 700) { y = -80 + (piso + 80) * k * k; rot = 200 * k; }
+      else { const tb = t - t0 - 700, amp = 70 * Math.exp(-tb / 350); y = piso - Math.abs(Math.sin(tb / 110)) * amp; rot = 8 * Math.exp(-tb / 400) * Math.sin(tb / 90);
+        if (!d.g) { d.g = 1; sPuntada(); for (let j = 0; j < 18; j++) part({ x: x + (R() - .5) * 160, y: piso - 10, vx: (R() - .5) * 3, vy: -.5 - R() * 1.5, g: .05, max: 60, s: 2 + R() * 2, c: '200,190,215' }); } }
+      pon('cap4_dedal', x, y, h, { a: t < t0 ? 0 : 1, rot });
+      if (t > t0 + 1500) { const kb = ease((t - t0 - 1500) / 900); brillo(c, x, y - .57 * h, 120, '255,205,110', (.3 + .15 * Math.sin(t / 220)) * kb);
+        if (!d.b) { d.b = 1; sBrillo(); } if (R() < .15) part({ x: x + (R() - .5) * 80, y: y - .57 * h + (R() - .5) * 80, vy: -.4, max: 50, s: 2, tipo: 'destello' }); }
+      const kl = ease((t - 200) / 800); pon('lumi_asombro', 170, 1000 + 40 * (1 - kl), 330, { a: kl, sy: resp(t) });
+      const kn = ease((t - 600) / 900); pon('nube_habla', 570, 620 - salto(t, tHabla) + 12 * Math.sin(t / 450) + 60 * (1 - kn), 210, { flip: 1, a: kn, rot: 4 * Math.sin(t / 650) });
+    },
+    (c, t, d) => {   // 5 · Lumi decide coser la fisura: rebota, Nube la anima y la primera puntada dorada entra por abajo de la grieta
+      const ka = ease(t / 900), decide = tHabla + 250;
+      if (t < decide) pon('lumi_espalda_aguja', 380, 1000 + 60 * (1 - ka), 440, { a: ka, sy: resp(t) });
+      else { const r = rebote(t, decide); pon('lumi_espalda_aguja', 380, 1000 - salto(t, decide), 440, { sx: 1 + r, sy: (1 - r) * resp(t) });
+        if (!d.dec) { d.dec = 1; sBrillo(); for (let j = 0; j < 30; j++) part({ x: 376 + (R() - .5) * 200, y: 860 + (R() - .5) * 140, vx: (R() - .5) * 3, vy: -1 - R() * 2, g: .03, max: 70, s: 2 + R() * 2, tipo: R() < .4 ? 'destello' : '' }); } }
+      const kn = ease((t - 600) / 900); pon('nube_feliz', 150, 640 + 12 * Math.sin(t / 470) + 60 * (1 - kn), 200, { a: kn, rot: 5 * Math.sin(t / 600) });
+      grieta4(c, t, .8);
+      if (t > decide + 300) { const k = .22 * ease((t - decide - 300) / 2500), pt = hilo(c, GRIETA4, k, .95, 6); puntadas4(c, GRIETA4, k, .9);
+        if (k < .21) { const q = GRIETA4[Math.max(0, Math.floor(GRIETA4.length * k) - 3)]; aguja(c, pt[0], pt[1], Math.atan2(pt[1] - q[1], pt[0] - q[0])); if (!d.p) { d.p = 1; sPuntada(); } } }
+    }
+  ];
+  const DIRIGE4F = [
+    (c, t, d) => {   // 6 · la aguja cose la grieta de abajo hacia arriba; el gris se va y el cielo cosido aparece
+      const ini = 900, dur = 5000, k = ease((t - ini) / dur);
+      if (k > 0) { const pt = hilo(c, GRIETA4, k, .95, 6); puntadas4(c, GRIETA4, k, .95);
+        if (k < 1) { const q = GRIETA4[Math.max(0, Math.floor(GRIETA4.length * k) - 3)]; aguja(c, pt[0], pt[1], Math.atan2(pt[1] - q[1], pt[0] - q[0]));
+          const s = Math.floor(k * 12); if (s !== d.s) { d.s = s; sPuntada(); for (let j = 0; j < 8; j++) part({ x: pt[0], y: pt[1], vx: (R() - .5) * 4, vy: (R() - .5) * 3, max: 45, s: 2, tipo: 'destello' }); } }
+        else for (let j = 0; j < 3; j++) { const f = (t / 2600 + j / 3) % 1, q = GRIETA4[Math.floor(f * (GRIETA4.length - 1))]; brillo(c, q[0], q[1], 18, '255,240,180', .9); } }
+      if (ES[n].antes) ES[n].antes.style.opacity = 1 - k;
+      if (k >= 1 && !d.fin) { d.fin = 1; sBrillo(); }
+      if (k > .99 && R() < .4) luciernaga(R() * 752, 150 + R() * 800, 140);
+      pon('lumi_espalda_aguja', 330, 1000 + 50 * (1 - ease(t / 900)), 330, { a: ease(t / 900), sy: resp(t) });
+      const kn = ease((t - 500) / 900); pon('nube_feliz', 600, 700 + 12 * Math.sin(t / 470) + 60 * (1 - kn), 180, { flip: 1, a: kn, rot: 5 * Math.sin(t / 600) });
+    },
+    (c, t, d) => {   // 7 · el encapuchado aparece arriba con el carrete gris; el viento le rasga la capucha; Lumi y Nube tiemblan
+      const h = 700, x = 376, y = 960, a = ease((t - 300) / 1400), vi = Math.sin(t / 140) * .5 + Math.sin(t / 61) * .5;
+      pon('cap4_alguien_rasgada', x, y, h, { a, rot: .8 * vi, sx: 1 + .01 * vi });
+      rafagas(c, t, 160, 1);
+      if (t > 300 && !d.v) { d.v = 1; sViento(); }
+      const cx = x + .137 * h, cy = y - .37 * h;
+      brillo(c, cx, cy, 70, '200,200,220', (.18 + .08 * Math.sin(t / 300)) * a);
+      if (R() < .3 * a) part({ x: cx + (R() - .5) * 40, y: cy + (R() - .5) * 50, vx: 1 + R() * 1.5, vy: -.3 + R() * .5, max: 140, s: 2 + R() * 2, c: '185,185,200' });   // hebras del hilo gris
+      if (t > tHabla + 1400 && !d.s) { d.s = 1; ES[n].sacudir = performance.now(); ruidoSuave(1.8, .09, 100, 280, 'lowpass', 0, .7); }
+      const asust = t > tHabla, temb = asust ? 2 * Math.sin(t / 28) : 0, kl = ease(t / 700);
+      pon('lumi_asombro', 130 + temb, 1000 + 40 * (1 - kl), 300, { a: kl, rot: .8 * temb, sy: resp(t) });
+      const kn = ease((t - 300) / 800), tn = asust ? 2.4 * Math.sin(t / 24 + 1) : 0;
+      pon('nube_preocupado', 600 + tn, 960 + 10 * Math.sin(t / 420) + 50 * (1 - kn), 210, { flip: 1, a: kn, rot: 3 * Math.sin(t / 230) + tn });
+    },
+    (c, t, d) => {   // 8 · Eryndor, preocupado, cuenta del Gran Telar; a lo lejos, arriba, una luz dorada y hebras grises que suben hacia ella
+      const ke = ease((t - 150) / 1300), aleteo = t < 1450 ? 6 * Math.sin(t / 60) : 0, tre = t > 1450 ? 1.2 * Math.sin(t / 30) : 0;
+      pon('cap3_eryndor_miedo', 190 - 240 * (1 - ke) + tre, 560 - 160 * (1 - ke) + 9 * Math.sin(t / 380) - salto(t, tHabla) * .6, 310, { a: Math.min(1, ke * 1.6), rot: -8 * (1 - ke) + aleteo * .5 + tre, sy: resp(t) });
+      if (t > 150 && !d.vu) { d.vu = 1; sVuelo(); }
+      brillo(c, 560, 60, 160, '255,215,130', (.25 + .1 * Math.sin(t / 500)) * ease(t / 1500));   // el Gran Telar, muy lejos
+      if (R() < .15) part({ x: 200 + R() * 400, y: 700 + R() * 200, vx: .5 + R() * .5, vy: -1.6 - R(), max: 260, s: 2, c: '185,185,200' });
+      const kl = ease((t - 300) / 800); pon('lumi_escucha', 430, 1000 + 40 * (1 - kl), 300, { a: kl, sy: resp(t) });
+      const kn = ease((t - 500) / 800), tn = 1.6 * Math.sin(t / 26); pon('nube_preocupado', 630 + tn, 960 + 10 * Math.sin(t / 420) + 50 * (1 - kn), 190, { flip: 1, a: kn, rot: 3 * Math.sin(t / 230) + tn });
+    },
+    (c, t, d) => {   // 9 · Lumi decide ir al Gran Telar: rebota, un hilo dorado sale de su aguja hacia arriba; Nube feliz
+      const ka = ease(t / 900), decide = tHabla + 250;
+      if (t < decide) pon('lumi_espalda_aguja', 380, 1000 + 60 * (1 - ka), 440, { a: ka, sy: resp(t) });
+      else { const r = rebote(t, decide); pon('lumi_espalda_aguja', 380, 1000 - salto(t, decide), 440, { sx: 1 + r, sy: (1 - r) * resp(t) }); if (!d.dec) { d.dec = 1; sBrillo(); } }
+      const kn = ease((t - 600) / 900); pon('nube_feliz', 150, 640 + 12 * Math.sin(t / 470) + 60 * (1 - kn), 200, { a: kn, rot: 5 * Math.sin(t / 600) });
+      brillo(c, 560, 40, 180, '255,215,130', .3 + .1 * Math.sin(t / 500));
+      if (t > decide + 400) { const ps = curva([[410, 760], [440, 560], [520, 300], [560, 40]]), k = ease((t - decide - 400) / 3000); hilo(c, ps, k, .9, 5);
+        if (R() < .3) { const q = ps[Math.floor(R() * Math.max(1, ps.length * k))]; part({ x: q[0], y: q[1], vy: -.5, max: 50, s: 2, tipo: 'destello' }); } }
+    }
+  ];
+  const DIRIGE = cap1 ? DIRIGE1 : String(cap) === '2' ? DIRIGE2 : String(cap) === '2fin' ? DIRIGE2F : String(cap) === '3' ? DIRIGE3 : String(cap) === '3fin' ? DIRIGE3F : String(cap) === '4' ? DIRIGE4 : String(cap) === '4fin' ? DIRIGE4F : [];
 
   // ---------- tomas anchas: quieta 1,7 s → paneo suave 3,6 s (con un poco de acercamiento) → quieta → se desvanece en 0,8 s ----------
   function toma(m, es, t, cierre) {
