@@ -62,10 +62,10 @@ const HISTORIAS = {
     { img: 'cap3_ruinas', antes: 'cap3_ruinas_gris', tam: [853, 1280], base: [-66, 0], pan: [0, -10], fijos: ['lumi_espalda_aguja', 'nube_feliz'], t: 'Con el último carrete, Lumi cosió las torres otra vez. Las piedras recuperaron su color y los faroles de papel se encendieron uno a uno.' },
     // 7–9: Yesli (13 dic): «colocar que Lumi y los personajes están asustados porque se dieron cuenta de que la rasgadura se está
     //   absorbiendo las tierras… y ese mapa, que Lumi lo vea». Lumi mira el mapa, todos tiemblan, la cámara se sacude.
-    //   El dibujo de Eryndor sonríe, así que en la 9 habla sin verse y se ven Lumi y Nube asustadas.
+    //   En la 9 entra Eryndor preocupado (su dibujo de ChatGPT del 13 dic, con la gotita de sudor) volando por la izquierda.
     { img: 'cap3_ruinas', tam: [853, 1280], base: [-66, 0], pan: [0, -6], triste: 1, filtro: 'brightness(.5) saturate(.8) blur(2px)', q: 'Lumi', actores: ['cap3_mapa'], fijos: ['lumi_espalda_aguja', 'lumi_asombro', 'nube_preocupado'], t: 'Islas que nunca hemos visto… y en el medio, una rasgadura enorme. ¡Se está tragando pedazos del cielo!' },
     { img: 'cap3_ruinas', tam: [853, 1280], base: [-66, 0], pan: [0, -4], triste: 1, filtro: 'brightness(.4) saturate(.7) blur(2px)', q: 'Nube', actores: ['cap3_mapa'], fijos: ['lumi_escucha', 'nube_preocupado'], t: '¿Y si también se traga nuestra aldea, Lumi?' },
-    { img: 'cap3_ruinas', tam: [853, 1280], base: [-66, 0], zoom: 1.25, origen: '50% 45%', pan: [0, -4], triste: 1, filtro: 'brightness(.4) saturate(.8) blur(2px)', q: 'Eryndor', actores: ['cap3_mapa'], fijos: ['lumi_escucha', 'nube_preocupado'], t: 'Cada hilo que él corta abre más la rasgadura, y la rasgadura se lo traga todo. Por eso hay que volver a coser.' }
+    { img: 'cap3_ruinas', tam: [853, 1280], base: [-66, 0], zoom: 1.25, origen: '50% 45%', pan: [0, -4], triste: 1, filtro: 'brightness(.4) saturate(.8) blur(2px)', q: 'Eryndor', actores: ['cap3_mapa'], fijos: ['cap3_eryndor_miedo', 'lumi_escucha', 'nube_preocupado'], t: 'Cada hilo que él corta abre más la rasgadura, y la rasgadura se lo traga todo. Por eso hay que volver a coser.' }
   ] }
 };
 const historiaVista = cap => !!(Save.data && (Save.data.historias || {})[cap]);
@@ -636,8 +636,11 @@ function verHistoria(cap, alTerminar) {
       if (!d.v) { d.v = 1; ruidoSuave(3, .1, 80, 230, 'lowpass', 0, .8); }
       miedo(c, t, d, cx, cy, 600, 'lumi_escucha', 150, 960, 320, 1);
     },
-    (c, t, d) => {   // 9 · Eryndor (se le oye) explica la rasgadura; Lumi y Nube tiemblan; al final un hilo dorado va hacia la rasgadura
+    (c, t, d) => {   // 9 · Eryndor llega volando, preocupado, y explica la rasgadura; Lumi y Nube tiemblan; al final un hilo dorado va hacia la rasgadura
       const x = 426, y = 760, h = 520, cx = x - 6, cy = y - .34 * h;
+      { const ke = ease((t - 150) / 1300), aleteo = t < 1450 ? 6 * Math.sin(t / 60) : 0, tre = t > 1450 ? 1.4 * Math.sin(t / 30) : 0;   // entra desde arriba a la izquierda y queda flotando, tembloroso
+        pon('cap3_eryndor_miedo', 150 - 230 * (1 - ke) + tre, 480 - 180 * (1 - ke) + 9 * Math.sin(t / 380) - salto(t, tHabla) * .6, 300, { a: Math.min(1, ke * 1.6), rot: -8 * (1 - ke) + aleteo * .5 + tre, sy: resp(t) });
+        if (t > 150 && !d.vu) { d.vu = 1; sVuelo(); } }
       pon('cap3_mapa', x, y, h, { rot: .6 * Math.sin(t / 900) });
       remolino(c, t, d, cx, cy, 1.3 + .4 * ease(t / 4000));
       if (!d.v) { d.v = 1; ruidoSuave(3.2, .1, 80, 220, 'lowpass', 0, .8); }

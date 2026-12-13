@@ -60,6 +60,7 @@ Imágenes de Yesli (ChatGPT, fondo verde) en `fuentes/cap3`:
 | `cap3_mapa.webp` (720 de alto) | `mapa_rasgadura.png` | `ALTO=720 recortar_verde.py … 4 4 1250 1250 cap3_mapa` |
 | `cap3_puerta.webp` (640) | `puerta_estrella.png` | `ALTO=640 recortar_verde.py … 4 4 1250 1250 cap3_puerta` |
 | `cap3_alguien_torre.webp` (960) | `encapuchado_torre.png` → `encapuchado_torre_gris.png` | el carrete salió dorado y se pasó a gris (es el hilo gris que roba); `ALTO=960 recortar_verde.py … 4 4 1020 1536 cap3_alguien_torre abajo` |
+| `cap3_eryndor_miedo.webp` (520) | `eryndor_preocupado.png` | Eryndor preocupado (13 dic), para la escena 9; `recortar_verde.py … 4 4 1226 1275 cap3_eryndor_miedo` |
 
 | # | Fondo | Quién habla | Animación |
 |---|---|---|---|
@@ -71,7 +72,7 @@ Imágenes de Yesli (ChatGPT, fondo verde) en `fuentes/cap3`:
 | 6 | ruinas, de gris a color | — | El hilo dorado cose del farol de la izquierda a la torre (900–5900) con la aguja; cada farol y ventana se enciende al llegar el hilo; el gris se va; luciérnagas. |
 | 7 | ruinas oscuras + mapa | Lumi | El mapa aparece (200–1200) y desde los 1000 la rasgadura se traga pedacitos de piedra y chispas. Lumi, de espaldas, mira el mapa; al susto (texto + 700, mínimo 2200) se voltea con la pose de asombro, salta hacia atrás, la cámara se sacude y queda temblando; Nube preocupada tiembla con gotitas de sudor; viento que va hacia la rasgadura. (Yesli, 13 dic: que se vean asustados y que Lumi vea el mapa.) |
 | 8 | igual, más oscuro | Nube | «¿Y si también se traga nuestra aldea?»: Lumi (escucha) y Nube tiemblan, la cámara se sacude cada 2,6 s, el remolino tira más. |
-| 9 | mapa de cerca | Eryndor (no se ve: su dibujo sonríe) | Lumi y Nube siguen temblando; el remolino tira cada vez más; al final del texto un hilo dorado con la aguja va hacia la rasgadura. |
+| 9 | mapa de cerca | Eryndor preocupado | Eryndor entra volando desde arriba a la izquierda (150–1450 ms, aleteo) y queda flotando con un temblor; Lumi y Nube siguen temblando; el remolino tira cada vez más; al final del texto un hilo dorado con la aguja va hacia la rasgadura. |
 | — | Título | — | Cinta «CAPÍTULO III», «¡Ruinas cosidas!» y «Continuar». |
 
 Botón **Historia** del mapa del Cap. III: en (37, 360), entre los niveles 8 y 3 (en (37, 304) tocaba el nivel 8).
