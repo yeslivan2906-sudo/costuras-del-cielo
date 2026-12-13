@@ -166,3 +166,5 @@ cruza la pantalla de derecha a izquierda subiendo en curva; detrás de ella apar
 (0xf2c94c, con sombra) y cada 6 puntos una estrellita que titila. Suena `Sfx.stitch` cada 260 ms y `Sfx.bloom` al final;
 luego `conHistoria(cap, …)` abre la historia (si toca) y entra al capítulo. Si falta el mapa o la grulla se usa la caída
 anterior, `caerAlCapituloNubes`. Sin probar todavía en teléfono.
+
+Escenas del 5fin con Lumi de frente (13 dic, a pedido de Yesli): «Yo sí te recuerdo ahora…» usa `cap5_lumi_ofrece` en (170→200, 1005, alto 440) y el hilo dorado sale de su mano abierta hacia él; «No voy a permitir que lo destruyas» usa `cap5_lumi_alto` en (250, 1000, alto 480), las chispas salen de su aguja. Nube sube arriba a la izquierda (≈ 70, 490, alto 150) para no tapar la aguja.

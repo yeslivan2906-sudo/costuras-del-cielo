@@ -115,12 +115,12 @@ const HISTORIAS = {
     { img: 'cap5_r9', pan: [0, -4], triste: 1, q: 'El aprendiz', t: 'Entonces le cosí un hilo roto a la estrella de los tejedores. Desde ese día, es mía.' },
     // de vuelta en lo alto del telar
     { img: 'cap5_telar', pan: [0, -4], triste: 1, filtro: 'brightness(.6) saturate(.85) blur(1.5px)', q: 'El aprendiz', actores: ['cap5_aprendiz_listo'], fijos: ['lumi_escucha', 'nube_preocupado'], t: 'Esperé años. Nadie vino. Nadie me recordó.' },
-    { img: 'cap5_telar', pan: [0, -4], filtro: 'brightness(.7) saturate(.9) blur(1.5px)', q: 'Lumi', actores: ['cap5_aprendiz_listo'], fijos: ['lumi_espalda_aguja', 'nube_preocupado'], t: 'Yo sí te recuerdo ahora. Cose con nosotros; el cielo te necesita.' },
+    { img: 'cap5_telar', pan: [0, -4], filtro: 'brightness(.7) saturate(.9) blur(1.5px)', q: 'Lumi', actores: ['cap5_aprendiz_listo'], fijos: ['cap5_lumi_ofrece', 'nube_preocupado'], t: 'Yo sí te recuerdo ahora. Cose con nosotros; el cielo te necesita.' },
     // por qué Lumi puede coser el cielo si los tejedores ya no están (Yesli, 13 dic: «Debemos de explicar por qué puede»)
     { img: 'cap5_telar', pan: [0, -4], triste: 1, filtro: 'brightness(.6) saturate(.85) blur(1.5px)', q: 'El aprendiz', actores: ['cap5_aprendiz_listo'], fijos: ['lumi_escucha', 'nube_preocupado'], t: 'Los tejedores ya no están. ¿Cómo puede una costurera de aldea coser el cielo?' },
     { img: 'cap5_telar', pan: [0, -6], filtro: 'brightness(.75) saturate(.9) blur(1.5px)', q: 'Lumi', actores: ['cap5_aprendiz_listo'], fijos: ['lumi_espalda_aguja', 'nube_feliz'], t: 'El hilo dorado guarda su magia. Cose con quien quiere unir, no con quien quiere romper.' },
     { img: 'cap5_telar', pan: [0, -4], triste: 1, filtro: 'brightness(.5) saturate(.7) blur(1.5px)', q: 'El aprendiz', actores: ['cap5_aprendiz_ataque'], fijos: ['lumi_asombro', 'nube_preocupado'], t: 'No. Este cielo está roto desde el principio. Voy a deshacerlo todo y tejerlo de nuevo… a mi manera.' },
-    { img: 'cap5_telar', pan: [0, -10], filtro: 'brightness(.75) saturate(.9)', q: 'Lumi', actores: ['cap5_aprendiz_listo'], fijos: ['lumi_espalda_aguja', 'nube_feliz'], t: 'No voy a permitir que lo destruyas.' }
+    { img: 'cap5_telar', pan: [0, -10], filtro: 'brightness(.75) saturate(.9)', q: 'Lumi', actores: ['cap5_aprendiz_listo'], fijos: ['cap5_lumi_alto', 'nube_feliz'], t: 'No voy a permitir que lo destruyas.' }
   ] },
   // después de la batalla: él rompe parte del telar y huye por la rasgadura; el cielo no queda entero; la grulla trae el mensaje
   //   de la tierra vecina (Yesli: «siempre va a haber dificultades y nada perfecto»). Termina en «Continuará…».
@@ -1040,10 +1040,11 @@ function verHistoria(cap, alTerminar) {
     (c, t, d) => {   // 13 · Lumi le ofrece coser juntos: un hilo dorado sale de su aguja hacia él… y se queda en el aire
       const k = ease(t / 900); aprendiz('cap5_aprendiz_listo', 500, 910, 680, t, { a: k });
       estrellaPecho(c, 500 - .059 * 680, 910 - .68 * 680, k, t);
-      const kl = ease((t - 200) / 900), paso = 30 * ease((t - tHabla) / 900); pon('lumi_espalda_aguja', 210 + paso, 1000 + 50 * (1 - kl), 400, { a: kl, sy: resp(t) });
-      if (t > tHabla + 300) { const ps = curva([[250 + paso, 700], [320, 620], [380, 600], [420, 590]]), kh = .9 * ease((t - tHabla - 300) / 2500); hilo(c, ps, kh, .9, 5); if (!d.h) { d.h = 1; sBrillo(); }
+      const kl = ease((t - 200) / 900), paso = 30 * ease((t - tHabla) / 900);
+      pon('cap5_lumi_ofrece', 170 + paso, 1005 + 50 * (1 - kl), 440, { a: kl, sy: resp(t) });   // su dibujo L1: de frente, le tiende la mano
+      if (t > tHabla + 300) { const ps = curva([[345 + paso, 720], [385, 660], [410, 620], [430, 595]]), kh = .9 * ease((t - tHabla - 300) / 2500); hilo(c, ps, kh, .9, 5); if (!d.h) { d.h = 1; sBrillo(); }
         const pt = ps[Math.max(0, Math.floor(ps.length * kh) - 1)]; brillo(c, pt[0], pt[1], 26, '255,230,150', .8); }
-      const kn = ease((t - 500) / 800); pon('nube_preocupado', 90, 760 + 10 * Math.sin(t / 420) + 50 * (1 - kn), 170, { a: kn, rot: 3 * Math.sin(t / 230) });
+      const kn = ease((t - 500) / 800); pon('nube_preocupado', 70, 500 + 10 * Math.sin(t / 420) + 50 * (1 - kn), 150, { a: kn, rot: 3 * Math.sin(t / 230) });
     },
     (c, t, d) => {   // 13b · «¿Cómo puede una costurera de aldea…?»: él la mira de lado; su carrete gris suelta hebras; Lumi escucha
       const k = ease(t / 900); aprendiz('cap5_aprendiz_listo', 490, 910, 690, t, { a: k, rot: -1.5 + .5 * Math.sin(t / 700) });
@@ -1074,14 +1075,14 @@ function verHistoria(cap, alTerminar) {
       pon('nube_preocupado', 300 + tn, 1000 + 10 * Math.sin(t / 420) + 50 * (1 - kn), 160, { a: kn, rot: 3 * Math.sin(t / 230) + tn });
     },
     (c, t, d) => {   // 15 · «No voy a permitir que lo destruyas»: Lumi rebota con la aguja en alto; dorado contra gris en el cielo
-      const ka = ease(t / 900), decide = tHabla + 250;
-      if (t < decide) pon('lumi_espalda_aguja', 330, 1000 + 60 * (1 - ka), 470, { a: ka, sy: resp(t) });
-      else { const r = rebote(t, decide); pon('lumi_espalda_aguja', 330, 1000 - salto(t, decide), 470, { sx: 1 + r, sy: (1 - r) * resp(t) });
-        if (!d.dec) { d.dec = 1; sBrillo(); for (let j = 0; j < 30; j++) part({ x: 330 + (R() - .5) * 200, y: 700 + (R() - .5) * 140, vx: (R() - .5) * 3, vy: -1 - R() * 2, g: .03, max: 70, s: 2 + R() * 2, tipo: R() < .4 ? 'destello' : '' }); } }
+      const ka = ease(t / 900), decide = tHabla + 250;   // su dibujo L2: de frente, aguja en alto y la mano «¡alto!»
+      if (t < decide) pon('cap5_lumi_alto', 250, 1000 + 60 * (1 - ka), 480, { a: ka, sy: resp(t) });
+      else { const r = rebote(t, decide); pon('cap5_lumi_alto', 250, 1000 - salto(t, decide), 480, { sx: 1 + r, sy: (1 - r) * resp(t) });
+        if (!d.dec) { d.dec = 1; sBrillo(); for (let j = 0; j < 30; j++) part({ x: 200 + (R() - .5) * 160, y: 580 + (R() - .5) * 140, vx: (R() - .5) * 3, vy: -1 - R() * 2, g: .03, max: 70, s: 2 + R() * 2, tipo: R() < .4 ? 'destello' : '' }); } }
       aprendiz('cap5_aprendiz_listo', 520, 640, 400, t, { a: ease((t - 300) / 900) });
-      const kn = ease((t - 600) / 900); pon('nube_feliz', 110, 680 + 12 * Math.sin(t / 470) + 60 * (1 - kn), 190, { a: kn, rot: 5 * Math.sin(t / 600) });
-      brillo(c, 330, 640, 160, '255,215,120', .25 + .1 * Math.sin(t / 300)); brillo(c, 520, 420, 140, '180,180,200', .25 + .1 * Math.sin(t / 340));
-      if (R() < .2) part({ x: 330 + (R() - .5) * 120, y: 650, vx: 1 + R(), vy: -1 - R(), max: 60, s: 2, tipo: 'destello' });
+      const kn = ease((t - 600) / 900); pon('nube_feliz', 75, 480 + 12 * Math.sin(t / 470) + 60 * (1 - kn), 150, { a: kn, rot: 5 * Math.sin(t / 600) });
+      brillo(c, 210, 580, 160, '255,215,120', .25 + .1 * Math.sin(t / 300)); brillo(c, 520, 420, 140, '180,180,200', .25 + .1 * Math.sin(t / 340));
+      if (R() < .2) part({ x: 200 + (R() - .5) * 120, y: 560, vx: 1 + R(), vy: -1 - R(), max: 60, s: 2, tipo: 'destello' });
       hebras5(c, 520, 420, 1, -1);
     }
   ];

@@ -220,3 +220,4 @@ golpe, cansado; sin fotogramas: escala 88 px de alto, 62 cansado, 80 golpe).
 Falta para la batalla jugable el látigo (B4), opcional.
 
 - 13 dic: `historia/cap5_grulla.webp` también se usa en el efecto al entrar a cualquier capítulo (E4, `caerAlCapitulo`), junto con `menus/mapa_capitulo1-5.jpg`. Ver herramientas/historia/LEEME.md.
+- 13 dic: `historia/cap5_lumi_ofrece.webp` (757×800, dibujo L1 de Yesli: Lumi de frente le tiende la mano; escena «Yo sí te recuerdo ahora…» del 5fin) y `historia/cap5_lumi_alto.webp` (684×800, su dibujo L2, segunda versión con la aguja de empuñadura de estrella: «No voy a permitir que lo destruyas»). Recortados de fondo verde con ALTO=800; al brillo del hilo se le bajó el reflejo verde (G ≤ 0,92·R). Fuentes en herramientas/historia/fuentes/cap5/L1_*, L2_*.
