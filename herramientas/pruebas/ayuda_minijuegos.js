@@ -1,5 +1,5 @@
 // PRUEBA de la ayuda de los minijuegos: cada tipo abre, el botón de ayuda muestra el panel, la pista hace un paso
-// (sin errores), «Saltar» lo da por resuelto sin premio, y el tiempo depende de la dificultad.
+// (sin errores) y el tiempo depende de la dificultad. Desde el 13 dic 2026 ya no hay «Saltar» (ver pistas_minijuegos.js).
 const { chromium } = require('playwright'); const fs = require('fs');
 const [, , J, OUT] = process.argv; fs.mkdirSync(OUT, { recursive: true });
 const res = [], ok = (c, m, d) => { res.push({ ok: !!c, msg: m, d }); console.log((c ? '  ✓ ' : '  ✗ ') + m + (d !== undefined ? ' ' + JSON.stringify(d) : '')); };
