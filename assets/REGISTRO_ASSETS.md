@@ -209,4 +209,5 @@ assets/historia: `cap5_telar.jpg` (720 × 1280), `cap5_aprendiz_capucha.webp` (8
 `cap5_aprendiz_lanza.webp` (688 × 800), `cap5_aprendiz_ataque.webp` (512 × 800), `cap5_aprendiz_golpe.webp` (746 × 800),
 `cap5_aprendiz_cansado.webp` (709 × 700). Imágenes de Yesli (ChatGPT). Sin fotogramas: se animan por código (escala, giro,
 opacidad, partículas); tiempos en herramientas/historia/LEEME.md. Fuentes en herramientas/historia/fuentes/cap5.
-Faltan sus dibujos del recuerdo (R1–R9) y para la batalla jugable el látigo (B4); mientras, el recuerdo usa fondos de otros capítulos en sepia.
+El recuerdo de él de niño: `cap5_r1.jpg` … `cap5_r9.jpg` (720 × 1280), sus 9 dibujos del 13 dic; solo luces y partículas encima.
+Falta para la batalla jugable el látigo (B4), opcional.

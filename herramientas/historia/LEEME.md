@@ -113,13 +113,15 @@ R1–R9, la oferta de Lumi y su «No»), y enseguida `HISTORIAS['5fin2']` (8 esc
 La batalla JUGABLE irá entre las dos partes (pendiente). El botón Historia del mapa repite las tres si ya se vieron.
 Coreografía en `DIRIGE5`, `DIRIGE5F`, `DIRIGE5F2` (con `HILOS5`, `telar5()`, `recuerdo()`, `tejedor()` en silueta sin cara,
 `ESTRELLA8`, `grulla()`, `hebras5()`, `choque5()`); prueba: `node herramientas/pruebas/historia_cap5.js`.
-El recuerdo R1–R9 usa POR AHORA fondos de otros capítulos en sepia (ruinas del III, aldea del I, fisura del IV, el telar) con
-dibujos por código; cuando lleguen los 9 dibujos de Yesli (prompts en la página FegfK1NCWcYUVjHapSrUrZ) se cambian los fondos.
+El recuerdo R1–R9 usa los 9 dibujos de Yesli (ChatGPT, 13 dic; prompts en la página FegfK1NCWcYUVjHapSrUrZ): `cap5_r1`…`cap5_r9`
+(720 × 1280, con su marco de costura), hechos con `preparar_fondos_cap5.py` desde `fuentes/cap5/recuerdo_R1…R9.jpg`. Encima solo van
+luces y partículas (`farol5()`, `titila5()`, `recuerdo()`), puestas sobre los faroles, carretes y la rasgadura de cada dibujo.
 
 Imágenes de Yesli (ChatGPT, fondo verde) en `fuentes/cap5` (todas miran a la derecha; en la historia van con `flip` hacia Lumi):
 | Pieza | Fuente | Cómo se preparó |
 |---|---|---|
 | `cap5_telar.jpg` (720 × 1280) | `fondo_gran_tejido.jpg` | `preparar_fondos_cap5.py` (estrella del telar ≈ (365, 50); hilos x 272–452, y 92–232) |
+| `cap5_r1.jpg` … `cap5_r9.jpg` (720 × 1280) | `recuerdo_R1.jpg` … `recuerdo_R9.jpg` | `preparar_fondos_cap5.py` (solo se achican; el recuerdo de él de niño) |
 | `cap5_aprendiz_capucha.webp` (830 × 900) | `H1_capucha_estrella_rota.png` | `ALTO=900 recortar_verde.py … 0 0 1199 1312 cap5_aprendiz_capucha abajo,sinverde` (busto; va como fijo, abajo) |
 | `cap5_aprendiz_listo.webp` (527 × 800) | `B1_listo.png` | `ALTO=800 … 0 0 1024 1536 cap5_aprendiz_listo sinverde`; estrella a +.059 h, .68 h sobre los pies |
 | `cap5_aprendiz_lanza.webp` (688 × 800) | `B3_lanza_tijeras.png` | igual; lanza 3 tijeras hacia la derecha |
@@ -137,7 +139,7 @@ Imágenes de Yesli (ChatGPT, fondo verde) en `fuentes/cap5` (todas miran a la de
 | F1 | telar | — | Él espera arriba, de espaldas a la luz; Lumi y Nube llegan. |
 | F2 | telar borroso | ??? | Al hablar + 1700 (mínimo 2600): destello y sacudón, la capucha rasgada se va y aparece su busto quitándose la capucha (dibujo de Yesli). |
 | F3 | telar borroso | El aprendiz | Él quieto, la estrella del pecho late; Lumi asombrada, Nube preocupada. |
-| F4–F12 | recuerdo (sepia, viñeta de foto vieja y polvo dorado) | El aprendiz | R1 tejedores cosiendo hilos entre islas · R2 dedal y carretes que giran · R3 islita cosida de noche · R4 grieta rosa y remolino (sacudones) · R5 tejedores que suben a la grieta y se pierden · R6 días que pasan (luz) y carrete que se pone gris · R7 piedras que caen y herida cosida con hilo gris · R8 lluvia y el niño en silueta caminando solo · R9 estrella de 8 puntas bordada y un hilo gris partido que la cruza. |
+| F4–F12 | dibujos de Yesli R1–R9 (viñeta de foto vieja y polvo dorado) | El aprendiz | R1 faroles que titilan, la estrella del castillo late, chispas del hilo de las tijeras · R2 farol, carretes que brillan, el dedal destella (900+) · R3 cada 750 ms una puntada: la islita brilla más (hasta 6600) · R4 la rasgadura late; al 1300 se rompe (sacudón) y remolino · R5 la rasgadura late, pedacitos de papel suben hacia ella, luz en su mano · R6 la luz sube y baja (días), el brillo del carrete se apaga · R7 piedritas y sacudones hasta 3800; desde 4500 una lágrima le baja · R8 toc-toc-toc al 1200 y al 5400 con un anillo en la puerta, viento gris · R9 la aguja va y viene cada 900 ms con su puntada; al 6000 ris-ras. |
 | F13 | telar borroso | El aprendiz | Baja la mirada; hebras grises se van con el viento; Lumi escucha. |
 | F14 | telar | Lumi | Lumi da un paso y le ofrece un hilo dorado que se queda en el aire. |
 | F15 | telar oscuro | El aprendiz | Levanta la tijera: ris-ras, chispas, remolino gris y sacudones; Lumi y Nube tiemblan. |
