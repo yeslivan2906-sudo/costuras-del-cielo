@@ -157,3 +157,12 @@ Imágenes de Yesli (ChatGPT, fondo verde) en `fuentes/cap5` (todas miran a la de
 | B8 | igual | Lumi | Lumi decide; un hilo dorado va al horizonte y la grulla lo sigue. Título «Continuará…». |
 
 Botón **Historia** del mapa del Cap. V: en (37, 304) (el nivel más cercano, el 7, queda a 94 px).
+
+## Efecto al entrar a un capítulo (`caerAlCapitulo`, E4 · Hilo con estrellitas)
+
+Elegido por Yesli el 13 dic. Dura 2000 ms. La grulla de papel (`a/historia/cap5_grulla`, 140×157, reusada de su dibujo H5)
+cruza la pantalla de derecha a izquierda subiendo en curva; detrás de ella aparece el mapa del capítulo
+(`a/menus/mapa_capitulo<cap>`) con una máscara cuyo borde es ondulado (dos senos). Sobre el borde va un hilo dorado
+(0xf2c94c, con sombra) y cada 6 puntos una estrellita que titila. Suena `Sfx.stitch` cada 260 ms y `Sfx.bloom` al final;
+luego `conHistoria(cap, …)` abre la historia (si toca) y entra al capítulo. Si falta el mapa o la grulla se usa la caída
+anterior, `caerAlCapituloNubes`. Sin probar todavía en teléfono.

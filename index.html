@@ -12110,9 +12110,44 @@ const MAPA_CAP4 = [[175, 555], [92, 507], [106, 443], [199, 416], [202, 364], [1
 const MAPA_CAP3 = [[45, 530], [161, 470], [87, 424], [243, 400], [318, 360], [263, 320], [147, 294], [73, 254], [193, 224], [297, 189], [230, 156], [233, 92]];
 const MAPA_CAP2 = [[112, 534], [188, 512], [262, 490], [305, 459], [229, 415], [154, 381], [229, 350], [292, 325], [173, 294], [111, 272], [204, 225], [292, 181]];
 const MAPA_CAP1 = [[130, 518], [125, 465], [225, 440], [150, 405], [76, 385], [165, 352], [280, 330], [200, 288], [110, 250], [165, 210], [270, 175], [270, 130]];
-// CAÍDA AL CAPÍTULO: zoom hacia la isla tocada, nubes que pasan hacia arriba (Lumi cae), destello blanco y el mapa
-// del capítulo «aterriza» desde arriba. Solo código (cuando llegue el video de Yesli se puede usar en su lugar).
+// ENTRADA AL CAPÍTULO (Yesli, 13 dic 2026: opción «E4 · Hilo con estrellitas» de la página de efectos): la grulla de papel
+// (su dibujo, a/historia/cap5_grulla) cruza la pantalla de derecha a izquierda y detrás de ella aparece el mapa del capítulo;
+// el borde es ondulado como tela y lo cose un hilo dorado con estrellitas que titilan. 2 s, sin temblor ni destello.
+// Si faltara el mapa del capítulo o la grulla, se usa la caída de antes (caerAlCapituloNubes).
 function caerAlCapitulo(sc, x, y, cap = 1) {
+  const kf = 'a/menus/mapa_capitulo' + cap, kg = 'a/historia/cap5_grulla';
+  if (!sc.textures.exists(kf) || !sc.textures.exists(kg)) return caerAlCapituloNubes(sc, x, y, cap);
+  sc.cayendo = true; sc.input.enabled = false; try { Sfx.init(); Sfx.click(); } catch (e) {}
+  const D = 900, mapa = sc.add.image(0, 0, kf).setOrigin(0).setDisplaySize(s(W), s(H)).setScrollFactor(0).setDepth(D);
+  const forma = sc.make.graphics({ add: false }); forma.setScrollFactor(0); mapa.setMask(forma.createGeometryMask());
+  const g = sc.add.graphics().setScrollFactor(0).setDepth(D + 1);
+  const gr = sc.add.image(0, 0, kg).setOrigin(0).setDisplaySize(s(140), s(157)).setScrollFactor(0).setDepth(D + 2);
+  const TT = 2000, t0 = sc.time.now, suave = k => k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k);
+  let fin = false, sono = 0;
+  const estrella = (cx, cy, r, a) => { const ps = []; for (let i = 0; i < 10; i++) { const rr = i % 2 ? r * 0.45 : r, an = -Math.PI / 2 + i * Math.PI / 5; ps.push({ x: s(cx + Math.cos(an) * rr), y: s(cy + Math.sin(an) * rr) }); }
+    g.fillStyle(0xffd25a, 0.22 * a); g.fillCircle(s(cx), s(cy), s(r * 1.7)); g.fillStyle(0xffeca0, a); g.fillPoints(ps, true); };
+  const paso = () => {
+    if (fin) return; const t = sc.time.now - t0, k = Math.min(1, t / TT);
+    const kg2 = suave(k / 0.9), gx = W + 120 - (W + 300) * kg2, gy = 420 - 260 * kg2 + 18 * Math.sin(t / 140), b0 = gx + 40;
+    const pts = []; for (let yy = -10; yy <= H + 10; yy += 8) pts.push([b0 + 5 * Math.sin(yy / 34 + t / 260) + 2.5 * Math.sin(yy / 13 - t / 170), yy]);
+    forma.clear(); forma.fillStyle(0xffffff, 1); forma.fillPoints([{ x: s(W + 20), y: s(-10) }, ...pts.map(([px, py]) => ({ x: s(px), y: s(py) })), { x: s(W + 20), y: s(H + 10) }], true);
+    g.clear();
+    if (b0 > -30 && b0 < W + 30) {
+      g.lineStyle(s(6), 0x1e0a2d, 0.22); g.beginPath(); pts.forEach(([px, py], i) => i ? g.lineTo(s(px + 3), s(py)) : g.moveTo(s(px + 3), s(py))); g.strokePath();
+      g.lineStyle(s(3), 0xf2c94c, 1); g.beginPath(); pts.forEach(([px, py], i) => { const xx = px + 4 * Math.sin(py / 9); i ? g.lineTo(s(xx), s(py)) : g.moveTo(s(xx), s(py)); }); g.strokePath();
+      for (let i = 3; i < pts.length; i += 6) { const [px, py] = pts[i], tw = 0.6 + 0.4 * Math.sin(t / 150 + i); estrella(px + 4 * Math.sin(py / 9), py, 6 * tw, tw); }
+    }
+    gr.setPosition(s(gx - 30), s(gy - 30)).setAngle(-4 * (1 - kg2));
+    const cada = Math.floor(t / 260); if (k < 0.9 && cada > sono) { sono = cada; try { Sfx.stitch(); } catch (e) {} }
+    if (k >= 1) { fin = true; sc.events.off('update', paso); g.clear(); gr.setVisible(false); mapa.clearMask(true);
+      try { Sfx.bloom(); } catch (e) {}
+      sc.time.delayedCall(250, () => conHistoria(cap, () => sc.scene.start('Capitulo', { cap }))); }   // la historia, si aún no se vio
+  };
+  sc.events.on('update', paso); sc.events.once('shutdown', () => sc.events.off('update', paso));
+}
+// CAÍDA AL CAPÍTULO (la de antes): zoom hacia la isla tocada, nubes que pasan hacia arriba (Lumi cae), destello blanco y el mapa
+// del capítulo «aterriza» desde arriba. Queda solo de respaldo.
+function caerAlCapituloNubes(sc, x, y, cap = 1) {
   sc.cayendo = true; sc.input.enabled = false; try { Sfx.init(); Sfx.click(); } catch (e) {}
   const cam = sc.cameras.main, D = 900;
   cam.pan(s(x), s(y), 650, 'Sine.easeIn'); cam.zoomTo(2.4, 650, 'Cubic.easeIn');

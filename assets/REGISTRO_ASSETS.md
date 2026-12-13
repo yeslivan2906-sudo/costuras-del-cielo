@@ -218,3 +218,5 @@ Batalla jugable (nivel `tejido5_jefe`): `cap5_tijera.webp` (124 × 72, una tijer
 `cap5_aprendiz_cara.webp` (170 × 170, su cara para los diálogos). Poses del jefe = los 6 dibujos de él (listo, ataque, lanza,
 golpe, cansado; sin fotogramas: escala 88 px de alto, 62 cansado, 80 golpe).
 Falta para la batalla jugable el látigo (B4), opcional.
+
+- 13 dic: `historia/cap5_grulla.webp` también se usa en el efecto al entrar a cualquier capítulo (E4, `caerAlCapitulo`), junto con `menus/mapa_capitulo1-5.jpg`. Ver herramientas/historia/LEEME.md.
