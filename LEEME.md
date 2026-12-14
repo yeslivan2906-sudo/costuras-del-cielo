@@ -53,3 +53,13 @@ Yesli jugó los Caps. II a IV y dijo «hay pocos mini juego». Cambios (marcados
 - Caps. III 3-9 a 3-12 y IV 4-7 a 4-12: los niveles repetían casi los mismos minijuegos. En cada uno se cambiaron 2 de los repetidos (Tetris, ovillos, frascos o punto de cruz) por otros del juego que casi no salían (sudoku, deslizante, engranajes, memoria, Coser el Patrón, balanza, reloj, hilos, nudos, secuencia, luces, tangram, carretes, etc.). El minijuego nuevo de cada nivel no se tocó.
 - Puertas: en los Caps. III y IV la puerta siempre era «Puntada a Tiempo». Ahora, en 16 de los 24 niveles, la puerta es un laberinto en la niebla o tubos de cremallera.
 - Todos los textos ya tenían traducción. Prueba sin navegador: `node herramientas/pruebas/variedad_minijuegos.js index.html` (arma los 42 minijuegos cambiados) y `geometria_torres.js` (actualizado con los nuevos nombres).
+
+## Movimiento en la batalla del aprendiz (14 dic 2026)
+Yesli pidió animar la batalla del aprendiz. Sin modelo 3D ni dibujos nuevos: `jefeMueveAprendiz` mueve sus mismos dibujos cada cuadro.
+- Flotando: respira y se mece.
+- Aviso: se encoge y tiembla antes de atacar.
+- Tijeras: se echa atrás, luego se lanza hacia Lumi y deja un eco gris que se desvanece (`jefeEcoAprendiz`).
+- Descoser: sube y cae de golpe, con un temblor corto de cámara.
+- Cansado: respira lento y doblado. Escudo: se alza y vibra.
+- Golpe de Lumi: retrocede y vuelve. Al perder: se hunde y se ladea.
+Prueba sin navegador: `node herramientas/pruebas/movimiento_aprendiz.js index.html`. Sin ver aún en un teléfono.

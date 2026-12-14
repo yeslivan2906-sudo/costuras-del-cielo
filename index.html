@@ -19747,8 +19747,9 @@ class Game extends Phaser.Scene {
     }
     if (time - J.golpeT < 240 && !J.vencido) tex = this.jefeFrame('golpe', time - J.golpeT < 120 ? 1 : 2) || tex;
     if (tex) J.o.setTexture(tex);
-    if (J.ap && tex && tex !== J.texAp) { J.texAp = tex; J.o.setScale(s(/cansado/.test(tex) ? 62 : /golpe/.test(tex) ? 80 : 88) / J.o.frame.height); }   // cada dibujo a su alto
-    J.o.setPosition(s(J.x), s(J.y)).setFlipX(lx < J.x - 4);
+    if (J.ap && tex && tex !== J.texAp) { J.texAp = tex; J.escAp = s(/cansado/.test(tex) ? 62 : /golpe/.test(tex) ? 80 : 88) / J.o.frame.height; }   // cada dibujo a su alto
+    if (J.ap) this.jefeMueveAprendiz(J, time, lx);
+    else J.o.setPosition(s(J.x), s(J.y)).setFlipX(lx < J.x - 4);
     if (J.blancoHasta && time > J.blancoHasta) { J.o.clearTint(); J.blancoHasta = 0; }
     // anillo del escudo (además del arte, para que se lea bien en cualquier pose)
     J.anillo.clear();
@@ -19761,6 +19762,42 @@ class Game extends Phaser.Scene {
       else if (!J.nudoBloq) { J.nudoBloq = true;
         this.minijuego({ tipo: 'nudos', titulo: 'Desata los Nudos', texto: 'Cada nudo tira de sus vecinos: al tocar uno cambian él y los unidos por la cuerda. ¡Desátalos todos!', semilla: 5 }, () => this.jefeRompeEscudo()); }
     }
+  }
+
+  // MOVIMIENTO DEL APRENDIZ (14 dic 2026, Yesli: «animamos la batalla del aprendiz»). No hay dibujos nuevos: a cada dibujo
+  // suyo se le da movimiento con escala, giro y desplazamiento, calculados cada cuadro (sin tweens, para no pelear entre sí):
+  // respira y se mece al flotar; se encoge y tiembla antes de atacar; se echa atrás y luego adelante al lanzar las tijeras;
+  // sube y cae de golpe al descoser el suelo; se dobla cansado; retrocede cuando Lumi le pega; se hunde y gira al perder.
+  // La base de cada pose (J.escAp) es la del dibujo; el centro se corrige para que los pies no floten al encogerse.
+  jefeMueveAprendiz(J, time, lx) {
+    const A = J.accion, tt = A ? time - A.t : 0, dir = lx < J.x - 4 ? -1 : 1, ease = k => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
+    let sx = 1, sy = 1, ang = 0, dx = 0, dy = 0;
+    const respira = Math.sin(time / 320);
+    if (J.vencido) { const k = ease((time - (J.vencidoT ?? time)) / 900); sy = 1 - 0.08 * k; sx = 1 + 0.04 * k; ang = -dir * 14 * k; }
+    else if (!A || !J.activo || A.e === 'flotar') { sy = 1 + 0.035 * respira; sx = 1 - 0.018 * respira; ang = 2 * Math.sin(time / 760); }
+    else if (A.e === 'aviso') { const k = ease(tt / 220); sy = 1 - 0.1 * k; sx = 1 + 0.07 * k; dx = Math.sin(time / 28) * 1.6 * k; ang = -dir * 5 * k; }
+    else if (A.e === 'lanzar') {
+      if (tt < 360) { const k = ease(tt / 360); ang = -dir * 9 * k; sx = 1 - 0.05 * k; sy = 1 + 0.04 * k; dx = -dir * 6 * k; }
+      else { const k = ease((tt - 360) / 120), v = 1 - ease((tt - 480) / 170); ang = dir * 12 * k * v - dir * 9 * (1 - k); sx = 1 + 0.1 * k * v; sy = 1 - 0.06 * k * v; dx = dir * 8 * k * v - dir * 6 * (1 - k);
+        if (!A.eco) { A.eco = true; this.jefeEcoAprendiz(J); } }
+    } else if (A.e === 'descoser') {
+      if (tt < 420) { const k = ease(tt / 420); dy = -16 * k; sy = 1 + 0.06 * k; sx = 1 - 0.04 * k; ang = -dir * 6 * k; }
+      else { const k = ease((tt - 420) / 100), v = 1 - ease((tt - 560) / 240); dy = -16 * (1 - k); sy = 1 - 0.14 * k * v; sx = 1 + 0.12 * k * v; ang = dir * 8 * k * v;
+        if (!A.eco && tt > 520) { A.eco = true; this.cameras.main.shake(120, 0.005); } }
+    } else if (A.e === 'ovillo') { const k = Math.sin(Math.min(1, tt / 350) * Math.PI); ang = dir * 7 * k; dx = dir * 3 * k; }
+    else if (A.e === 'cansado') { const r = Math.sin(time / 520); sy = 0.96 + 0.03 * r; sx = 1.02 - 0.015 * r; ang = -dir * 4 + 1.5 * r; }
+    else if (A.e === 'escudoCrea') { const k = ease(tt / 900); sy = 1 + 0.07 * k + 0.02 * Math.sin(time / 90) * k; sx = 1 - 0.04 * k; dy = -6 * k; }
+    const g = time - J.golpeT;   // golpe de Lumi: retrocede y vuelve
+    if (g < 360 && !J.vencido) { const v = 1 - ease(g / 360); dx += -dir * 10 * v; ang += -dir * 10 * v; sx *= 1 - 0.06 * v; sy *= 1 + 0.05 * v; }
+    const e = J.escAp || (J.escAp = J.o.scaleY), h = J.o.frame.height * e;
+    J.o.setScale(e * sx, e * sy).setAngle(ang).setFlipX(dir < 0);
+    J.o.setPosition(s(J.x + dx), s(J.y + dy) + h * (1 - sy) / 2);
+  }
+
+  // al soltar las tijeras queda un eco gris de su pose que se desvanece hacia atrás
+  jefeEcoAprendiz(J) {
+    const o = J.o, eco = this.add.image(o.x, o.y, o.texture.key).setDepth(o.depth - 1).setScale(o.scaleX, o.scaleY).setAngle(o.angle).setFlipX(o.flipX).setTint(0x9a90b0).setAlpha(0.45);
+    this.tweens.add({ targets: eco, alpha: 0, x: o.x + (o.flipX ? s(10) : -s(10)), duration: 380, ease: 'Sine.easeOut', onComplete: () => eco.destroy() });
   }
 
   jefeAgujas() {
