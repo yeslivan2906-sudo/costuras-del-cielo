@@ -76,6 +76,6 @@ historia abierta. Se ve distinto (tela bordada: «ríos de cinta, jardines borda
   tierra desde arriba). Se ve al ganar el duelo del Cap. V, después de '5fin2' (`irTierraVecina`).
 - Mapa: escena `TierraVecina` con su dibujo `menus/mapa_tierra_vecina`; los círculos (`CAPS_VECINA`) dicen «Muy pronto» con candado.
   Chispas doradas suben por el camino y hebras grises se mecen en los bordes. «Ver la llegada» repite la historia.
-- Mapa del mundo: con el Cap. V ganado (`tierraVecinaAbierta()`), un hilo dorado sale del Gran Telar hacia un letrero «Tierra vecina».
-- Pendiente: el nombre de la tierra (lo elige Yesli) y su letrero; la propuesta de minijuegos, mecánicas y tienda nuevos; los Caps. VI–VIII.
+- Mapa del mundo: con el Cap. V ganado (`tierraVecinaAbierta()`), un hilo dorado sale del Gran Telar hacia un letrero «Tierra del Tapiz».
+- Nombre: Tierra del Tapiz (elegido por Yesli el 14 dic). Pendiente: su letrero de ChatGPT; la propuesta de minijuegos, mecánicas y tienda nuevos; los Caps. VI–VIII.
 - Prueba: `node herramientas/pruebas/tierra_vecina.js`.

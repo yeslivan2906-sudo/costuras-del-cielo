@@ -20,7 +20,7 @@ H.escenas.forEach((e, i) => {
 });
 [H.titulo, H.grande, H.cinta, H.boton].forEach(x => ok(TRAD.has(x), 'falta traducción de ' + x));
 ok(claves.has('menus/mapa_tierra_vecina'), 'falta el mapa de la tierra vecina en los paquetes');
-['Muy pronto', 'Nuevo', 'Tierra vecina', 'La tierra vecina', 'Ver la llegada', 'Jardines bordados', 'Ríos de cinta', 'Nieve de algodón'].forEach(x => ok(TRAD.has(x), 'falta traducción de ' + x));
+['Muy pronto', 'Nuevo', 'Tierra del Tapiz', 'Ver la llegada', 'Jardines bordados', 'Ríos de cinta', 'Nieve de algodón'].forEach(x => ok(TRAD.has(x), 'falta traducción de ' + x));
 // coreografía
 const a = src.indexOf('  const DIRIGEV = ['), b = src.indexOf('  const DIRIGE = cap1');
 const ctx = new Proxy({ canvas: { width: 720, height: 1280 } }, { get: (o, p) => p in o ? o[p] : () => ({ addColorStop() {} }), set: () => true });

@@ -139,11 +139,11 @@ const HISTORIAS = {
   //   jardines bordados, nieve de algodón» (tela bordada, no papel). Sus 3 dibujos de ChatGPT del 14 dic: el puente de hilo dorado
   //   (historia/tv_puente), la tierra vista desde arriba con los hilos grises (historia/tv_vista) y el mapa con los 3 círculos
   //   (menus/mapa_tierra_vecina). Se ve justo después de '5fin2' y desde el letrero «Tierra vecina» del mapa del mundo.
-  //   El nombre de la tierra lo pone Yesli (todavía no lo eligió): por ahora dice «La tierra vecina».
-  vecina: { titulo: 'La tierra vecina', romano: 'VI', cinta: 'Más allá del cielo', grande: 'La tierra vecina', boton: 'Ver el mapa', escenas: [
+  //   Nombre: «Tierra del Tapiz» (Yesli eligió la propuesta de Claude, 14 dic: «dale coge ese»).
+  vecina: { titulo: 'Tierra del Tapiz', romano: 'VI', cinta: 'Más allá del cielo', grande: 'Tierra del Tapiz', boton: 'Ver el mapa', escenas: [
     { img: 'tv_puente', pan: [0, -10], fijos: ['lumi_espalda_aguja', 'nube_feliz'], t: 'El hilo dorado de la grulla se tensó entre las nubes y se volvió un puente.' },
     { img: 'tv_puente', zoom: 1.35, origen: '85% 22%', pan: [-6, 4], q: 'Nube', fijos: ['lumi_asombro', 'nube_habla'], t: '¡Mira, Lumi! Al otro lado todo está hecho de tela.' },
-    { img: 'tv_vista', antes: 'tv_puente', pan: [0, -10], fijos: ['lumi_asombro', 'nube_feliz'], t: 'Ríos de cinta, jardines bordados y montañas con nieve de algodón.' },
+    { img: 'tv_vista', antes: 'tv_puente', pan: [0, -10], fijos: ['lumi_asombro', 'nube_feliz'], t: 'Era la Tierra del Tapiz: ríos de cinta, jardines bordados y montañas con nieve de algodón.' },
     { img: 'tv_vista', zoom: 1.35, origen: '88% 48%', pan: [4, -4], triste: 1, filtro: 'brightness(.75) saturate(.8)', q: 'Lumi', fijos: ['lumi_espalda_aguja', 'nube_preocupado'], t: 'Pero mira los bordes… los hilos grises también llegaron aquí.' },
     { img: 'tv_vista', pan: [0, -8], q: 'Nube', fijos: ['lumi_espalda_aguja', 'nube_feliz'], t: 'Entonces aquí también hay que coser. ¡Vamos!' }
   ] }
