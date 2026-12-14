@@ -92,3 +92,13 @@ Propuesta aprobada por Yesli («Me gusta, constrúyela»). Primeros tres, para e
 Funciones puras en el bloque `TAPIZ-INICIO/FIN`; prueba: `node herramientas/pruebas/minijuegos_tapiz.js`.
 Van sobre tela acolchada rosada y turquesa dibujada por código (`MINI_TAPIZ`); si existe `menus/minijuego_fondo_tapiz`, se usa
 esa imagen de Yesli. Todos los dibujos de estos minijuegos son provisionales hasta que lleguen los suyos.
+
+## Capítulo VI «Jardines bordados»: nivel 6-1 (14 dic 2026)
+
+- Piezas: `herramientas/arboles/preparar_kit_6.py` corta la hoja única de Yesli (`fuentes/tapiz_hoja6.png`) y crea `kit_6_1` y `assets/tapiz/`. Si llegan `fuentes/tapiz_fondo6.png`, `tapiz_mapa6.png` o `tapiz_minijuego.png`, el mismo script los usa.
+- Nivel: `LEVEL_JARDIN6_1` «El Jardín Despierta», generado con su propia geometría (no copia la de los Caps. III–V): 6 pisos de 280, Lumi cruza el centro en cada piso por una abeja de botón o dos repisas, y sube por una flor o una enredadera del lado contrario.
+- Mecánicas nuevas: flor dormida (hongo con `coser:true`, Lumi se queda quieta junto a ella 0,9 s y la cose; luego es trampolín; `coserFlor`, entre `// FLOR-INICIO` y `// FLOR-FIN`), enredaderas (escaleras con `arte`), abejas de botón (móviles con arte `a/tapiz/abeja`) y orugas grises (criatura `ardilla` con arte de oruga). Misiones: `flor`, `escalera`, `abeja`, `remendar:ardilla`.
+- Minijuegos del 6-1: Jardín que Florece, Tejer al Ritmo y Pesca de Botones.
+- Mapa: `capitulo6` en la escena Capitulo (provisional, rosado y turquesa, `MAPA_CAP6`). Se entra desde el círculo VI del mapa de la Tierra del Tapiz.
+- Pruebas: `node herramientas/pruebas/geometria_jardin6.js` (saltos posibles, nada encima de nada) y `node herramientas/pruebas/flor_dormida_cap6.js`.
+- No se ha jugado en un celular.
