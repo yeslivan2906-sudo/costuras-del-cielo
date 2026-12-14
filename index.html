@@ -19585,7 +19585,9 @@ class Game extends Phaser.Scene {
       V.o.setPosition(s(V.x), s(V.y - 14)); V.o.rotation += dir * c.vel * dt / 1000 / 14;
       const lx = p.body.center.x / s(1), ly = p.body.center.y / s(1);
       if (time >= this.invulHasta && Math.hypot(V.x - lx, V.y - 14 - ly) < 22) this.herirLumi({ c: { tipo: 'ovillo' }, o: { x: s(V.x) }, dir });
-      if (!V.saltado && Math.abs(V.x - lx) < 8 && b.bottom / s(1) < V.y - 26 && V.y - b.bottom / s(1) < 120) { V.saltado = true; this.questEvent('ovillo'); }
+      // cuenta para la misión si pasa por debajo mientras Lumi va en el aire encima (antes pedía 26 de altura y un salto que
+      // esquivaba el ovillo sin herirse a veces no contaba; de pie la diferencia es 0, así que caminar nunca cuenta)
+      if (!V.saltado && Math.abs(V.x - lx) < 10 && b.bottom / s(1) < V.y - 12 && V.y - b.bottom / s(1) < 120) { V.saltado = true; this.questEvent('ovillo'); }
       if (!this.hintFlags.ovillo && Math.abs(V.x - lx) < 120 && Math.abs(V.y - b.bottom / s(1)) < 30) { this.hintFlags.ovillo = true; this.hint('Nube: ¡un ovillo con agujas rueda hacia ti! Sáltalo.', 3500); }
       if (V.y > c.y + 260) { V.activo = false; V.o.setVisible(false); V.t = c.cada; }
     }
