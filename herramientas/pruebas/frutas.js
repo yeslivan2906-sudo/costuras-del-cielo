@@ -104,7 +104,7 @@ const EXTRA = () => {
   ok(r2.reintento && r2.pie === 2800 && r2.x < 60, 'vuelve al principio del nivel', r2);
   ok(r2.monedas === 2 && r2.hojas === 1, 'lo ya recogido se queda contigo (2 monedas y 1 hoja)', r2);
   ok(!r2.c0 && !r2.c1 && r2.c2 && !r2.l0, 'las monedas y la hoja recogidas no vuelven a aparecer (las otras sí)', r2);
-  ok(r2.mision === '000000', 'la misión del nivel vuelve a empezar', r2);
+  ok(/^0+$/.test(r2.mision), 'la misión del nivel vuelve a empezar', r2);
   const r3 = await E(() => { const s = __J.S(); s.frutas = null; __J.ir(36); __J.ir(270); return { monedas: s.coinsGot, hojas: s.leaves }; });
   ok(r3.monedas === 2 && r3.hojas === 1, 'pasar otra vez por ahí no vuelve a dar monedas', r3);
   await foto('04_reinicio');

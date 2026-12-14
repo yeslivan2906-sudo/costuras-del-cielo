@@ -7,7 +7,7 @@ const LIB = fuente.match(/const LIB = (\(\) => \{[\s\S]*?\n\};)/)[1].replace(/;$
 (async () => {
   const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 720, height: 1280 } });
   const errs = []; pg.on('pageerror', e => errs.push(e.message));
-  await pg.goto('file://' + path.resolve(DIR, 'index.html')); await pg.waitForTimeout(2500);
+  await pg.goto('file://' + path.resolve(DIR, 'index.html')); await pg.waitForFunction(() => window.__g && __g.scene.isActive('Title'), null, { timeout: 60000 });
   await pg.evaluate(() => { __g.scene.getScenes(true).forEach(s => s.scene.key !== 'Game' && __g.scene.stop(s.scene.key)); __g.scene.start('Game', { level: 'aldea' }); });
   await pg.waitForTimeout(1500); await pg.evaluate(`(${LIB})()`);
   const r = await pg.evaluate(() => { __J.dormir(); const s = __J.S(); window.__fpsFalso = 90; __J.st(300); const a = s.fondoLigero;

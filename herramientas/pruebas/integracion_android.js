@@ -9,7 +9,7 @@ const res = [], ok = (c, m, d) => { res.push({ ok: !!c, msg: m, d }); console.lo
   const errs = []; pg.on('pageerror', e => errs.push(e.message)); pg.on('requestfailed', r => errs.push('falla carga ' + r.url()));
   await pg.addInitScript(() => { window.__atras = []; window.__salio = false;
     window.Capacitor = { Plugins: { App: { addListener: (ev, f) => { if (ev === 'backButton') window.__atras.push(f); }, exitApp: () => { window.__salio = true; } } } }; });
-  await pg.goto('file://' + JUEGO + '/index.html'); await pg.evaluate(() => localStorage.clear()); await pg.reload(); await pg.waitForTimeout(3500);
+  await pg.goto('file://' + JUEGO + '/index.html'); await pg.evaluate(() => localStorage.clear()); await pg.reload(); await pg.waitForFunction(() => window.__g && __g.scene.isActive('Title'), null, { timeout: 60000 }); await pg.evaluate(() => { if (typeof Save !== 'undefined' && Save.data) { (Save.data.historias = Save.data.historias || {})[1] = true; Save.data.tutoTilo = true; Save.save(); } });   // historia del Cap. I y tutorial de Tilo ya vistos (esta prueba es de otra cosa)
   const E = (f, a) => pg.evaluate(f, a), atras = () => E(() => window.__atras.forEach(f => f())), act = () => E(() => __g.scene.getScenes(true).map(s => s.sys.settings.key).join(','));
   ok(await E(() => typeof Phaser !== 'undefined' && Phaser.VERSION === '3.80.1' && __g.scene.isActive('Title')), 'sin internet: arranca con Phaser 3.80.1 local y muestra el título');
   ok(await E(() => window.__atras.length === 1), 'se registra el botón atrás de Android');

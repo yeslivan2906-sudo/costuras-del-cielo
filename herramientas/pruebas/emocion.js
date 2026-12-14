@@ -39,7 +39,7 @@ const LIB = fuente.match(/const LIB = (\(\) => \{[\s\S]*?\n\};)/)[1].replace(/;$
     M.solucionLista().forEach(i => M.tocar(i)); const msg = M.msg.text; __J.st(80);
     return { txt, msg, monedas: s.coinsGot - m0, cristales: s.cristalesExtra, cerrado: !s.mini }; });
   ok(r.txt === '1:00' || r.txt === '0:60' || r.txt === '0:59', 'el acertijo muestra su cuenta atrás', r.txt);
-  ok(r.monedas === 10 && r.cristales === 1, 'resuelto en menos de la mitad: +10 monedas y +1 cristal', r);
+  ok(r.monedas === 20 && r.cristales === 0, 'resuelto en menos de la mitad: +20 monedas (los diamantes ya no salen de aquí)', r);
   r = await E(() => { const s = __J.S(), A = s.L.acertijos.find(a => a.tipo === 'picross'); const m0 = s.coinsGot, c0 = s.cristalesExtra;
     const h0 = s.hearts; s.minijuego({ ...A, id: 'prueba_tarde' }, null, null, 2); __J.st(150); const M = s.mini, sub = M.relojSub.text, h1 = s.hearts, txt = M.relojTxt.text;
     M.solucionLista().forEach(i => M.tocar(i)); __J.st(80); return { sub, h0, h1, txt, monedas: s.coinsGot - m0, cristales: s.cristalesExtra - c0 }; });

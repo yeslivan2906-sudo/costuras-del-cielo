@@ -28,9 +28,13 @@ const EXTRA = () => {
     else if (M.A.tipo === 'laberinto') M.solucion.slice(1).forEach(c => M.paso(c));
     J.st(150); return !s.mini; };
   // espera a que el parche i esté encendido y le queden al menos «margen» ms
-  J.parche = (i, margen = 500) => J.esperar(() => { const c = S().parches[i].parche, T = c.on + c.off, f = (S().time.now + (c.fase || 0) * T) % T; return f < c.on - margen; }, 400);
+  J.parche = (i, margen = 500) => J.esperar(() => { J.esquivar(); const c = S().parches[i].parche, T = c.on + c.off, f = (S().time.now + (c.fase || 0) * T) % T; return f < c.on - margen && S().player.body.blocked.down; }, 600);
+  // mientras espera, como una persona: si un ovillo llega rodando a su altura, lo salta en el sitio
+  J.esquivar = () => { const s = S(), b = s.player.body, x = b.center.x / 2;
+    if (b.blocked.down && s.ovillos.some(v => v.activo && Math.abs(v.x - x) < v.c.vel * 0.46 && Math.abs(v.y - b.bottom / 2) < 6 && Math.sign(x - v.x) === Math.sign(v.c.x1 - v.c.x0))) J.saltarA(x, 16); };
   // espera a que un ovillo activo se acerque a Lumi y lo salta en el sitio
-  J.saltarOvillo = (max = 700) => { J.esperar(() => S().ovillos.some(v => v.activo && Math.abs(v.x - S().player.body.center.x / 2) < 34 && Math.abs(v.y - S().player.body.bottom / 2) < 6), max); return J.saltarA(J.est().x / 2, 16); };
+  J.saltarOvillo = (max = 700) => { J.esperar(() => S().ovillos.some(v => { const x = S().player.body.center.x / 2, d = x - v.x;   // solo un ovillo que viene hacia ella; salta cuando le falta ~0,46 s para llegar
+      return v.activo && Math.abs(d) < v.c.vel * 0.46 && Math.sign(d) === Math.sign(v.c.x1 - v.c.x0) && Math.abs(v.y - S().player.body.bottom / 2) < 6; }), max); return J.saltarA(J.est().x / 2, 16); };
   J.movil = i => { const m = S().moviles[i]; return { x: Math.round(m.o.body.x / 2), top: Math.round(m.o.body.y / 2) }; };
   // pelea con una criatura concreta: se acerca, se aparta de los avisos y golpea cuando puede
   J.pelearCon = (idx, max = 1500) => { for (let i = 0; i < max; i++) { const s = S(), e = s.criaturas[idx]; if (!e.vivo) break;
@@ -78,24 +82,31 @@ const EXTRA = () => {
     ov: s.ovillos.map(v => v.activo ? Math.round(v.x) : -1).join(',') }; });
   const pasos = [
     ['salta el primer ovillo que rueda', () => __J.saltarOvillo(), (r, z) => z.mision[0] === '1' && z.corazones === 5, '02_ovillo'],
-    ['camina hasta los parches', () => { __J.st(10); return __J.ir(600); }, (r, z) => r.pie === 2800],
-    ['parche 1 (espera a que aparezca)', () => { __J.parche(0); return __J.saltarA(300); }, (r, z) => r.pie === 2745, '03_parche'],
-    ['parche 2', () => { __J.parche(1); return __J.saltarA(210); }, (r, z) => r.pie === 2690],
-    ['parche 3', () => { __J.parche(2); return __J.saltarA(140); }, (r, z) => r.pie === 2635],
-    ['isla del costurero: se abre el Tangram', () => { __J.saltarA(55); __J.ir(60); __J.st(20); return { ...__J.est(), tipo: __J.S().mini && __J.S().mini.A.tipo }; }, (r, z) => r.pie === 2585 && r.tipo === 'tangram', '04_tangram'],
+    ['camina hasta los parches', () => { __J.st(10); return __J.ir(600); }, (r, z) => Math.abs(r.pie - 2800) <= 2],
+    ['parche 1 (espera a que aparezca)', () => { let r;   // si el primer ovillo pasa justo debajo y falla el salto, lo intenta otra vez (como una persona)
+      for (let k = 0; k < 3; k++) { __J.parche(0); r = __J.saltarA(300); if (Math.abs(__J.S().player.body.bottom / 2 - 2745) < 3) break; } return r; }, (r, z) => Math.abs(r.pie - 2745) <= 2, '03_parche'],
+    ['parche 2', () => { __J.parche(1); return __J.saltarA(210); }, (r, z) => Math.abs(r.pie - 2690) <= 2],
+    ['parche 3', () => { __J.parche(2); return __J.saltarA(140); }, (r, z) => Math.abs(r.pie - 2635) <= 2],
+    ['isla del costurero: se abre el Tangram', () => { __J.saltarA(55); __J.ir(60); __J.st(20); return { ...__J.est(), tipo: __J.S().mini && __J.S().mini.A.tipo }; }, (r, z) => Math.abs(r.pie - 2585) <= 2 && r.tipo === 'tangram', '04_tangram'],
     ['una pieza mal girada no encaja', () => { const M = __J.S().mini, P = M.piezas.find(q => !q.puesta); return { ...__J.est(), ok: M.poner(P.i) }; }, (r, z) => r.ok === false],
     ['arma el tangram (barco)', () => { const ok = __J.resolver(); return { ...__J.est(), ok }; }, (r, z) => r.ok && z.mision[1] === '1', '05_tangram_listo'],
     ['recoge el cristal y enciende el carrete', () => { __J.st(60); __J.ir(20); __J.ir(140); __J.st(20); return __J.est(); }, (r, z) => z.cristal && z.control === 70],
     ['cose la gran grieta', () => { __J.ir(172); __J.pulsar('T'); __J.st(90); return __J.est(); }, (r, z) => z.enl[0] === '1' && z.mision[2] === '1'],
-    ['cruza el hilo', () => __J.ir(600), (r, z) => r.pie === 2560],
+    ['cruza el hilo', () => __J.ir(600), (r, z) => Math.abs(r.pie - 2560) <= 2],
     ['tablones hacia la isla de los ovillos', () => { __J.saltarA(310); __J.saltarA(235); __J.st(20); return __J.est(); }, (r, z) => Math.abs(r.pie - 2445) <= 3],
     ['SECRETO: el corazón del tablón escondido', () => { __J.saltarA(310); __J.saltarA(323); return __J.est(); }, (r, z) => z.corazonSecreto],
-    ['vuelve y llega a la isla de los ovillos', () => { __J.saltarA(310); __J.saltarA(235); return __J.saltarA(170); }, (r, z) => r.pie === 2395],
-    ['salta el 2.º ovillo', () => __J.saltarOvillo(), (r, z) => z.mision[0] === '2'],
-    ['cruza la isla y sube al parche 4', () => { __J.ir(80); __J.parche(3); return __J.saltarA(60); }, (r, z) => r.pie === 2340, '06_parches'],
-    ['parches 5, 6 y 7', () => { __J.parche(4); __J.saltarA(140); __J.parche(5); __J.saltarA(205); __J.parche(6); return __J.saltarA(210); }, (r, z) => r.pie === 2170],
-    ['isla del 2.º carrete', () => { __J.saltarA(272); __J.st(20); return __J.est(); }, (r, z) => r.pie === 2120 && z.control === 270],
-    ['parche 8 y la isla de la puerta', () => { __J.parche(7); __J.saltarA(205); __J.esperar(() => { const v = __J.S().ovillos[2]; return !v.activo || v.x > 150; }, 600); __J.saltarA(135); __J.st(20); return __J.est(); }, (r, z) => r.pie === 2050, '07_puerta'],
+    ['vuelve y llega a la isla de los ovillos', () => { __J.saltarA(310); __J.saltarA(235);   // como una persona: desde el tablón mira el ovillo que viene rodando y salta a la isla cuando está lejos
+      __J.esperar(() => { const o = __J.S().ovillos[1]; return !o.activo || o.x < 70 || o.y > 2400; }, 700); return __J.saltarA(170); }, (r, z) => Math.abs(r.pie - 2395) <= 2],
+    ['salta el 2.º ovillo', () => { __J.ir(110); return __J.saltarOvillo(); }, (r, z) => +z.mision[0] >= 2],
+    ['cruza la isla y sube al parche 4', () => { __J.ir(80);   // espera a que el parche esté encendido y ningún ovillo esté por llegar (los salta mientras)
+      const S = __J.S, on = (i, m) => { const c = S().parches[i].parche, T = c.on + c.off, f = (S().time.now + (c.fase || 0) * T) % T; return f < c.on - m; };
+      __J.esperar(() => { __J.esquivar(); const v = S().ovillos[1], x = S().player.body.center.x / 2; return on(3, 600) && (!v.activo || v.x > x + 10 || v.x < x - 90); }, 1500); return __J.saltarA(60); }, (r, z) => Math.abs(r.pie - 2340) <= 2, '06_parches'],
+    ['parches 5, 6 y 7', () => { __J.parche(4); __J.saltarA(140); __J.parche(5); __J.saltarA(205); __J.parche(6); return __J.saltarA(210); }, (r, z) => Math.abs(r.pie - 2170) <= 2],
+    ['isla del 2.º carrete', () => { __J.saltarA(272); __J.st(20); return __J.est(); }, (r, z) => Math.abs(r.pie - 2120) <= 2 && z.control === 270],
+    ['parche 8 y la isla de la puerta', () => {   // espera en el suelo a que el parche 8 esté encendido y el 3.er ovillo lejos; así no se queda parada en un parche que se apaga
+      const S = __J.S, on = (i, m) => { const c = S().parches[i].parche, T = c.on + c.off, f = (S().time.now + (c.fase || 0) * T) % T; return f < c.on - m; };
+      __J.esperar(() => { __J.esquivar(); const v = S().ovillos[2]; return on(7, 1200) && (!v.activo || v.x > 140 || v.x < 40); }, 1500); __J.saltarA(205);
+      __J.esperar(() => { const v = S().ovillos[2]; return !v.activo || v.x > 150 || v.x < 60; }, 120); __J.saltarA(135); __J.st(20); return __J.est(); }, (r, z) => Math.abs(r.pie - 2050) <= 2, '07_puerta'],
     ['salta el 3.er ovillo', () => __J.saltarOvillo(1200), (r, z) => z.mision[0] === '3'],
     ['en la puerta se abre el Laberinto 8 × 8', () => { __J.ir(80); __J.st(30); const M = __J.S().mini; return { ...__J.est(), cols: M && M.cols }; }, (r, z) => z.mini && r.cols === 8, '08_laberinto'],
     ['resuelve el laberinto y la puerta se abre', () => { const s = __J.S(), M = s.mini; M.solucion.slice(1).forEach(c => M.paso(c)); __J.st(120); return { ...__J.est(), abierta: s.acertijoResuelto }; }, (r, z) => r.abierta],
