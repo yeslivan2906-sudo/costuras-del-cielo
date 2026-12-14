@@ -11367,7 +11367,12 @@ class Boot extends Phaser.Scene {
     this.load.on('progress', p => { barra.width = s(140) * p; });
     this.marcaBarra = barra;
     this.load.image('title_bg', TITLE_BG); this.load.image('map_bg', MAP_BG); this.load.image('map_cont_bg', MAP_CONT_BG); this.load.image('opt_bg', OPT_BG);
-    for (const k in A) if (k !== LOGO && !PZ.includes(k)) this.load.image('a/' + k, A[k]);
+    // Los dibujos de las HISTORIAS (assets/historia, ~160 MB de memoria de video) no se cargan en Phaser: la capa de la
+    // historia los pone directo desde window.ASSETS. Solo entran los pocos que usa el juego (tutorial de Tilo, duelo del
+    // Cap. V). Así el juego abre más rápido y no se cae en celulares con poca memoria. Si el juego empieza a usar otro
+    // dibujo de assets/historia con this.add.image, hay que sumarlo aquí.
+    const EN_JUEGO = /^historia\/(cap1_tilo_|tilo_corre$|tilo_senala$|cap5_aprendiz_|cap5_grulla$|cap5_telar$|cap5_tijera$)/;
+    for (const k in A) if (k !== LOGO && !PZ.includes(k) && (!k.startsWith('historia/') || EN_JUEGO.test(k))) this.load.image('a/' + k, A[k]);
   }
 
   animarMarca() {
@@ -13013,6 +13018,7 @@ class Game extends Phaser.Scene {
     this.playAcc = 0;
     this.events.once('shutdown', () => this.guardarTiempo());
     this.paused = false; this.won = false; this.talking = false;
+    this.cieloCapas = null;   // la escena se reutiliza: sin esto, un nivel cuyo fondo no arma capas (kit, telar) heredaba las del nivel anterior, ya borradas, y se caía al entrar
     this.sel = null; this.bridges = []; this.restorables = []; this.hintFlags = {}; this.tut = null; this.saltos = 0; this.tutPocion = false;
     this.collected = { crystal: false, heart: false };
     this.leaves = 0; this.coinsGot = 0; this.spools = 0;

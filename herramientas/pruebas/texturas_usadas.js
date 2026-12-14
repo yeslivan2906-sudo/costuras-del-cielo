@@ -5,7 +5,7 @@ const { chromium } = require('playwright'); const fs = require('fs');
 const [, , PH, JUEGO, OUT] = process.argv;
 (async () => { const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 720, height: 1280 } });
   if (PH !== '-') await pg.route('**/phaser.min.js', r => r.fulfill({ path: PH, contentType: 'application/javascript' }));
-  await pg.goto('file://' + JUEGO + '/index.html'); await pg.waitForTimeout(3000);
+  await pg.goto('file://' + JUEGO + '/index.html'); await pg.waitForFunction(() => window.__g && __g.scene.isActive('Title'), null, { timeout: 60000 });
   await pg.evaluate(() => { window.__usadas = new Set(); const T = __g.textures;
     for (const f of ['get', 'exists', 'getFrame']) { const o = T[f].bind(T); T[f] = (k, ...r) => { if (typeof k === 'string' && k.startsWith('a/')) __usadas.add(k); return o(k, ...r); }; } });
   const ir = async (k, d) => { await pg.evaluate(([k, d]) => { __g.scene.getScenes(true).forEach(s => __g.scene.stop(s.sys.settings.key)); __g.scene.start(k, d); }, [k, d]); await pg.waitForTimeout(2500); };

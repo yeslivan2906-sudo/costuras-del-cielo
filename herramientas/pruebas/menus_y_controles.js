@@ -16,7 +16,7 @@ const ok = (c, m, d) => { log.push({ ok: !!c, msg: m, ...(d !== undefined ? { da
   if (PH !== '-') await pg.route('**/phaser.min.js', r => r.fulfill({ path: PH, contentType: 'application/javascript' }));
   const URL = 'file://' + JUEGO + '/index.html';
   await pg.addInitScript(() => { window.__sinViento = true; });   // el viento del fondo (shader) hace muy lento el navegador sin GPU de las pruebas
-  await pg.goto(URL); await pg.evaluate(() => localStorage.clear()); await pg.reload(); await pg.waitForFunction(() => window.__g && __g.scene.isActive('Title'), null, { timeout: 30000 }); await pg.waitForTimeout(1500);
+  await pg.goto(URL); await pg.evaluate(() => localStorage.clear()); await pg.reload(); await pg.waitForFunction(() => window.__g && __g.scene.isActive('Title'), null, { timeout: 30000 }); await pg.evaluate(() => { if (typeof Save !== 'undefined' && Save.data) { (Save.data.historias = Save.data.historias || {})[1] = true; Save.data.tutoTilo = true; Save.save(); } });   // historia del Cap. I y tutorial de Tilo ya vistos (esta prueba es de otra cosa) await pg.waitForTimeout(1500);
   const E = (f, a) => pg.evaluate(f, a);
   const act = () => E(() => __g.scene.getScenes(true).map(s => s.sys.settings.key).join(','));
   const toca = async (x, y, ms = 600) => { await pg.mouse.click(x * 2, y * 2); await pg.waitForTimeout(ms); };   // unidades base 360 × 640
