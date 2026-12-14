@@ -79,3 +79,16 @@ historia abierta. Se ve distinto (tela bordada: «ríos de cinta, jardines borda
 - Mapa del mundo: con el Cap. V ganado (`tierraVecinaAbierta()`), un hilo dorado sale del Gran Telar hacia un letrero «Tierra del Tapiz».
 - Nombre: Tierra del Tapiz (elegido por Yesli el 14 dic). Pendiente: su letrero de ChatGPT; la propuesta de minijuegos, mecánicas y tienda nuevos; los Caps. VI–VIII.
 - Prueba: `node herramientas/pruebas/tierra_vecina.js`.
+
+## Tierra del Tapiz: minijuegos de movimiento y ritmo (14 dic 2026)
+Propuesta aprobada por Yesli («Me gusta, constrúyela»). Primeros tres, para el Capítulo VI (Jardines bordados):
+- `jardin` · **Jardín que Florece**: coser una flor la abre a ella y a sus 4 vecinas; las flores se cierran solas (anillo
+  dorado, `vida` segundos). Hay que tener todo el jardín abierto a la vez con las puntadas justas + `margen` (1). Matas grises
+  (`matas`) no florecen. Pista: Nube marca con un círculo dorado una flor de la solución más corta.
+- `ritmo` · **Tejer al Ritmo**: canción de cajita; las notas bajan por 3 hilos y se tocan al llegar al aro dorado. Tocar a
+  destiempo descose una puntada. Se gana con `meta` puntadas. Pista: Nube baja el ritmo y agranda el aro.
+- `pesca` · **Pesca de Botones**: el anzuelo va y viene; «¡Lanzar!» lo baja recto y engancha el primer botón que toca. Hay que
+  pescar los colores que pide Nube (`pedidos`). Pista: Nube pesca uno del color pedido.
+Funciones puras en el bloque `TAPIZ-INICIO/FIN`; prueba: `node herramientas/pruebas/minijuegos_tapiz.js`.
+Van sobre tela acolchada rosada y turquesa dibujada por código (`MINI_TAPIZ`); si existe `menus/minijuego_fondo_tapiz`, se usa
+esa imagen de Yesli. Todos los dibujos de estos minijuegos son provisionales hasta que lleguen los suyos.
