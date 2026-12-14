@@ -2512,6 +2512,7 @@ const LEVEL_BOSQUE2_1 = {
     { id: 'ardilla', text: 'Remienda a las 2 ardillas', ev: 'remendar:ardilla', of: 2 },
     { id: 'picross', text: 'Borda el hongo en punto de cruz', ev: 'acertijo:picross_hongo' },
     { id: 'balanza', text: 'Equilibra la balanza del bosque', ev: 'acertijo:balanza' },
+    { id: 'memoria', text: 'Encuentra las parejas de botones', ev: 'acertijo:memoria' },
     { id: 'grieta', text: 'Cose la gran grieta', ev: 'sew:main' },
     { id: 'puerta', text: 'Cruza la puerta dorada', ev: 'door' }
   ] },
@@ -2557,6 +2558,9 @@ const LEVEL_BOSQUE2_1 = {
     { id: 'balanza', tipo: 'balanza', objeto: 'cofre', arte: 'cofre_desvan', alto: 34, x: 192, y: 1605, titulo: 'Balanza del Bosque', tiempo: 120,
       texto: 'Pon carretes en el platillo de la derecha hasta que pesen lo mismo que el saquito. Son 3 rondas y cada vez hay más carretes.',
       rondas: [{ meta: 13, pesos: [2, 3, 4, 6, 9] }, { meta: 17, pesos: [3, 4, 5, 6, 8, 9] }, { meta: 22, pesos: [2, 4, 5, 7, 8, 9] }],
+      premio: [['crystal', 0, -40], ['coin', -16, -26], ['coin', 16, -26]] },
+    { id: 'memoria', tipo: 'memoria', objeto: 'cesta', arte: 'cesta', alto: 30, x: 230, y: 2040, titulo: 'Memoria de los Números', semilla: 44, tiempo: 70,   // minijuego añadido (Yesli, 14 dic: «hay pocos mini juego»)
+      texto: 'Toca dos cartas para darles la vuelta. Si son el mismo botón, se quedan. ¡Encuentra las 6 parejas!',
       premio: [['crystal', 0, -40], ['coin', -16, -26], ['coin', 16, -26]] }
   ],
   criaturas: [
@@ -2581,6 +2585,7 @@ const LEVEL_BOSQUE2_2 = {
   quest: { id: 'bosque2_2', title: 'El Sendero de Origami', reward: { monedas: 30, cristales: 1 }, tasks: [
     { id: 'ardillas', text: 'Remienda a las 4 ardillas', ev: 'remendar:ardilla', of: 4 },
     { id: 'secuencia', text: 'Repite la secuencia de luces', ev: 'acertijo:secuencia' },
+    { id: 'cuco', text: 'Arregla el reloj de cuco', ev: 'acertijo:cuco' },
     { id: 'grieta', text: 'Cose la gran grieta', ev: 'sew:main' },
     { id: 'sudoku', text: 'Resuelve el Sudoku del Sendero', ev: 'acertijo:sudoku' },
     { id: 'grulla', text: 'Vuela en una grulla de origami', ev: 'grulla' },
@@ -2632,7 +2637,10 @@ const LEVEL_BOSQUE2_2 = {
       texto: 'Cada fila, cada columna y cada bloque de 3 × 2 lleva los números del 1 al 6 una sola vez. Esta vez hay muy pocas pistas.',
       solucion: [[2, 3, 1, 4, 6, 5], [4, 6, 5, 2, 3, 1], [3, 1, 2, 6, 5, 4], [6, 5, 4, 3, 1, 2], [5, 4, 6, 1, 2, 3], [1, 2, 3, 5, 4, 6]],
       pistas: [[0, 3, 1, 4, 0, 0], [0, 0, 0, 0, 3, 0], [0, 0, 2, 0, 5, 0], [6, 0, 0, 0, 0, 0], [0, 4, 0, 1, 0, 3], [0, 0, 0, 5, 0, 0]],
-      premio: [['coin', -16, -24], ['coin', 16, -24], ['coin', 0, -36]] }
+      premio: [['coin', -16, -24], ['coin', 16, -24], ['coin', 0, -36]] },
+    { id: 'cuco', tipo: 'engranajes', objeto: 'cuco', arte: 'reloj_cuco', alto: 56, x: 205, y: 1440, titulo: 'Rueda de Engranajes',   // minijuego añadido (Yesli, 14 dic: «hay pocos mini juego»)
+      texto: 'Arrastra cada engranaje a la silueta de su tamaño. Cuando estén todos, ¡el reloj vuelve a andar!',
+      premio: [['crystal', -20, -40], ['coin', 14, -28]] }
   ],
   criaturas: [
     { tipo: 'ardilla', x: 150, y: 2470, desde: 115, hasta: 185, vida: 50, suelo: 2470, monedasX: [130, 180], regreso: { x: 220, y: 2455 } },
@@ -2661,6 +2669,7 @@ const LEVEL_BOSQUE2_3 = {
     { id: 'corriente', text: 'Sube con una corriente de aire', ev: 'corriente' },
     { id: 'picross', text: 'Borda el árbol en punto de cruz', ev: 'acertijo:picross_arbol' },
     { id: 'deslizante', text: 'Arma el rompecabezas de la torre', ev: 'acertijo:torre' },
+    { id: 'luces', text: 'Enciende todos los botones', ev: 'acertijo:luces' },
     { id: 'grieta', text: 'Cose la gran grieta', ev: 'sew:main' },
     { id: 'puerta', text: 'Cruza la puerta dorada', ev: 'door' }
   ] },
@@ -2702,7 +2711,10 @@ const LEVEL_BOSQUE2_3 = {
       premio: [['crystal', 0, -40], ['coin', -16, -26], ['coin', 16, -26]] },
     { id: 'torre', tipo: 'deslizante', imagen: 'deslizante_bosque', objeto: 'caja', arte: 'caja_costura', alto: 34, x: 30, y: 2825, titulo: 'Rompecabezas del Bosque', n: 5, semilla: 23, mezcla: 160, tiempo: 300,
       texto: 'Mueve las piezas al hueco hasta armar el bosque. Ahora son 25 piezas: arma primero la fila de arriba.',
-      premio: [['coin', -16, -24], ['coin', 16, -24], ['coin', 0, -36]] }
+      premio: [['coin', -16, -24], ['coin', 16, -24], ['coin', 0, -36]] },
+    { id: 'luces', tipo: 'luces', n: 5, toques: 8, semilla: 61, objeto: 'pedestal', arte: 'pedestal_telar', alto: 40, x: 215, y: 2665, titulo: 'Botones Encendidos', tiempo: 120,   // minijuego añadido (Yesli, 14 dic: «hay pocos mini juego»)
+      texto: 'Al tocar un botón, cambian él y sus 4 vecinos (encendido ↔ apagado). ¡Enciende los 25 botones!',
+      premio: [['crystal', 0, -40], ['coin', -16, -26], ['coin', 16, -26]] }
   ],
   criaturas: [
     { tipo: 'ardilla', x: 80, y: 3320, desde: 55, hasta: 115, vida: 60, suelo: 3320, monedasX: [60, 110], regreso: { x: 135, y: 3305 } },
@@ -2730,6 +2742,7 @@ const LEVEL_BOSQUE2_4 = {
   quest: { id: 'bosque2_4', title: 'Las Hojas Plegables', reward: { monedas: 40, cristales: 1 }, tasks: [
     { id: 'ardillas', text: 'Remienda a las 4 ardillas', ev: 'remendar:ardilla', of: 4 },
     { id: 'hilos', text: 'Une los hilos enredados', ev: 'acertijo:hilos' },
+    { id: 'suma10', text: 'Vacía el tablero de Suma 10', ev: 'acertijo:suma10' },
     { id: 'grieta', text: 'Cose la gran grieta', ev: 'sew:main' },
     { id: 'secuencia', text: 'Repite la secuencia de luces', ev: 'acertijo:secuencia' },
     { id: 'grulla', text: 'Vuela en una grulla de origami', ev: 'grulla' },
@@ -2775,7 +2788,10 @@ const LEVEL_BOSQUE2_4 = {
       premio: [['crystal', 0, -40], ['coin', -16, -26], ['coin', 16, -26]] },
     { id: 'secuencia', tipo: 'secuencia', objeto: 'pedestal', arte: 'pedestal_telar', alto: 40, x: 115, y: 2515, titulo: 'Secuencia de las Hojas', semilla: 77, rondas: [6, 7, 8, 9], paso: 400, tiempo: 190,
       texto: 'Mira el orden en que se encienden las luces y repítelo. Son 4 rondas, de 6 a 9 luces, cada vez más rápido.',
-      premio: [['coin', -16, -24], ['coin', 16, -24], ['coin', 0, -36]] }
+      premio: [['coin', -16, -24], ['coin', 16, -24], ['coin', 0, -36]] },
+    { id: 'suma10', tipo: 'numeros', objeto: 'pedestal', arte: 'pedestal_telar', alto: 40, x: 160, y: 2040, titulo: 'Suma 10', parejas: 28, mas: 2, semilla: 156,   // minijuego añadido (Yesli, 14 dic: «hay pocos mini juego»)
+      texto: 'Toca dos números que sumen 10 (1+9, 2+8, 3+7, 4+6, 5+5). Se unen si no hay números en medio: en fila, columna, diagonal o seguidos al cambiar de fila. ¡Vacía el tablero!',
+      premio: [['crystal', 0, -40], ['coin', -16, -26], ['coin', 16, -26]] }
   ],
   criaturas: [
     { tipo: 'ardilla', x: 210, y: 3070, desde: 175, hasta: 245, vida: 50, suelo: 3070, monedasX: [180, 230], regreso: { x: 140, y: 3055 } },
@@ -2804,6 +2820,7 @@ const LEVEL_BOSQUE2_5 = {
     { id: 'ardillas', text: 'Remienda a las 3 ardillas', ev: 'remendar:ardilla', of: 3 },
     { id: 'corriente', text: 'Sube con una corriente de aire', ev: 'corriente' },
     { id: 'grulla', text: 'Vuela en una grulla de origami', ev: 'grulla' },
+    { id: 'caja', text: 'Cose el patrón de la caja', ev: 'acertijo:caja' },
     { id: 'grieta', text: 'Cose la gran grieta', ev: 'sew:main' },
     { id: 'balanza', text: 'Equilibra la balanza del árbol', ev: 'acertijo:balanza' },
     { id: 'sudoku', text: 'Resuelve el Sudoku de los Hilos', ev: 'acertijo:sudoku' },
@@ -2853,7 +2870,10 @@ const LEVEL_BOSQUE2_5 = {
       texto: 'Cada fila, cada columna y cada bloque de 3 × 2 lleva los números del 1 al 6 una sola vez. Solo hay 9 pistas.',
       solucion: [[2, 6, 3, 5, 1, 4], [1, 5, 4, 6, 3, 2], [5, 2, 1, 3, 4, 6], [4, 3, 6, 1, 2, 5], [6, 1, 2, 4, 5, 3], [3, 4, 5, 2, 6, 1]],
       pistas: [[2, 0, 0, 0, 0, 4], [0, 5, 0, 0, 3, 0], [0, 0, 0, 3, 0, 0], [4, 0, 6, 0, 0, 0], [0, 1, 0, 0, 5, 0], [0, 0, 0, 0, 0, 0]],
-      premio: [['coin', -16, -24], ['coin', 16, -24], ['coin', 0, -36]] }
+      premio: [['coin', -16, -24], ['coin', 16, -24], ['coin', 0, -36]] },
+    { id: 'caja', tipo: 'patron', objeto: 'musica', arte: 'caja_musica', alto: 40, x: 140, y: 4080, titulo: 'Coser el Patrón',   // minijuego añadido (Yesli, 14 dic: «hay pocos mini juego»)
+      texto: 'Sigue la costura punteada con el dedo, desde la puerta, sin salirte.',
+      premio: [['potion', 0, -34], ['coin', -18, -24], ['coin', 18, -24]] }
   ],
   criaturas: [
     { tipo: 'ardilla', x: 180, y: 3780, desde: 145, hasta: 212, vida: 70, suelo: 3780, monedasX: [150, 205], regreso: { x: 85, y: 3765 } },
@@ -2884,6 +2904,7 @@ const LEVEL_BOSQUE2_6 = {
     { id: 'ardillas', text: 'Remienda a las 3 ardillas', ev: 'remendar:ardilla', of: 3 },
     { id: 'hongo', text: 'Salta en un hongo saltarín', ev: 'hongo' },
     { id: 'secuencia', text: 'Repite la secuencia de luces', ev: 'acertijo:secuencia' },
+    { id: 'tangram', text: 'Arma el tangram de retazos', ev: 'acertijo:tangram' },
     { id: 'grieta', text: 'Cose la gran grieta', ev: 'sew:main' },
     { id: 'hilos', text: 'Une los hilos enredados', ev: 'acertijo:hilos' },
     { id: 'puerta', text: 'Cruza la puerta dorada', ev: 'door' }
@@ -2928,7 +2949,10 @@ const LEVEL_BOSQUE2_6 = {
       texto: 'Une cada carrete con el de su color. Los hilos no se cruzan y deben cubrir todo el tablero. El amarillo da muchísimas vueltas.',
       puntas: { rojo: [[1, 2], [1, 0]], azul: [[1, 1], [1, 3]], verde: [[0, 3], [1, 6]], amarillo: [[2, 6], [5, 3]], violeta: [[5, 2], [4, 0]] },
       solucion: { rojo: [[1, 2], [0, 2], [0, 1], [0, 0], [1, 0]], azul: [[1, 1], [2, 1], [2, 0], [3, 0], [3, 1], [3, 2], [2, 2], [2, 3], [1, 3]], verde: [[0, 3], [0, 4], [1, 4], [1, 5], [0, 5], [0, 6], [1, 6]], amarillo: [[2, 6], [3, 6], [3, 5], [2, 5], [2, 4], [3, 4], [3, 3], [4, 3], [4, 4], [4, 5], [4, 6], [5, 6], [5, 5], [5, 4], [5, 3]], violeta: [[5, 2], [4, 2], [4, 1], [5, 1], [5, 0], [4, 0]] },
-      premio: [['coin', -16, -24], ['coin', 16, -24], ['coin', 0, -36]] }
+      premio: [['coin', -16, -24], ['coin', 16, -24], ['coin', 0, -36]] },
+    { id: 'tangram', tipo: 'tangram', semilla: 7, objeto: 'costurero', arte: 'costurero', alto: 30, x: 235, y: 3860, titulo: 'Tangram de Retazos', tiempo: 150,   // minijuego añadido (Yesli, 14 dic: «hay pocos mini juego»)
+      texto: 'Arrastra cada retazo a su sitio en la silueta. Tócalo sin arrastrar para girarlo.',
+      premio: [['crystal', 0, -34], ['coin', -16, -22], ['coin', 16, -22]] }
   ],
   criaturas: [
     { tipo: 'ardilla', x: 260, y: 4430, desde: 225, hasta: 295, vida: 70, suelo: 4430, monedasX: [235, 290], regreso: { x: 215, y: 4415 } },
@@ -3701,8 +3725,7 @@ const LEVEL_RUINAS3_2 = {
   anchors: [ { id: 'a1', x: 264, y: 2456 }, { id: 'a2', x: 126, y: 2456 } ],
   links: [ { a: 'a1', b: 'a2', grp: 'main' } ],
   door: { x: 70, y: 2460 },
-  acertijo: { tipo: 'puntada', puntadas: 10, velocidad: 160, ancho: 40, semilla: 32, titulo: 'Puntada a Tiempo',
-    texto: 'La aguja corre por la costura. Toca «¡Puntada!» cuando esté sobre la marca dorada. Si fallas, se descose una. ¡Haz 10 puntadas!' },
+  acertijo: { tipo: 'laberinto', titulo: 'Laberinto en la Niebla', texto: 'Solo ves cerca del hilo. Llévalo hasta la aguja.', cols: 11, filas: 11, semilla: 314, niebla: true, vision: 2 },   // puerta distinta (Yesli, 14 dic)
   acertijos: [
     { id: 'codigo', tipo: 'codigo', colores: 5, intentos: 8, semilla: 34, objeto: 'cesta', arte: 'cesta', alto: 30, x: 600, y: 3300, titulo: 'Adivina los Carretes', tiempo: 180,
       texto: 'Nube escondió 4 carretes. Pon 4 colores y toca Probar: bolita dorada = en su sitio; plateada = está, pero en otro sitio.',
@@ -3778,8 +3801,7 @@ const LEVEL_RUINAS3_3 = {
   anchors: [ { id: 'a1', x: 214, y: 3716 }, { id: 'a2', x: 62, y: 3716 } ],
   links: [ { a: 'a1', b: 'a2', grp: 'main' } ],
   door: { x: 36, y: 3720 },
-  acertijo: { tipo: 'puntada', puntadas: 12, velocidad: 165, ancho: 38, semilla: 33, titulo: 'Puntada a Tiempo',
-    texto: 'La aguja corre por la costura. Toca «¡Puntada!» cuando esté sobre la marca dorada. Si fallas, se descose una. ¡Haz 12 puntadas!' },
+  acertijo: { tipo: 'laberinto', titulo: 'Laberinto en la Niebla', texto: 'Solo ves cerca del hilo. Llévalo hasta la aguja.', cols: 11, filas: 11, semilla: 321, niebla: true, vision: 2 },   // puerta distinta (Yesli, 14 dic)
   acertijos: [
     { id: 'tenir', tipo: 'tenir', n: 10, colores: 6, margen: 1, semilla: 33, objeto: 'cesta', arte: 'cesta', alto: 30, x: 320, y: 5500, titulo: 'Teñir la Tela', tiempo: 150,
       texto: 'Elige una tinta: la mancha de la esquina de arriba se tiñe de ese color y se une a sus vecinos iguales. ¡Tiñe toda la tela con pocas tintas!',
@@ -3931,8 +3953,7 @@ const LEVEL_RUINAS3_5 = {
   anchors: [ { id: 'a1', x: 854, y: 2616 }, { id: 'a2', x: 726, y: 2616 } ],
   links: [ { a: 'a1', b: 'a2', grp: 'main' } ],
   door: { x: 650, y: 2620 },
-  acertijo: { tipo: 'puntada', puntadas: 12, velocidad: 180, ancho: 34, semilla: 35, titulo: 'Puntada a Tiempo',
-    texto: 'La aguja corre por la costura. Toca «¡Puntada!» cuando esté sobre la marca dorada. Si fallas, se descose una. ¡Haz 12 puntadas!' },
+  acertijo: { tipo: 'laberinto', titulo: 'Laberinto en la Niebla', texto: 'Solo ves cerca del hilo. Llévalo hasta la aguja.', cols: 11, filas: 11, semilla: 335, niebla: true, vision: 2 },   // puerta distinta (Yesli, 14 dic)
   acertijos: [
     { id: 'espejos', tipo: 'espejos', n: 6, semilla: 35, giros: 4, metas: 3, objeto: 'espejo', arte: 'espejo', alto: 60, x: 170, y: 3200, titulo: 'Los Espejos del Búho',
       texto: 'El búho de piedra lanza un rayo de luz. Toca los espejitos dorados para girarlos y lleva el rayo por los 3 espejos rotos hasta encenderlos.',
@@ -4022,8 +4043,7 @@ const LEVEL_RUINAS3_6 = {
   anchors: [ { id: 'a1', x: 166, y: 2776 }, { id: 'a2', x: 304, y: 2776 } ],
   links: [ { a: 'a1', b: 'a2', grp: 'main' } ],
   door: { x: 380, y: 2780 },
-  acertijo: { tipo: 'puntada', puntadas: 13, velocidad: 190, ancho: 32, semilla: 36, titulo: 'Puntada a Tiempo',
-    texto: 'La aguja corre por la costura. Toca «¡Puntada!» cuando esté sobre la marca dorada. Si fallas, se descose una. ¡Haz 13 puntadas!' },
+  acertijo: { tipo: 'laberinto', titulo: 'Laberinto en la Niebla', texto: 'Solo ves cerca del hilo. Llévalo hasta la aguja.', cols: 11, filas: 11, semilla: 342, niebla: true, vision: 2 },   // puerta distinta (Yesli, 14 dic)
   acertijos: [
     { id: 'carretes', tipo: 'carretes', n: 5, objeto: 'baul', arte: 'baul_carretes', alto: 38, x: 230, y: 3900, titulo: 'Los Carretes', tiempo: 260,
       texto: 'Pasa la torre de carretes al poste de la derecha. Toca un poste para levantar su carrete de arriba y otro para dejarlo. Un carrete grande nunca va encima de uno más chico.',
@@ -4231,8 +4251,7 @@ const LEVEL_RUINAS3_8 = {
   anchors: [ { id: 'a1', x: 864, y: 3016 }, { id: 'a2', x: 726, y: 3016 } ],
   links: [ { a: 'a1', b: 'a2', grp: 'main' } ],
   door: { x: 660, y: 3020 },
-  acertijo: { tipo: 'puntada', puntadas: 15, velocidad: 210, ancho: 28, semilla: 38, titulo: 'Puntada a Tiempo',
-    texto: 'La aguja corre por la costura. Toca «¡Puntada!» cuando esté sobre la marca dorada. Si fallas, se descose una. ¡Haz 15 puntadas!' },
+  acertijo: { tipo: 'laberinto', titulo: 'Laberinto en la Niebla', texto: 'Solo ves cerca del hilo. Llévalo hasta la aguja.', cols: 13, filas: 13, semilla: 356, niebla: true, vision: 2 },   // puerta distinta (Yesli, 14 dic)
   acertijos: [
     { id: 'alfileres', tipo: 'alfileres', pasos: 12, semilla: 38, objeto: 'alfiletero', arte: 'alfiletero_agujas', alto: 30, x: 850, y: 4700, titulo: 'Los Alfileres', tiempo: 240,
       texto: 'Toca un alfiler y luego un agujero vacío a dos pasos, en línea recta. El alfiler salta por encima del de en medio y lo saca. Deja un solo alfiler en el cojín.',
@@ -4295,8 +4314,8 @@ const LEVEL_RUINAS3_9 = {
     { id: 'palancas', text: 'Encuentra las 5 palancas', ev: 'palanca', of: 5 },
     { id: 'puentes', text: 'Cruza los 5 puentes de cuerda', ev: 'puente', of: 5 },
     { id: 'frascos', text: 'Ordena la tinta de los frascos', ev: 'acertijo:frascos' },
-    { id: 'ovillos', text: 'Lleva los ovillos a sus cestas', ev: 'acertijo:ovillos' },
-    { id: 'tetris', text: 'Completa el Tetris de Retazos', ev: 'acertijo:tetris' },
+    { id: 'desliza', text: 'Arma el rompecabezas deslizante', ev: 'acertijo:desliza' },
+    { id: 'sudoku', text: 'Resuelve el sudoku', ev: 'acertijo:sudoku' },
     { id: 'picross', text: 'Borda el punto de cruz', ev: 'acertijo:picross' },
     { id: 'botones', text: 'Cose todos los botones', ev: 'acertijo:botones' },
     { id: 'unhilo', text: 'Cose todo el tablero con un solo hilo', ev: 'acertijo:unhilo' },
@@ -4348,17 +4367,17 @@ const LEVEL_RUINAS3_9 = {
   anchors: [ { id: 'a1', x: 864, y: 3036 }, { id: 'a2', x: 726, y: 3036 } ],
   links: [ { a: 'a1', b: 'a2', grp: 'main' } ],
   door: { x: 670, y: 3040 },
-  acertijo: { tipo: 'puntada', puntadas: 16, velocidad: 215, ancho: 27, semilla: 39, titulo: 'Puntada a Tiempo',
-    texto: 'La aguja corre por la costura. Toca «¡Puntada!» cuando esté sobre la marca dorada. Si fallas, se descose una. ¡Haz 16 puntadas!' },
+  acertijo: { tipo: 'tubos', n: 6, semilla: 345, titulo: 'Tubos de Cremallera', texto: 'Toca las piezas para girarlas hasta que la cremallera vaya de la flecha de la izquierda a la de la derecha.' },   // puerta distinta (Yesli, 14 dic)
   acertijos: [
     { id: 'frascos', tipo: 'frascos', colores: 7, vacios: 2, semilla: 39, objeto: 'pedestal', arte: 'pedestal_telar', alto: 40, x: 230, y: 5000, titulo: 'Los Frascos de Tinta', tiempo: 300,
       texto: 'Toca un frasco y luego otro para verter la tinta de arriba. Solo cae sobre el mismo color o en un frasco vacío. Deja cada frasco de un solo color.',
       premio: [['crystal', 0, -40], ['coin', -16, -24], ['coin', 16, -24]] },
-    { id: 'ovillos', tipo: 'ovillos', ovillos: 3, ancho: 7, altoT: 7, semilla: 139, minimo: 13, objeto: 'cesta', arte: 'cesta', alto: 30, x: 360, y: 4720, titulo: 'Los Ovillos al Cesto', tiempo: 340,
-      texto: 'Toca una casilla para que Nube camine, o el ovillo que tiene al lado para empujarlo. Nube no puede jalarlos. Deja cada ovillo en una cesta.',
-      premio: [['crystal', 0, -40], ['coin', -16, -26], ['coin', 16, -26]] },
-    { id: 'tetris', tipo: 'tetris', lineas: 14, semilla: 391, velocidad: 500, objeto: 'pedestal', arte: 'pedestal_telar', alto: 40, x: 900, y: 5000, titulo: 'Tetris de Retazos', tiempo: 290,
-      texto: 'Mueve con ◀ ▶, gira con ⟳ y deja caer con ▼. Completa 14 filas de retazos.',
+    { id: 'desliza', tipo: 'deslizante', imagen: 'deslizante_ruinas', n: 5, semilla: 541, mezcla: 200, objeto: 'caja', arte: 'caja_costura', alto: 34, x: 360, y: 4720, titulo: 'Rompecabezas de las Ruinas', tiempo: 320,   // cambiado por variedad (Yesli, 14 dic): antes «ovillos»
+      texto: 'Mueve las piezas al hueco hasta armar las ruinas. Son 25 piezas: arma primero la fila de arriba.', premio: [['crystal', 0, -40], ['coin', -16, -26], ['coin', 16, -26]] },
+    { id: 'sudoku', tipo: 'sudoku', n: 6, objeto: 'pedestal', arte: 'pedestal_telar', alto: 40, x: 900, y: 5000, titulo: 'Sudoku de las Ramas', tiempo: 220,   // cambiado por variedad (Yesli, 14 dic): antes «tetris»
+      texto: 'Cada fila, cada columna y cada bloque de 3 × 2 lleva los números del 1 al 6 una sola vez. Solo hay 9 pistas.',
+      solucion: [[1, 5, 6, 3, 4, 2], [4, 3, 2, 5, 6, 1], [3, 1, 4, 6, 2, 5], [2, 6, 5, 4, 1, 3], [5, 4, 1, 2, 3, 6], [6, 2, 3, 1, 5, 4]],
+      pistas: [[1, 0, 0, 0, 0, 2], [0, 3, 0, 0, 6, 0], [0, 0, 0, 6, 0, 0], [2, 0, 5, 0, 0, 0], [0, 4, 0, 0, 3, 0], [0, 0, 0, 0, 0, 0]],
       premio: [['coin', -16, -26], ['coin', 16, -26], ['coin', 0, -40]] },
     { id: 'picross', tipo: 'picross', objeto: 'postecito', arte: 'bastidor_postecito', alto: 64, x: 330, y: 4440, titulo: 'Punto de Cruz', tiempo: 300,
       texto: 'La llave del torreón: borda los cuadritos que piden los números.', color: 0xf2c94c,
@@ -4413,9 +4432,9 @@ const LEVEL_RUINAS3_10 = {
     { id: 'ardillas', text: 'Remienda a los 7 gólems', ev: 'remendar:ardilla', of: 7 },
     { id: 'palancas', text: 'Encuentra las 6 palancas', ev: 'palanca', of: 6 },
     { id: 'puentes', text: 'Cruza los 6 puentes de cuerda', ev: 'puente', of: 6 },
-    { id: 'frascos', text: 'Ordena la tinta de los frascos', ev: 'acertijo:frascos' },
+    { id: 'memoria', text: 'Encuentra las parejas de botones', ev: 'acertijo:memoria' },
     { id: 'ovillos', text: 'Lleva los ovillos a sus cestas', ev: 'acertijo:ovillos' },
-    { id: 'tetris', text: 'Completa el Tetris de Retazos', ev: 'acertijo:tetris' },
+    { id: 'cuco', text: 'Arregla el reloj de cuco', ev: 'acertijo:cuco' },
     { id: 'picross', text: 'Borda el punto de cruz', ev: 'acertijo:picross' },
     { id: 'botones', text: 'Cose todos los botones', ev: 'acertijo:botones' },
     { id: 'unhilo', text: 'Cose todo el tablero con un solo hilo', ev: 'acertijo:unhilo' },
@@ -4474,14 +4493,14 @@ const LEVEL_RUINAS3_10 = {
   acertijo: { tipo: 'puntada', puntadas: 17, velocidad: 225, ancho: 26, semilla: 310, titulo: 'Puntada a Tiempo',
     texto: 'La aguja corre por la costura. Toca «¡Puntada!» cuando esté sobre la marca dorada. Si fallas, se descose una. ¡Haz 17 puntadas!' },
   acertijos: [
-    { id: 'frascos', tipo: 'frascos', colores: 7, vacios: 2, semilla: 310, objeto: 'pedestal', arte: 'pedestal_telar', alto: 40, x: 230, y: 5280, titulo: 'Los Frascos de Tinta', tiempo: 290,
-      texto: 'Toca un frasco y luego otro para verter la tinta de arriba. Solo cae sobre el mismo color o en un frasco vacío. Deja cada frasco de un solo color.',
+    { id: 'memoria', tipo: 'memoria', objeto: 'cesta', arte: 'cesta', alto: 30, x: 230, y: 5280, titulo: 'Memoria de las Ramas', semilla: 159, tiempo: 65,   // cambiado por variedad (Yesli, 14 dic): antes «frascos»
+      texto: 'Toca dos cartas para darles la vuelta. Si son el mismo botón, se quedan. ¡Encuentra las 6 parejas!',
       premio: [['crystal', 0, -40], ['coin', -16, -24], ['coin', 16, -24]] },
     { id: 'ovillos', tipo: 'ovillos', ovillos: 3, ancho: 7, altoT: 7, semilla: 1310, minimo: 11, objeto: 'cesta', arte: 'cesta', alto: 30, x: 360, y: 5000, titulo: 'Los Ovillos al Cesto', tiempo: 340,
       texto: 'Toca una casilla para que Nube camine, o el ovillo que tiene al lado para empujarlo. Nube no puede jalarlos. Deja cada ovillo en una cesta.',
       premio: [['crystal', 0, -40], ['coin', -16, -26], ['coin', 16, -26]] },
-    { id: 'tetris', tipo: 'tetris', lineas: 15, semilla: 3101, velocidad: 480, objeto: 'pedestal', arte: 'pedestal_telar', alto: 40, x: 900, y: 5280, titulo: 'Tetris de Retazos', tiempo: 290,
-      texto: 'Mueve con ◀ ▶, gira con ⟳ y deja caer con ▼. Completa 15 filas de retazos.',
+    { id: 'cuco', tipo: 'engranajes', objeto: 'cuco', arte: 'reloj_cuco', alto: 56, x: 900, y: 5280, titulo: 'Rueda de Engranajes',   // cambiado por variedad (Yesli, 14 dic): antes «tetris»
+      texto: 'Arrastra cada engranaje a la silueta de su tamaño. Cuando estén todos, ¡el reloj vuelve a andar!',
       premio: [['coin', -16, -26], ['coin', 16, -26], ['coin', 0, -40]] },
     { id: 'picross', tipo: 'picross', objeto: 'postecito', arte: 'bastidor_postecito', alto: 64, x: 330, y: 4720, titulo: 'Punto de Cruz', tiempo: 300,
       texto: 'El carrete del telar: borda los cuadritos que piden los números.', color: 0xe0584a,
@@ -4541,8 +4560,8 @@ const LEVEL_RUINAS3_11 = {
     { id: 'palancas', text: 'Encuentra las 7 palancas', ev: 'palanca', of: 7 },
     { id: 'puentes', text: 'Cruza los 7 puentes de cuerda', ev: 'puente', of: 7 },
     { id: 'frascos', text: 'Ordena la tinta de los frascos', ev: 'acertijo:frascos' },
-    { id: 'ovillos', text: 'Lleva los ovillos a sus cestas', ev: 'acertijo:ovillos' },
-    { id: 'tetris', text: 'Completa el Tetris de Retazos', ev: 'acertijo:tetris' },
+    { id: 'balanza', text: 'Equilibra la balanza', ev: 'acertijo:balanza' },
+    { id: 'caja', text: 'Cose el patrón de la caja', ev: 'acertijo:caja' },
     { id: 'picross', text: 'Borda el punto de cruz', ev: 'acertijo:picross' },
     { id: 'botones', text: 'Cose todos los botones', ev: 'acertijo:botones' },
     { id: 'unhilo', text: 'Cose todo el tablero con un solo hilo', ev: 'acertijo:unhilo' },
@@ -4603,17 +4622,17 @@ const LEVEL_RUINAS3_11 = {
   anchors: [ { id: 'a1', x: 864, y: 3036 }, { id: 'a2', x: 726, y: 3036 } ],
   links: [ { a: 'a1', b: 'a2', grp: 'main' } ],
   door: { x: 670, y: 3040 },
-  acertijo: { tipo: 'puntada', puntadas: 18, velocidad: 235, ancho: 25, semilla: 311, titulo: 'Puntada a Tiempo',
-    texto: 'La aguja corre por la costura. Toca «¡Puntada!» cuando esté sobre la marca dorada. Si fallas, se descose una. ¡Haz 18 puntadas!' },
+  acertijo: { tipo: 'laberinto', titulo: 'Laberinto en la Niebla', texto: 'Solo ves cerca del hilo. Llévalo hasta la aguja.', cols: 13, filas: 13, semilla: 377, niebla: true, vision: 2 },   // puerta distinta (Yesli, 14 dic)
   acertijos: [
     { id: 'frascos', tipo: 'frascos', colores: 7, vacios: 2, semilla: 311, objeto: 'pedestal', arte: 'pedestal_telar', alto: 40, x: 230, y: 5560, titulo: 'Los Frascos de Tinta', tiempo: 290,
       texto: 'Toca un frasco y luego otro para verter la tinta de arriba. Solo cae sobre el mismo color o en un frasco vacío. Deja cada frasco de un solo color.',
       premio: [['crystal', 0, -40], ['coin', -16, -24], ['coin', 16, -24]] },
-    { id: 'ovillos', tipo: 'ovillos', ovillos: 3, ancho: 7, altoT: 7, semilla: 1311, minimo: 11, objeto: 'cesta', arte: 'cesta', alto: 30, x: 360, y: 5280, titulo: 'Los Ovillos al Cesto', tiempo: 340,
-      texto: 'Toca una casilla para que Nube camine, o el ovillo que tiene al lado para empujarlo. Nube no puede jalarlos. Deja cada ovillo en una cesta.',
+    { id: 'balanza', tipo: 'balanza', objeto: 'cofre', arte: 'cofre_desvan', alto: 34, x: 360, y: 5280, titulo: 'Balanza de las Manzanas', tiempo: 170,   // cambiado por variedad (Yesli, 14 dic): antes «ovillos»
+      texto: 'Pon carretes en el platillo de la derecha hasta que pesen lo mismo que el saquito. Son 4 rondas y la última necesita cuatro carretes.',
+      rondas: [{ meta: 16, pesos: [2, 4, 5, 7, 9] }, { meta: 21, pesos: [3, 4, 6, 7, 8, 9] }, { meta: 25, pesos: [2, 5, 6, 7, 8, 9] }, { meta: 28, pesos: [4, 5, 6, 7, 8, 9] }],
       premio: [['crystal', 0, -40], ['coin', -16, -26], ['coin', 16, -26]] },
-    { id: 'tetris', tipo: 'tetris', lineas: 16, semilla: 3111, velocidad: 460, objeto: 'pedestal', arte: 'pedestal_telar', alto: 40, x: 900, y: 5560, titulo: 'Tetris de Retazos', tiempo: 290,
-      texto: 'Mueve con ◀ ▶, gira con ⟳ y deja caer con ▼. Completa 16 filas de retazos.',
+    { id: 'caja', tipo: 'patron', objeto: 'musica', arte: 'caja_musica', alto: 40, x: 900, y: 5560, titulo: 'Coser el Patrón',   // cambiado por variedad (Yesli, 14 dic): antes «tetris»
+      texto: 'Sigue la costura punteada con el dedo, desde la puerta, sin salirte.',
       premio: [['coin', -16, -26], ['coin', 16, -26], ['coin', 0, -40]] },
     { id: 'picross', tipo: 'picross', objeto: 'postecito', arte: 'bastidor_postecito', alto: 64, x: 330, y: 5000, titulo: 'Punto de Cruz', tiempo: 300,
       texto: 'La estrella de Lumi: borda los cuadritos que piden los números.', color: 0xf2c94c,
@@ -4676,10 +4695,10 @@ const LEVEL_RUINAS3_12 = {
     { id: 'ardillas', text: 'Remienda a los 9 gólems', ev: 'remendar:ardilla', of: 9 },
     { id: 'palancas', text: 'Encuentra las 8 palancas', ev: 'palanca', of: 8 },
     { id: 'puentes', text: 'Cruza los 8 puentes de cuerda', ev: 'puente', of: 8 },
-    { id: 'frascos', text: 'Ordena la tinta de los frascos', ev: 'acertijo:frascos' },
+    { id: 'reloj', text: 'Pon en hora el reloj de la torre', ev: 'acertijo:reloj' },
     { id: 'ovillos', text: 'Lleva los ovillos a sus cestas', ev: 'acertijo:ovillos' },
     { id: 'tetris', text: 'Completa el Tetris de Retazos', ev: 'acertijo:tetris' },
-    { id: 'picross', text: 'Borda el punto de cruz', ev: 'acertijo:picross' },
+    { id: 'caja', text: 'Une los hilos de la caja', ev: 'acertijo:caja' },
     { id: 'botones', text: 'Cose todos los botones', ev: 'acertijo:botones' },
     { id: 'unhilo', text: 'Cose todo el tablero con un solo hilo', ev: 'acertijo:unhilo' },
     { id: 'espejos', text: 'Enciende los espejos del búho', ev: 'acertijo:espejos' },
@@ -4743,21 +4762,19 @@ const LEVEL_RUINAS3_12 = {
   anchors: [ { id: 'a1', x: 216, y: 3036 }, { id: 'a2', x: 354, y: 3036 } ],
   links: [ { a: 'a1', b: 'a2', grp: 'main' } ],
   door: { x: 420, y: 3040 },
-  acertijo: { tipo: 'puntada', puntadas: 19, velocidad: 245, ancho: 24, semilla: 312, titulo: 'Puntada a Tiempo',
-    texto: 'La aguja corre por la costura. Toca «¡Puntada!» cuando esté sobre la marca dorada. Si fallas, se descose una. ¡Haz 19 puntadas!' },
+  acertijo: { tipo: 'tubos', n: 6, semilla: 360, titulo: 'Tubos de Cremallera', texto: 'Toca las piezas para girarlas hasta que la cremallera vaya de la flecha de la izquierda a la de la derecha.' },   // puerta distinta (Yesli, 14 dic)
   acertijos: [
-    { id: 'frascos', tipo: 'frascos', colores: 7, vacios: 2, semilla: 312, objeto: 'pedestal', arte: 'pedestal_telar', alto: 40, x: 230, y: 5840, titulo: 'Los Frascos de Tinta', tiempo: 290,
-      texto: 'Toca un frasco y luego otro para verter la tinta de arriba. Solo cae sobre el mismo color o en un frasco vacío. Deja cada frasco de un solo color.',
-      premio: [['crystal', 0, -40], ['coin', -16, -24], ['coin', 16, -24]] },
+    { id: 'reloj', tipo: 'reloj', objeto: 'reloj', x: 230, y: 5840, titulo: 'El Reloj de la Torre', texto: 'Gira las manecillas hasta la hora de la pista y pulsa Resolver.',   // cambiado por variedad (Yesli, 14 dic): antes «frascos»
+      pista: 'Las torres se encienden a las cuatro y media.', hora: 4, minuto: 30, premio: [['crystal', 0, -40], ['coin', -16, -24], ['coin', 16, -24]] },
     { id: 'ovillos', tipo: 'ovillos', ovillos: 3, ancho: 7, altoT: 7, semilla: 1320, minimo: 11, objeto: 'cesta', arte: 'cesta', alto: 30, x: 360, y: 5560, titulo: 'Los Ovillos al Cesto', tiempo: 340,
       texto: 'Toca una casilla para que Nube camine, o el ovillo que tiene al lado para empujarlo. Nube no puede jalarlos. Deja cada ovillo en una cesta.',
       premio: [['crystal', 0, -40], ['coin', -16, -26], ['coin', 16, -26]] },
     { id: 'tetris', tipo: 'tetris', lineas: 17, semilla: 3121, velocidad: 440, objeto: 'pedestal', arte: 'pedestal_telar', alto: 40, x: 900, y: 5840, titulo: 'Tetris de Retazos', tiempo: 290,
       texto: 'Mueve con ◀ ▶, gira con ⟳ y deja caer con ▼. Completa 17 filas de retazos.',
       premio: [['coin', -16, -26], ['coin', 16, -26], ['coin', 0, -40]] },
-    { id: 'picross', tipo: 'picross', objeto: 'postecito', arte: 'bastidor_postecito', alto: 64, x: 330, y: 5280, titulo: 'Punto de Cruz', tiempo: 300,
-      texto: 'La flor de la cima: borda los cuadritos que piden los números.', color: 0xf08cb4,
-      dibujo: ['..#..#..', '.##..##.', '########', '.######.', '..####..', '...##...', '.#.##.#.', '..####..', '...##...'], premio: [['potion', 0, -36], ['coin', 18, -24]] },
+    { id: 'caja', tipo: 'hilos', objeto: 'caja', arte: 'caja_costura', alto: 34, x: 330, y: 5280, titulo: 'Une los Hilos', tiempo: 150,   // cambiado por variedad (Yesli, 14 dic): antes «picross»
+      texto: 'Une cada carrete con el de su color. Los hilos no se cruzan y deben cubrir todo el tablero.',
+      premio: [['potion', 0, -36], ['coin', 18, -24]] },
     { id: 'botones', tipo: 'botones', ancho: 8, altoT: 8, botones: 20, grandes: 4, semilla: 312, objeto: 'costurero', arte: 'costurero', alto: 30, x: 930, y: 5280, titulo: 'Los Botones Cosidos', tiempo: 320,
       texto: 'Cada botón dice cuántos hilos lleva. Toca un botón y luego otro en línea recta para coserlos: un toque pone un hilo, otro pone dos y otro los quita. Los hilos no se cruzan y todos los botones deben quedar unidos.',
       premio: [['crystal', 0, -40], ['coin', -18, -26], ['coin', 18, -26]] },
@@ -4941,8 +4958,7 @@ const LEVEL_FISURA4_2 = {
   anchors: [ { id: 'a1', x: 864, y: 2996 }, { id: 'a2', x: 726, y: 2996 } ],
   links: [ { a: 'a1', b: 'a2', grp: 'main' } ],
   door: { x: 670, y: 3000 },
-  acertijo: { tipo: 'puntada', puntadas: 11, velocidad: 185, ancho: 34, semilla: 42, titulo: 'Puntada a Tiempo',
-    texto: 'La aguja corre por la costura. Toca «¡Puntada!» cuando esté sobre la marca dorada. Si fallas, se descose una. ¡Haz 11 puntadas!' },
+  acertijo: { tipo: 'laberinto', titulo: 'Laberinto en la Niebla', texto: 'Solo ves cerca del hilo. Llévalo hasta la aguja.', cols: 11, filas: 11, semilla: 414, niebla: true, vision: 2 },   // puerta distinta (Yesli, 14 dic)
   acertijos: [
     { id: 'ovillos', tipo: 'ovillos', ovillos: 3, ancho: 7, altoT: 7, semilla: 44, minimo: 14, objeto: 'cesta', arte: 'cesta', alto: 30, x: 360, y: 4120, titulo: 'Los Ovillos al Cesto', tiempo: 330,
       texto: 'Toca una casilla para que Nube camine, o el ovillo que tiene al lado para empujarlo. Nube no puede jalarlos. Deja cada ovillo en una cesta.',
@@ -5032,8 +5048,7 @@ const LEVEL_FISURA4_3 = {
   anchors: [ { id: 'a1', x: 864, y: 3016 }, { id: 'a2', x: 726, y: 3016 } ],
   links: [ { a: 'a1', b: 'a2', grp: 'main' } ],
   door: { x: 660, y: 3020 },
-  acertijo: { tipo: 'puntada', puntadas: 12, velocidad: 190, ancho: 32, semilla: 43, titulo: 'Puntada a Tiempo',
-    texto: 'La aguja corre por la costura. Toca «¡Puntada!» cuando esté sobre la marca dorada. Si fallas, se descose una. ¡Haz 12 puntadas!' },
+  acertijo: { tipo: 'tubos', n: 6, semilla: 415, titulo: 'Tubos de Cremallera', texto: 'Toca las piezas para girarlas hasta que la cremallera vaya de la flecha de la izquierda a la de la derecha.' },   // puerta distinta (Yesli, 14 dic)
   acertijos: [
     { id: 'alfileres', tipo: 'alfileres', pasos: 13, semilla: 43, objeto: 'alfiletero', arte: 'alfiletero_agujas', alto: 30, x: 850, y: 4700, titulo: 'Los Alfileres', tiempo: 250,
       texto: 'Toca un alfiler y luego un agujero vacío a dos pasos, en línea recta. El alfiler salta por encima del de en medio y lo saca. Deja un solo alfiler en el cojín.',
@@ -5241,8 +5256,7 @@ const LEVEL_FISURA4_5 = {
   anchors: [ { id: 'a1', x: 216, y: 3036 }, { id: 'a2', x: 354, y: 3036 } ],
   links: [ { a: 'a1', b: 'a2', grp: 'main' } ],
   door: { x: 420, y: 3040 },
-  acertijo: { tipo: 'puntada', puntadas: 14, velocidad: 200, ancho: 30, semilla: 45, titulo: 'Puntada a Tiempo',
-    texto: 'La aguja corre por la costura. Toca «¡Puntada!» cuando esté sobre la marca dorada. Si fallas, se descose una. ¡Haz 14 puntadas!' },
+  acertijo: { tipo: 'laberinto', titulo: 'Laberinto en la Niebla', texto: 'Solo ves cerca del hilo. Llévalo hasta la aguja.', cols: 11, filas: 11, semilla: 435, niebla: true, vision: 2 },   // puerta distinta (Yesli, 14 dic)
   acertijos: [
     { id: 'ovillos', tipo: 'ovillos', ovillos: 3, ancho: 7, altoT: 7, semilla: 45, minimo: 14, objeto: 'cesta', arte: 'cesta', alto: 30, x: 360, y: 5000, titulo: 'Los Ovillos al Cesto', tiempo: 340,
       texto: 'Toca una casilla para que Nube camine, o el ovillo que tiene al lado para empujarlo. Nube no puede jalarlos. Deja cada ovillo en una cesta.',
@@ -5358,8 +5372,7 @@ const LEVEL_FISURA4_6 = {
   anchors: [ { id: 'a1', x: 864, y: 3036 }, { id: 'a2', x: 726, y: 3036 } ],
   links: [ { a: 'a1', b: 'a2', grp: 'main' } ],
   door: { x: 670, y: 3040 },
-  acertijo: { tipo: 'puntada', puntadas: 15, velocidad: 205, ancho: 29, semilla: 46, titulo: 'Puntada a Tiempo',
-    texto: 'La aguja corre por la costura. Toca «¡Puntada!» cuando esté sobre la marca dorada. Si fallas, se descose una. ¡Haz 15 puntadas!' },
+  acertijo: { tipo: 'tubos', n: 6, semilla: 430, titulo: 'Tubos de Cremallera', texto: 'Toca las piezas para girarlas hasta que la cremallera vaya de la flecha de la izquierda a la de la derecha.' },   // puerta distinta (Yesli, 14 dic)
   acertijos: [
     { id: 'tetris', tipo: 'tetris', lineas: 14, semilla: 461, velocidad: 480, objeto: 'pedestal', arte: 'pedestal_telar', alto: 40, x: 900, y: 5560, titulo: 'Tetris de Retazos', tiempo: 290,
       texto: 'Mueve con ◀ ▶, gira con ⟳ y deja caer con ▼. Completa 14 filas de retazos.',
@@ -5420,8 +5433,8 @@ const LEVEL_FISURA4_7 = {
     { id: 'ardillas', text: 'Remienda a los 9 erizos', ev: 'remendar:ardilla', of: 9 },
     { id: 'palancas', text: 'Encuentra las 8 palancas', ev: 'palanca', of: 8 },
     { id: 'puentes', text: 'Cruza los 8 puentes de cuerda', ev: 'puente', of: 8 },
-    { id: 'tetris', text: 'Completa el Tetris de Retazos', ev: 'acertijo:tetris' },
-    { id: 'ovillos', text: 'Lleva los ovillos a sus cestas', ev: 'acertijo:ovillos' },
+    { id: 'nudos', text: 'Desata los nudos del cofre', ev: 'acertijo:nudos' },
+    { id: 'secuencia', text: 'Repite la secuencia de luces', ev: 'acertijo:secuencia' },
     { id: 'edredon', text: 'Cose los botones del edredón', ev: 'acertijo:edredon' },
     { id: 'polillas', text: 'Encuentra las polillas escondidas', ev: 'acertijo:polillas' },
     { id: 'farolillos', text: 'Alumbra la fisura con los faroles', ev: 'acertijo:farolillos' },
@@ -5486,11 +5499,11 @@ const LEVEL_FISURA4_7 = {
   acertijo: { tipo: 'puntada', puntadas: 16, velocidad: 210, ancho: 28, semilla: 47, titulo: 'Puntada a Tiempo',
     texto: 'La aguja corre por la costura. Toca «¡Puntada!» cuando esté sobre la marca dorada. Si fallas, se descose una. ¡Haz 16 puntadas!' },
   acertijos: [
-    { id: 'tetris', tipo: 'tetris', lineas: 15, semilla: 471, velocidad: 470, objeto: 'pedestal', arte: 'pedestal_telar', alto: 40, x: 900, y: 5840, titulo: 'Tetris de Retazos', tiempo: 290,
-      texto: 'Mueve con ◀ ▶, gira con ⟳ y deja caer con ▼. Completa 15 filas de retazos.',
+    { id: 'nudos', tipo: 'nudos', toques: 6, semilla: 39, objeto: 'cofre', alto: 34, x: 900, y: 5840, titulo: 'Desata los Nudos',   // cambiado por variedad (Yesli, 14 dic): antes «tetris»
+      texto: 'Cada nudo tira de sus vecinos: al tocar uno cambian él y los unidos por la cuerda. ¡Desátalos todos!',
       premio: [['coin', -16, -26], ['coin', 16, -26], ['coin', 0, -40]] },
-    { id: 'ovillos', tipo: 'ovillos', ovillos: 3, ancho: 7, altoT: 7, semilla: 47, minimo: 15, objeto: 'cesta', arte: 'cesta', alto: 30, x: 360, y: 5560, titulo: 'Los Ovillos al Cesto', tiempo: 340,
-      texto: 'Toca una casilla para que Nube camine, o el ovillo que tiene al lado para empujarlo. Nube no puede jalarlos. Deja cada ovillo en una cesta.',
+    { id: 'secuencia', tipo: 'secuencia', objeto: 'pedestal', arte: 'pedestal_telar', alto: 40, x: 360, y: 5560, titulo: 'Secuencia de las Hojas', semilla: 688, rondas: [6, 7, 8, 9], paso: 400, tiempo: 190,   // cambiado por variedad (Yesli, 14 dic): antes «ovillos»
+      texto: 'Mira el orden en que se encienden las luces y repítelo. Son 4 rondas, de 6 a 9 luces, cada vez más rápido.',
       premio: [['crystal', 0, -40], ['coin', -16, -26], ['coin', 16, -26]] },
     { id: 'edredon', tipo: 'edredon', lado: 7, semilla: 47, objeto: 'pedestal', arte: 'pedestal_telar', alto: 40, x: 930, y: 5280, titulo: 'Los Botones del Edredón', tiempo: 280,
       texto: 'Cose un botón dorado en cada fila, en cada columna y en cada retazo de color. Dos botones nunca se tocan, ni en diagonal. Un toque cose un botón, otro deja una crucecita de «aquí no» y otro la quita.',
@@ -5549,8 +5562,8 @@ const LEVEL_FISURA4_8 = {
     { id: 'ardillas', text: 'Remienda a los 9 erizos', ev: 'remendar:ardilla', of: 9 },
     { id: 'palancas', text: 'Encuentra las 8 palancas', ev: 'palanca', of: 8 },
     { id: 'puentes', text: 'Cruza los 8 puentes de cuerda', ev: 'puente', of: 8 },
-    { id: 'tetris', text: 'Completa el Tetris de Retazos', ev: 'acertijo:tetris' },
-    { id: 'ovillos', text: 'Lleva los ovillos a sus cestas', ev: 'acertijo:ovillos' },
+    { id: 'unhilo', text: 'Cose todo el tablero con un solo hilo', ev: 'acertijo:unhilo' },
+    { id: 'luces', text: 'Enciende todos los botones', ev: 'acertijo:luces' },
     { id: 'edredon', text: 'Cose los botones del edredón', ev: 'acertijo:edredon' },
     { id: 'polillas', text: 'Encuentra las polillas escondidas', ev: 'acertijo:polillas' },
     { id: 'farolillos', text: 'Alumbra la fisura con los faroles', ev: 'acertijo:farolillos' },
@@ -5613,14 +5626,13 @@ const LEVEL_FISURA4_8 = {
   anchors: [ { id: 'a1', x: 216, y: 3036 }, { id: 'a2', x: 354, y: 3036 } ],
   links: [ { a: 'a1', b: 'a2', grp: 'main' } ],
   door: { x: 420, y: 3040 },
-  acertijo: { tipo: 'puntada', puntadas: 17, velocidad: 215, ancho: 27, semilla: 48, titulo: 'Puntada a Tiempo',
-    texto: 'La aguja corre por la costura. Toca «¡Puntada!» cuando esté sobre la marca dorada. Si fallas, se descose una. ¡Haz 17 puntadas!' },
+  acertijo: { tipo: 'laberinto', titulo: 'Laberinto en la Niebla', texto: 'Solo ves cerca del hilo. Llévalo hasta la aguja.', cols: 13, filas: 13, semilla: 456, niebla: true, vision: 2 },   // puerta distinta (Yesli, 14 dic)
   acertijos: [
-    { id: 'tetris', tipo: 'tetris', lineas: 16, semilla: 481, velocidad: 460, objeto: 'pedestal', arte: 'pedestal_telar', alto: 40, x: 900, y: 5840, titulo: 'Tetris de Retazos', tiempo: 290,
-      texto: 'Mueve con ◀ ▶, gira con ⟳ y deja caer con ▼. Completa 16 filas de retazos.',
+    { id: 'unhilo', tipo: 'unhilo', ancho: 7, altoT: 7, bloques: 4, semilla: 38, objeto: 'caja', arte: 'caja_costura', alto: 30, x: 900, y: 5840, titulo: 'La Costura de un Solo Hilo', tiempo: 300,   // cambiado por variedad (Yesli, 14 dic): antes «tetris»
+      texto: 'Lleva el hilo desde el carrete hasta la aguja pasando UNA vez por cada casilla libre. Toca o arrastra a la casilla de al lado para avanzar; toca una casilla del hilo para cortarlo hasta ahí.',
       premio: [['coin', -16, -26], ['coin', 16, -26], ['coin', 0, -40]] },
-    { id: 'ovillos', tipo: 'ovillos', ovillos: 3, ancho: 7, altoT: 7, semilla: 48, minimo: 15, objeto: 'cesta', arte: 'cesta', alto: 30, x: 360, y: 5560, titulo: 'Los Ovillos al Cesto', tiempo: 340,
-      texto: 'Toca una casilla para que Nube camine, o el ovillo que tiene al lado para empujarlo. Nube no puede jalarlos. Deja cada ovillo en una cesta.',
+    { id: 'luces', tipo: 'luces', n: 5, toques: 9, semilla: 635, objeto: 'cofre', arte: 'cofre_desvan', alto: 34, x: 360, y: 5560, titulo: 'Botones Encendidos', tiempo: 130,   // cambiado por variedad (Yesli, 14 dic): antes «ovillos»
+      texto: 'Al tocar un botón, cambian él y sus 4 vecinos (encendido ↔ apagado). ¡Enciende los 25 botones!',
       premio: [['crystal', 0, -40], ['coin', -16, -26], ['coin', 16, -26]] },
     { id: 'edredon', tipo: 'edredon', lado: 8, semilla: 50, objeto: 'pedestal', arte: 'pedestal_telar', alto: 40, x: 930, y: 5280, titulo: 'Los Botones del Edredón', tiempo: 300,
       texto: 'Cose un botón dorado en cada fila, en cada columna y en cada retazo de color. Dos botones nunca se tocan, ni en diagonal. Un toque cose un botón, otro deja una crucecita de «aquí no» y otro la quita.',
@@ -5682,8 +5694,8 @@ const LEVEL_FISURA4_9 = {
     { id: 'ardillas', text: 'Remienda a los 9 erizos', ev: 'remendar:ardilla', of: 9 },
     { id: 'palancas', text: 'Encuentra las 8 palancas', ev: 'palanca', of: 8 },
     { id: 'puentes', text: 'Cruza los 8 puentes de cuerda', ev: 'puente', of: 8 },
-    { id: 'tetris', text: 'Completa el Tetris de Retazos', ev: 'acertijo:tetris' },
-    { id: 'ovillos', text: 'Lleva los ovillos a sus cestas', ev: 'acertijo:ovillos' },
+    { id: 'botones', text: 'Cose todos los botones', ev: 'acertijo:botones' },
+    { id: 'tangram', text: 'Arma el tangram de retazos', ev: 'acertijo:tangram' },
     { id: 'polillas', text: 'Encuentra las polillas escondidas', ev: 'acertijo:polillas' },
     { id: 'edredon', text: 'Cose los botones del edredón', ev: 'acertijo:edredon' },
     { id: 'farolillos', text: 'Alumbra la fisura con los faroles', ev: 'acertijo:farolillos' },
@@ -5747,14 +5759,13 @@ const LEVEL_FISURA4_9 = {
   anchors: [ { id: 'a1', x: 216, y: 3036 }, { id: 'a2', x: 354, y: 3036 } ],
   links: [ { a: 'a1', b: 'a2', grp: 'main' } ],
   door: { x: 420, y: 3040 },
-  acertijo: { tipo: 'puntada', puntadas: 18, velocidad: 220, ancho: 26, semilla: 49, titulo: 'Puntada a Tiempo',
-    texto: 'La aguja corre por la costura. Toca «¡Puntada!» cuando esté sobre la marca dorada. Si fallas, se descose una. ¡Haz 18 puntadas!' },
+  acertijo: { tipo: 'tubos', n: 6, semilla: 445, titulo: 'Tubos de Cremallera', texto: 'Toca las piezas para girarlas hasta que la cremallera vaya de la flecha de la izquierda a la de la derecha.' },   // puerta distinta (Yesli, 14 dic)
   acertijos: [
-    { id: 'tetris', tipo: 'tetris', lineas: 17, semilla: 491, velocidad: 450, objeto: 'pedestal', arte: 'pedestal_telar', alto: 40, x: 900, y: 5840, titulo: 'Tetris de Retazos', tiempo: 300,
-      texto: 'Mueve con ◀ ▶, gira con ⟳ y deja caer con ▼. Completa 17 filas de retazos.',
+    { id: 'botones', tipo: 'botones', ancho: 8, altoT: 8, botones: 16, grandes: 4, semilla: 38, objeto: 'costurero', arte: 'costurero', alto: 30, x: 900, y: 5840, titulo: 'Los Botones Cosidos', tiempo: 300,   // cambiado por variedad (Yesli, 14 dic): antes «tetris»
+      texto: 'Cada botón dice cuántos hilos lleva. Toca un botón y luego otro en línea recta para coserlos: un toque pone un hilo, otro pone dos y otro los quita. Los hilos no se cruzan y todos los botones deben quedar unidos.',
       premio: [['coin', -16, -26], ['coin', 16, -26], ['coin', 0, -40]] },
-    { id: 'ovillos', tipo: 'ovillos', ovillos: 3, ancho: 7, altoT: 7, semilla: 49, minimo: 16, objeto: 'cesta', arte: 'cesta', alto: 30, x: 360, y: 5560, titulo: 'Los Ovillos al Cesto', tiempo: 340,
-      texto: 'Toca una casilla para que Nube camine, o el ovillo que tiene al lado para empujarlo. Nube no puede jalarlos. Deja cada ovillo en una cesta.',
+    { id: 'tangram', tipo: 'tangram', semilla: 9, objeto: 'costurero', arte: 'costurero', alto: 30, x: 360, y: 5560, titulo: 'Tangram de Retazos', tiempo: 150,   // cambiado por variedad (Yesli, 14 dic): antes «ovillos»
+      texto: 'Arrastra cada retazo a su sitio en la silueta. Tócalo sin arrastrar para girarlo.',
       premio: [['crystal', 0, -40], ['coin', -16, -26], ['coin', 16, -26]] },
     { id: 'polillas', tipo: 'polillas', ancho: 9, altoT: 9, polillas: 19, vidas: 3, semilla: 49, objeto: 'costurero', arte: 'costurero', alto: 30, x: 330, y: 5280, titulo: 'Las Polillas Escondidas', tiempo: 300,
       texto: 'Debajo del fieltro duermen 19 polillas. Cada número dice cuántas hay alrededor. Con «Destapar» abres una casilla y con «Alfiler» marcas una polilla. ¡Destapa todo lo que no tiene polilla!',
@@ -5819,8 +5830,8 @@ const LEVEL_FISURA4_10 = {
     { id: 'ardillas', text: 'Remienda a los 9 erizos', ev: 'remendar:ardilla', of: 9 },
     { id: 'palancas', text: 'Encuentra las 8 palancas', ev: 'palanca', of: 8 },
     { id: 'puentes', text: 'Cruza los 8 puentes de cuerda', ev: 'puente', of: 8 },
-    { id: 'tetris', text: 'Completa el Tetris de Retazos', ev: 'acertijo:tetris' },
-    { id: 'ovillos', text: 'Lleva los ovillos a sus cestas', ev: 'acertijo:ovillos' },
+    { id: 'alternos', text: 'Ordena los carretes rojos y azules', ev: 'acertijo:alternos' },
+    { id: 'codigo', text: 'Adivina los carretes', ev: 'acertijo:codigo' },
     { id: 'polillas', text: 'Encuentra las polillas escondidas', ev: 'acertijo:polillas' },
     { id: 'edredon', text: 'Cose los botones del edredón', ev: 'acertijo:edredon' },
     { id: 'farolillos', text: 'Alumbra la fisura con los faroles', ev: 'acertijo:farolillos' },
@@ -5888,11 +5899,12 @@ const LEVEL_FISURA4_10 = {
   acertijo: { tipo: 'puntada', puntadas: 19, velocidad: 225, ancho: 25, semilla: 50, titulo: 'Puntada a Tiempo',
     texto: 'La aguja corre por la costura. Toca «¡Puntada!» cuando esté sobre la marca dorada. Si fallas, se descose una. ¡Haz 19 puntadas!' },
   acertijos: [
-    { id: 'tetris', tipo: 'tetris', lineas: 18, semilla: 501, velocidad: 440, objeto: 'pedestal', arte: 'pedestal_telar', alto: 40, x: 900, y: 5840, titulo: 'Tetris de Retazos', tiempo: 300,
-      texto: 'Mueve con ◀ ▶, gira con ⟳ y deja caer con ▼. Completa 18 filas de retazos.',
+    { id: 'alternos', tipo: 'alternos', lado: 6, dadas: 10, semilla: 39, objeto: 'pedestal', arte: 'pedestal_telar', alto: 40, x: 900, y: 5840, titulo: 'Los Carretes Alternados', tiempo: 260,   // cambiado por variedad (Yesli, 14 dic): antes «tetris»
+      texto: 'Llena el tablero con carretes rojos y azules. Nunca van tres del mismo color seguidos, y en cada fila y cada columna va la mitad de cada color. Toca una casilla para cambiar su carrete.',
       premio: [['coin', -16, -26], ['coin', 16, -26], ['coin', 0, -40]] },
-    { id: 'ovillos', tipo: 'ovillos', ovillos: 3, ancho: 7, altoT: 7, semilla: 54, minimo: 17, objeto: 'cesta', arte: 'cesta', alto: 30, x: 360, y: 5560, titulo: 'Los Ovillos al Cesto', tiempo: 350,
-      texto: 'Toca una casilla para que Nube camine, o el ovillo que tiene al lado para empujarlo. Nube no puede jalarlos. Deja cada ovillo en una cesta.',
+    // NUEVO: Los Saquitos de Botones (los saquitos de colores y las casillas de fieltro de Yesli),
+    { id: 'codigo', tipo: 'codigo', colores: 6, intentos: 8, semilla: 162, objeto: 'pedestal', arte: 'pedestal_telar', alto: 40, x: 360, y: 5560, titulo: 'Adivina los Carretes', tiempo: 200,   // cambiado por variedad (Yesli, 14 dic): antes «ovillos»
+      texto: 'Nube escondió 4 carretes. Pon 4 colores y toca Probar: bolita dorada = en su sitio; plateada = está, pero en otro sitio.',
       premio: [['crystal', 0, -40], ['coin', -16, -26], ['coin', 16, -26]] },
     { id: 'polillas', tipo: 'polillas', ancho: 9, altoT: 9, polillas: 20, vidas: 3, semilla: 50, objeto: 'costurero', arte: 'costurero', alto: 30, x: 330, y: 5280, titulo: 'Las Polillas Escondidas', tiempo: 300,
       texto: 'Debajo del fieltro duermen 20 polillas. Cada número dice cuántas hay alrededor. Con «Destapar» abres una casilla y con «Alfiler» marcas una polilla. ¡Destapa todo lo que no tiene polilla!',
@@ -5961,8 +5973,8 @@ const LEVEL_FISURA4_11 = {
     { id: 'ardillas', text: 'Remienda a los 9 erizos', ev: 'remendar:ardilla', of: 9 },
     { id: 'palancas', text: 'Encuentra las 8 palancas', ev: 'palanca', of: 8 },
     { id: 'puentes', text: 'Cruza los 8 puentes de cuerda', ev: 'puente', of: 8 },
-    { id: 'tetris', text: 'Completa el Tetris de Retazos', ev: 'acertijo:tetris' },
-    { id: 'ovillos', text: 'Lleva los ovillos a sus cestas', ev: 'acertijo:ovillos' },
+    { id: 'carretes', text: 'Pasa la torre de carretes', ev: 'acertijo:carretes' },
+    { id: 'sudoku', text: 'Resuelve el Sudoku de los Hilos', ev: 'acertijo:sudoku' },
     { id: 'polillas', text: 'Encuentra las polillas escondidas', ev: 'acertijo:polillas' },
     { id: 'edredon', text: 'Cose los botones del edredón', ev: 'acertijo:edredon' },
     { id: 'farolillos', text: 'Alumbra la fisura con los faroles', ev: 'acertijo:farolillos' },
@@ -6028,14 +6040,15 @@ const LEVEL_FISURA4_11 = {
   anchors: [ { id: 'a1', x: 216, y: 3036 }, { id: 'a2', x: 354, y: 3036 } ],
   links: [ { a: 'a1', b: 'a2', grp: 'main' } ],
   door: { x: 420, y: 3040 },
-  acertijo: { tipo: 'puntada', puntadas: 20, velocidad: 230, ancho: 24, semilla: 51, titulo: 'Puntada a Tiempo',
-    texto: 'La aguja corre por la costura. Toca «¡Puntada!» cuando esté sobre la marca dorada. Si fallas, se descose una. ¡Haz 20 puntadas!' },
+  acertijo: { tipo: 'laberinto', titulo: 'Laberinto en la Niebla', texto: 'Solo ves cerca del hilo. Llévalo hasta la aguja.', cols: 13, filas: 13, semilla: 477, niebla: true, vision: 2 },   // puerta distinta (Yesli, 14 dic)
   acertijos: [
-    { id: 'tetris', tipo: 'tetris', lineas: 19, semilla: 511, velocidad: 430, objeto: 'pedestal', arte: 'pedestal_telar', alto: 40, x: 900, y: 5840, titulo: 'Tetris de Retazos', tiempo: 310,
-      texto: 'Mueve con ◀ ▶, gira con ⟳ y deja caer con ▼. Completa 19 filas de retazos.',
+    { id: 'carretes', tipo: 'carretes', n: 5, objeto: 'baul', arte: 'baul_carretes', alto: 38, x: 900, y: 5840, titulo: 'Los Carretes', tiempo: 280,   // cambiado por variedad (Yesli, 14 dic): antes «tetris»
+      texto: 'Pasa la torre de carretes al poste de la derecha. Toca un poste para levantar su carrete de arriba y otro para dejarlo. Un carrete grande nunca va encima de uno más chico.',
       premio: [['coin', -16, -26], ['coin', 16, -26], ['coin', 0, -40]] },
-    { id: 'ovillos', tipo: 'ovillos', ovillos: 3, ancho: 7, altoT: 7, semilla: 57, minimo: 17, objeto: 'cesta', arte: 'cesta', alto: 30, x: 230, y: 5840, titulo: 'Los Ovillos al Cesto', tiempo: 350,
-      texto: 'Toca una casilla para que Nube camine, o el ovillo que tiene al lado para empujarlo. Nube no puede jalarlos. Deja cada ovillo en una cesta.',
+    { id: 'sudoku', tipo: 'sudoku', n: 6, objeto: 'pedestal', arte: 'pedestal_telar', alto: 40, x: 230, y: 5840, titulo: 'Sudoku de los Hilos', tiempo: 220,   // cambiado por variedad (Yesli, 14 dic): antes «ovillos»
+      texto: 'Cada fila, cada columna y cada bloque de 3 × 2 lleva los números del 1 al 6 una sola vez. Solo hay 9 pistas.',
+      solucion: [[2, 6, 3, 5, 1, 4], [1, 5, 4, 6, 3, 2], [5, 2, 1, 3, 4, 6], [4, 3, 6, 1, 2, 5], [6, 1, 2, 4, 5, 3], [3, 4, 5, 2, 6, 1]],
+      pistas: [[2, 0, 0, 0, 0, 4], [0, 5, 0, 0, 3, 0], [0, 0, 0, 3, 0, 0], [4, 0, 6, 0, 0, 0], [0, 1, 0, 0, 5, 0], [0, 0, 0, 0, 0, 0]],
       premio: [['crystal', 0, -40], ['coin', -16, -26], ['coin', 16, -26]] },
     { id: 'polillas', tipo: 'polillas', ancho: 9, altoT: 9, polillas: 21, vidas: 3, semilla: 51, objeto: 'costurero', arte: 'costurero', alto: 30, x: 360, y: 5560, titulo: 'Las Polillas Escondidas', tiempo: 300,
       texto: 'Debajo del fieltro duermen 21 polillas. Cada número dice cuántas hay alrededor. Con «Destapar» abres una casilla y con «Alfiler» marcas una polilla. ¡Destapa todo lo que no tiene polilla!',
@@ -6107,8 +6120,8 @@ const LEVEL_FISURA4_12 = {
     { id: 'ardillas', text: 'Remienda a los 9 erizos', ev: 'remendar:ardilla', of: 9 },
     { id: 'palancas', text: 'Encuentra las 8 palancas', ev: 'palanca', of: 8 },
     { id: 'puentes', text: 'Cruza los 8 puentes de cuerda', ev: 'puente', of: 8 },
-    { id: 'tetris', text: 'Completa el Tetris de Retazos', ev: 'acertijo:tetris' },
-    { id: 'ovillos', text: 'Lleva los ovillos a sus cestas', ev: 'acertijo:ovillos' },
+    { id: 'atascados', text: 'Libera los carretes rojos', ev: 'acertijo:atascados' },
+    { id: 'memoria', text: 'Encuentra las parejas de botones', ev: 'acertijo:memoria' },
     { id: 'polillas', text: 'Encuentra las polillas escondidas', ev: 'acertijo:polillas' },
     { id: 'edredon', text: 'Cose los botones del edredón', ev: 'acertijo:edredon' },
     { id: 'farolillos', text: 'Alumbra la fisura con los faroles', ev: 'acertijo:farolillos' },
@@ -6175,14 +6188,14 @@ const LEVEL_FISURA4_12 = {
   anchors: [ { id: 'a1', x: 216, y: 3036 }, { id: 'a2', x: 354, y: 3036 } ],
   links: [ { a: 'a1', b: 'a2', grp: 'main' } ],
   door: { x: 420, y: 3040 },
-  acertijo: { tipo: 'puntada', puntadas: 21, velocidad: 235, ancho: 23, semilla: 52, titulo: 'Puntada a Tiempo',
-    texto: 'La aguja corre por la costura. Toca «¡Puntada!» cuando esté sobre la marca dorada. Si fallas, se descose una. ¡Haz 21 puntadas!' },
+  acertijo: { tipo: 'tubos', n: 6, semilla: 460, titulo: 'Tubos de Cremallera', texto: 'Toca las piezas para girarlas hasta que la cremallera vaya de la flecha de la izquierda a la de la derecha.' },   // puerta distinta (Yesli, 14 dic)
   acertijos: [
-    { id: 'tetris', tipo: 'tetris', lineas: 20, semilla: 521, velocidad: 420, objeto: 'pedestal', arte: 'pedestal_telar', alto: 40, x: 900, y: 5840, titulo: 'Tetris de Retazos', tiempo: 320,
-      texto: 'Mueve con ◀ ▶, gira con ⟳ y deja caer con ▼. Completa 20 filas de retazos.',
+    { id: 'atascados', tipo: 'atascados', lado: 6, piezas: 12, minimo: 16, semilla: 316, objeto: 'caja', arte: 'caja_costura', alto: 30, x: 900, y: 5840, titulo: 'Los Carretes Atascados', tiempo: 260,   // cambiado por variedad (Yesli, 14 dic): antes «tetris»
+      texto: 'Las piezas de carretes se atascaron en la caja. Arrastra cada pieza por su fila o su columna y ábrele camino a los carretes rojos hasta la flecha.',
       premio: [['coin', -16, -26], ['coin', 16, -26], ['coin', 0, -40]] },
-    { id: 'ovillos', tipo: 'ovillos', ovillos: 3, ancho: 7, altoT: 7, semilla: 63, minimo: 17, objeto: 'cesta', arte: 'cesta', alto: 30, x: 230, y: 5840, titulo: 'Los Ovillos al Cesto', tiempo: 350,
-      texto: 'Toca una casilla para que Nube camine, o el ovillo que tiene al lado para empujarlo. Nube no puede jalarlos. Deja cada ovillo en una cesta.',
+    // NUEVO: Los Carretes en Fila (los carretes de colores y las casillas de fieltro de Yesli),
+    { id: 'memoria', tipo: 'memoria', objeto: 'costurero', arte: 'costurero', alto: 30, x: 230, y: 5840, titulo: 'Memoria de la Copa', semilla: 368, tiempo: 60,   // cambiado por variedad (Yesli, 14 dic): antes «ovillos»
+      texto: 'Toca dos cartas para darles la vuelta. Si son el mismo botón, se quedan. ¡Encuentra las 6 parejas!',
       premio: [['crystal', 0, -40], ['coin', -16, -26], ['coin', 16, -26]] },
     { id: 'polillas', tipo: 'polillas', ancho: 9, altoT: 9, polillas: 22, vidas: 3, semilla: 52, objeto: 'costurero', arte: 'costurero', alto: 30, x: 360, y: 5560, titulo: 'Las Polillas Escondidas', tiempo: 300,
       texto: 'Debajo del fieltro duermen 22 polillas. Cada número dice cuántas hay alrededor. Con «Destapar» abres una casilla y con «Alfiler» marcas una polilla. ¡Destapa todo lo que no tiene polilla!',

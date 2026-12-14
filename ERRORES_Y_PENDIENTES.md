@@ -12,6 +12,7 @@ Galaxy A07 (SM-A075M, Android 16, Chrome 157, GPU Mali-G57): la Aldea se jugó e
 enteros en el teléfono.
 
 ## Sin comprobar todavía
+- 14 dic 2026: las pruebas con navegador `nivel_bosque2_1.js` a `nivel_bosque2_6.js` no conocen el minijuego nuevo de cada nivel; hay que añadírselo antes de volver a correrlas. Las puertas nuevas (laberinto o tubos) de los Caps. III y IV no se han jugado en un teléfono.
 | Qué | Por qué | Cómo comprobarlo |
 |---|---|---|
 | Compilación del APK | Este entorno no tiene el SDK de Android ni acceso a los repositorios de Google. El proyecto está generado pero **no compilado**. | Android Studio → abrir `app_android/android` → *Build › Build APK(s)*. |

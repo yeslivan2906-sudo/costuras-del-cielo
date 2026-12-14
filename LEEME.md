@@ -46,3 +46,10 @@ node herramientas/pruebas/recorrido_completo.js lib/phaser.min.js "$PWD" /tmp/sa
 ```
 (una por nivel: `nivel_tendederos.js`, `nivel_arroyo.js`… y `menus_y_controles.js`, `emocion.js`, `calidad_auto.js`).
 
+
+## Más variedad de minijuegos (14 dic 2026)
+Yesli jugó los Caps. II a IV y dijo «hay pocos mini juego». Cambios (marcados en el código con un comentario):
+- Caps. II 2-1 a 2-6: cada nivel tenía 2 minijuegos y la puerta; ahora tiene 3 y la puerta (memoria, engranajes, luces, Suma 10, Coser el Patrón, tangram).
+- Caps. III 3-9 a 3-12 y IV 4-7 a 4-12: los niveles repetían casi los mismos minijuegos. En cada uno se cambiaron 2 de los repetidos (Tetris, ovillos, frascos o punto de cruz) por otros del juego que casi no salían (sudoku, deslizante, engranajes, memoria, Coser el Patrón, balanza, reloj, hilos, nudos, secuencia, luces, tangram, carretes, etc.). El minijuego nuevo de cada nivel no se tocó.
+- Puertas: en los Caps. III y IV la puerta siempre era «Puntada a Tiempo». Ahora, en 16 de los 24 niveles, la puerta es un laberinto en la niebla o tubos de cremallera.
+- Todos los textos ya tenían traducción. Prueba sin navegador: `node herramientas/pruebas/variedad_minijuegos.js index.html` (arma los 42 minijuegos cambiados) y `geometria_torres.js` (actualizado con los nuevos nombres).
