@@ -101,4 +101,5 @@ esa imagen de Yesli. Todos los dibujos de estos minijuegos son provisionales has
 - Minijuegos del 6-1: Jardín que Florece, Tejer al Ritmo y Pesca de Botones.
 - Mapa: `capitulo6` en la escena Capitulo (provisional, rosado y turquesa, `MAPA_CAP6`). Se entra desde el círculo VI del mapa de la Tierra del Tapiz.
 - Pruebas: `node herramientas/pruebas/geometria_jardin6.js` (saltos posibles, nada encima de nada) y `node herramientas/pruebas/flor_dormida_cap6.js`.
+- Niveles 6-2 a 6-12 (14 dic 2026): `trabajo/cap6/hacer_specs6.js` escribe los specs (copia en /mnt/project-files/costuras_cap6/). De 5 a 8 pisos, abejas más rápidas (vuelta de 4,6 s a 3,3 s), más orugas, jardines de 5 × 5 desde el 6-6, ritmo más rápido y más pedidos de pesca. Cada nivel tiene los 3 minijuegos del Cap. VI en otro orden y con otra semilla.
 - No se ha jugado en un celular.
