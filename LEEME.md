@@ -63,3 +63,8 @@ Yesli pidió animar la batalla del aprendiz. Sin modelo 3D ni dibujos nuevos: `j
 - Cansado: respira lento y doblado. Escudo: se alza y vibra.
 - Golpe de Lumi: retrocede y vuelve. Al perder: se hunde y se ladea.
 Prueba sin navegador: `node herramientas/pruebas/movimiento_aprendiz.js index.html`. Sin ver aún en un teléfono.
+
+## Enemigos que vuelven (14 dic 2026)
+Yesli: al perder todos los corazones los enemigos no volvían. Ahora `lumiRemendada` trae de vuelta, con la vida llena y en su sitio, las criaturas que Lumi ya había remendado (`crearCriatura`).
+No vuelven las de arena, las del jefe (fase3) ni el guardián. Las que vuelven no dan monedas ni cuentan otra vez para misiones.
+Caer al vacío no cuenta como morir y no cambia nada. Prueba: `node herramientas/pruebas/enemigos_vuelven.js index.html`.

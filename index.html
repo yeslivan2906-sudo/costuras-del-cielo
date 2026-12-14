@@ -20130,7 +20130,12 @@ class Game extends Phaser.Scene {
   // Sin corazones: Nube la «remienda» y vuelve al punto de regreso con los corazones llenos. No hay fin de partida.
   crearCriaturas() {
     this.invulHasta = 0; this.knockUntil = 0;
-    this.criaturas = (this.L.criaturas || []).map(c => {
+    this.criaturas = (this.L.criaturas || []).map(c => this.crearCriatura(c));
+  }
+
+  // una criatura a partir de su línea del nivel (sirve al empezar y para traerla de vuelta cuando Lumi pierde todos los corazones)
+  crearCriatura(c) {
+    {
       // hoja de Yesli (herramientas/criaturas/preparar_lobo.py): cuadros 300 × 176, patas en la fila 170, mira a la derecha
       const vuela = c.tipo === 'murcielago' || c.tipo === 'arana' || c.tipo === 'tijeras';
       let o;
@@ -20150,7 +20155,7 @@ class Game extends Phaser.Scene {
       const hilo = c.tipo === 'arana' ? this.add.graphics().setDepth(18.5) : null;
       if (c.fase3) { o.setVisible(false); sombra.setVisible(false); }
       return { c, o, sombra, bar, hilo, dormida: !!c.fase3, vida: c.vida, max: c.vida, x: c.x, y: c.y, dir: -1, estado: c.tipo === 'arana' ? 'colgar' : c.tipo === 'tijeras' ? 'volar' : vuela ? 'vuelo' : 'patrulla', t: 0, vivo: true, visto: false };
-    });
+    }
   }
 
   // ENEMIGO-ARDILLA-INICIO — el enemigo «ardilla» de los niveles cambia de arte según el capítulo (pedido de Yesli, 12 dic 2026):
@@ -20508,6 +20513,18 @@ class Game extends Phaser.Scene {
     this.respawn();
     this.hearts = this.maxHearts; this.refreshHearts();
     if (this.jefe && this.jefe.activo && !this.jefe.vencido) this.jefeReiniciar();
+    // ENEMIGOS DE VUELTA (14 dic 2026, Yesli: «si te mueres … los enemigos no vuelve a recargarse, debería de cargarse»):
+    // al perder todos los corazones, las criaturas que Lumi ya había remendado vuelven a su sitio con la vida llena.
+    // No vuelven las de la arena, las del jefe (fase3) ni el guardián, porque abren puertas o son parte de una pelea.
+    // Las que vuelven no dan monedas ni cuentan para misiones otra vez (para que morir no sea una forma de ganar).
+    this.criaturas = this.criaturas.map(o => {
+      if (o.vivo || o.c.arena || o.c.fase3 || o.c.tipo === 'guardian') return o;
+      if (o.o && o.o.active) return o;   // todavía se está remendando (dura 2 s): se queda remendada
+      if (o.bar) o.bar.destroy();
+      const n = this.crearCriatura(o.c); n.revivida = true;
+      n.o.setAlpha(0); n.sombra.setAlpha(0); this.tweens.add({ targets: [n.o, n.sombra], alpha: 1, duration: 600, delay: 300 });
+      return n;
+    });
     this.criaturas.forEach(o => { if (o.vivo) { o.vida = o.max; o.estado = o.c.tipo === 'murcielago' ? 'regreso' : o.c.tipo === 'arana' ? 'subir' : o.c.tipo === 'tijeras' ? 'volar' : 'patrulla'; } });
     this.invulHasta = this.time.now + 1500;
     this.hint('Nube: ¡te remendé! Volvemos a un lugar seguro con los corazones llenos. Golpea y retrocede.', 4000, true);
@@ -20576,7 +20593,7 @@ class Game extends Phaser.Scene {
   // la criatura vuelve a coserse: brilla, se encoge y suelta monedas y mariposas de papel
   remendar(e) {
     e.vivo = false; e.bar.clear();
-    this.questEvent('remendar:' + e.c.tipo);
+    if (!e.revivida) this.questEvent('remendar:' + e.c.tipo);
     Save.data.remendadas = Save.data.remendadas || {}; if (!Save.data.remendadas[e.c.tipo]) { Save.data.remendadas[e.c.tipo] = true; Save.save(); }   // Galería → Criaturas
     const o = e.o, x = o.x, y = o.y - s(e.c.tipo === 'murcielago' || e.c.tipo === 'tijeras' ? 0 : e.c.tipo === 'arana' ? -16 : 36);
     if (e.hilo) this.tweens.add({ targets: e.hilo, alpha: 0, delay: 1300, duration: 700, onComplete: () => e.hilo.destroy() });
@@ -20595,7 +20612,7 @@ class Game extends Phaser.Scene {
       const m = this.add.image(x, y, 'spark').setScale(1.6).setTint([0xffd6e8, 0xfff1b0, 0xd9c8ff, 0xffd6e8].at(i)).setDepth(22);
       this.tweens.add({ targets: m, x: x + s(-30 + i * 20), y: y - s(60 + i * 10), alpha: 0, angle: 180, duration: 1300 + i * 120, ease: 'Sine.easeOut', onComplete: () => m.destroy() });
     }
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < (e.revivida ? 0 : 3); i++) {   // una criatura que volvió no da monedas otra vez
       const MX = e.c.monedasX || [160, 275];
       const cx = e.c.monedasX ? s(Math.max(MX[0], Math.min(MX[1], x / s(1) - 18 + i * 18))) : x + s(-18 + i * 18), cy = s(e.c.suelo) - s(12);
       const coin = this.physics.add.image(x, y, 'coin').setDepth(15); coin.body.allowGravity = false; coin.type_ = 'coin';
