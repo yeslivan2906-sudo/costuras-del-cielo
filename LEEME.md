@@ -93,6 +93,17 @@ Funciones puras en el bloque `TAPIZ-INICIO/FIN`; prueba: `node herramientas/prue
 Van sobre tela acolchada rosada y turquesa dibujada por código (`MINI_TAPIZ`); si existe `menus/minijuego_fondo_tapiz`, se usa
 esa imagen de Yesli. Todos los dibujos de estos minijuegos son provisionales hasta que lleguen los suyos.
 
+## Capítulo VI: 3 minijuegos nuevos y repartidos en los niveles (14 dic 2026)
+
+Yesli pidió más minijuegos para el VI («Haz 2 o 3 más»). Hay 3 nuevos, todos con fondo de tapiz rosa y turquesa, con pista de Nube y sin «saltar»:
+
+- **Vuelo de la Abeja** (`abeja`): tocar hace aletear la abeja de botón; pasar por los huecos de los rosales sin tocar espinas. 3 corazones. Ajustes: `puertas`, `hueco`, `vel`, `semilla`. Pista: huecos más anchos, abeja más lenta y corazones llenos.
+- **Semillas al Viento** (`semillas`): un toque fija el ángulo y otro la fuerza; el viento cambia en cada lanzamiento. Ajustes: `macetas`, `viento`, `holgura`, `semilla`. Pista: Nube siembra una maceta.
+- **Pétalos que Caen** (`petalos`): la canasta sigue el dedo y atrapa solo el color que pide Nube (cambia cada 3). Otro color enreda la canasta medio segundo; si se escapan 3 del color pedido, empieza otra vez. Ajustes: `meta`, `vel`, `cada`, `canasta`, `semilla`. Pista: canasta más grande, pétalos más lentos y atrapa uno.
+
+Funciones puras entre `// TAPIZ-INICIO` y `// TAPIZ-FIN` (`abejaGenerar`, `abejaChoca`, `semillaCae`, `semillaApuntar`, `semillaGenerar`, `petalosGenerar`); escenas `miniAbeja`, `miniSemillas`, `miniPetalos`.
+Los niveles 6-2 a 6-12 mezclan los 6 tipos (al menos uno nuevo y uno de los primeros en cada nivel), más difíciles nivel a nivel. Prueba: `node herramientas/pruebas/minijuegos_tapiz2.js` (juega cada uno con piloto automático, también con los ajustes de cada nivel).
+
 ## Capítulo VI «Jardines bordados»: nivel 6-1 (14 dic 2026)
 
 - Piezas: `herramientas/arboles/preparar_kit_6.py` corta la hoja única de Yesli (`fuentes/tapiz_hoja6.png`) y crea `kit_6_1` y `assets/tapiz/`. Si llegan `fuentes/tapiz_fondo6.png`, `tapiz_mapa6.png` o `tapiz_minijuego.png`, el mismo script los usa.

@@ -1373,3 +1373,39 @@ La Fuente de Hilo	The Thread Fountain	A Fonte de Fio
 Jardín de Medianoche	Midnight Garden	Jardim da Meia-Noite
 La Enredadera Gigante	The Giant Vine	A Trepadeira Gigante
 El Corazón del Jardín	The Heart of the Garden	O Coração do Jardim
+Vuelo de la Abeja	Bee Flight	Voo da Abelha
+Semillas al Viento	Seeds on the Wind	Sementes ao Vento
+Pétalos que Caen	Falling Petals	Pétalas que Caem
+Guía a la abeja entre los rosales	Guide the bee through the rose bushes	Guie a abelha entre as roseiras
+Siembra las semillas en las macetas	Plant the seeds in the pots	Plante as sementes nos vasos
+Atrapa los pétalos que pide Nube	Catch the petals Nube asks for	Pegue as pétalas que a Nube pede
+Toca la pantalla para que la abeja de botón aletee y suba. Pasa por los huecos de los rosales sin tocar las espinas.	Tap the screen so the button bee flaps and rises. Fly through the gaps in the rose bushes without touching the thorns.	Toque na tela para a abelha de botão bater as asas e subir. Passe pelos vãos das roseiras sem tocar nos espinhos.
+Toca una vez para fijar el ángulo y otra para la fuerza. Mira el viento y lanza cada semilla dentro de una maceta.	Tap once to set the angle and again for the power. Watch the wind and throw each seed into a pot.	Toque uma vez para fixar o ângulo e outra para a força. Olhe o vento e lance cada semente dentro de um vaso.
+Mueve la canasta con el dedo y atrapa solo los pétalos del color que pide Nube. Los de otro color enredan la canasta. Si se escapan 3 del color pedido, empiezas otra vez.	Move the basket with your finger and catch only the petals of the color Nube asks for. Other colors tangle the basket. If 3 of the asked color get away, you start again.	Mova a cesta com o dedo e pegue só as pétalas da cor que a Nube pede. As de outra cor enroscam a cesta. Se escaparem 3 da cor pedida, você começa de novo.
+Rosales: {0} / {1}   {2}{3}	Rose bushes: {0} / {1}   {2}{3}	Roseiras: {0} / {1}   {2}{3}
+Las espinas te ganaron. ¡Otra vez!	The thorns got you. Try again!	Os espinhos venceram. De novo!
+Nube abrió los rosales y la abeja va más despacio	Nube opened the rose bushes and the bee goes slower	A Nube abriu as roseiras e a abelha vai mais devagar
+Toca para que la abeja suba	Tap to make the bee rise	Toque para a abelha subir
+¡Ay, espinas!	Ouch, thorns!	Ai, espinhos!
+Macetas sembradas: {0} / {1}	Pots planted: {0} / {1}	Vasos plantados: {0} / {1}
+Viento ← {0}	Wind ← {0}	Vento ← {0}
+Viento → {0}	Wind → {0}	Vento → {0}
+Cayó entre macetas. ¡Otra vez!	It fell between the pots. Try again!	Caiu entre os vasos. De novo!
+Esa maceta ya tiene su semilla	That pot already has its seed	Esse vaso já tem sua semente
+Nube sembró una por ti	Nube planted one for you	A Nube plantou uma por você
+Se pasó. Mira el viento y vuelve a lanzar	Too far. Watch the wind and throw again	Passou. Olhe o vento e lance de novo
+Se quedó corta. Mira el viento y vuelve a lanzar	Too short. Watch the wind and throw again	Ficou curta. Olhe o vento e lance de novo
+Sin viento	No wind	Sem vento
+Toca otra vez para la fuerza	Tap again for the power	Toque de novo para a força
+Toca para fijar el ángulo	Tap to set the angle	Toque para fixar o ângulo
+¡Brotó una flor!	A flower sprouted!	Brotou uma flor!
+Pétalos: {0} / {1}   {2}{3}	Petals: {0} / {1}   {2}{3}	Pétalas: {0} / {1}   {2}{3}
+Atrapa pétalos amarillos	Catch yellow petals	Pegue pétalas amarelas
+Atrapa pétalos rosados	Catch pink petals	Pegue pétalas cor-de-rosa
+Atrapa pétalos turquesa	Catch turquoise petals	Pegue pétalas turquesa
+Ese color no lo pidió Nube: se enredó la canasta	Nube didn't ask for that color: the basket got tangled	A Nube não pediu essa cor: a cesta enroscou
+Mueve la canasta con el dedo	Move the basket with your finger	Mova a cesta com o dedo
+Nube agrandó la canasta y atrapó uno por ti	Nube made the basket bigger and caught one for you	A Nube aumentou a cesta e pegou uma por você
+Se escaparon muchos pétalos. ¡Otra vez!	Too many petals got away. Try again!	Muitas pétalas escaparam. De novo!
+Se escapó uno	One got away	Uma escapou
+¡Ese!	That one!	Essa!
