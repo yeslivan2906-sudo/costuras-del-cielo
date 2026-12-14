@@ -68,3 +68,14 @@ Prueba sin navegador: `node herramientas/pruebas/movimiento_aprendiz.js index.ht
 Yesli: al perder todos los corazones los enemigos no volvían. Ahora `lumiRemendada` trae de vuelta, con la vida llena y en su sitio, las criaturas que Lumi ya había remendado (`crearCriatura`).
 No vuelven las de arena, las del jefe (fase3) ni el guardián. Las que vuelven no dan monedas ni cuentan otra vez para misiones.
 Caer al vacío no cuenta como morir y no cambia nada. Prueba: `node herramientas/pruebas/enemigos_vuelven.js index.html`.
+
+## La tierra vecina: llegada y mapa (14 dic 2026)
+Yesli: el juego sigue después del Cap. V en «ese país vecino», que «es más grande»: 3 capítulos más (VI–VIII), 12 niveles cada uno,
+historia abierta. Se ve distinto (tela bordada: «ríos de cinta, jardines bordados, nieve de algodón»); monedas y diamantes son los mismos.
+- Llegada: historia `vecina` (herramientas/historia/historia.js, coreografía `DIRIGEV`, 5 escenas sobre sus dibujos del puente y de la
+  tierra desde arriba). Se ve al ganar el duelo del Cap. V, después de '5fin2' (`irTierraVecina`).
+- Mapa: escena `TierraVecina` con su dibujo `menus/mapa_tierra_vecina`; los círculos (`CAPS_VECINA`) dicen «Muy pronto» con candado.
+  Chispas doradas suben por el camino y hebras grises se mecen en los bordes. «Ver la llegada» repite la historia.
+- Mapa del mundo: con el Cap. V ganado (`tierraVecinaAbierta()`), un hilo dorado sale del Gran Telar hacia un letrero «Tierra vecina».
+- Pendiente: el nombre de la tierra (lo elige Yesli) y su letrero; la propuesta de minijuegos, mecánicas y tienda nuevos; los Caps. VI–VIII.
+- Prueba: `node herramientas/pruebas/tierra_vecina.js`.

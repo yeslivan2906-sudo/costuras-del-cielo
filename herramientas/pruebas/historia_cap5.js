@@ -55,7 +55,7 @@ for (const [cap, D] of [['5', D5], ['5fin', D5F], ['5fin2', D5F2]]) HISTORIAS[ca
 });
 // el final al ganar el 5-12, el selector de coreografía y el botón del mapa
 ok(/L\.key === 'tejido5_12'[^\n]*verHistoria\('5fin', duelo\)[^\n]*level: 'tejido5_jefe'|L\.key === 'tejido5_12'[^\n]*level: 'tejido5_jefe'[^\n]*verHistoria\('5fin', duelo\)/.test(html), 'el 5-12 no lleva a la primera parte del final y a la batalla');
-ok(/L\.key === 'tejido5_jefe'[^\n]*verHistoria\('5fin2'\)/.test(html), 'la batalla no muestra la segunda parte del final');
+ok(/L\.key === 'tejido5_jefe'[^\n]*verHistoria\('5fin2'/.test(html), 'la batalla no muestra la segunda parte del final');
 ok(src.includes("String(cap) === '5' ? DIRIGE5") && src.includes("String(cap) === '5fin' ? DIRIGE5F") && src.includes("String(cap) === '5fin2' ? DIRIGE5F2"), 'falta el selector de DIRIGE5');
 ok(/verHistoria\(cap \+ 'fin2'\)/.test(html), 'el botón Historia no repite la segunda parte del final');
 ok(/this\.botonesCapitulo\(volver, 5\)/.test(html), 'el mapa del Cap. V no tiene el botón Historia');

@@ -133,6 +133,19 @@ const HISTORIAS = {
     { img: 'cap5_telar_roto', pan: [0, -8], filtro: 'sepia(.35) saturate(1.25) brightness(1.08) hue-rotate(-18deg)', actores: ['cap5_grulla'], fijos: ['lumi_escucha', 'nube_feliz'], t: 'Al amanecer llegó una grulla de papel con un mensaje.' },
     { img: 'cap5_telar_roto', pan: [0, -6], filtro: 'sepia(.35) saturate(1.25) brightness(1.08) hue-rotate(-18deg)', q: 'Eryndor', actores: ['cap5_grulla'], fijos: ['cap3_eryndor_miedo', 'lumi_escucha', 'nube_preocupado'], t: 'Es de la tierra vecina. Allá también están desapareciendo los hilos.' },
     { img: 'cap5_telar_roto', pan: [0, -10], filtro: 'sepia(.35) saturate(1.25) brightness(1.08) hue-rotate(-18deg)', q: 'Lumi', actores: ['cap5_grulla'], fijos: ['lumi_espalda_aguja', 'nube_feliz'], t: 'Entonces nuestro viaje no termina aquí.' }
+  ] },
+  // ---------- LLEGADA A LA TIERRA VECINA (14 dic 2026): Yesli quiere que el juego siga después del Cap. V en «ese país vecino,
+  //   que es más grande» (3 capítulos más, VI–VIII, 12 niveles cada uno, historia abierta). Ella eligió cómo se ve: «ríos de cinta,
+  //   jardines bordados, nieve de algodón» (tela bordada, no papel). Sus 3 dibujos de ChatGPT del 14 dic: el puente de hilo dorado
+  //   (historia/tv_puente), la tierra vista desde arriba con los hilos grises (historia/tv_vista) y el mapa con los 3 círculos
+  //   (menus/mapa_tierra_vecina). Se ve justo después de '5fin2' y desde el letrero «Tierra vecina» del mapa del mundo.
+  //   El nombre de la tierra lo pone Yesli (todavía no lo eligió): por ahora dice «La tierra vecina».
+  vecina: { titulo: 'La tierra vecina', romano: 'VI', cinta: 'Más allá del cielo', grande: 'La tierra vecina', boton: 'Ver el mapa', escenas: [
+    { img: 'tv_puente', pan: [0, -10], fijos: ['lumi_espalda_aguja', 'nube_feliz'], t: 'El hilo dorado de la grulla se tensó entre las nubes y se volvió un puente.' },
+    { img: 'tv_puente', zoom: 1.35, origen: '85% 22%', pan: [-6, 4], q: 'Nube', fijos: ['lumi_asombro', 'nube_habla'], t: '¡Mira, Lumi! Al otro lado todo está hecho de tela.' },
+    { img: 'tv_vista', antes: 'tv_puente', pan: [0, -10], fijos: ['lumi_asombro', 'nube_feliz'], t: 'Ríos de cinta, jardines bordados y montañas con nieve de algodón.' },
+    { img: 'tv_vista', zoom: 1.35, origen: '88% 48%', pan: [4, -4], triste: 1, filtro: 'brightness(.75) saturate(.8)', q: 'Lumi', fijos: ['lumi_espalda_aguja', 'nube_preocupado'], t: 'Pero mira los bordes… los hilos grises también llegaron aquí.' },
+    { img: 'tv_vista', pan: [0, -8], q: 'Nube', fijos: ['lumi_espalda_aguja', 'nube_feliz'], t: 'Entonces aquí también hay que coser. ¡Vamos!' }
   ] }
 };
 const historiaVista = cap => !!(Save.data && (Save.data.historias || {})[cap]);
@@ -1173,7 +1186,45 @@ function verHistoria(cap, alTerminar) {
         pon('cap5_grulla', Math.min(pt[0], 650), pt[1] + 20, 120, { flip: 1, sy: 1 + .08 * Math.sin(t / 90) }); } else ocultar('cap5_grulla');
     }
   ];
-  const DIRIGE = cap1 ? DIRIGE1 : String(cap) === '2' ? DIRIGE2 : String(cap) === '2fin' ? DIRIGE2F : String(cap) === '3' ? DIRIGE3 : String(cap) === '3fin' ? DIRIGE3F : String(cap) === '4' ? DIRIGE4 : String(cap) === '4fin' ? DIRIGE4F : String(cap) === '5' ? DIRIGE5 : String(cap) === '5fin' ? DIRIGE5F : String(cap) === '5fin2' ? DIRIGE5F2 : [];
+  // LLEGADA A LA TIERRA VECINA (14 dic 2026): 5 escenas sobre los dibujos de Yesli (puente, tierra desde arriba). Coordenadas en la escala de 720.
+  const DIRIGEV = [
+    (c, t, d) => {   // V1 · el hilo de la grulla se vuelve puente: chispas doradas suben por las cuerdas hacia la tierra de tela
+      if (!d.b) { d.b = 1; sBrillo(); }
+      brillo(c, 190, 210, 220, '255,215,140', .25 + .05 * Math.sin(t / 600));
+      if (R() < .35) { const k = R(); part({ x: 90 + 520 * k, y: 820 - 520 * k, vx: .6 + R() * .4, vy: -.5 - R() * .3, max: 160, s: 2 + R() * 2, c: '255,215,120' }); }
+      const kl = ease(t / 900); pon('lumi_espalda_aguja', 230 + 30 * ease(t / 6000), 1000 + 50 * (1 - kl), 380, { a: kl, sy: resp(t) });
+      const kn = ease((t - 400) / 900); pon('nube_feliz', 560, 900 + 12 * Math.sin(t / 470) + 60 * (1 - kn), 190, { flip: 1, a: kn, rot: 5 * Math.sin(t / 600) });
+    },
+    (c, t, d) => {   // V2 · «¡Mira, Lumi!»: Nube señala la tierra de tela al otro lado
+      brillo(c, 600, 260, 200, '255,215,140', .2 + .06 * Math.sin(t / 500));
+      if (R() < .25) part({ x: 420 + R() * 260, y: 380 + R() * 140, vx: (R() - .5) * .4, vy: -.4, max: 140, s: 2, c: '255,225,150' });
+      const kl = ease(t / 800); pon('lumi_asombro', 200, 1000 + 40 * (1 - kl), 300, { a: kl, sy: resp(t) });
+      const kn = ease((t - 200) / 700); pon('nube_habla', 540, 880 + 10 * Math.sin(t / 420) - salto(t, tHabla) * .5 + 50 * (1 - kn), 200, { flip: 1, a: kn, rot: 4 * Math.sin(t / 300) });
+    },
+    (c, t, d) => {   // V3 · la tierra vista desde arriba: el sol y hojitas doradas que flotan sobre los jardines
+      if (!d.v) { d.v = 1; sViento(); }
+      brillo(c, 200, 90, 260, '255,210,130', .3 + .05 * Math.sin(t / 700));
+      if (R() < .2) part({ x: R() * 520, y: 300 + R() * 500, vx: .3 + R() * .3, vy: -.2, max: 220, s: 2 + R() * 2, c: '255,220,150' });
+      const kl = ease(t / 900); pon('lumi_asombro', 220, 1000 + 40 * (1 - kl), 300, { a: kl, sy: resp(t) });
+      const kn = ease((t - 400) / 900); pon('nube_feliz', 580, 940 + 12 * Math.sin(t / 470) + 60 * (1 - kn), 190, { flip: 1, a: kn, rot: 5 * Math.sin(t / 600) });
+    },
+    (c, t, d) => {   // V4 · los bordes grises: hebras que se sueltan y se van con el viento; Lumi aprieta la aguja, Nube tiembla
+      if (!d.v) { d.v = 1; sViento(); }
+      if (R() < .45) part({ x: 560 + R() * 160, y: 300 + R() * 600, vx: -.4 - R() * .6, vy: (R() - .5) * .3, max: 200, s: 2 + R() * 2, c: '180,178,190' });
+      brillo(c, 640, 560, 260, '170,170,185', .18 + .06 * Math.sin(t / 300));
+      const kl = ease(t / 800); pon('lumi_espalda_aguja', 240, 1000 + 50 * (1 - kl), 380, { a: kl, sy: resp(t) });
+      const kn = ease((t - 300) / 800), tn = 2.4 * Math.sin(t / 24 + 1); pon('nube_preocupado', 560 + tn, 940 + 10 * Math.sin(t / 420) + 50 * (1 - kn), 190, { flip: 1, a: kn, rot: 3 * Math.sin(t / 230) + tn });
+    },
+    (c, t, d) => {   // V5 · «¡Vamos!»: Lumi rebota y un hilo dorado baja del puente hacia los jardines
+      const decide = tHabla + 250, ka = ease(t / 900);
+      if (t < decide) pon('lumi_espalda_aguja', 360, 1000 + 60 * (1 - ka), 450, { a: ka, sy: resp(t) });
+      else { const r = rebote(t, decide); pon('lumi_espalda_aguja', 360, 1000 - salto(t, decide), 450, { sx: 1 + r, sy: (1 - r) * resp(t) }); if (!d.dec) { d.dec = 1; sBrillo(); } }
+      const kn = ease((t - 400) / 900); pon('nube_feliz', 150, 700 + 12 * Math.sin(t / 470) + 60 * (1 - kn), 200, { a: kn, rot: 5 * Math.sin(t / 600) });
+      brillo(c, 200, 90, 260, '255,210,130', .3);
+      if (t > decide + 300) hilo(c, curva([[380, 760], [330, 620], [300, 520], [250, 420], [200, 330]]), ease((t - decide - 300) / 2600), .9, 5);
+    }
+  ];
+  const DIRIGE = cap1 ? DIRIGE1 : String(cap) === '2' ? DIRIGE2 : String(cap) === '2fin' ? DIRIGE2F : String(cap) === '3' ? DIRIGE3 : String(cap) === '3fin' ? DIRIGE3F : String(cap) === '4' ? DIRIGE4 : String(cap) === '4fin' ? DIRIGE4F : String(cap) === '5' ? DIRIGE5 : String(cap) === '5fin' ? DIRIGE5F : String(cap) === '5fin2' ? DIRIGE5F2 : String(cap) === 'vecina' ? DIRIGEV : [];
 
   // ---------- tomas anchas: quieta 1,7 s → paneo suave 3,6 s (con un poco de acercamiento) → quieta → se desvanece en 0,8 s ----------
   function toma(m, es, t, cierre) {
