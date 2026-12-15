@@ -244,3 +244,7 @@ Falta para la batalla jugable el látigo (B4), opcional.
   - `herramientas/tapiz/fuentes/jardin_piezas.png` (1774×887, fondo azul #0000FF, hoja 4 × 2) → `assets/tapiz/jardin_boton_rosa|turquesa|amarillo.png` (capullos cerrados), `jardin_flor_rosa|turquesa|amarilla.png` (flores abiertas con botón), `jardin_mata.png` (mata de hilo gris), `jardin_cuadro.png` (casilla de fieltro con pasto). 160 px de alto (el cuadro 128).
   - `herramientas/tapiz/fuentes/jardin_tablero.png` (1254×1254) → `assets/tapiz/jardin_tablero.png` (600×600, 256 colores con tramado, ~160 KB).
   - Script: `python3 -I herramientas/tapiz/preparar_jardin6.py` (quita el azul con borde suave, recorta y achica).
+- 15 dic 2026 · Minijuego «Pesca de Botones» (Cap. VI) con arte de Yesli (ChatGPT, «más que todo las imágenes yo te las paso»):
+  - `herramientas/tapiz/fuentes/pesca_piezas.png` (1774×887, fondo azul) → `assets/tapiz/pesca_boton_rosa|turquesa|amarillo|lila.png` (96 px), `pesca_anzuelo.png`, `pesca_carrete.png`, `pesca_salpicadura.png` (128 px), `pesca_vara.png` (640 px de ancho). Se separan por manchas, no por cuadrícula.
+  - `herramientas/tapiz/fuentes/pesca_estanque.png` (1672×941) → `assets/tapiz/pesca_estanque.png` (720×400, 256 colores con tramado).
+  - Script: `python3 -I herramientas/tapiz/preparar_pesca6.py`.

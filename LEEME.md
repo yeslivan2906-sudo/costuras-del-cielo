@@ -142,6 +142,8 @@ El minijuego del Cap. VI usa sus imágenes (`assets/tapiz/jardin_*`): tablero de
 ### Pesca de Botones: animación (15 dic 2026)
 A pedido de Yesli («arreglemos la animación también»): los botones flotan y se mecen sobre el agua, el anzuelo se balancea mientras va de lado a lado, el carrete de la punta de la vara gira al soltar y recoger el hilo, el agua salpica (ondas y gotitas) cuando el anzuelo entra y sale y cuando un botón equivocado vuelve al agua, y el botón bueno vuela hasta su círculo de abajo. La lógica (qué botón engancha) no cambió. Prueba: `node herramientas/pruebas/minijuegos_tapiz.js`.
 
+Con el arte de Yesli (`assets/tapiz/pesca_*`): estanque de fieltro con nenúfares (344 × 191 u, centrado en 180,384), vara de pescar arriba (el hilo cuelga de la vara en el punto donde va el anzuelo), anzuelo plateado con hilo dorado, botones de fieltro de 4 colores, el botón pedido arriba a la derecha, y abajo el carrete con el hilo donde se ensartan los botones pescados (el carrete da un saltito con cada uno). La salpicadura de su hoja aparece al entrar y salir el anzuelo, y de vez en cuando se abre una onda en el agua. Sin las imágenes, se dibuja como antes.
+
 ### Mapa del mundo: panel encima y botones separados (15 dic 2026)
 Con el panel «Continuar» abierto, el «Taller de Nube» y los carteles de los Capítulos I y II salían encima del panel. Ahora el
 panel sube 20 de profundidad y una zona invisible bajo sus botones no deja tocar las islas de atrás. El cartel del Capítulo I subió

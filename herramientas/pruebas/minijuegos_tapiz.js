@@ -87,4 +87,17 @@ console.log('— Pesca de Botones —');
   const sc2 = escena(), M2 = nuevoM(sc2, A); N.miniPesca.call(sc2, M2); for (let k = 0; k < 5; k++) M2.pista();
   bien(M2.resuelto, 'la pista de Nube pesca un botón del color pedido cada vez (5 pistas = ganado)');
   M.limpiar(); }
+// Pesca con el arte de Yesli (15 dic 2026): estanque, vara, anzuelo y botones de fieltro como imágenes; el juego igual
+{ const imgs = [], A = { tipo: 'pesca', semilla: 4, pedidos: 5 }, sc = escena(); sc.textures = { exists: k => k.startsWith('a/tapiz/pesca_') };
+  const base = sc.add; sc.add = new Proxy({}, { get: (t, k) => k === 'image' ? (x, y, key) => { const o = { x, y, key, visible: true, height: 100, width: 100, scale: 1, alpha: 1, setDisplaySize() { return o; }, setDepth() { return o; }, setOrigin() { return o; },
+    setScale(v) { o.scale = v; return o; }, setVisible(v) { o.visible = v; return o; }, setPosition(a, b) { o.x = a; o.y = b; return o; }, setRotation() { return o; }, setTexture(k) { o.key = k; return o; }, setScrollFactor() { return o; }, destroy() {} }; imgs.push(o); return o; } : base[k] });
+  const M = nuevoM(sc, A); N.miniPesca.call(sc, M); const de = k => imgs.filter(o => o.key === 'a/tapiz/pesca_' + k);
+  bien(de('estanque').length === 1 && de('vara').length === 1 && de('anzuelo').length === 1, 'pesca con arte: un estanque, una vara y un anzuelo');
+  const nb = imgs.filter(o => /pesca_boton_/.test(o.key)).length; bien(nb >= 12, `pesca con arte: botones de fieltro creados una vez (${nb})`);
+  sc.correr(200); const antes = imgs.length; sc.correr(2000); bien(imgs.length - antes < 10, 'pesca con arte: moverse no crea imágenes nuevas cada cuadro');
+  let lanz = 0; for (let k = 0; k < 400 && !M.resuelto; k++) { M.lanzar(); lanz++; sc.correr(1600); }
+  bien(M.estado().hechas > 0, `pesca con arte: se pescan botones (${lanz} lanzamientos, ${M.estado().hechas} bien)`);
+  const sc2 = escena(); sc2.textures = sc.textures; sc2.add = sc.add; const M2 = nuevoM(sc2, A); N.miniPesca.call(sc2, M2); for (let k = 0; k < 5; k++) M2.pista();
+  bien(M2.resuelto, 'pesca con arte: las 5 pistas de Nube la ganan');
+  M.limpiar(); }
 console.log(mal ? `FALLAN ${mal}` : 'TODO CORRECTO'); process.exit(mal ? 1 : 0);

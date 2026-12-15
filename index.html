@@ -20523,7 +20523,13 @@ class Game extends Phaser.Scene {
     const R = 15;
     const P = pescaGenerar({ semilla: A.semilla || 4, porFila: A.porFila || 3, vel: A.vel || 46, pedidos: A.pedidos || 5 }), PED = P.pedidos.length;
     const g = sf(this.add.graphics().setDepth(D + 3)), ga = sf(this.add.graphics().setDepth(D + 4)), gb = sf(this.add.graphics().setDepth(D + 3.6));
-    const info = sf(this.add.text(s(150), s(200), '', { fontFamily: TITLE_FONT, fontSize: s(13) + 'px', color: '#fff4f8', fontStyle: 'bold', stroke: '#5a1e48', strokeThickness: s(3) }).setOrigin(0.5).setDepth(D + 5));
+    // ARTE DE YESLI (15 dic 2026): estanque de fieltro con nenúfares, botones de fieltro de 4 colores, anzuelo, vara de pescar,
+    // carrete y salpicadura (assets/tapiz/pesca_*). Las imágenes se crean una vez y cada cuadro solo se mueven. Sin ellas, se dibuja como antes.
+    const KP = 'a/tapiz/pesca_', arte = ['estanque', 'vara', 'anzuelo', 'boton_rosa', 'boton_turquesa', 'boton_amarillo', 'boton_lila'].every(k => this.textures.exists(KP + k));
+    const NOMC = ['rosa', 'turquesa', 'amarillo', 'lila'], YP = arte ? 188 : 200, VT = 206;           // VT: arriba de la vara
+    const yVara = x => arte ? VT + (57 - 50 * Math.min(1, Math.max(0, (x - 22) / 320)) - 4) / 2 : YA - 26;   // hilo cuelga de la vara
+    const img = (k, h, d) => { const o = sf(this.add.image(0, 0, KP + k).setDepth(D + d)); o.setScale(s(h) / o.height); return o; };
+    const info = sf(this.add.text(s(150), s(YP), '', { fontFamily: TITLE_FONT, fontSize: s(13) + 'px', color: '#fff4f8', fontStyle: 'bold', stroke: '#5a1e48', strokeThickness: s(3) }).setOrigin(0.5).setDepth(D + 5));
     // ang: el botón se mece sobre el agua (los 4 agujeros giran un poco)
     const boton = (gr, x, y, c, r = R, ang = 0) => { gr.fillStyle(0x000000, 0.22); gr.fillCircle(s(x + 2), s(y + 3), s(r)); gr.fillStyle(COLS[c], 1); gr.fillCircle(s(x), s(y), s(r));
       gr.lineStyle(s(2), 0x5a1e48, 0.7); gr.strokeCircle(s(x), s(y), s(r)); gr.lineStyle(s(1.2), 0xfff4f8, 0.6); gr.strokeCircle(s(x), s(y), s(r * 0.7));
@@ -20536,30 +20542,55 @@ class Game extends Phaser.Scene {
       for (let k = 0; k < 2; k++) { const o = sf(this.add.ellipse(s(x), s(y), s(14), s(5)).setStrokeStyle(s(1.6), 0xe8fffb, 0.9).setDepth(D + 4.2));
         this.tweens.add({ targets: o, scaleX: 3.2 * fuerte, scaleY: 2.2 * fuerte, alpha: 0, duration: 420 + k * 220, delay: k * 120, onComplete: () => o.destroy() }); }
       for (let k = 0; k < 5; k++) { const o = sf(this.add.circle(s(x), s(y), s(2.2), 0xe8fffb, 0.95).setDepth(D + 4.3)), dx = (k - 2) * 7 * fuerte;
-        this.tweens.add({ targets: o, x: s(x + dx), y: s(y - 12 - Math.random() * 10 * fuerte), alpha: 0, duration: 360, ease: 'Quad.easeOut', onComplete: () => o.destroy() }); } };
-    const vuela = (c, x, y, k) => { volando = k; const o = sf(this.add.graphics().setDepth(D + 5.5)); boton(o, 0, 0, c); o.setPosition(s(x), s(y));
-      const xf = 180 - (PED - 1) * 13 + k * 26; this.tweens.add({ targets: o, x: s(xf), y: s(520), scale: 10 / R, duration: 520, ease: 'Cubic.easeInOut',
+        this.tweens.add({ targets: o, x: s(x + dx), y: s(y - 12 - Math.random() * 10 * fuerte), alpha: 0, duration: 360, ease: 'Quad.easeOut', onComplete: () => o.destroy() }); }
+      if (arte && this.textures.exists(KP + 'salpicadura')) { const o = img('salpicadura', 22 * fuerte, 4.4).setOrigin(0.5, 1).setPosition(s(x), s(y + 2)); const e = o.scale; o.setScale(e * 0.3);
+        this.tweens.add({ targets: o, scale: e, duration: 160, ease: 'Back.easeOut', onComplete: () => this.tweens.add({ targets: o, alpha: 0, y: o.y + s(6), duration: 260, onComplete: () => o.destroy() }) }); } };
+    const vuela = (c, x, y, k) => { volando = k; let o; if (arte) o = img('boton_' + NOMC[c], 2 * R + 4, 5.5); else { o = sf(this.add.graphics().setDepth(D + 5.5)); boton(o, 0, 0, c); } o.setPosition(s(x), s(y));
+      if (arte && carrete) this.tweens.add({ targets: carrete, y: carrete.y - s(6), duration: 140, yoyo: true, delay: 380 });
+      const xf = 180 - (PED - 1) * 13 + k * 26; this.tweens.add({ targets: o, x: s(xf), y: s(520), scale: arte ? o.scale * 22 / (2 * R + 4) : 10 / R, duration: 520, ease: 'Cubic.easeInOut',
         onComplete: () => { o.destroy(); if (volando === k) volando = -1; if (this.mini === M) dibujaPedido(); } }); };
     const T = () => (this.time.now - t0) / 1000;
-    const dibujaFijo = () => { g.clear(); g.fillStyle(0x000000, 0.25); g.fillRoundedRect(s(XA - 18), s(296), s(AN + 40), s(184), s(18));
+    // piezas de su arte (una vez): estanque, vara, anzuelo, un botón por cada botón del río, botón pedido, botones ensartados y carrete
+    let anz = null, pedIm = null, carrete = null, ondaP = 0; const bIm = new Map(), ens = [];
+    if (arte) {
+      sf(this.add.image(s(180), s(384), KP + 'estanque').setDisplaySize(s(344), s(191)).setDepth(D + 3));
+      const v = sf(this.add.image(s(22), s(VT), KP + 'vara').setOrigin(0).setDepth(D + 3.5)); v.setScale(s(320) / v.width);
+      anz = img('anzuelo', 28, 4.2).setOrigin(0.553, 0.127);
+      P.botones.forEach(b => bIm.set(b, img('boton_' + NOMC[b.color], 2 * R + 4, 4.1)));
+      pedIm = img('boton_' + NOMC[0], 28, 3.7).setPosition(s(236), s(YP));
+      for (let k = 0; k < PED; k++) ens.push(img('boton_' + NOMC[P.pedidos[k]], 22, 3.7).setPosition(s(180 - (PED - 1) * 13 + k * 26), s(520)).setVisible(false));
+      if (this.textures.exists(KP + 'carrete')) carrete = img('carrete', 30, 3.7).setPosition(s(180 - (PED - 1) * 13 - 30), s(518));
+    }
+    const dibujaFijo = () => { g.clear(); if (arte) return; g.fillStyle(0x000000, 0.25); g.fillRoundedRect(s(XA - 18), s(296), s(AN + 40), s(184), s(18));
       g.fillStyle(0x3a9ab0, 1); g.fillRoundedRect(s(XA - 20), s(292), s(AN + 40), s(184), s(18));
       g.lineStyle(s(2), 0xf2c14e, 0.9); g.strokeRoundedRect(s(XA - 14), s(298), s(AN + 28), s(172), s(14));
       g.fillStyle(0x8a5a32, 1); g.fillRoundedRect(s(XA - 24), s(YA - 30), s(AN + 48), s(8), s(4)); };
     const pedido = () => P.pedidos[idx];
-    const dibujaPedido = () => { gb.clear(); if (idx < PED) { boton(gb, 236, 200, pedido(), 13); gb.lineStyle(s(2), 0xfff1b0, 1); gb.strokeCircle(s(236), s(200), s(17)); }
-      for (let k = 0; k < PED; k++) { const x = 180 - (PED - 1) * 13 + k * 26; if (k < hechas && k !== volando) boton(gb, x, 520, P.pedidos[k], 10); else { gb.lineStyle(s(1.5), 0xfff4f8, 0.5); gb.strokeCircle(s(x), s(520), s(10)); } }
+    const dibujaPedido = () => { gb.clear();
+      if (arte) { pedIm.setVisible(idx < PED); if (idx < PED) pedIm.setTexture(KP + 'boton_' + NOMC[pedido()]);
+        gb.lineStyle(s(2), 0xf2c14e, 0.9); gb.lineBetween(s(180 - (PED - 1) * 13 - 22), s(520), s(180 + (PED - 1) * 13 + 14), s(520));   // hilo del carrete donde se ensartan
+        ens.forEach((o, k) => o.setVisible(k < hechas && k !== volando)); }
+      if (idx < PED) { if (!arte) boton(gb, 236, YP, pedido(), 13); gb.lineStyle(s(2), 0xfff1b0, 1); gb.strokeCircle(s(236), s(YP), s(17)); }
+      for (let k = 0; k < PED; k++) { const x = 180 - (PED - 1) * 13 + k * 26; if (k < hechas && k !== volando) { if (!arte) boton(gb, x, 520, P.pedidos[k], 10); } else { gb.lineStyle(s(1.5), 0xfff4f8, 0.5); gb.strokeCircle(s(x), s(520), s(10)); } }
       info.setText(idx < PED ? ['Pesca un botón rosado', 'Pesca un botón turquesa', 'Pesca un botón amarillo', 'Pesca un botón lila'][pedido()] : ''); };
     const dibuja = () => { ga.clear(); const t = T();
-      for (let k = 0; k < 3; k++) { ga.lineStyle(s(2), 0xbfeee8, 0.5); ga.beginPath(); for (let x = XA - 12; x <= XB + 12; x += 6) { const y = FY[k] + 30 + Math.sin(x / 18 + t * 2 + k) * 3; if (x === XA - 12) ga.moveTo(s(x), s(y)); else ga.lineTo(s(x), s(y)); } ga.strokePath(); }
-      P.botones.forEach((b, j) => { if (b.fuera || b === carga) return; const x = XA + pescaX(b, t, AN) * AN; if (x < XA - 6 || x > XB + 6) return;
-        boton(ga, x, FY[b.fila] + Math.sin(t * 2.2 + j * 1.7) * 2.5, b.color, R, Math.sin(t * 1.6 + j) * 0.5); });
-      // carrete en la punta de la vara: gira mientras el hilo baja o sube
-      const cx = XA - 12, cyy = YA - 26; ga.fillStyle(0x8a5a32, 1); ga.fillCircle(s(cx), s(cyy), s(10)); ga.fillStyle(0xf2c14e, 1); ga.fillCircle(s(cx), s(cyy), s(7));
-      ga.lineStyle(s(1.6), 0x8a5a32, 1); for (let k = 0; k < 3; k++) { const a = giro + k * 2.094; ga.lineBetween(s(cx), s(cyy), s(cx + Math.cos(a) * 7), s(cyy + Math.sin(a) * 7)); }
+      if (!arte) for (let k = 0; k < 3; k++) { ga.lineStyle(s(2), 0xbfeee8, 0.5); ga.beginPath(); for (let x = XA - 12; x <= XB + 12; x += 6) { const y = FY[k] + 30 + Math.sin(x / 18 + t * 2 + k) * 3; if (x === XA - 12) ga.moveTo(s(x), s(y)); else ga.lineTo(s(x), s(y)); } ga.strokePath(); }
+      P.botones.forEach((b, j) => { const o = bIm.get(b); if (o) o.setVisible(false); if (b.fuera || b === carga) return; const x = XA + pescaX(b, t, AN) * AN; if (x < XA - 6 || x > XB + 6) return;
+        const y = FY[b.fila] + Math.sin(t * 2.2 + j * 1.7) * 2.5, an = Math.sin(t * 1.6 + j) * 0.5;
+        if (o) { o.setVisible(true).setPosition(s(x), s(y)).setRotation(an * 0.5); return; } boton(ga, x, y, b.color, R, an); });
+      // con su arte: ondas que se abren solas en el agua de vez en cuando
+      if (arte && this.time.now - ondaP > 1300) { ondaP = this.time.now; const ox = XA + 20 + Math.random() * (AN - 40), oy = FY[Math.floor(Math.random() * 3)] + 18;
+        const o = sf(this.add.ellipse(s(ox), s(oy), s(10), s(4)).setStrokeStyle(s(1.2), 0xe8fffb, 0.7).setDepth(D + 3.3)); this.tweens.add({ targets: o, scaleX: 3, scaleY: 2, alpha: 0, duration: 900, onComplete: () => o.destroy() }); }
+      // carrete en la punta de la vara: gira mientras el hilo baja o sube (sin arte; con arte la vara trae su carrete)
+      const cx = XA - 12, cyy = YA - 26; if (!arte) { ga.fillStyle(0x8a5a32, 1); ga.fillCircle(s(cx), s(cyy), s(10)); ga.fillStyle(0xf2c14e, 1); ga.fillCircle(s(cx), s(cyy), s(7));
+      ga.lineStyle(s(1.6), 0x8a5a32, 1); for (let k = 0; k < 3; k++) { const a = giro + k * 2.094; ga.lineBetween(s(cx), s(cyy), s(cx + Math.cos(a) * 7), s(cyy + Math.sin(a) * 7)); } }
       // anzuelo: arriba se balancea un poco (va de un lado a otro); bajando y subiendo va recto
       const x = XA + hx * AN, arriba = estado === 'arriba', yy = hy + (arriba ? Math.sin(t * 4) * 1.6 : 0), lad = arriba ? -hdir * 3 : 0;
-      ga.lineStyle(s(1.6), 0xfff4f8, 0.95); ga.beginPath(); ga.moveTo(s(x), s(YA - 26)); ga.lineTo(s(x + lad * 0.5), s((YA - 26 + yy) / 2)); ga.lineTo(s(x + lad), s(yy)); ga.strokePath();
-      const hxx = x + lad; ga.lineStyle(s(2.6), 0xd8d8e8, 1); ga.beginPath(); ga.arc(s(hxx - 5), s(yy + 4), s(6), 0, Math.PI, false); ga.strokePath(); ga.lineBetween(s(hxx + 1), s(yy + 4), s(hxx + 1), s(yy - 2));
+      const y0h = yVara(x); ga.lineStyle(s(1.6), arte ? 0xf2c14e : 0xfff4f8, 0.95); ga.beginPath(); ga.moveTo(s(x), s(y0h)); ga.lineTo(s(x + lad * 0.5), s((y0h + yy) / 2)); ga.lineTo(s(x + lad), s(yy)); ga.strokePath();
+      const hxx = x + lad;
+      if (arte) { anz.setPosition(s(hxx), s(yy)).setRotation(arriba ? -hdir * 0.08 + Math.sin(t * 4) * 0.05 : 0);
+        if (carga) { const o = bIm.get(carga); o.setVisible(true).setPosition(s(hxx - 5), s(yy + 20 + R)).setRotation(Math.sin(t * 9) * 0.3); } return; }
+      ga.lineStyle(s(2.6), 0xd8d8e8, 1); ga.beginPath(); ga.arc(s(hxx - 5), s(yy + 4), s(6), 0, Math.PI, false); ga.strokePath(); ga.lineBetween(s(hxx + 1), s(yy + 4), s(hxx + 1), s(yy - 2));
       if (carga) boton(ga, hxx - 5, yy + 16, carga.color, R, Math.sin(t * 9) * 0.6); };
     M.lanzar = () => { if (M.resuelto || estado !== 'arriba' || idx >= PED) return; estado = 'bajando'; lanzado = pescaLanzar(P.botones, hx, T() + 0.0, A.caida || 2.6, AN, (R + 3) / AN); Sfx.tone(520, 0.1, 'triangle', 0.04); };
     const llega = () => { const b = carga; carga = null; estado = 'arriba';
