@@ -17618,12 +17618,19 @@ class Game extends Phaser.Scene {
     }
     // fondos propios con otra colocación de las placas (Suma 10 de Yesli: título a 88, texto a 166)
     const LY = (kf === 'a/menus/numeros_fondo') ? { tit: 88, tex: 166, tam: 10.5, ancho: 262 } : { tit: 72, tex: A.pista ? 123 : 134, tam: 12, ancho: 232 };
-    if (cap5 || tapiz) { const gp = sf(this.add.graphics().setDepth(D + 1)), placa = (x, y, w, h, r) => { gp.fillStyle(0x000000, 0.3); gp.fillRoundedRect(s(x + 2), s(y + 3), s(w), s(h), s(r));
+    // TIERRA DEL TAPIZ con arte (15 dic 2026, pedido de Yesli: "tantas imagenes que tenemos y no hay una bonita"): el título va en
+    // el cartel de flores (menus/mp_cartel) y la explicación en la placa crema (ui/premio_placa), con letra morada para que se lea.
+    const placasArte = tapiz && this.textures.exists('a/menus/mp_cartel') && this.textures.exists('a/ui/premio_placa');
+    if (placasArte) {
+      const ca = sf(this.add.image(s(181), s(70), 'a/menus/mp_cartel').setDepth(D + 1)); ca.setScale(s(236) / ca.width);
+      const pl = sf(this.add.image(s(180), s(A.pista ? 137 : 136), 'a/ui/premio_placa').setDepth(D + 1)); pl.setDisplaySize(s(322), s(A.pista ? 76 : 70));
+    } else if (cap5 || tapiz) { const gp = sf(this.add.graphics().setDepth(D + 1)), placa = (x, y, w, h, r) => { gp.fillStyle(0x000000, 0.3); gp.fillRoundedRect(s(x + 2), s(y + 3), s(w), s(h), s(r));
         gp.fillStyle(tapiz ? 0x9a3a6a : 0x2a1640, tapiz ? 0.94 : 0.9); gp.fillRoundedRect(s(x), s(y), s(w), s(h), s(r)); gp.lineStyle(s(1.5), tapiz ? 0x9ff0e6 : 0xf2c14e, 0.9); gp.strokeRoundedRect(s(x + 3), s(y + 3), s(w - 6), s(h - 6), s(r - 2)); };
       placa(64, 52, 234, 40, 14); placa(24, 102, 312, A.pista ? 66 : 64, 12); }
-    sf(this.add.text(s(181), s(LY.tit), A.titulo || 'Acertijo', { fontFamily: TITLE_FONT, fontSize: s((A.titulo || '').length > 20 ? 15.5 : 18) + 'px', color: '#fbe9c6', fontStyle: 'bold' }).setOrigin(0.5).setDepth(D + 2));
-    sf(this.add.text(s(180), s(LY.tex), A.texto || '', { fontFamily: TITLE_FONT, fontSize: s(LY.tam) + 'px', color: cap5 || tapiz ? '#fbe9c6' : '#3a1e14', fontStyle: 'bold', align: 'center', wordWrap: { width: s(cap5 || tapiz ? 290 : LY.ancho) } }).setOrigin(0.5).setDepth(D + 2));
-    if (A.pista) sf(this.add.text(s(180), s(152), '«' + A.pista + '»', { fontFamily: TITLE_FONT, fontSize: s(10.5) + 'px', color: cap5 ? '#e8c8ff' : tapiz ? '#d8fff8' : '#6a3a1a', fontStyle: 'italic', align: 'center', wordWrap: { width: s(236) } }).setOrigin(0.5).setDepth(D + 2));
+    const tTit = sf(this.add.text(s(181), s(LY.tit), A.titulo || 'Acertijo', { fontFamily: TITLE_FONT, fontSize: s((A.titulo || '').length > 20 ? 15.5 : 18) + 'px', color: placasArte ? '#5a1e48' : '#fbe9c6', fontStyle: 'bold' }).setOrigin(0.5).setDepth(D + 2));
+    if (placasArte && tTit.width > s(150)) tTit.setScale(s(150) / tTit.width);   // que el título quepa en la parte crema del cartel
+    sf(this.add.text(s(180), s(LY.tex), A.texto || '', { fontFamily: TITLE_FONT, fontSize: s(LY.tam) + 'px', color: placasArte ? '#5a1e48' : cap5 || tapiz ? '#fbe9c6' : '#3a1e14', fontStyle: 'bold', align: 'center', wordWrap: { width: s(cap5 || tapiz ? 290 : LY.ancho) } }).setOrigin(0.5).setDepth(D + 2));
+    if (A.pista) sf(this.add.text(s(180), s(152), '«' + A.pista + '»', { fontFamily: TITLE_FONT, fontSize: s(10.5) + 'px', color: cap5 ? '#e8c8ff' : placasArte ? '#9a3a6a' : tapiz ? '#d8fff8' : '#6a3a1a', fontStyle: 'italic', align: 'center', wordWrap: { width: s(236) } }).setOrigin(0.5).setDepth(D + 2));
     M.msg = sf(this.add.text(s(180), s(482), '', { fontFamily: TITLE_FONT, fontSize: s(12) + 'px', color: '#ffd6d6', fontStyle: 'bold', align: 'center', stroke: '#2a1430', strokeThickness: s(3), wordWrap: { width: s(300) } }).setOrigin(0.5).setDepth(D + 6));
     const boton = (x, y, key, cb) => { const im = sf(this.add.image(s(x), s(y), key).setDepth(D + 4));
       const z = sf(this.add.zone(s(x), s(y), im.displayWidth, im.displayHeight).setInteractive().setDepth(D + 8));
@@ -20474,45 +20481,77 @@ class Game extends Phaser.Scene {
     g.fillStyle(0x000000, 0.25); g.fillRoundedRect(s(62), s(222), s(240), s(272), s(14));
     g.fillStyle(0x2a4f6a, 0.96); g.fillRoundedRect(s(58), s(218), s(240), s(272), s(14));
     g.lineStyle(s(2), 0xf2c14e, 0.9); g.strokeRoundedRect(s(64), s(224), s(228), s(260), s(10));
-    CAR.forEach((x, c) => { g.lineStyle(s(3), COL[c], 0.85); for (let y = Y0 - 8; y < YL + 18; y += 12) g.lineBetween(s(x), s(y), s(x), s(y + 7)); });
+    // ANIMACIÓN (15 dic 2026, Yesli: «mejoremos el juego de tejer al ritmo, todo»): los 3 hilos corren hacia abajo como en un telar
+    // y vibran al dar la puntada; las notas son los botones de fieltro de su arte del Cap. VI (pesca_boton_*), giran y aparecen
+    // suaves; al acertar salen chispas y la palabra sube; hay racha; al fallar el hilo se pone rojo y el carrete tiembla.
+    const KB = 'a/tapiz/pesca_boton_', NOMC = ['rosa', 'turquesa', 'amarillo'], arte = NOMC.every(n => this.textures.exists(KB + n));
+    const gh = sf(this.add.graphics().setDepth(D + 3.2)), vib = [-1e9, -1e9, -1e9], malo = [-1e9, -1e9, -1e9];
+    const dibujaHilos = () => { gh.clear(); const tn = this.time.now, corre = (tn * 0.045 * M.ritmo) % 12;
+      CAR.forEach((x, c) => { const dv = tn - vib[c], dm = tn - malo[c], amp = dv < 320 ? 4 * (1 - dv / 320) : 0, rojo = dm < 260;
+        gh.lineStyle(s(rojo ? 3.4 : 3), rojo ? 0xff6a6a : COL[c], 0.9);
+        for (let y = Y0 - 20 + corre; y < YL + 18; y += 12) { const y1 = Math.min(y + 7, YL + 18), w0 = amp * Math.sin(y * 0.18 + tn * 0.05), w1 = amp * Math.sin(y1 * 0.18 + tn * 0.05);
+          if (y1 > Y0 - 8) gh.lineBetween(s(x + w0), s(Math.max(y, Y0 - 8)), s(x + w1), s(y1)); } }); };
     g.fillStyle(0x8a5a32, 1); g.fillRoundedRect(s(66), s(YL - 5), s(224), s(10), s(5)); g.fillStyle(0xf2c14e, 1); g.fillRoundedRect(s(66), s(YL - 3), s(224), s(4), s(2));
     CAR.forEach((x, c) => { g.lineStyle(s(3), 0xfff1b0, 1); g.strokeCircle(s(x), s(YL), s(15)); });
     // carretes para tocar (uno por hilo)
-    const botones = CAR.map((x, c) => { const o = sf(this.add.circle(s(x), s(534), s(28), COL[c]).setStrokeStyle(s(4), 0xfff4f8).setDepth(D + 5));
+    const botones = CAR.map((x, c) => { if (arte) { const o = sf(this.add.image(s(x), s(534), KB + NOMC[c]).setDepth(D + 5)); o.setScale(s(62) / o.height); o.esc = o.scale;
+        this.tweens.add({ targets: o, angle: { from: -4, to: 4 }, duration: 1100 + c * 170, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' }); return o; }
+      const o = sf(this.add.circle(s(x), s(534), s(28), COL[c]).setStrokeStyle(s(4), 0xfff4f8).setDepth(D + 5));
       sf(this.add.circle(s(x), s(534), s(9), 0x5a1e48, 0.55).setDepth(D + 5.5)); return o; });
-    const flash = (c, ok) => { const o = botones[c]; o.setFillStyle(ok ? 0xfff1b0 : 0xff6a6a); this.time.delayedCall(110, () => o.scene && o.setFillStyle(COL[c])); };
-    let t0 = 0, hechas = 0, juzgada = [], corriendo = false, tela = [];
+    const flash = (c, ok) => { const o = botones[c];
+      if (arte) { o.setTint(ok ? 0xfff6c8 : 0xff8a8a); this.time.delayedCall(120, () => o.scene && o.clearTint()); this.tweens.killTweensOf(o, ['scale']);
+        o.setScale(o.esc * 0.86); this.tweens.add({ targets: o, scale: o.esc, duration: 180, ease: 'Back.easeOut' });
+        if (!ok) this.tweens.add({ targets: o, x: { from: s(CAR[c] - 4), to: s(CAR[c] + 4) }, duration: 50, yoyo: true, repeat: 2, onComplete: () => o.setX(s(CAR[c])) }); return; }
+      o.setFillStyle(ok ? 0xfff1b0 : 0xff6a6a); this.time.delayedCall(110, () => o.scene && o.setFillStyle(COL[c])); };
+    // una imagen de botón por nota (se crean una vez; cada cuadro solo se mueven)
+    let t0 = 0, hechas = 0, juzgada = [], corriendo = false, tela = [], racha = 0;
+    const nIm = arte ? L.map(N => { const o = sf(this.add.image(0, 0, KB + NOMC[N.carril]).setDepth(D + 4).setVisible(false)); o.setScale(s(28) / o.height); o.esc = o.scale; return o; }) : [];
+    const rachaTxt = sf(this.add.text(s(286), s(236), '', { fontFamily: TITLE_FONT, fontSize: s(13) + 'px', color: '#fff1b0', fontStyle: 'bold', stroke: '#5a1e48', strokeThickness: s(3) }).setOrigin(1, 0.5).setDepth(D + 5));
+    const chispas = (x, y, col) => { for (let k = 0; k < 7; k++) { const a = k / 7 * Math.PI * 2, o = sf(this.add.star(s(x), s(y), 5, s(2), s(4.5), k % 2 ? 0xfff1b0 : col).setDepth(D + 4.6));
+        this.tweens.add({ targets: o, x: s(x + Math.cos(a) * 26), y: s(y + Math.sin(a) * 26), angle: 180, alpha: 0, scale: 0.4, duration: 420, ease: 'Quad.easeOut', onComplete: () => o.destroy() }); } };
+    const palabra = (x, txt, col) => { const o = sf(this.add.text(s(x), s(YL - 26), txt, { fontFamily: TITLE_FONT, fontSize: s(13) + 'px', color: col, fontStyle: 'bold', stroke: '#2a1430', strokeThickness: s(3) }).setOrigin(0.5).setDepth(D + 5.2));
+      o.setScale(0.5); this.tweens.add({ targets: o, scale: 1, duration: 140, ease: 'Back.easeOut' }); this.tweens.add({ targets: o, y: s(YL - 60), alpha: 0, delay: 200, duration: 480, onComplete: () => o.destroy() }); };
     const dibujaTela = () => { gt.clear(); const w = 220 / META; gt.fillStyle(0xfff4f8, 0.25); gt.fillRoundedRect(s(70), s(198), s(220), s(14), s(4));
       tela.forEach((c, k) => { gt.fillStyle(COL[c], 1); gt.fillRect(s(70 + k * w + 0.5), s(199), s(w - 1), s(12)); gt.lineStyle(s(1), 0xfff4f8, 0.6); gt.lineBetween(s(70 + k * w + 1), s(202), s(70 + k * w + w - 2), s(208)); });
       info.setText(`Puntadas: ${hechas} / ${META}`); };
     const ahora = () => this.time.now - t0;
     const dibujaNotas = () => { gn.clear(); const tn = ahora(), cd = caida();
-      L.forEach((N, i) => { if (juzgada[i]) return; const y = YL - (N.t / M.ritmo - tn) / cd * (YL - Y0); if (y < Y0 - 14 || y > YL + 30) return;
-        const x = CAR[N.carril]; gn.fillStyle(0x000000, 0.25); gn.fillCircle(s(x + 2), s(y + 3), s(12));
+      L.forEach((N, i) => { const im = nIm[i]; if (juzgada[i]) { if (im && im.visible && !im.saliendo) im.setVisible(false); return; }
+        const y = YL - (N.t / M.ritmo - tn) / cd * (YL - Y0); if (y < Y0 - 14 || y > YL + 30) { if (im) im.setVisible(false); return; }
+        const x = CAR[N.carril];
+        if (im) { const ap = Math.min(1, (y - (Y0 - 14)) / 36), cerca = Math.max(0, 1 - Math.abs(y - YL) / 40);   // aparece suave y crece al llegar al aro
+          gn.lineStyle(s(2), COL[N.carril], 0.45 * ap); gn.lineBetween(s(x), s(Math.max(Y0 - 8, y - 30)), s(x), s(y - 12));   // colita de hilo
+          gn.fillStyle(0x000000, 0.2 * ap); gn.fillCircle(s(x + 2), s(y + 3), s(13));
+          im.setVisible(true).setPosition(s(x), s(y)).setAlpha(ap).setScale(im.esc * (0.75 + 0.25 * ap + 0.12 * cerca)).setRotation(tn / 700 + i); return; } gn.fillStyle(0x000000, 0.25); gn.fillCircle(s(x + 2), s(y + 3), s(12));
         gn.fillStyle(COL[N.carril], 1); gn.fillCircle(s(x), s(y), s(12)); gn.lineStyle(s(2), 0x5a1e48, 0.8); gn.strokeCircle(s(x), s(y), s(12));
         gn.fillStyle(0xfff4f8, 0.85); gn.fillCircle(s(x - 4), s(y - 4), s(3)); gn.lineStyle(s(1.5), 0xfff4f8, 0.7); gn.lineBetween(s(x - 7), s(y + 2), s(x + 7), s(y + 2)); }); };
     const fin = () => { corriendo = false; if (hechas >= META || M.resuelto) return;
       M.fallo(`Te faltaron ${META - hechas} puntadas. ¡Otra vez!`); this.time.delayedCall(1600, () => { if (this.mini === M && !M.resuelto) empezar(); }); };
-    const empezar = () => { hechas = 0; tela = []; juzgada = L.map(() => false); t0 = this.time.now; corriendo = true; M.msg.setColor('#fff1b0').setText('Toca el hilo cuando la nota llegue al aro'); dibujaTela(); };
+    const empezar = () => { hechas = 0; tela = []; racha = 0; rachaTxt.setText(''); nIm.forEach(o => o.setVisible(false)); juzgada = L.map(() => false); t0 = this.time.now; corriendo = true; M.msg.setColor('#fff1b0').setText('Toca el hilo cuando la nota llegue al aro'); dibujaTela(); };
     M.tocar = c => { if (M.resuelto || !corriendo) return; flash(c, false);
       const i = ritmoBuscar(L, juzgada, c, ahora(), M.ventana, M.ritmo);
-      if (i == null) { if (hechas > 0) { hechas--; tela.pop(); } vibrar(30); Sfx.tone(180, 0.1, 'sawtooth', 0.03); M.msg.setColor('#ffd6d6').setText('¡A destiempo! Se descosió una puntada.'); dibujaTela(); return; }
-      juzgada[i] = true; hechas++; tela.push(c); flash(c, true); const f = ESCALA[c][L[i].nota % 3];
-      Sfx.tone(f, 0.35, 'sine', 0.06); Sfx.tone(f * 2, 0.2, 'sine', 0.015); vibrar(10); M.msg.setColor('#fff1b0').setText(['¡Bien!', '¡Justo!', '¡Así!'][hechas % 3]);
+      if (i == null) { if (hechas > 0) { hechas--; tela.pop(); } vibrar(30); malo[c] = this.time.now; racha = 0; rachaTxt.setText(''); Sfx.tone(180, 0.1, 'sawtooth', 0.03); M.msg.setColor('#ffd6d6').setText('¡A destiempo! Se descosió una puntada.'); dibujaTela(); return; }
+      juzgada[i] = true; hechas++; tela.push(c); flash(c, true); vib[c] = this.time.now; racha++;
+      const ok = ['¡Bien!', '¡Justo!', '¡Así!'][hechas % 3]; chispas(CAR[c], YL, COL[c]); palabra(CAR[c], ok, '#fff1b0');
+      if (racha >= 3) { rachaTxt.setText('Racha ×' + racha); rachaTxt.setScale(1.3); this.tweens.add({ targets: rachaTxt, scale: 1, duration: 180, ease: 'Back.easeOut' }); }
+      const im = nIm[i]; if (im) { im.saliendo = true; im.setVisible(true); this.tweens.add({ targets: im, scale: im.esc * 1.7, alpha: 0, duration: 260, onComplete: () => { im.saliendo = false; im.setVisible(false).setAlpha(1); } }); } const f = ESCALA[c][L[i].nota % 3];
+      Sfx.tone(f, 0.35, 'sine', 0.06); Sfx.tone(f * 2, 0.2, 'sine', 0.015); vibrar(10); M.msg.setColor('#fff1b0').setText(ok);
       const ch = sf(this.add.circle(s(CAR[c]), s(YL), s(16), 0xfff1b0, 0.7).setDepth(D + 4.5)); this.tweens.add({ targets: ch, scale: 1.8, alpha: 0, duration: 300, onComplete: () => ch.destroy() });
-      dibujaTela(); if (hechas >= META) { corriendo = false; M.exito(); } };
+      dibujaTela(); { const w = 220 / META, xp = 70 + (hechas - 1) * w + w / 2, st = sf(this.add.star(s(xp), s(205), 5, s(2.5), s(6), 0xfff1b0).setDepth(D + 4.6));
+        this.tweens.add({ targets: st, angle: 144, scale: 1.6, alpha: 0, duration: 420, onComplete: () => st.destroy() }); }
+      if (hechas >= META) { corriendo = false; M.exito(); } };
     botones.forEach((o, c) => { const z = sf(this.add.zone(s(CAR[c]), s(400), s(66), s(290)).setInteractive().setDepth(D + 7)); z.on('pointerdown', () => { Sfx.init(); M.tocar(c); }); });
     const teclas = e => { if (this.mini !== M) return; const c = { ArrowLeft: 0, KeyA: 0, ArrowDown: 1, KeyS: 1, Space: 1, ArrowRight: 2, KeyD: 2 }[e.code]; if (c != null) M.tocar(c); };
     this.input.keyboard && this.input.keyboard.on('keydown', teclas);
-    const mover = () => { if (this.mini !== M || M.resuelto || !corriendo) return; const tn = ahora();
-      L.forEach((N, i) => { if (!juzgada[i] && tn - N.t / M.ritmo > M.ventana) { juzgada[i] = 'tarde'; M.msg.setColor('#ffd6d6').setText('Se escapó una nota'); } });
+    const mover = () => { if (this.mini !== M) return; dibujaHilos(); if (M.resuelto || !corriendo) return; const tn = ahora();
+      L.forEach((N, i) => { if (!juzgada[i] && tn - N.t / M.ritmo > M.ventana) { juzgada[i] = 'tarde'; malo[N.carril] = this.time.now; racha = 0; rachaTxt.setText(''); M.msg.setColor('#ffd6d6').setText('Se escapó una nota'); } });
       dibujaNotas(); if (juzgada.every(Boolean)) fin(); };
     this.events.on('update', mover);
     const limpiarV = M.limpiar; M.limpiar = () => { this.events.off('update', mover); this.input.keyboard && this.input.keyboard.off('keydown', teclas); if (limpiarV) limpiarV(); };
     // pista: Nube baja el ritmo (la canción va más despacio y el aro es más generoso) y la canción empieza otra vez
     M.pista = () => { M.ritmo = Math.max(0.55, M.ritmo - 0.15); M.ventana = Math.min(300, M.ventana + 30); empezar(); M.msg.setColor('#fff1b0').setText('Nube bajó el ritmo: ahora va más despacio'); };
     M.reiniciar = () => { if (M.resuelto) return; empezar(); };
-    M.msg.setY(s(572)); dibujaTela(); this.time.delayedCall(500, () => { if (this.mini === M) empezar(); });
+    M.msg.setY(s(572)); dibujaTela(); dibujaHilos(); this.time.delayedCall(500, () => { if (this.mini === M) empezar(); });
   }
 
   // PESCA DE BOTONES (Cap. VI): botones de colores nadan por el estanque bordado en 3 filas. El anzuelo de hilo va y viene
@@ -20599,9 +20638,12 @@ class Game extends Phaser.Scene {
       if (b.color === pedido()) { b.fuera = true; hechas++; idx++; Sfx.stitch(); vibrar(15); M.msg.setColor('#fff1b0').setText('¡Ese es!'); vuela(b.color, xh - 5, hy + 16, hechas - 1); dibujaPedido(); if (hechas >= PED) M.exito(); }
       else { b.fuera = false; salpica(XA + pescaX(b, T(), AN) * AN, FY[b.fila] + 8, 0.8); M.fallo('Ese no es el color que pidió Nube. ¡Al agua otra vez!'); } };
     const zl = sf(this.add.zone(s(180), s(380), s(AN + 40), s(260)).setInteractive().setDepth(D + 7)); zl.on('pointerdown', () => { Sfx.init(); M.lanzar(); });
-    const by = 556, bo = sf(this.add.ellipse(s(180), s(by), s(136), s(40), 0xe86a9a).setStrokeStyle(s(3), 0xfff4f8).setDepth(D + 5));
+    const by = 556, kLz = 'a/menus/mp_boton';   // botón morado con estrellas (15 dic: "ese lanzar cambiele el diseño")
+    let bo; if (this.textures.exists(kLz)) { bo = sf(this.add.image(s(180), s(by), kLz).setDepth(D + 5)); bo.setScale(s(210) / bo.width); }
+    else bo = sf(this.add.ellipse(s(180), s(by), s(136), s(40), 0xe86a9a).setStrokeStyle(s(3), 0xfff4f8).setDepth(D + 5));
+    const boE = bo.scale;
     sf(this.add.text(s(180), s(by), '¡Lanzar!', { fontFamily: TITLE_FONT, fontSize: s(15) + 'px', color: '#fff4f8', fontStyle: 'bold', stroke: '#5a1e48', strokeThickness: s(3) }).setOrigin(0.5).setDepth(D + 6));
-    const bz = sf(this.add.zone(s(180), s(by), s(150), s(46)).setInteractive().setDepth(D + 8)); bz.on('pointerdown', () => { Sfx.init(); this.tweens.add({ targets: bo, scale: 0.94, duration: 60, yoyo: true }); M.lanzar(); });
+    const bz = sf(this.add.zone(s(180), s(by), s(150), s(46)).setInteractive().setDepth(D + 8)); bz.on('pointerdown', () => { Sfx.init(); this.tweens.add({ targets: bo, scale: boE * 0.94, duration: 60, yoyo: true }); M.lanzar(); });
     const teclas = e => { if (this.mini === M && (e.code === 'Space' || e.code === 'Enter' || e.code === 'ArrowDown')) M.lanzar(); };
     this.input.keyboard && this.input.keyboard.on('keydown', teclas);
     let ultimo = 0; const VEL = A.anzuelo || 0.42, VY = A.caida || 2.6;

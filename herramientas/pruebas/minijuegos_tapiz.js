@@ -100,4 +100,13 @@ console.log('— Pesca de Botones —');
   const sc2 = escena(); sc2.textures = sc.textures; sc2.add = sc.add; const M2 = nuevoM(sc2, A); N.miniPesca.call(sc2, M2); for (let k = 0; k < 5; k++) M2.pista();
   bien(M2.resuelto, 'pesca con arte: las 5 pistas de Nube la ganan');
   M.limpiar(); }
+// Tejer al Ritmo con los botones de fieltro de Yesli (15 dic 2026): una imagen por nota y por carrete, creadas una vez; se gana igual
+{ const imgs = [], A = { tipo: 'ritmo', meta: 12, notas: 16, semilla: 5 }, sc = escena(); sc.textures = { exists: k => k.startsWith('a/tapiz/pesca_boton_') };
+  const base = sc.add; sc.add = new Proxy({}, { get: (t, k) => k === 'image' ? (x, y, key) => { const o = { x, y, key, visible: true, height: 100, width: 100, scale: 1, alpha: 1, setDisplaySize() { return o; }, setDepth() { return o; }, setOrigin() { return o; },
+    setScale(v) { o.scale = v; return o; }, setVisible(v) { o.visible = v; return o; }, setPosition(a, b) { o.x = a; o.y = b; return o; }, setRotation() { return o; }, setAlpha(v) { o.alpha = v; return o; }, setTint() { return o; }, clearTint() { return o; }, setX() { return o; }, destroy() {} }; imgs.push(o); return o; } : base[k] });
+  const M = nuevoM(sc, A); N.miniRitmo.call(sc, M); sc.correr(600);
+  bien(imgs.length === 16 + 3, `ritmo con arte: 16 notas y 3 carretes de fieltro (${imgs.length} imágenes)`);
+  const L = P.ritmoGenerar({ notas: 16, semilla: 5 }), t0 = sc.time.now; let k = 0;
+  for (const nota of L) { sc.correr(Math.max(0, t0 + nota.t - 40 - sc.time.now)); M.tocar(nota.carril); k++; if (M.resuelto) break; }
+  bien(M.resuelto && imgs.length === 19, `ritmo con arte: tocando a tiempo se gana sin crear imágenes nuevas (${k} notas)`); M.limpiar(); }
 console.log(mal ? `FALLAN ${mal}` : 'TODO CORRECTO'); process.exit(mal ? 1 : 0);

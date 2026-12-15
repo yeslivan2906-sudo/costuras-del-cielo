@@ -153,3 +153,9 @@ El botón «Continuar» de abajo (panel cerrado) usa el botón dorado de Yesli `
 no se traduce); si falta, la pastilla dibujada de antes.
 Con partida guardada, el botón «Continuar» sale siempre en el mapa de 8 capítulos (antes solo si se llegaba desde «Continuar»). La zona
 para tocar el Taller de Nube es solo la cúpula de cristal ([85, 472, 90, 66]) y su letrero: antes agarraba toques junto al camino.
+
+### Letreros, botón «¡Lanzar!» y Tejer al Ritmo (15 dic 2026)
+- Pedido de Yesli (11:05): «ese lanzar cámbiele el diseño, tantas imágenes que tenemos y no hay una bonita», y los letreros del título y de la explicación.
+- En TODOS los minijuegos de la Tierra del Tapiz el título va en el cartel de flores (`menus/mp_cartel`, 236 de ancho, y la letra se encoge si no cabe en la parte crema) y la explicación en la placa crema (`ui/premio_placa`, 322 × 70), con letra morada `#5a1e48`. Si faltan esas imágenes, quedan las placas dibujadas de antes.
+- Pesca de Botones: «¡Lanzar!» usa el botón morado con estrellas (`menus/mp_boton`, 210 de ancho); sin la imagen, el óvalo rosado de antes.
+- Tejer al Ritmo (11:06, «mejoremos el juego de tejer al ritmo, todo; el fondo está bien»): los 3 hilos corren hacia abajo como en un telar y vibran al dar la puntada; las notas y los 3 carretes para tocar son los botones de fieltro de su arte del Cap. VI (`tapiz/pesca_boton_*`, una imagen por nota creada una vez); al acertar salen chispas y la palabra sube; racha desde 3 aciertos; al fallar el hilo se pone rojo y el carrete tiembla; la puntada nueva de la tela brilla. Sin las imágenes, se dibuja como antes. El telar del centro sigue dibujado por código hasta que llegue su imagen.
