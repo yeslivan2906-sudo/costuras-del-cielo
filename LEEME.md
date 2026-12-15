@@ -68,3 +68,6 @@ Prueba sin navegador: `node herramientas/pruebas/movimiento_aprendiz.js index.ht
 Yesli: al perder todos los corazones los enemigos no volvían. Ahora `lumiRemendada` trae de vuelta, con la vida llena y en su sitio, las criaturas que Lumi ya había remendado (`crearCriatura`).
 No vuelven las de arena, las del jefe (fase3) ni el guardián. Las que vuelven no dan monedas ni cuentan otra vez para misiones.
 Caer al vacío no cuenta como morir y no cambia nada. Prueba: `node herramientas/pruebas/enemigos_vuelven.js index.html`.
+
+### Murciélago nítido (15 dic 2026)
+Yesli: «areglemos el personje se ve muy pexelado que se vea mucho mejor» y «colocalo de unas ves ya». Los 15 cuadros del murciélago medían 170×130; con su hoja nueva en grande (fondo verde, `herramientas/criaturas/fuentes/murcielago_hoja_verde.png`) salen a 340×260 con `herramientas/criaturas/preparar_murcielago_verde.py`, mismos nombres y poses. El juego los dibuja a la mitad (`o.setScale(170 / o.width)`): mismo tamaño en pantalla, doble detalle; la galería recorta el cuadro nuevo. Prueba: `herramientas/pruebas/murcielago_nitido.js`.

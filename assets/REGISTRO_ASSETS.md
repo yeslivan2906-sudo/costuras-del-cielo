@@ -224,3 +224,6 @@ Falta para la batalla jugable el látigo (B4), opcional.
 
 - 2026-12-13 · `assets/historia/cap1_tilo_cara.webp` (170 × 170): cara de Tilo para los diálogos, recortada de `historia/tilo_senala` (25,5–365,345). Tutorial del 1-1: Tilo usa `historia/tilo_senala` quieto (58 de alto, respira 1,8 % a 420 ms) y `historia/tilo_corre` al caminar (brinco 3, salto en arco 40 · 520 ms). Arte provisional hasta las poses tranquilas de Yesli.
 - 2026-12-13 · Poses tranquilas de Tilo de Yesli (ChatGPT, fondo verde; fuentes en herramientas/historia/fuentes/cap1/T1–T3): `historia/cap1_tilo_explica.webp` (460 × 520, quieto/explicando), `historia/cap1_tilo_camina.webp` (452 × 520, al caminar), `historia/cap1_tilo_celebra.webp` (415 × 520, al acertar Lumi: dos brinquitos de 16 en 520 ms y chispas). `historia/cap1_tilo_cara.webp` ahora sale de T1 (recorte 105,10–385,290). Reemplazan en el tutorial del 1-1 a tilo_senala / tilo_corre (que siguen en la historia del Cap. I).
+
+## Murciélago nítido (15 dic 2026)
+- criaturas/murcielago_*.png (15 cuadros): rehechos a 340×260 (antes 170×130) desde la hoja nueva de Yesli en grande (fondo verde), con herramientas/criaturas/preparar_murcielago_verde.py. El juego los dibuja a escala 0,5.
