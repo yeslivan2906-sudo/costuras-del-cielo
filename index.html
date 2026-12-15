@@ -13985,7 +13985,8 @@ const ARBOLES = {"manzano": {"raices": [296, 352], "tronco": [294, 782], "copa":
 // paradas del camino del mapa del Capítulo III de Yesli (11 piedras redondas y la gran puerta de arriba)
 const MAPA_CAP5 = [[130, 535], [191, 507], [108, 485], [149, 430], [213, 394], [135, 367], [130, 320], [217, 305], [197, 238], [255, 200], [272, 172], [290, 132]];
 // mapa del Cap. VI: PROVISIONAL (12 sitios en zigzag); se miden de nuevo sobre el mapa de Yesli cuando llegue
-const MAPA_CAP6 = [[180, 560], [268, 520], [184, 480], [96, 440], [180, 400], [268, 360], [184, 320], [96, 280], [180, 240], [268, 200], [184, 160], [110, 122]];
+// los 12 círculos del mapa de invernaderos de Yesli (15 dic 2026), medidos en su dibujo (941 × 1672 → 360 × 640), de abajo hacia arriba
+const MAPA_CAP6 = [[50, 554], [187, 510], [103, 467], [187, 436], [269, 391], [119, 378], [157, 324], [240, 281], [120, 242], [174, 194], [267, 164], [324, 111]];
 const MAPA_CAP4 = [[175, 555], [92, 507], [106, 443], [199, 416], [202, 364], [108, 345], [85, 298], [181, 287], [253, 254], [164, 218], [223, 178], [288, 125]];
 const MAPA_CAP3 = [[45, 530], [161, 470], [87, 424], [243, 400], [318, 360], [263, 320], [147, 294], [73, 254], [193, 224], [297, 189], [230, 156], [233, 92]];
 const MAPA_CAP2 = [[112, 534], [188, 512], [262, 490], [305, 459], [229, 415], [154, 381], [229, 350], [292, 325], [173, 294], [111, 272], [204, 225], [292, 181]];
@@ -14269,8 +14270,8 @@ class Capitulo extends Phaser.Scene {
     this.botonesPremios = [[37, 100], [37, 236]]; this.avisosPremios(); this.regaloAutomatico();
   }
 
-  // CAPÍTULO VI «Jardines bordados» (Tierra del Tapiz): el mapa de Yesli cuando lo mande aparte (assets/menus/mapa_capitulo6);
-  // mientras, uno por código: tela rosada con rombos turquesa y un camino de hilo dorado entre los 12 niveles.
+  // CAPÍTULO VI «Jardines bordados» (Tierra del Tapiz): el mapa de invernaderos de Yesli (15 dic 2026, assets/menus/mapa_capitulo6,
+  // como el invernadero de su mapa del mundo); si falta, uno por código: tela rosada con rombos turquesa y un camino de hilo dorado.
   capitulo6(volver) {
     const kf = 'a/menus/mapa_capitulo6';
     if (this.textures.exists(kf)) this.add.image(0, 0, kf).setOrigin(0).setDisplaySize(s(W), s(H)).setDepth(0);

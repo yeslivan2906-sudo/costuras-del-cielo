@@ -97,6 +97,7 @@ esa imagen de Yesli. Todos los dibujos de estos minijuegos son provisionales has
 - Regla de Yesli: cada capítulo se ve como su isla en el mapa del mundo de 8 capítulos. La isla del Cap. I es una carpa, así que su mapa de niveles ahora es de carpas.
 - Cap. I: `capitulo1Carpas()` usa `a/menus/mapa_capitulo1_carpas` si existe; los medallones van sobre sus 12 círculos (`MAPA_CAP1_CARPAS`, medidos en su dibujo) con `medallonesCap1()` (el mismo código de siempre, ahora compartido) y los botones son los de los otros capítulos (`botonesCapitulo`). Título y estrellas van por código. Si falta la imagen, sale el mapa de antes con cascadas y nubes.
 - Cap. VI: su fondo del jardín bordado es ahora `kit_6_1_fondo`. Los minijuegos de la Tierra del Tapiz usan su fondo rosa (`minijuego_fondo_tapiz`); la colcha por código queda de respaldo.
+- Cap. VI: su mapa de invernaderos (`mapa_capitulo6`), con los niveles sobre sus 12 círculos (`MAPA_CAP6`, medidos en su dibujo).
 - Prueba: `node herramientas/pruebas/mapa_capitulo1_carpas.js`.
 
 ## Mapa del mundo con los 8 capítulos (14 dic 2026)
