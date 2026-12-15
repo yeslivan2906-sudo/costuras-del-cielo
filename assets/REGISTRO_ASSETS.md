@@ -248,3 +248,4 @@ Falta para la batalla jugable el látigo (B4), opcional.
   - `herramientas/tapiz/fuentes/pesca_piezas.png` (1774×887, fondo azul) → `assets/tapiz/pesca_boton_rosa|turquesa|amarillo|lila.png` (96 px), `pesca_anzuelo.png`, `pesca_carrete.png`, `pesca_salpicadura.png` (128 px), `pesca_vara.png` (640 px de ancho). Se separan por manchas, no por cuadrícula.
   - `herramientas/tapiz/fuentes/pesca_estanque.png` (1672×941) → `assets/tapiz/pesca_estanque.png` (720×400, 256 colores con tramado).
   - Script: `python3 -I herramientas/tapiz/preparar_pesca6.py`.
+- `tapiz/ritmo_telar.png` (543 × 724, 256 colores): telar de fieltro y madera de Yesli (ChatGPT, 15 dic 2026) para Tejer al Ritmo. Hilos en x 151.8 / 271.9 / 390.3 y aros en y 530. Fuente: herramientas/tapiz/fuentes/ritmo_telar.png; se prepara con herramientas/tapiz/preparar_ritmo6.py.
