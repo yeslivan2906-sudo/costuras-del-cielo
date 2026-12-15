@@ -85,5 +85,8 @@ ok(/panel\.forEach\(o => \{ if \(o\.setDepth\) o\.setDepth\(\(o\.depth \|\| 0\) 
   ok(cI[1] + 15 < BY - 16, 'el cartel del Capítulo I toca el botón «Continuar»');
   const [tx, ty] = M.taller.cartel, altoT = 104 * 233 / 778;
   ok(ty + altoT / 2 < BY - 136 * 185 / 898 / 2 - 4, 'el «Taller de Nube» toca el botón de abrir capítulo');
+  // Yesli tocó junto al camino (≈138, 478) y se abría el Taller: la zona del Taller es solo la cúpula
+  const [zx, zy, zw, zh] = M.taller.c, dentro = (x, y) => Math.abs(x - zx) <= zw / 2 && Math.abs(y - zy) <= zh / 2;
+  ok(!dentro(138, 478) && !dentro(150, 520) && dentro(85, 470), 'la zona del Taller de Nube agarra toques fuera de la cúpula');
   const BX = 105, BW = 136; ok(BX + BW / 2 < abre[0] - 20, '«Abrir el Capítulo» se junta con «Continuar»'); }
 console.log(mal ? `FALLAN ${mal}` : 'TODO CORRECTO'); process.exit(mal ? 1 : 0);
