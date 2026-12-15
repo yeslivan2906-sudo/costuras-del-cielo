@@ -35,4 +35,15 @@ for i, P in enumerate(partes):
           '// Recursos PROVISIONALES (ver assets/REGISTRO_ASSETS.md).\n' +
           (('window.ASSETS = ' if i == 0 else 'Object.assign(window.ASSETS, ') + json.dumps(P, separators=(',', ':')) + (';\n' if i == 0 else ');\n')))
     open(os.path.join(ROOT, 'paquete_assets.js' if i == 0 else f'paquete_assets{i + 1}.js'), 'w').write(js); total += len(js)
+# VERSIÓN EN index.html (15 dic 2026): cada parte se carga como «paquete_assetsN.js?v=<huella>». Así el navegador del
+# celular baja las imágenes nuevas apenas cambian, en vez de quedarse con las viejas guardadas (con el murciélago nuevo,
+# el juego nuevo usaba el dibujo viejo y la galería salía vacía). Si el paquete no cambia, la huella tampoco.
+import hashlib, re
+huellas = [hashlib.sha1(open(os.path.join(ROOT, 'paquete_assets.js' if i == 0 else f'paquete_assets{i + 1}.js'), 'rb').read()).hexdigest()[:10] for i in range(N)]
+html = os.path.join(ROOT, '..', 'index.html')
+if os.path.exists(html):
+    th = open(html, encoding='utf-8').read()
+    th2 = re.sub(r'src="assets/paquete_assets(\d*)\.js(?:\?v=[0-9a-f]+)?"',
+                 lambda m: f'src="assets/paquete_assets{m.group(1)}.js?v={huellas[int(m.group(1) or 1) - 1]}"', th)
+    if th2 != th: open(html, 'w', encoding='utf-8').write(th2)
 print(len(out), 'recursos (', len(fuera), 'sin usar fuera del paquete ),', round(total / 1024), 'KB en', N, 'partes')

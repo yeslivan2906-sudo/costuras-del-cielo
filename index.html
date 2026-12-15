@@ -1357,9 +1357,9 @@ function verHistoria(cap, alTerminar) {
 </script>
 <!-- /HISTORIA -->
 <!-- Recursos de assets/ empaquetados (herramientas/empaquetar_assets.py). Si falta, el juego usa el arte dibujado por código. -->
-<script src="assets/paquete_assets.js"></script>
-<script src="assets/paquete_assets2.js"></script>
-<script src="assets/paquete_assets3.js"></script>
+<script src="assets/paquete_assets.js?v=7da660500a"></script>
+<script src="assets/paquete_assets2.js?v=953144fa15"></script>
+<script src="assets/paquete_assets3.js?v=bb3cb7e88a"></script>
 </head>
 <body>
 <div id="game"></div>
@@ -12521,7 +12521,7 @@ const GAL_X = [72.5, 180, 287.5], GAL_Y = [192.5, 296, 399, 503];
 const CRIATURAS_GALERIA = [
   { tipo: 'lobo', nombre: 'Lobo descosido', k: 'a/criaturas/lobo_quieto1', caja: [47, 46, 205, 124], frase: 'Gruñe mucho, pero solo quería un hilo para su bufanda.' },
   { tipo: 'arana', nombre: 'Araña de hilo', k: 'a/criaturas/arana_colgar1', caja: [30, 36, 137, 81], frase: 'Teje de cabeza; ahora teje para el cielo.' },
-  { tipo: 'murcielago', nombre: 'Murciélago de retazos', k: 'a/criaturas/murcielago_volar1', caja: [42, 75, 231, 114], frase: 'Vuela en picada… y luego pide perdón.' },
+  { tipo: 'murcielago', nombre: 'Murciélago de retazos', k: 'a/criaturas/murcielago_volar1', caja: [42, 75, 231, 114], base: 340, frase: 'Vuela en picada… y luego pide perdón.' },
   { tipo: 'tijeras', nombre: 'Tijeras voladoras', k: 'a/criaturas/tijeras_volar1', caja: [26, 1, 307, 182], frase: 'Cortaban todo. Ahora solo cortan los hilos sueltos.' },
   { tipo: 'guardian', nombre: 'Guardián del telar', k: 'a/pasillo/guardian1', caja: [0, 0, 239, 234], frase: 'Cuida el pasillo del telar con su aguja.' },
   { tipo: 'eryndor', nombre: 'Eryndor', k: 'a/criaturas/eryndor_flotar1', caja: [98, 39, 165, 180], frase: 'El búho que deshilachaba el cielo. Remendado, vuelve a tejerlo.' }
@@ -12539,7 +12539,9 @@ function galeriaNuevos() {
 }
 class Galeria extends Phaser.Scene {
   constructor() { super('Galeria'); }
-  recorte(c) { const tx = this.textures.get(c.k); if (c.caja && !tx.has('gal')) tx.add('gal', 0, ...c.caja); return c.caja ? 'gal' : undefined; }   // sin el aire de alrededor
+  recorte(c) { const tx = this.textures.get(c.k); if (c.caja && !tx.has('gal')) { const f = c.base ? tx.source[0].width / c.base : 1; tx.add('gal', 0, ...c.caja.map(v => Math.round(v * f))); } return c.caja ? 'gal' : undefined; }   // sin el aire de alrededor
+  // base = ancho del dibujo para el que se midió la caja: si el celular aún tiene guardado el dibujo viejo (más chico), la caja
+  // se ajusta a su tamaño y la criatura sale entera igual (15 dic 2026: con el murciélago nuevo, la galería salió vacía).
   create(data) {
     this.pest = (data && data.pestana) || 'recuerdos';
     const volver = () => this.scene.start('Title');
@@ -20236,12 +20238,12 @@ class Game extends Phaser.Scene {
     } else if (e.estado === 'golpeado') {
       e.segundo = false;
       k = this.cuadro(e, 'golpe', t0 < 110 ? 1 : 2);
-      if (t0 > 260) { e.estado = 'calma'; e.t = time; }
+      if (t0 > 260) { if (Math.abs(dx) < 105 && Math.abs(dy) < 40) { e.estado = 'aviso'; e.t = time; e.dir = Math.sign(dx) || 1; e.contra = false; } else { e.estado = 'calma'; e.t = time; } }   // contraataque si Lumi sigue cerca
     } else {   // calma
       e.x += e.dir * 30 * dt; e.x = Phaser.Math.Clamp(e.x, c.desde - 20, c.hasta + 20);
       e.y += (c.y - e.y) * Math.min(1, dt * 3);
       k = this.cuadro(e, 'volar', Math.floor(time / 140) % 4 + 1);
-      if (t0 > (F ? 650 : 900)) { e.estado = 'volar'; e.calmaHasta = time + (F ? 400 : 700); }
+      if (t0 > (e.contra ? 350 : F ? 650 : 900)) { e.estado = 'volar'; e.calmaHasta = time + (e.contra ? 0 : F ? 400 : 700); e.contra = false; }
     }
     e.o.setTexture(k).setFlipX(e.dir < 0); if (!e.blanco) { if (F && e.estado === 'aviso') e.o.setTint(0xff9a9a); else e.o.clearTint(); }
     e.o.setPosition(s(e.x), s(e.y));
@@ -20291,7 +20293,7 @@ class Game extends Phaser.Scene {
       if (dt0 > 220) { e.estado = 'subir'; e.t = time; }
     } else if (e.estado === 'subir') {
       e.y = Math.max(c.y, e.y - 80 * dt);
-      if (e.y <= c.y) { e.estado = 'colgar'; e.calma = time + 900; }
+      if (e.y <= c.y) { e.estado = 'colgar'; e.calma = time + (e.contra ? 300 : 900); e.contra = false; }   // si le pegaron, ataca antes
     }
     e.o.setPosition(s(e.x), s(e.y));
     const k = e.estado === 'aviso' || e.estado === 'apuntar' ? this.cuadro(e, 'aviso', dt0 < 220 ? 1 : 2)
@@ -20363,11 +20365,11 @@ class Game extends Phaser.Scene {
     } else if (e.estado === 'huir') {   // se va volando al otro lado de su zona, alto
       const mx = e.metaX - e.x, my = (c.y - 10) - e.y; e.x += Math.sign(mx) * Math.min(Math.abs(mx), 150 * dt); e.y += Math.sign(my) * Math.min(Math.abs(my), 120 * dt);
       e.dir = Math.sign(mx) || e.dir;
-      if ((Math.abs(mx) < 3 && Math.abs(my) < 3) || dt0 > 1600) { e.estado = 'regreso'; e.t = time; }
+      if ((Math.abs(mx) < 3 && Math.abs(my) < 3) || dt0 > (e.contra ? 800 : 1600)) { e.estado = 'regreso'; e.t = time; }
     } else if (e.estado === 'regreso') {
       const my = c.y - e.y; e.y += Math.sign(my) * Math.min(Math.abs(my), 110 * dt);
       e.x = Math.max(c.desde, Math.min(c.hasta, e.x));
-      if (Math.abs(my) < 2) { e.estado = 'vuelo'; e.calma = time + 1200; }
+      if (Math.abs(my) < 2) { e.estado = 'vuelo'; e.calma = time + (e.contra ? 250 : 1200); e.contra = false; }   // si le pegaron, vuelve enseguida a la carga
     }
     // dibujo
     e.o.setFlipX(e.dir < 0).setPosition(s(e.x), s(e.y));
@@ -20417,19 +20419,21 @@ class Game extends Phaser.Scene {
         else if (!this.hintFlags.lobo) { this.hintFlags.lobo = true; this.hint('Nube: ¡un lobo descosido! Golpéalo con la aguja (botón de espada) para remendarlo. ¡Cuidado con su embestida!', 5000); }
       }
       const dentro = p.x / U > c.desde - 50 && p.x / U < c.hasta + 50;
+      const F = c.tipo === 'alfiler' ? false : this.furia(e);   // con la mitad de la vida se enfadan: avisan menos y embisten más rápido
       let v = 0;
       if (e.estado === 'patrulla') {
         v = 32 * e.dir;
         if (cerca && dentro) { e.estado = 'aviso'; e.t = time; e.dir = Math.sign(dx) || 1; }
       } else if (e.estado === 'aviso') {
         e.o.x = s(e.x) + Math.sin(time / 18) * s(1.2);
-        if (time - e.t > 450) { e.estado = 'embestida'; e.t = time; }
+        if (time - e.t > (F ? 280 : e.contra ? 320 : 450)) { e.estado = 'embestida'; e.t = time; e.contra = false; }
       } else if (e.estado === 'embestida') {
-        v = 165 * e.dir;
+        v = 165 * (F ? 1.2 : 1) * e.dir;
         if (time - e.t > 420) { e.estado = 'descanso'; e.t = time; }
       } else if (e.estado === 'golpeado') {
         v = -70 * e.dir;
-        if (time - e.t > 220) { e.estado = 'descanso'; e.t = time; }
+        // contraataque: si Lumi sigue cerca, avisa enseguida y embiste (antes descansaba quieta 0,65 s)
+        if (time - e.t > 220) { if (cerca && dentro) { e.estado = 'aviso'; e.t = time; e.dir = Math.sign(dx) || 1; } else { e.estado = 'descanso'; e.t = time; e.contra = false; } }
       } else if (e.estado === 'descanso') {
         if (time - e.t > 650) { e.estado = 'patrulla'; e.dir = cerca ? (Math.sign(dx) || 1) : e.dir; }
       }
@@ -20487,7 +20491,13 @@ class Game extends Phaser.Scene {
       dio = true;
       const dmg = Math.round((22 + Math.floor(Math.random() * 5)) * agujaActual().dmg);
       e.vida = Math.max(0, e.vida - dmg);
-      e.dir = Math.sign(p.x - e.o.x) || 1; e.estado = 'golpeado'; e.t = this.time.now;
+      // AGUANTE (15 dic 2026, Yesli: «uno le da un golpe y se quedan quietos y no pelean… es para todos los enemigos»):
+      // antes cada golpe las dejaba atontadas y, pegando seguido, nunca atacaban. Ahora solo se atontan con un golpe cada
+      // 1,3 s y NUNCA mientras atacan (aviso, embestida, picada, tijeretazo, bajada): el golpe les quita vida pero siguen.
+      // Después del atontón contraatacan enseguida si Lumi está cerca (ver «contra» en cada criatura).
+      const now = this.time.now, atacando = ['aviso', 'embestida', 'picada', 'cortar', 'bajar', 'apuntar', 'resubir'].includes(e.estado);
+      if (!atacando && now >= (e.aguanteHasta || 0)) { e.dir = Math.sign(p.x - e.o.x) || 1; e.estado = 'golpeado'; e.t = now; e.contra = true; e.aguanteHasta = now + 1300; }
+      else if (!this.hintFlags.aguante && e.vida > 0) { this.hintFlags.aguante = true; this.time.delayedCall(300, () => this.hint('Nube: ¡se defienden! Un golpe ya no las deja quietas: cuando avisen, apártate y vuelve a pegar.', 4500)); }
       this.numero(e.o.x, e.o.y - s(e.c.tipo === 'murcielago' ? 46 : arana ? 20 : 88), '-' + dmg, '#ffe08a');
       e.blanco = true; e.o.setTintFill(0xffffff); this.time.delayedCall(80, () => { e.blanco = false; if (e.o.active) e.o.clearTint(); });
       this.sparks.explode(9, (p.x + e.o.x) / 2, e.o.y - s(e.c.tipo === 'murcielago' ? 0 : arana ? -16 : 36));
