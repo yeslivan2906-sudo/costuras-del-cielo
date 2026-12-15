@@ -93,6 +93,12 @@ Funciones puras en el bloque `TAPIZ-INICIO/FIN`; prueba: `node herramientas/prue
 Van sobre tela acolchada rosada y turquesa dibujada por código (`MINI_TAPIZ`); si existe `menus/minijuego_fondo_tapiz`, se usa
 esa imagen de Yesli. Todos los dibujos de estos minijuegos son provisionales hasta que lleguen los suyos.
 
+## Imágenes de Yesli del 15 dic 2026: mapa de carpas del Cap. I, fondo del Cap. VI y fondo de minijuegos
+- Regla de Yesli: cada capítulo se ve como su isla en el mapa del mundo de 8 capítulos. La isla del Cap. I es una carpa, así que su mapa de niveles ahora es de carpas.
+- Cap. I: `capitulo1Carpas()` usa `a/menus/mapa_capitulo1_carpas` si existe; los medallones van sobre sus 12 círculos (`MAPA_CAP1_CARPAS`, medidos en su dibujo) con `medallonesCap1()` (el mismo código de siempre, ahora compartido) y los botones son los de los otros capítulos (`botonesCapitulo`). Título y estrellas van por código. Si falta la imagen, sale el mapa de antes con cascadas y nubes.
+- Cap. VI: su fondo del jardín bordado es ahora `kit_6_1_fondo`. Los minijuegos de la Tierra del Tapiz usan su fondo rosa (`minijuego_fondo_tapiz`); la colcha por código queda de respaldo.
+- Prueba: `node herramientas/pruebas/mapa_capitulo1_carpas.js`.
+
 ## Mapa del mundo con los 8 capítulos (14 dic 2026)
 
 Dibujo de Yesli (`herramientas/menus/fuentes/mapa_mundo8.png` → `assets/menus/mapa_mundo8.jpg` con `preparar_mapa_mundo8.py`). Llena la pantalla; si está, la escena Mundos lo usa (`mapaMundo8`) y el mapa viejo (`mapaCostura`) queda de respaldo.
