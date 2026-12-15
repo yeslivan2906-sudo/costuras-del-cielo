@@ -14655,7 +14655,13 @@ class Tienda_ extends Phaser.Scene {
     if (estado.tipo === 'monedas') this.add.image(lt.x - lt.displayWidth / 2 - s(6), s(by), 'coin').setScale(0.55).setDepth(13);
     if (estado.tipo === 'cristales') this.add.image(lt.x - lt.displayWidth / 2 - s(6), s(by), 'crystal').setScale(0.3).setDepth(13);
     const z = this.add.zone(s(cx), s(cy), s(W_), s(H_)).setInteractive().setDepth(14);
+    // 15 dic (video de Yesli): el toque que abre el Taller desde el mapa terminaba (pointerup) encima de una tarjeta
+    // y la compraba sin querer (salía «Necesitas 18 diamantes» de Ámbar). Ahora la tarjeta solo responde si el dedo
+    // también bajó sobre ella dentro del Taller.
+    z.on('pointerdown', () => { z.bajo = true; });
     z.on('pointerup', p => {
+      const bajo = z.bajo; z.bajo = false;
+      if (!bajo) return;
       if ((this.arr && this.arr.mov > s(8)) || p.y < s(160) || p.y > s(502)) return;   // fue arrastrar la lista, o la tarjeta está fuera de la vista
       Sfx.init(); Sfx.click(); this.tweens.add({ targets: [fr, im].filter(Boolean), scaleX: '*=0.97', scaleY: '*=0.97', duration: 60, yoyo: true });
       this.args.scroll = this.lista ? this.lista.y : 0; cb && cb(); });

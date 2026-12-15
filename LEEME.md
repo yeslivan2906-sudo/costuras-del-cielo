@@ -167,3 +167,7 @@ para tocar el Taller de Nube es solo la cúpula de cristal ([85, 472, 90, 66]) y
 - Semillas: la flor-cañón (`semillas_lanzador`, su boca en x0, y0) se encoge al cargar fuerza y rebota al lanzar; la flecha de hilo dorado apunta; la semilla gira con estela; al caer sale tierra o brillo; la maceta brota con su flor (salta); la nube de viento sopla hacia el lado del viento y crece con su fuerza.
 - Pétalos: guirnalda de rosas arriba (se mece; los pétalos nacen debajo), 14 pétalos de fieltro que se reusan, giran y se mecen; la canasta de mimbre se inclina al andar, salta al atrapar (con chispas) y tiembla roja si se enreda. El texto «Pétalos: …» sube a y 184 y el pedido baja a y 252.
 - Sin las imágenes, cada uno se dibuja como antes. Pruebas: minijuegos_tapiz2.js («Con el arte de Yesli»).
+
+
+### 15 dic · Taller de Nube: toque que se pasaba
+Al tocar la cúpula del mapa, el mismo toque terminaba encima de una tarjeta del Taller y la compraba (salía «Necesitas 18 diamantes» de Ámbar y saltaba a la Tienda). Ahora cada tarjeta solo responde si el dedo bajó sobre ella dentro del Taller (`tarjeta2`, marca `z.bajo`).
