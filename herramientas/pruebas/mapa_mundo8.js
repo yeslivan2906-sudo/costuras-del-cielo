@@ -21,7 +21,7 @@ function armar(est) {
     const p = new Proxy(o, { get: (t, k) => k in t ? t[k] : k === 'setVisible' ? v => { t.visible = v; return p; } : k === 'setX' ? v => { t.x = v; return p; } : (...a) => p });
     objs.push(p); return p; };
   const sc = { args: { cont: est.cont }, cayendo: false, sys: { isActive: () => true }, children: { get list() { return objs.slice(); } },
-    add: new Proxy({}, { get: (t, k) => (...a) => { const o = obj(k); if (k === 'image' || k === 'text' || k === 'circle') { o.x = a[0]; o.y = a[1]; } return o; } }),
+    add: new Proxy({}, { get: (t, k) => (...a) => { const o = obj(k); if (k === 'image' || k === 'text' || k === 'circle') { o.x = a[0]; o.y = a[1]; } if (k === 'image') o.clave = a[2]; return o; } }),
     tweens: { add() {}, addCounter() {} }, textures: { exists: k => k !== 'a/menus/mp_continuar' || !!est.panel },
     scene: { start: (k, d) => log.push('escena ' + k + (d && d.cap ? ' ' + d.cap : '')) }, abrirCap: m => log.push('comprar ' + m.n) };
   const f = new Function('S', 'est', 'hs', 'avisos', 'log', `
@@ -72,7 +72,9 @@ console.log('— Con partida guardada («Continuar») —');
 { const A = armar({ cap: 2, cont: true, panel: true, save: { jugado: true } });
   const vis = t => A.objs.filter(o => o.texto === t).map(o => o.visible);
   const cerrar = A.hs.find(h => h.x === 342 && h.y === 470);
-  ok(vis('Abrir el Capítulo II').every(v => v) && vis('Continuar').some(v => v) && !cerrar.z.input.enabled, 'el panel empieza cerrado (se ve todo el mapa): abajo quedan «Abrir el Capítulo II» y «Continuar»');
+  const boton = A.objs.filter(o => o.clave === 'a/interfaz2/boton_continuar');
+  ok(boton.length === 1 && A.objs.some(o => o.clave === 'a/interfaz2/boton_continuar' && o.x === 290), '«Continuar» usa el botón dorado de Yesli (no una pastilla simple)');
+  ok(vis('Abrir el Capítulo II').every(v => v) && boton.every(o => o.visible) && !cerrar.z.input.enabled, 'el panel empieza cerrado (se ve todo el mapa): abajo quedan «Abrir el Capítulo II» y «Continuar»');
   A.hs.find(h => h.x === 290 && h.y === 619).cb();
   ok(cerrar.z.input.enabled && cerrar.z.visible && vis('Abrir el Capítulo II').every(v => !v), '«Continuar» abre el panel de Yesli');
   cerrar.cb(); ok(!cerrar.z.input.enabled && vis('Abrir el Capítulo II').every(v => v), '✕ lo vuelve a cerrar'); }

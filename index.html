@@ -13653,8 +13653,12 @@ class Mundos extends Phaser.Scene {
       panel.forEach(o => { if (o.setDepth) o.setDepth((o.depth || 0) + 20); });
       const cerrar = this.add.circle(s(342), s(470), s(12), 0x4a2448).setStrokeStyle(s(2), C.gold).setDepth(52), cx = txt(this, 342, 470, '✕', 12, '#fbe9c6', 53, true, TITLE_FONT);
       const zc = hotspot(this, 342, 470, 32, 32, () => ver(false), 60, 16);
-      const abre = this.add.graphics().setDepth(9), abreT = txt(this, 290, BY, 'Continuar', 12.5, '#fbe9c6', 10, true, TITLE_FONT); abreT.setStroke('#2a0a3a', s(3));
-      abre.fillStyle(C.gold); abre.fillRoundedRect(s(234), s(BY - 16), s(112), s(32), s(16)); abre.fillStyle(0x8a4a16); abre.fillRoundedRect(s(237), s(BY - 13), s(106), s(26), s(13));
+      // 15 dic 2026, Yesli: «ese continuar… ya tenemos varias imágenes para que no se vea tan simple»: su botón dorado
+      // «Continuar» (interfaz2/boton_continuar, con la palabra pintada); si faltara, la pastilla dibujada de antes
+      let abre, abreT;
+      if (this.textures.exists('a/interfaz2/boton_continuar')) { abre = this.add.image(s(290), s(BY), 'a/interfaz2/boton_continuar').setDepth(9); abre.setScale(s(116) / abre.width); abreT = abre; }
+      else { abre = this.add.graphics().setDepth(9); abreT = txt(this, 290, BY, 'Continuar', 12.5, '#fbe9c6', 10, true, TITLE_FONT); abreT.setStroke('#2a0a3a', s(3));
+        abre.fillStyle(C.gold); abre.fillRoundedRect(s(234), s(BY - 16), s(112), s(32), s(16)); abre.fillStyle(0x8a4a16); abre.fillRoundedRect(s(237), s(BY - 13), s(106), s(26), s(13)); }
       const za = hotspot(this, 290, BY, 114, 36, () => ver(true), 30, 16);
       const vis = (os, v) => os.forEach(o => { if (!o || !o.setVisible) return; o.setVisible(v); if (o.input) o.input.enabled = v; });
       // panel abierto: tapa la parte de abajo del mapa; cerrado: quedan «Abrir el Capítulo» y «Continuar»

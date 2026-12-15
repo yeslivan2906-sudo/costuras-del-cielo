@@ -141,3 +141,5 @@ Con el panel «Continuar» abierto, el «Taller de Nube» y los carteles de los 
 panel sube 20 de profundidad y una zona invisible bajo sus botones no deja tocar las islas de atrás. El cartel del Capítulo I subió
 (574) para no tocar «Continuar», el del Taller quedó más abajo (562), como pidió Yesli, y «Abrir el Capítulo» es más pequeño (136 de ancho, letra 10)
 y quedó a la izquierda, separado de «Continuar». Prueba: herramientas/pruebas/mapa_mundo8.js.
+El botón «Continuar» de abajo (panel cerrado) usa el botón dorado de Yesli `interfaz2/boton_continuar` (la palabra viene pintada,
+no se traduce); si falta, la pastilla dibujada de antes.
