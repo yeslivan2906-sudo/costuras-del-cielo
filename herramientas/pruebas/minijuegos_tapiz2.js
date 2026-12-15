@@ -67,6 +67,23 @@ console.log('— Pétalos que Caen —');
   bien(M3.canasta > c0 && M3.estado().buenos === 1, 'la pista de Nube agranda la canasta y atrapa uno por ti');
   const sc4 = escena(), M4 = nuevoM(sc4, A); N.miniPetalos.call(sc4, M4); for (let k = 0; k < 8; k++) M4.pista(); bien(M4.resuelto, '8 pistas = ganado'); M.limpiar(); }
 
+console.log('— Con el arte de Yesli (15 dic 2026) —');
+{ const conArte = () => { const imgs = [], sc = escena(); sc.textures = { exists: k => k.startsWith('a/tapiz/') }; const base = sc.add;
+    sc.add = new Proxy({}, { get: (t, k) => k === 'image' ? (x, y, key) => { const o = { x, y, key, visible: true, height: 100, width: 100, scale: 1, scaleX: 1, scaleY: 1, originX: 0.5, originY: 0.5, alpha: 1 };
+      const yo = () => o; Object.assign(o, { setDepth: yo, setAlpha: yo, setRotation: yo, setAngle: yo, setTint: yo, clearTint: yo, setFlipX: yo, setScrollFactor: yo, destroy() {},
+        setOrigin(a, b) { o.originX = a; o.originY = b == null ? a : b; return o; }, setScale(a, b) { o.scale = o.scaleX = a; o.scaleY = b == null ? a : b; return o; },
+        setVisible(v) { o.visible = v; return o; }, setPosition(a, b) { o.x = a; if (b != null) o.y = b; return o; }, setX(a) { o.x = a; return o; }, setY(b) { o.y = b; return o; },
+        setTexture(k) { o.key = k; return o; }, setCrop() { o.crop = true; return o; } }); imgs.push(o); return o; } : base[k] }); return { sc, imgs }; };
+  { const { sc, imgs } = conArte(), A = { tipo: 'abeja', puertas: 8, semilla: 6 }, M = nuevoM(sc, A); N.miniAbeja.call(sc, M); const n0 = imgs.length;
+    sc.correr(40000, () => { const e = M.estado(); const sig = e.PU.find(Q => Q.x - e.dist + 15 >= e.BX - 11) || e.PU[e.PU.length - 1]; if (e.by > sig.cy + 6 && e.vy > -60) M.aletear(); });
+    bien(M.resuelto && n0 === 1 + 8 * 3 && imgs.length === n0, `abeja con arte: tallos y estrellas creados una vez (${n0}) y se gana`); }
+  { const { sc, imgs } = conArte(), A = { tipo: 'semillas', macetas: 3, semilla: 8 }, M = nuevoM(sc, A); N.miniSemillas.call(sc, M); const n0 = imgs.length;
+    for (let k = 0; k < 3; k++) { const e = M.estado(), i = e.plantadas.findIndex(p => !p), x = e.MAC[i]; const a = [45, 30, 60].find(a => P.semillaApuntar(x, e.viento, a) != null); M.tirar(a, P.semillaApuntar(x, e.viento, a)); sc.correr(3000); }
+    bien(M.resuelto && imgs.length === n0 && imgs.filter(o => /maceta_flor/.test(o.key)).length === 3, `semillas con arte: las 3 macetas brotan con su flor (${n0} imágenes)`); }
+  { const { sc, imgs } = conArte(), A = { tipo: 'petalos', meta: 8, semilla: 9 }, M = nuevoM(sc, A); N.miniPetalos.call(sc, M); const n0 = imgs.length;
+    sc.correr(60000, () => { const e = M.estado(); let mejor = null, my = -1; e.L.forEach((Q, i) => { if (!e.libres(i) || Q.color !== e.pedido) return; const y = e.y(Q); if (y <= e.YC && y > my) { my = y; mejor = Q; } }); if (mejor) M.mover(mejor.x); });
+    bien(M.resuelto && imgs.length === n0, `pétalos con arte: rama, 14 pétalos y canasta creados una vez (${n0}) y se gana`); } }
+
 console.log('— Con los ajustes de cada nivel del Cap. VI —');
 { const objs = [...src.matchAll(/\{ id: '(abeja|semillas|petalos)', tipo: '\1'[^\n]*?(?=,\n\s*texto:)/g)].map(m => new Function('return ' + m[0] + ' }')());
   bien(objs.length >= 15, `los niveles traen ${objs.length} de estos minijuegos`);

@@ -20683,6 +20683,22 @@ class Game extends Phaser.Scene {
     g.fillStyle(0x000000, 0.25); g.fillRoundedRect(s(28), s(Y0 - 6), s(308), s(Y1 - Y0 + 16), s(14));
     g.fillStyle(0x9fd8e8, 1); g.fillRoundedRect(s(24), s(Y0 - 10), s(308), s(Y1 - Y0 + 16), s(14));
     g.fillStyle(0xbfe8b0, 1); g.fillRect(s(24), s(Y1 - 2), s(308), s(6)); g.lineStyle(s(2), 0xf2c14e, 0.9); g.strokeRoundedRect(s(28), s(Y0 - 6), s(300), s(Y1 - Y0 + 8), s(12));
+    // ARTE DE YESLI (15 dic 2026): tallos de rosal con espinas (uno cuelga con la rosa abajo, otro crece con la rosa arriba) y la
+    // estrellita de lana en cada hueco (assets/tapiz/abeja_*). Dos tallos y una estrella por rosal, creados una vez; cada cuadro
+    // solo se mueven. Lo que sale del cielo se recorta (setCrop, sirve dentro del contenedor del minijuego). La abeja aletea con sus 6 dibujos (abeja1…abeja6).
+    const KA = 'a/tapiz/abeja_', arte = ['tallo_cuelga', 'tallo_crece', 'estrella'].every(k => this.textures.exists(KA + k)), ANT = 48;
+    let piezas = [];
+    // recorta una pieza a la ventana del cielo (x 24…332, y Y0-10…Y1+6), en píxeles de su textura
+    const recorta = o => { if (!o.setCrop) return; const sx = o.scaleX, sy = o.scaleY, w = o.width, h = o.height, iz = o.x - w * sx * o.originX, ar = o.y - h * sy * o.originY;
+      const cx0 = Math.max(0, (s(24) - iz) / sx), cx1 = Math.min(w, (s(332) - iz) / sx), cy0 = Math.max(0, (s(Y0 - 10) - ar) / sy), cy1 = Math.min(h, (s(Y1 + 6) - ar) / sy);
+      if (cx1 <= cx0 || cy1 <= cy0) { o.setVisible(false); return; } o.setCrop(cx0, cy0, cx1 - cx0, cy1 - cy0); };
+    if (arte) {
+      piezas = PU.map(() => { const arr = sf(this.add.image(0, 0, KA + 'tallo_cuelga').setOrigin(0.5, 1).setDepth(D + 4)), aba = sf(this.add.image(0, 0, KA + 'tallo_crece').setOrigin(0.5, 0).setDepth(D + 4)),
+          est = sf(this.add.image(0, 0, KA + 'estrella').setDepth(D + 4.2)); arr.setScale(s(ANT) / arr.width); aba.setScale(s(ANT) / aba.width); est.setScale(s(16) / est.width); arr.esc = arr.scale; aba.esc = aba.scale; est.esc = est.scale;
+        [arr, aba, est].forEach(o => o.setVisible(false)); return { arr, aba, est }; }); }
+    const aleteoK = [1, 2, 3, 4, 5, 6].map(n => 'a/tapiz/abeja' + n).filter(k => this.textures.exists(k));
+    const chispa = (x, y) => { for (let k = 0; k < 6; k++) { const an = k / 6 * Math.PI * 2, o = sf(this.add.star(s(x), s(y), 5, s(2), s(4.5), k % 2 ? 0xfff1b0 : 0xf2c14e).setDepth(D + 5.5));
+        this.tweens.add({ targets: o, x: s(x + Math.cos(an) * 22), y: s(y + Math.sin(an) * 22), angle: 180, alpha: 0, duration: 380, ease: 'Quad.easeOut', onComplete: () => o.destroy() }); } };
     let by = 330, vy = 0, dist = 0, pasadas = 0, vidas = 3, inv = 0, corriendo = false, pasada = [], ultimo = 0;
     const dibujaInfo = () => info.setText(`Rosales: ${pasadas} / ${META}   ${'♥'.repeat(vidas)}${'♡'.repeat(3 - vidas)}`);
     const tallo = (x, y0, y1) => { const a = Math.max(26, x - 13), b = Math.min(330, x + 13); if (b <= a) return;
@@ -20690,14 +20706,23 @@ class Game extends Phaser.Scene {
       for (let y = y0 + 10; y < y1 - 6; y += 18) { if (x - 13 >= 26) ga.fillTriangle(s(x - 13), s(y), s(x - 13), s(y + 8), s(x - 20), s(y + 4)); if (x + 13 <= 330) ga.fillTriangle(s(x + 13), s(y + 6), s(x + 13), s(y + 14), s(x + 20), s(y + 10)); } };
     const rosa = (x, y) => { if (x < 30 || x > 326) return; ga.fillStyle(0xe86a9a, 1); ga.fillCircle(s(x), s(y), s(12)); ga.fillStyle(0xf9c6da, 1); ga.fillCircle(s(x), s(y), s(6)); ga.lineStyle(s(1.4), 0xfff4f8, 0.8); ga.strokeCircle(s(x), s(y), s(9)); };
     const dibuja = () => { ga.clear();
-      PU.forEach((P, i) => { const x = P.x - dist; if (x < 4 || x > 352) return; const h = P.h + M.extra;
+      PU.forEach((P, i) => { const x = P.x - dist, pz = piezas[i];
+        if (pz) { const vis = x > -30 && x < 386; pz.arr.setVisible(vis); pz.aba.setVisible(vis); pz.est.setVisible(vis && !pasada[i]); if (!vis) return; const h = P.h + M.extra;
+          // la rosa de cada tallo queda en el borde del hueco; si el tallo es más largo que su dibujo, se estira un poco hacia afuera
+          const lA = P.cy - h / 2 - (Y0 - 10) + 10, lB = Y1 + 6 - (P.cy + h / 2) + 10, nat = pz.arr.esc * pz.arr.height / s(1);
+          pz.arr.setPosition(s(x), s(P.cy - h / 2 + 10)).setScale(pz.arr.esc, pz.arr.esc * Math.max(1, lA / nat));
+          pz.aba.setPosition(s(x), s(P.cy + h / 2 - 10)).setScale(pz.aba.esc, pz.aba.esc * Math.max(1, lB / nat)); recorta(pz.arr); recorta(pz.aba);
+          if (x < 30 || x > 326) pz.est.setVisible(false);
+          pz.est.setPosition(s(x), s(P.cy + Math.sin(this.time.now / 260 + i) * 3)).setAngle(this.time.now / 12 % 360); return; }
+        if (x < 4 || x > 352) return; const h = P.h + M.extra;
         tallo(x, Y0 - 6, P.cy - h / 2); tallo(x, P.cy + h / 2, Y1); rosa(x, P.cy - h / 2); rosa(x, P.cy + h / 2);
         if (!pasada[i]) { ga.fillStyle(0xf2c14e, 0.9); ga.fillCircle(s(x), s(P.cy), s(4)); } });
+      if (aleteoK.length > 1 && bee.setTexture) bee.setTexture(aleteoK[Math.floor(this.time.now / 55) % aleteoK.length]);
       bee.setPosition(s(BX), s(by)); bee.setAngle(Math.max(-25, Math.min(35, vy / 12))); bee.setAlpha(inv > 0 && Math.floor(inv / 90) % 2 ? 0.4 : 1); };
     const empezar = () => { by = 330; vy = 0; dist = 0; pasadas = 0; vidas = 3; inv = 0; pasada = PU.map(() => false); corriendo = true; ultimo = 0;
       M.msg.setColor('#fff1b0').setText('Toca para que la abeja suba'); dibujaInfo(); dibuja(); };
     M.aletear = () => { if (M.resuelto) return; if (!corriendo) return; vy = -ABEJA.aleteo; Sfx.tone(660, 0.05, 'triangle', 0.025); };
-    const choque = () => { vidas--; inv = 1100; vy = -ABEJA.aleteo * 0.6; vibrar(50); Sfx.tone(200, 0.15, 'sawtooth', 0.03); dibujaInfo();
+    const choque = () => { vidas--; if (bee.setTint) { bee.setTint(0xff8a8a); this.time.delayedCall(220, () => bee.scene && bee.clearTint()); } inv = 1100; vy = -ABEJA.aleteo * 0.6; vibrar(50); Sfx.tone(200, 0.15, 'sawtooth', 0.03); dibujaInfo();
       if (vidas <= 0) { corriendo = false; M.fallo('Las espinas te ganaron. ¡Otra vez!'); this.time.delayedCall(1500, () => { if (this.mini === M && !M.resuelto) empezar(); }); }
       else M.msg.setColor('#ffd6d6').setText('¡Ay, espinas!'); };
     const mover = tt => { if (this.mini !== M || M.resuelto || !corriendo) return; const dt = Math.min(0.05, (tt - (ultimo || tt)) / 1000); ultimo = tt;
@@ -20706,13 +20731,13 @@ class Game extends Phaser.Scene {
       if (by > Y1 - 12) { by = Y1 - 12; vy = -ABEJA.aleteo * 0.5; if (inv <= 0) choque(); }
       PU.forEach((P, i) => { const x = P.x - dist;
         if (inv <= 0 && corriendo && abejaChoca(P, x, BX, by, 11, M.extra)) choque();
-        if (!pasada[i] && x + 15 < BX - 11) { pasada[i] = true; pasadas++; Sfx.tone(880, 0.08, 'sine', 0.04); dibujaInfo(); if (pasadas >= META) { corriendo = false; M.exito(); } } });
+        if (!pasada[i] && x + 15 < BX - 11) { pasada[i] = true; pasadas++; if (piezas[i]) chispa(x, P.cy); Sfx.tone(880, 0.08, 'sine', 0.04); dibujaInfo(); if (pasadas >= META) { corriendo = false; M.exito(); } } });
       dibuja(); };
     this.events.on('update', mover);
     const z = sf(this.add.zone(s(180), s(380), s(320), s(400)).setInteractive().setDepth(D + 7)); z.on('pointerdown', () => { Sfx.init(); M.aletear(); });
     const teclas = e => { if (this.mini === M && (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW')) M.aletear(); };
     this.input.keyboard && this.input.keyboard.on('keydown', teclas);
-    const limpiarV = M.limpiar; M.limpiar = () => { this.events.off('update', mover); this.input.keyboard && this.input.keyboard.off('keydown', teclas); if (limpiarV) limpiarV(); };
+    const limpiarV = M.limpiar; M.limpiar = () => { this.events.off('update', mover);  this.input.keyboard && this.input.keyboard.off('keydown', teclas); if (limpiarV) limpiarV(); };
     // pista: Nube abre más los huecos, la abeja va más despacio y recupera los corazones (lo pasado se queda)
     M.pista = () => { M.extra = Math.min(60, M.extra + 18); M.ritmo = Math.max(0.6, M.ritmo - 0.12); vidas = 3; inv = 800; corriendo = true; dibujaInfo();
       M.msg.setColor('#fff1b0').setText('Nube abrió los rosales y la abeja va más despacio'); };
@@ -20731,27 +20756,56 @@ class Game extends Phaser.Scene {
     const vtxt = sf(this.add.text(s(180), s(226), '', { fontFamily: TITLE_FONT, fontSize: s(12) + 'px', color: '#fff1b0', fontStyle: 'bold', stroke: '#2a1430', strokeThickness: s(3) }).setOrigin(0.5).setDepth(D + 5));
     g.fillStyle(0x000000, 0.25); g.fillRoundedRect(s(28), s(212), s(308), s(330), s(14)); g.fillStyle(0xbfe6f0, 1); g.fillRoundedRect(s(24), s(208), s(308), s(330), s(14));
     g.fillStyle(0x7cc06a, 1); g.fillRect(s(24), s(suelo), s(308), s(38)); g.lineStyle(s(2), 0xf2c14e, 0.9); g.strokeRoundedRect(s(28), s(212), s(300), s(322), s(12));
-    g.fillStyle(0x8a5a32, 1); g.fillRoundedRect(s(x0 - 10), s(y0 + 4), s(20), s(26), s(4)); g.fillStyle(0xe86a9a, 1); g.fillCircle(s(x0), s(y0 + 2), s(9));
+    // ARTE DE YESLI (15 dic 2026, assets/tapiz/semillas_*): la flor-cañón lanza (su boca queda en x0, y0), la flecha de hilo dorado
+    // apunta, la semilla gira en el aire con estela, las macetas de fieltro brotan con su flor y la nube de viento sopla hacia
+    // donde va el viento. Todo se crea una vez. Sin las imágenes, se dibuja como antes.
+    const KS = 'a/tapiz/semillas_', arte = ['lanzador', 'maceta', 'maceta_flor', 'semilla', 'flecha', 'viento'].every(k => this.textures.exists(KS + k));
+    const img = (k, d) => sf(this.add.image(0, 0, KS + k).setDepth(D + d));
+    let lanz = null, flecha = null, sem = null, nube = null, potes = [];
+    if (arte) {
+      lanz = img('lanzador', 3.6).setOrigin(0.86, 0.24).setPosition(s(x0), s(y0)); lanz.setScale(s(66) / lanz.height); lanz.esc = lanz.scale;
+      flecha = img('flecha', 4.1).setOrigin(0.1, 0.92); flecha.setScale(s(52) / flecha.height);
+      sem = img('semilla', 4.4).setVisible(false); sem.setScale(s(15) / sem.height);
+      nube = img('viento', 4.1).setPosition(s(292), s(258)); nube.setScale(s(46) / nube.width); nube.esc = nube.scale;
+      potes = MAC.map(x => { const o = img('maceta', 3.6).setOrigin(0.5, 1).setPosition(s(x), s(suelo + 32)); o.setScale(s(42) / o.width); o.esc = o.scale; return o; });
+    } else { g.fillStyle(0x8a5a32, 1); g.fillRoundedRect(s(x0 - 10), s(y0 + 4), s(20), s(26), s(4)); g.fillStyle(0xe86a9a, 1); g.fillCircle(s(x0), s(y0 + 2), s(9)); }
+    const estela = []; let estT = 0;
     let tiro = 0, estado = 'angulo', fase = 0, ang = 45, fuerza = 0.6, vuelo = null, ultimo = 0, plantadas = [];
     const viento = () => G.vientos[tiro % G.vientos.length];
-    const dibujaMacetas = () => { gm.clear(); MAC.forEach((x, i) => { gm.fillStyle(0xc0603a, 1); gm.fillTriangle(s(x - 18), s(suelo), s(x + 18), s(suelo), s(x), s(suelo + 30));
+    const dibujaMacetas = () => { gm.clear(); if (arte) { MAC.forEach((x, i) => { const o = potes[i], k = plantadas[i] ? 'maceta_flor' : 'maceta';
+          if (o.k !== k) { o.k = k; o.setTexture(KS + k); o.esc = s(42) / o.width; o.setScale(o.esc);
+            if (plantadas[i]) { o.setScale(o.esc * 0.6); this.tweens.add({ targets: o, scale: o.esc, duration: 380, ease: 'Back.easeOut' }); } } });
+        info.setText(`Macetas sembradas: ${plantadas.filter(Boolean).length} / ${N}`); return; }
+      MAC.forEach((x, i) => { gm.fillStyle(0xc0603a, 1); gm.fillTriangle(s(x - 18), s(suelo), s(x + 18), s(suelo), s(x), s(suelo + 30));
         gm.fillRect(s(x - 12), s(suelo), s(24), s(26)); gm.fillStyle(0xd8794e, 1); gm.fillRoundedRect(s(x - 20), s(suelo - 5), s(40), s(9), s(3));
         if (plantadas[i]) { gm.lineStyle(s(3), 0x4f9a4a, 1); gm.lineBetween(s(x), s(suelo - 4), s(x), s(suelo - 30)); gm.fillStyle(0xe86a9a, 1);
           [0, 1, 2, 3, 4].forEach(k => { const a = k * 1.2566; gm.fillCircle(s(x + Math.cos(a) * 7), s(suelo - 34 + Math.sin(a) * 7), s(5)); }); gm.fillStyle(0xf2c14e, 1); gm.fillCircle(s(x), s(suelo - 34), s(4)); }
         else { gm.lineStyle(s(1.5), 0xfff1b0, 0.8); gm.strokeCircle(s(x), s(suelo - 14), s(6)); } });
       info.setText(`Macetas sembradas: ${plantadas.filter(Boolean).length} / ${N}`); };
-    const dibujaViento = () => { const v = viento(); vtxt.setText(v === 0 ? 'Sin viento' : v > 0 ? `Viento → ${Math.abs(v)}` : `Viento ← ${Math.abs(v)}`); };
+    const dibujaViento = () => { const v = viento();
+      if (nube) { nube.setVisible(v !== 0).setFlipX(v < 0).setScale(nube.esc * (0.8 + Math.min(1, Math.abs(v) / 60) * 0.4)); nube.base = v < 0 ? 68 : 292; nube.setX(s(nube.base)); }
+      vtxt.setText(v === 0 ? 'Sin viento' : v > 0 ? `Viento → ${Math.abs(v)}` : `Viento ← ${Math.abs(v)}`); };
     const dibuja = () => { ga.clear(); const a = ang * Math.PI / 180;
-      if (estado !== 'vuela') { ga.lineStyle(s(3), 0xfff4f8, 1); ga.lineBetween(s(x0), s(y0), s(x0 + Math.cos(a) * 46), s(y0 - Math.sin(a) * 46)); ga.fillStyle(0xfff4f8, 1);
+      if (arte) { flecha.setVisible(estado !== 'vuela').setPosition(s(x0 + 4), s(y0 - 4)).setRotation(-(a - 0.79));   // la flecha del dibujo apunta a ~45°
+        const v = viento(); if (nube.visible) nube.setX(s(nube.base + Math.sin(this.time.now / 380) * 4 * Math.sign(v || 1))).setY(s(258 + Math.sin(this.time.now / 520) * 2));
+        if (estado === 'fuerza') lanz.setScale(lanz.esc * (1 - 0.06 * (fuerza - f0) / (f1 - f0)), lanz.esc * (1 + 0.04 * (fuerza - f0) / (f1 - f0))); }
+      else if (estado !== 'vuela') { ga.lineStyle(s(3), 0xfff4f8, 1); ga.lineBetween(s(x0), s(y0), s(x0 + Math.cos(a) * 46), s(y0 - Math.sin(a) * 46)); ga.fillStyle(0xfff4f8, 1);
         ga.fillTriangle(s(x0 + Math.cos(a) * 54), s(y0 - Math.sin(a) * 54), s(x0 + Math.cos(a + 0.25) * 40), s(y0 - Math.sin(a + 0.25) * 40), s(x0 + Math.cos(a - 0.25) * 40), s(y0 - Math.sin(a - 0.25) * 40)); }
       ga.fillStyle(0x5a1e48, 0.6); ga.fillRoundedRect(s(70), s(518), s(220), s(12), s(6));
       if (estado === 'fuerza' || estado === 'vuela') { ga.fillStyle(0xf2c14e, 1); ga.fillRoundedRect(s(70), s(518), s(220 * (fuerza - f0) / (f1 - f0)), s(12), s(6)); }
-      if (vuelo) { const p = semillaPos(vuelo.ang, vuelo.fuerza, vuelo.viento, vuelo.t); ga.fillStyle(0x8a5a32, 1); ga.fillEllipse(s(p.x), s(p.y), s(9), s(6)); ga.fillStyle(0xfff4f8, 0.7); ga.fillCircle(s(p.x - 2), s(p.y - 1), s(1.5)); } };
+      if (arte) { if (vuelo) { const p = semillaPos(vuelo.ang, vuelo.fuerza, vuelo.viento, vuelo.t); sem.setVisible(true).setPosition(s(p.x), s(p.y)).setAngle(vuelo.t * 540);
+          if (this.time.now - estT > 45) { estT = this.time.now; estela.push({ x: p.x, y: p.y, t: this.time.now }); if (estela.length > 8) estela.shift(); } }
+        else sem.setVisible(false);
+        estela.forEach(e => { const k = 1 - (this.time.now - e.t) / 400; if (k > 0) { ga.fillStyle(0xfff1b0, 0.6 * k); ga.fillCircle(s(e.x), s(e.y), s(2.4 * k)); } }); }
+      else if (vuelo) { const p = semillaPos(vuelo.ang, vuelo.fuerza, vuelo.viento, vuelo.t); ga.fillStyle(0x8a5a32, 1); ga.fillEllipse(s(p.x), s(p.y), s(9), s(6)); ga.fillStyle(0xfff4f8, 0.7); ga.fillCircle(s(p.x - 2), s(p.y - 1), s(1.5)); } };
     const empezar = () => { tiro = 0; plantadas = MAC.map(() => false); estado = 'angulo'; fase = 0; vuelo = null; ultimo = 0; M.msg.setColor('#fff1b0').setText('Toca para fijar el ángulo'); dibujaMacetas(); dibujaViento(); dibuja(); };
-    M.tirar = (an, fu) => { if (M.resuelto || estado === 'vuela') return; ang = an; fuerza = fu; vuelo = { ang: an, fuerza: fu, viento: viento(), t: 0, cae: semillaCae(an, fu, viento()) }; estado = 'vuela'; Sfx.tone(520, 0.1, 'triangle', 0.04); };
+    M.tirar = (an, fu) => { if (M.resuelto || estado === 'vuela') return; ang = an; fuerza = fu; vuelo = { ang: an, fuerza: fu, viento: viento(), t: 0, cae: semillaCae(an, fu, viento()) }; estado = 'vuela'; Sfx.tone(520, 0.1, 'triangle', 0.04);
+      if (lanz) { lanz.setScale(lanz.esc * 1.12, lanz.esc * 0.9); this.tweens.add({ targets: lanz, scaleX: lanz.esc, scaleY: lanz.esc, duration: 260, ease: 'Back.easeOut' }); } };
     M.tocar = () => { if (M.resuelto) return; if (estado === 'angulo') { estado = 'fuerza'; fase = 0; Sfx.tone(600, 0.05, 'triangle', 0.03); M.msg.setColor('#fff1b0').setText('Toca otra vez para la fuerza'); }
       else if (estado === 'fuerza') M.tirar(ang, fuerza); };
-    const cae = () => { const x = vuelo.cae.x, i = MAC.findIndex(m => Math.abs(m - x) <= HOLG); vuelo = null; tiro++; estado = 'angulo'; fase = 0; dibujaViento();
+    const polvo = (x, y, col) => { for (let k = 0; k < 6; k++) { const o = sf(this.add.circle(s(x), s(y), s(2.6), col, 0.9).setDepth(D + 4.5));
+        this.tweens.add({ targets: o, x: s(x + (k - 2.5) * 6), y: s(y - 8 - Math.random() * 10), alpha: 0, duration: 380, ease: 'Quad.easeOut', onComplete: () => o.destroy() }); } };
+    const cae = () => { const x = vuelo.cae.x, i = MAC.findIndex(m => Math.abs(m - x) <= HOLG); if (arte) polvo(x, suelo, i < 0 ? 0x8a5a32 : 0xfff1b0); vuelo = null; estela.length = 0; tiro++; estado = 'angulo'; fase = 0; dibujaViento();
       if (i < 0) { M.fallo(x < MAC[0] - HOLG ? 'Se quedó corta. Mira el viento y vuelve a lanzar' : x > MAC[N - 1] + HOLG ? 'Se pasó. Mira el viento y vuelve a lanzar' : 'Cayó entre macetas. ¡Otra vez!'); return; }
       if (plantadas[i]) { M.msg.setColor('#ffd6d6').setText('Esa maceta ya tiene su semilla'); return; }
       plantadas[i] = true; Sfx.stitch(); vibrar(15); M.msg.setColor('#fff1b0').setText('¡Brotó una flor!'); dibujaMacetas(); if (plantadas.every(Boolean)) M.exito(); };
@@ -20785,7 +20839,16 @@ class Game extends Phaser.Scene {
     const info = sf(this.add.text(s(180), s(190), '', { fontFamily: TITLE_FONT, fontSize: s(13) + 'px', color: '#fff4f8', fontStyle: 'bold', stroke: '#5a1e48', strokeThickness: s(3) }).setOrigin(0.5).setDepth(D + 5));
     const pide = sf(this.add.text(s(180), s(234), '', { fontFamily: TITLE_FONT, fontSize: s(12.5) + 'px', color: '#fff1b0', fontStyle: 'bold', stroke: '#2a1430', strokeThickness: s(3) }).setOrigin(0.5).setDepth(D + 5));
     g.fillStyle(0x000000, 0.25); g.fillRoundedRect(s(28), s(YT - 10), s(308), s(YC - YT + 52), s(14)); g.fillStyle(0xf6e0ec, 1); g.fillRoundedRect(s(24), s(YT - 14), s(308), s(YC - YT + 52), s(14));
-    g.fillStyle(0x4f9a4a, 1); g.fillRoundedRect(s(24), s(YT - 14), s(308), s(20), s(10)); [50, 110, 170, 230, 290].forEach((x, k) => { g.fillStyle(COL[k % 3], 1); g.fillCircle(s(x), s(YT - 4), s(9)); g.fillStyle(0xfff4f8, 0.7); g.fillCircle(s(x), s(YT - 4), s(3.5)); });
+    // ARTE DE YESLI (15 dic 2026, assets/tapiz/petalos_*): guirnalda de rosas arriba (los pétalos nacen debajo de ella), pétalos
+    // de fieltro que giran y se mecen (12 imágenes que se reusan), y la canasta de mimbre que se mece al andar, salta al atrapar y
+    // tiembla roja si se enreda. Sin las imágenes, se dibuja como antes.
+    const KP = 'a/tapiz/petalos_', NC = ['rosa', 'turquesa', 'amarillo'], arte = ['rama', 'canasta', ...NC].every(k => this.textures.exists(KP + k));
+    let pool = [], cesta = null, saltoC = -1e9, vx = 0;
+    if (arte) { const r = sf(this.add.image(s(178), s(YT + 2), KP + 'rama').setDepth(D + 4.3)); r.setScale(s(300) / r.width);
+      this.tweens.add({ targets: r, y: s(YT + 4), duration: 1600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      pool = Array.from({ length: 14 }, () => { const o = sf(this.add.image(0, 0, KP + 'rosa').setDepth(D + 4).setVisible(false)); o.setScale(s(22) / o.height); o.esc = o.scale; return o; });
+      cesta = sf(this.add.image(s(180), s(YC + 6), KP + 'canasta').setOrigin(0.5, 0.4).setDepth(D + 4.6)); info.setY(s(184)); pide.setY(s(252)); }
+    else { g.fillStyle(0x4f9a4a, 1); g.fillRoundedRect(s(24), s(YT - 14), s(308), s(20), s(10)); [50, 110, 170, 230, 290].forEach((x, k) => { g.fillStyle(COL[k % 3], 1); g.fillCircle(s(x), s(YT - 4), s(9)); g.fillStyle(0xfff4f8, 0.7); g.fillCircle(s(x), s(YT - 4), s(3.5)); }); }
     g.lineStyle(s(2), 0xf2c14e, 0.9); g.strokeRoundedRect(s(28), s(YT - 10), s(300), s(YC - YT + 44), s(12));
     let t0 = 0, cx = 180, meta = 180, buenos = 0, idx = 0, cuenta = 0, estado = [], corriendo = false, ultimo = 0, enredo = 0, vidas = 3;
     const VID = A.vidas || 3;
@@ -20794,20 +20857,31 @@ class Game extends Phaser.Scene {
     const ahora = () => this.time.now - t0;
     const yDe = P => YT + (ahora() - P.t) / 1000 * vel();
     const dibuja = () => { ga.clear();
+      if (arte) { let k = 0, tn = ahora();
+        G.L.forEach((P, i) => { if (estado[i] || k >= pool.length) return; const y = yDe(P); if (y < YT || y > YC + 24) return; const sw = Math.sin(tn / 300 + P.giro) * 6, o = pool[k++];
+          if (o.k !== P.color) { o.k = P.color; o.setTexture(KP + NC[P.color]); }
+          o.setVisible(true).setPosition(s(P.x + sw), s(y)).setRotation(Math.sin(tn / 420 + P.giro * 2) * 0.9 + P.giro).setAlpha(Math.min(1, (y - YT) / 18)); });
+        for (; k < pool.length; k++) pool[k].setVisible(false);
+        const w = M.canasta + 10, dt = this.time.now - saltoC, sal = dt < 260 ? Math.sin(dt / 260 * Math.PI) : 0, enr = this.time.now < enredo;
+        cesta.setScale(s(w) / cesta.width * (1 + 0.08 * sal), s(w) / cesta.width * (1 - 0.1 * sal)).setPosition(s(cx + (enr ? Math.sin(this.time.now / 25) * 3 : 0)), s(YC + 6))
+          .setRotation(Math.max(-0.18, Math.min(0.18, vx * 0.0009)));
+        if (enr) cesta.setTint(0xff9a9a); else cesta.clearTint(); return; }
       G.L.forEach((P, i) => { if (estado[i]) return; const y = yDe(P); if (y < YT || y > YC + 24) return; const sw = Math.sin(ahora() / 300 + P.giro) * 6;
         ga.fillStyle(COL[P.color], 1); ga.fillEllipse(s(P.x + sw), s(y), s(14), s(9)); ga.lineStyle(s(1), 0xfff4f8, 0.8); ga.strokeEllipse(s(P.x + sw), s(y), s(14), s(9)); });
       gc.clear(); const w = M.canasta; gc.fillStyle(0x000000, 0.2); gc.fillRoundedRect(s(cx - w / 2 + 2), s(YC + 3), s(w), s(22), s(6));
       gc.fillStyle(0xb98252, 1); gc.fillRoundedRect(s(cx - w / 2), s(YC), s(w), s(22), s(6)); gc.lineStyle(s(1.6), 0xf2c14e, 0.95);
       for (let x = cx - w / 2 + 6; x < cx + w / 2 - 4; x += 9) gc.lineBetween(s(x), s(YC + 4), s(x + 4), s(YC + 18)); gc.lineStyle(s(2), 0x6a3e22, 1); gc.strokeRoundedRect(s(cx - w / 2), s(YC), s(w), s(22), s(6)); };
+    const brilla = (x, y) => { for (let k = 0; k < 6; k++) { const an = -Math.PI * (0.15 + 0.7 * k / 5), o = sf(this.add.star(s(x), s(y), 5, s(2), s(4.5), k % 2 ? 0xfff1b0 : COL[pedido()]).setDepth(D + 4.8));
+        this.tweens.add({ targets: o, x: s(x + Math.cos(an) * 24), y: s(y + Math.sin(an) * 24), angle: 160, alpha: 0, duration: 400, ease: 'Quad.easeOut', onComplete: () => o.destroy() }); } };
     const fin = () => { corriendo = false; if (M.resuelto) return; M.fallo('Se escaparon muchos pétalos. ¡Otra vez!'); this.time.delayedCall(1500, () => { if (this.mini === M && !M.resuelto) empezar(); }); };
     const empezar = () => { t0 = this.time.now; buenos = 0; idx = 0; cuenta = 0; estado = G.L.map(() => false); corriendo = true; ultimo = 0; enredo = 0; vidas = VID; M.msg.setColor('#fff1b0').setText('Mueve la canasta con el dedo'); dibujaInfo(); dibuja(); };
     const suma = () => { buenos++; cuenta++; if (cuenta >= 3) { cuenta = 0; idx++; } dibujaInfo(); if (buenos >= META) { corriendo = false; M.exito(); } };
     M.mover = x => { meta = Math.max(XA + M.canasta / 2 - 20, Math.min(XB - M.canasta / 2 + 20, x)); };
     const mover = tt => { if (this.mini !== M || M.resuelto || !corriendo) return; const dt = Math.min(0.05, (tt - (ultimo || tt)) / 1000); ultimo = tt;
-      const paso = tt < enredo ? 0 : (A.canastaVel || 300) * dt; cx += Math.max(-paso, Math.min(paso, meta - cx));
+      const paso = tt < enredo ? 0 : (A.canastaVel || 300) * dt, cx0 = cx; cx += Math.max(-paso, Math.min(paso, meta - cx)); vx = dt > 0 ? vx * 0.8 + (cx - cx0) / dt * 0.2 : vx;
       G.L.forEach((P, i) => { if (estado[i] || !corriendo) return; const y = yDe(P);
         if (y >= YC && y < YC + 14 && Math.abs(P.x - cx) <= M.canasta / 2 + 4) { estado[i] = 'cogido';
-          if (P.color === pedido()) { Sfx.tone(780, 0.08, 'sine', 0.04); vibrar(10); M.msg.setColor('#fff1b0').setText(['¡Bien!', '¡Ese!', '¡Así!'][buenos % 3]); suma(); }
+          if (P.color === pedido()) { Sfx.tone(780, 0.08, 'sine', 0.04); vibrar(10); if (arte) { saltoC = this.time.now; brilla(P.x, YC); } M.msg.setColor('#fff1b0').setText(['¡Bien!', '¡Ese!', '¡Así!'][buenos % 3]); suma(); }
           else { enredo = tt + 500; vibrar(30); Sfx.tone(200, 0.1, 'sawtooth', 0.03); M.msg.setColor('#ffd6d6').setText('Ese color no lo pidió Nube: se enredó la canasta'); dibujaInfo(); } }
         else if (y >= YC + 24) { estado[i] = 'fuera'; if (corriendo && P.color === pedido()) { vidas--; Sfx.tone(240, 0.1, 'triangle', 0.03); M.msg.setColor('#ffd6d6').setText('Se escapó uno'); dibujaInfo(); if (vidas <= 0) fin(); } } });
       dibuja(); if (corriendo && estado.every(Boolean)) fin(); };

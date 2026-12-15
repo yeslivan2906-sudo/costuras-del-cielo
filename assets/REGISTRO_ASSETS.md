@@ -249,3 +249,4 @@ Falta para la batalla jugable el látigo (B4), opcional.
   - `herramientas/tapiz/fuentes/pesca_estanque.png` (1672×941) → `assets/tapiz/pesca_estanque.png` (720×400, 256 colores con tramado).
   - Script: `python3 -I herramientas/tapiz/preparar_pesca6.py`.
 - `tapiz/ritmo_telar.png` (543 × 724, 256 colores): telar de fieltro y madera de Yesli (ChatGPT, 15 dic 2026) para Tejer al Ritmo. Hilos en x 151.8 / 271.9 / 390.3 y aros en y 530. Fuente: herramientas/tapiz/fuentes/ritmo_telar.png; se prepara con herramientas/tapiz/preparar_ritmo6.py.
+- `tapiz/abeja_tallo_cuelga|abeja_tallo_crece|abeja_rosa|abeja_estrella`, `tapiz/semillas_lanzador|maceta|maceta_flor|semilla|flecha|viento`, `tapiz/petalos_rama|rosa|turquesa|amarillo|canasta`: piezas de Yesli (ChatGPT, 15 dic 2026) para Vuelo de la Abeja, Semillas al Viento y Pétalos que Caen. Fuentes en herramientas/tapiz/fuentes/*_piezas.png; se preparan con herramientas/tapiz/preparar_jardin6b.py.
