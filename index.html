@@ -13426,7 +13426,7 @@ class TierraVecina extends Phaser.Scene {
 // MAPA DEL MUNDO DE 8 CAPÍTULOS (dibujo de Yesli, 941 × 1672 → 360 × 640): zona para tocar cada isla [x, y, ancho, alto],
 // dónde va su cartel y la punta del pin de Lumi. Medido sobre el dibujo con herramientas/menus/preparar_mapa_mundo8.py.
 const MAPA_MUNDO8 = {
-  1: { c: [205, 548, 160, 100], cartel: [300, 590], pin: [230, 500] },   // carpa de circo
+  1: { c: [205, 548, 160, 100], cartel: [300, 574], pin: [230, 500] },   // carpa de circo (cartel subido 15 dic: tocaba «Continuar»)
   2: { c: [240, 432, 170, 100], cartel: [305, 488], pin: [240, 395] },   // ovillos
   3: { c: [72, 388, 135, 100], cartel: [62, 428], pin: [95, 352] },      // máquina de coser
   4: { c: [285, 338, 150, 70], cartel: [300, 378], pin: [255, 312] },    // nubes con puerta
@@ -13434,7 +13434,7 @@ const MAPA_MUNDO8 = {
   6: { c: [285, 128, 150, 120], cartel: [298, 192], pin: [240, 110] },   // invernadero (Jardines bordados)
   7: { c: [90, 228, 175, 150], cartel: [66, 308], pin: [120, 200] },     // río con lavanda y molinos (Ríos de cinta)
   8: { c: [150, 68, 170, 90], cartel: [110, 108], pin: [150, 40] },      // montañas nevadas (Nieve de algodón)
-  taller: { c: [85, 492, 130, 100], cartel: [90, 556] }                  // cúpula con el loto: Taller de Nube
+  taller: { c: [85, 492, 130, 100], cartel: [90, 534] }                  // cúpula con el loto: Taller de Nube (15 dic: sobre su isla, lejos de los botones)
 };
 // capítulo donde está el jugador en el mapa de 8: tras terminar el V y ganar el duelo, el VI
 function capituloActual8() {
@@ -13633,20 +13633,26 @@ class Mundos extends Phaser.Scene {
     }
     // abajo: abrir el próximo capítulo (botón cosido) y, con partida guardada, el panel «Continuar»
     const sig0 = capPorAbrir(), abrirSig = () => sig0 ? this.abrirCap(sig0) : aviso(this, 'Los próximos capítulos llegarán en una actualización');
-    const conPanel = cont && this.textures.exists('a/menus/mp_continuar'), BY = 619, BX = conPanel ? 120 : 180, BW = conPanel ? 180 : 196, abajo = [];
+    // 15 dic 2026, Yesli: «ese abrir cap 2 coloquémoslo más pequeño» y se juntaba con «Continuar»: botón más angosto y separado
+    const conPanel = cont && this.textures.exists('a/menus/mp_continuar'), BY = 619, BX = conPanel ? 105 : 180, BW = conPanel ? 136 : 150, abajo = [];
     const pon = o => { abajo.push(o); return o; };
     if (sig0) {
       if (this.textures.exists('a/menus/mp_boton')) { const b = pon(this.add.image(s(BX), s(BY), 'a/menus/mp_boton').setDepth(9)); b.setScale(s(BW) / b.width); }
       else { const g = pon(this.add.graphics().setDepth(9)); g.fillStyle(C.gold); g.fillRoundedRect(s(BX - BW / 2), s(BY - 16), s(BW), s(32), s(16)); g.fillStyle(0x4a2448); g.fillRoundedRect(s(BX - BW / 2 + 3), s(BY - 13), s(BW - 6), s(26), s(13)); }
-      const b = pon(txt(this, BX, BY, `Abrir el Capítulo ${sig0.roman}`, 12, '#fbe9c6', 10, true, TITLE_FONT)); b.setStroke('#2a0a3a', s(3));
-      pon(hotspot(this, BX, BY, BW, 36, abrirSig, 30, 18));
+      const b = pon(txt(this, BX, BY, `Abrir el Capítulo ${sig0.roman}`, 10, '#fbe9c6', 10, true, TITLE_FONT)); b.setStroke('#2a0a3a', s(3));
+      if (b.width > s(BW * 0.72)) b.setScale(s(BW * 0.72) / b.width);
+      pon(hotspot(this, BX, BY, BW, 30, abrirSig, 30, 15));
     }
     if (conPanel) {
       const antes = new Set(this.children.list);
+      // 15 dic 2026, Yesli: con el panel abierto, el «Taller de Nube» y los carteles de los capítulos salían ENCIMA del panel.
+      // El panel va por encima de todo el mapa, y una zona invisible debajo de sus botones no deja tocar las islas de atrás.
+      this.add.zone(s(180), s(549), s(356), s(180)).setInteractive().setDepth(30);
       this.panelContinuarArte(capPct, sig0, abrirSig);
       const panel = this.children.list.filter(o => !antes.has(o));
-      const cerrar = this.add.circle(s(342), s(470), s(12), 0x4a2448).setStrokeStyle(s(2), C.gold).setDepth(12), cx = txt(this, 342, 470, '✕', 12, '#fbe9c6', 13, true, TITLE_FONT);
-      const zc = hotspot(this, 342, 470, 32, 32, () => ver(false), 40, 16);
+      panel.forEach(o => { if (o.setDepth) o.setDepth((o.depth || 0) + 20); });
+      const cerrar = this.add.circle(s(342), s(470), s(12), 0x4a2448).setStrokeStyle(s(2), C.gold).setDepth(52), cx = txt(this, 342, 470, '✕', 12, '#fbe9c6', 53, true, TITLE_FONT);
+      const zc = hotspot(this, 342, 470, 32, 32, () => ver(false), 60, 16);
       const abre = this.add.graphics().setDepth(9), abreT = txt(this, 290, BY, 'Continuar', 12.5, '#fbe9c6', 10, true, TITLE_FONT); abreT.setStroke('#2a0a3a', s(3));
       abre.fillStyle(C.gold); abre.fillRoundedRect(s(234), s(BY - 16), s(112), s(32), s(16)); abre.fillStyle(0x8a4a16); abre.fillRoundedRect(s(237), s(BY - 13), s(106), s(26), s(13));
       const za = hotspot(this, 290, BY, 114, 36, () => ver(true), 30, 16);

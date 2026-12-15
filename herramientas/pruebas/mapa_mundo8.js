@@ -76,4 +76,12 @@ console.log('— Con partida guardada («Continuar») —');
   A.hs.find(h => h.x === 290 && h.y === 619).cb();
   ok(cerrar.z.input.enabled && cerrar.z.visible && vis('Abrir el Capítulo II').every(v => !v), '«Continuar» abre el panel de Yesli');
   cerrar.cb(); ok(!cerrar.z.input.enabled && vis('Abrir el Capítulo II').every(v => v), '✕ lo vuelve a cerrar'); }
+// 15 dic 2026, Yesli: el «Taller de Nube» y los carteles salían encima del panel; «Abrir el Capítulo II» más pequeño y sin juntarse con «Continuar»
+ok(/panel\.forEach\(o => \{ if \(o\.setDepth\) o\.setDepth\(\(o\.depth \|\| 0\) \+ 20\); \}\)/.test(html), 'el panel «Continuar» no va por encima del mapa');
+{ const M = eval('(' + html.match(/const MAPA_MUNDO8 = (\{[\s\S]*?\n\});/)[1].replace(/\/\/[^\n]*/g, '') + ')');
+  const cI = M[1].cartel, BY = 619, abre = [234, 346];   // pastilla «Continuar»: x 234…346, y 603…635
+  ok(cI[1] + 15 < BY - 16, 'el cartel del Capítulo I toca el botón «Continuar»');
+  const [tx, ty] = M.taller.cartel, altoT = 104 * 233 / 778;
+  ok(ty + altoT / 2 < BY - 136 * 185 / 898 / 2 - 4, 'el «Taller de Nube» toca el botón de abrir capítulo');
+  const BX = 105, BW = 136; ok(BX + BW / 2 < abre[0] - 20, '«Abrir el Capítulo» se junta con «Continuar»'); }
 console.log(mal ? `FALLAN ${mal}` : 'TODO CORRECTO'); process.exit(mal ? 1 : 0);
