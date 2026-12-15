@@ -256,3 +256,6 @@ Falta para la batalla jugable el látigo (B4), opcional.
 - interfaz2/med3_abierto, med3_actual, med3_cerrado (alto 300) ← fuentes/cap3_insignias.png (fondo azul quitado)
 - interfaz2/cap3_volver, cap3_recompensas, cap3_apariencias, cap3_misiones, cap3_historia, cap3_mapa_mundo (alto 160) ← fuentes/cap3_botones.png
 - El mapa de ruinas de antes (menus/mapa_capitulo3) se quitó el mismo día a pedido de Yesli; su dibujo sigue en herramientas/mapa_capitulo/fuentes/mapa_capitulo3_yesli.png.
+
+## Murciélago nítido (15 dic 2026)
+- criaturas/murcielago_{volar1-4, aviso1-2, picada1-3, golpe1-2, remendarse1-4}.png: rehechos a 340×260 (antes 170×130) desde la hoja nueva de Yesli en grande (fondo verde), con herramientas/criaturas/preparar_murcielago_verde.py. El juego los dibuja a escala 0,5: mismo tamaño en pantalla, más detalle. La hoja queda en herramientas/criaturas/fuentes/murcielago_hoja_verde.png. El script viejo (preparar_murcielago.py, fondo magenta) se queda por si acaso.

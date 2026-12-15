@@ -14495,7 +14495,7 @@ const GAL_X = [72.5, 180, 287.5], GAL_Y = [192.5, 296, 399, 503];
 const CRIATURAS_GALERIA = [
   { tipo: 'lobo', nombre: 'Lobo descosido', k: 'a/criaturas/lobo_quieto1', caja: [47, 46, 205, 124], frase: 'Gruñe mucho, pero solo quería un hilo para su bufanda.' },
   { tipo: 'arana', nombre: 'Araña de hilo', k: 'a/criaturas/arana_colgar1', caja: [30, 36, 137, 81], frase: 'Teje de cabeza; ahora teje para el cielo.' },
-  { tipo: 'murcielago', nombre: 'Murciélago de retazos', k: 'a/criaturas/murcielago_volar1', caja: [25, 38, 108, 61], frase: 'Vuela en picada… y luego pide perdón.' },
+  { tipo: 'murcielago', nombre: 'Murciélago de retazos', k: 'a/criaturas/murcielago_volar1', caja: [42, 75, 231, 114], frase: 'Vuela en picada… y luego pide perdón.' },
   { tipo: 'tijeras', nombre: 'Tijeras voladoras', k: 'a/criaturas/tijeras_volar1', caja: [26, 1, 307, 182], frase: 'Cortaban todo. Ahora solo cortan los hilos sueltos.' },
   { tipo: 'guardian', nombre: 'Guardián del telar', k: 'a/pasillo/guardian1', caja: [0, 0, 239, 234], frase: 'Cuida el pasillo del telar con su aguja.' },
   { tipo: 'eryndor', nombre: 'Eryndor', k: 'a/criaturas/eryndor_flotar1', caja: [98, 39, 165, 180], frase: 'El búho que deshilachaba el cielo. Remendado, vuelve a tejerlo.' }
@@ -22704,6 +22704,9 @@ class Game extends Phaser.Scene {
         o = this.add.image(s(c.x), s(c.suelo) + s(2), ba.pre + 'quieta1').setOrigin(0.5, 1).setDepth(19); o.setScale(s(ba.alto) / o.height); o.escBase = o.scale;
       } else o = vuela ? this.add.image(s(c.x), s(c.y), 'a/criaturas/murcielago_volar1').setDepth(19)
         : this.add.image(s(c.x), s(c.suelo) + s(3), this.cuadroLobo('quieto', 1)).setOrigin(0.5, 1).setDepth(19);
+      // MURCIÉLAGO EN GRANDE (15 dic 2026, Yesli: «se ve muy pexelado»): sus cuadros ahora miden el doble (340×260) y se
+      // dibujan a la mitad, así ocupa lo mismo que antes (170 de ancho) pero con el doble de detalle. Todos sus cuadros miden igual.
+      if (c.tipo === 'murcielago') o.setScale(170 / o.width);
       const sombra = this.add.ellipse(s(c.x), s(c.suelo), s(c.tipo === 'guardian' ? 44 : c.tipo === 'ardilla' ? this.bichoArdilla().sombra : 84), s(6), 0x1a0f0a, 0.28).setDepth(18).setVisible(!vuela);
       const bar = this.add.graphics().setDepth(22);
       const hilo = c.tipo === 'arana' ? this.add.graphics().setDepth(18.5) : null;
