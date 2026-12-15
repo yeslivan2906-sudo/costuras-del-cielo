@@ -7,6 +7,7 @@ const claves = new Set(); ['paquete_assets.js', 'paquete_assets2.js', 'paquete_a
 ['menus/mapa_capitulo3_costura', 'interfaz2/med3_abierto', 'interfaz2/med3_actual', 'interfaz2/med3_cerrado',
  'interfaz2/cap3_volver', 'interfaz2/cap3_recompensas', 'interfaz2/cap3_apariencias', 'interfaz2/cap3_misiones', 'interfaz2/cap3_historia', 'interfaz2/cap3_mapa_mundo']
   .forEach(k => ok(claves.has(k), k + ' está en los paquetes'));
+ok(!claves.has('menus/mapa_capitulo3'), 'el mapa viejo de ruinas ya no va en los paquetes (Yesli: «Quitarlo»)');
 ok(/cap === 3 && sc\.textures\.exists\('a\/menus\/mapa_capitulo3_costura'\)/.test(html), 'la grulla del Cap. III descubre el mapa de costura');
 const trozo = (ini, fin) => { const a = html.indexOf(ini); if (a < 0) throw new Error('falta ' + ini); return html.slice(a, html.indexOf(fin, a) + fin.length); };
 const met = ['\n  capitulo3Costura(volver) {', '\n  medallonesCap3(comp, est, sig) {', '\n  botonesCapitulo(volver, cap) {', '\n  botonesCap3(volver) {'].map(i => trozo(i, '\n  }\n').trim());

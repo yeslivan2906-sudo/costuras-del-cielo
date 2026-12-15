@@ -255,4 +255,4 @@ Falta para la batalla jugable el látigo (B4), opcional.
 - menus/mapa_capitulo3_costura.jpg (720×1280) ← fuentes/mapa_capitulo3_costura.png
 - interfaz2/med3_abierto, med3_actual, med3_cerrado (alto 300) ← fuentes/cap3_insignias.png (fondo azul quitado)
 - interfaz2/cap3_volver, cap3_recompensas, cap3_apariencias, cap3_misiones, cap3_historia, cap3_mapa_mundo (alto 160) ← fuentes/cap3_botones.png
-- El mapa de ruinas de antes (menus/mapa_capitulo3) se queda por ahora como respaldo.
+- El mapa de ruinas de antes (menus/mapa_capitulo3) se quitó el mismo día a pedido de Yesli; su dibujo sigue en herramientas/mapa_capitulo/fuentes/mapa_capitulo3_yesli.png.

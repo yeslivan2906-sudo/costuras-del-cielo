@@ -14390,8 +14390,8 @@ class Capitulo extends Phaser.Scene {
   // CAPÍTULO III «Ruinas del Cielo»: el mapa de Yesli (islas de ruinas con un camino de piedras redondas hasta la gran puerta)
   capitulo3(volver) {
     if (this.textures.exists('a/menus/mapa_capitulo3_costura')) return this.capitulo3Costura(volver);
-    const mapa = this.textures.exists('a/menus/mapa_capitulo3');
-    if (mapa) { this.add.image(0, 0, 'a/menus/mapa_capitulo3').setOrigin(0).setDisplaySize(s(W), s(H)).setDepth(0); try { this.mapa3Vivo(); } catch (e) { console.warn('mapa3', e); } } else this.fondoBosqueCap2();
+    // (el mapa de ruinas de antes se quitó el 15 dic 2026 a pedido de Yesli: «Quitarlo»; si faltara el de costura, fondo del bosque)
+    this.fondoBosqueCap2();
     const comp = Save.data.completados || {}, est = Save.data.estrellas || {}, sig = (CAP3.find(l => !comp[l.key]) || {}).id;
     const estTot = CAP3.reduce((a, l) => a + (est[l.key] || 0), 0);
     txt(this, W / 2 + 14, 30, 'Capítulo III · Ruinas del Cielo', 17, '#fff4dc', 10, true, TITLE_FONT).setStroke('#4a1e4a', s(4));
@@ -14445,34 +14445,6 @@ class Capitulo extends Phaser.Scene {
       }, 30, 14);
       return { L, abierto, hecho, toca };
     });
-  }
-
-  // MAPA DEL CAPÍTULO III EN MOVIMIENTO (pedido de Yesli): el agua de los ríos y de todas las cascadas de su mapa corre
-  // (recortes del mismo mapa que se deslizan solo donde hay agua), espuma al pie de las cascadas, la grulla de luz brilla
-  // y suben destellos de los cristales. Cajas en unidades del juego: [x, y, ancho, alto, cae (1) o corre de lado (0)]
-  mapa3Vivo() {
-    const src = this.textures.get('a/menus/mapa_capitulo3').getSourceImage(), k = s(W) / src.width, px = v => s(v) / k;   // unidades → px del mapa
-    const agua = (n, x, y, w, h) => { const key = 'mapa3_' + n; if (!this.textures.exists(key)) {
-        const X = px(x), Y = px(y), Wd = Math.round(px(w)), Hd = Math.round(px(h)), tx = this.textures.createCanvas(key, Wd, Hd), ctx = tx.getContext();
-        ctx.drawImage(src, X, Y, Wd, Hd, 0, 0, Wd, Hd); const d = ctx.getImageData(0, 0, Wd, Hd), a = d.data;
-        for (let i = 0; i < a.length; i += 4) { const r = a[i], g = a[i + 1], b = a[i + 2]; a[i + 3] = (b > 150 && b >= r + 12 && g > 120) ? 255 : 0; }
-        ctx.putImageData(d, 0, 0); tx.refresh(); } return key; };
-    const CAJAS = [[42, 162, 46, 80, 1], [214, 222, 32, 68, 1], [84, 298, 36, 76, 1], [218, 462, 58, 94, 1], [10, 156, 20, 28, 1],
-                   [118, 418, 166, 64, 0], [96, 530, 130, 100, 0]];
-    this.aguaMapa = CAJAS.map(([x, y, w, h, cae], i) => {
-      const ts = this.add.tileSprite(s(x), s(y), Math.round(px(w)), Math.round(px(h)), agua(i, x, y, w, h)).setOrigin(0).setScale(k).setDepth(0.6).setAlpha(0.6);
-      this.tweens.add({ targets: ts, alpha: 0.38, duration: 1200 + i * 90, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-      if (cae) for (let j = 0; j < 3; j++) { const sp = this.add.circle(s(x + w * (0.25 + j * 0.25)), s(y + h - 2), s(3), 0xffffff, 0.6).setDepth(0.7);
-        this.tweens.add({ targets: sp, scale: 2.2, alpha: 0, duration: 1100, repeat: -1, delay: j * 330 + i * 70 }); }
-      return { ts, cae, v: cae ? 70 : 24 };
-    });
-    this.events.on('update', (t, dt) => this.aguaMapa.forEach(A => { if (A.cae) A.ts.tilePositionY -= A.v * dt / 1000; else A.ts.tilePositionX -= A.v * dt / 1000; }));
-    // la grulla de luz de arriba brilla
-    const gl = this.add.circle(s(80), s(78), s(30), 0xffd36a, 0.18).setDepth(0.9).setBlendMode(Phaser.BlendModes.ADD);
-    this.tweens.add({ targets: gl, alpha: 0.04, scale: 1.25, duration: 1500, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    // destellos que suben de la gran puerta
-    this.time.addEvent({ delay: 380, loop: true, callback: () => { const d = this.add.circle(s(210 + Math.random() * 50), s(85 + Math.random() * 20), s(1.6 + Math.random() * 1.6), 0xfff1b0, 0.9).setDepth(1).setBlendMode(Phaser.BlendModes.ADD);
-      this.tweens.add({ targets: d, y: d.y - s(40 + Math.random() * 30), alpha: 0, duration: 1800, onComplete: () => d.destroy() }); } });
   }
 
   fondoBosqueCap2() {
