@@ -13560,7 +13560,9 @@ class Mundos extends Phaser.Scene {
   // Con partida guardada sale el panel «Continuar» de Yesli abajo; se puede cerrar (✕) para ver el mapa entero.
   mapaMundo8() {
     this.add.image(0, 0, 'a/menus/mapa_mundo8').setOrigin(0).setDisplaySize(s(W), s(H)).setDepth(0);
-    const cont = this.args.cont && Save.data.jugado;
+    // 15 dic 2026, Yesli: «¿y quitaste el continuar por qué?»: con partida guardada el botón «Continuar» sale SIEMPRE en este
+    // mapa (antes solo si se llegaba desde «Continuar» de la portada o volviendo de un capítulo); el panel empieza cerrado
+    const cont = !!(Save.data && Save.data.jugado);
     const ISLA = MAPA_MUNDO8, tapiz = tierraVecinaAbierta();
     // pin de Lumi (vuela al capítulo nuevo cuando termina uno)
     const capAhora = capituloActual8(), capAntes = Math.min(capAhora, Save.data.pinCap || 1);

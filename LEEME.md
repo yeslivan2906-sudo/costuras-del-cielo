@@ -143,3 +143,5 @@ panel sube 20 de profundidad y una zona invisible bajo sus botones no deja tocar
 y quedó a la izquierda, separado de «Continuar». Prueba: herramientas/pruebas/mapa_mundo8.js.
 El botón «Continuar» de abajo (panel cerrado) usa el botón dorado de Yesli `interfaz2/boton_continuar` (la palabra viene pintada,
 no se traduce); si falta, la pastilla dibujada de antes.
+Con partida guardada, el botón «Continuar» sale siempre en el mapa de 8 capítulos (antes solo si se llegaba desde «Continuar»). La zona
+para tocar el Taller de Nube es solo la cúpula de cristal ([85, 472, 90, 66]) y su letrero: antes agarraba toques junto al camino.

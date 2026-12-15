@@ -68,6 +68,9 @@ console.log('— Tierra del Tapiz abierta —');
   z(6).cb(); ok(A.log.join() === 'historia vecina,entra 6', 'el invernadero muestra la llegada (si no se vio) y entra al Capítulo VI');
   z(7).cb(); z(8).cb(); ok(A.avisos.filter(t => /llegará en una actualización/.test(t)).length === 2, 'VII y VIII dicen que llegarán en una actualización');
   ok(!A.objs.some(o => /^Abrir el Capítulo/.test(o.texto || '')), 'con todo abierto no sale el botón de abrir'); }
+console.log('— Partida guardada, entrando sin «Continuar» —');
+{ const A = armar({ cap: 2, cont: false, panel: true, save: { jugado: true } });
+  ok(A.objs.some(o => o.clave === 'a/interfaz2/boton_continuar'), 'con partida guardada el botón «Continuar» sale aunque no se entre desde «Continuar»'); }
 console.log('— Con partida guardada («Continuar») —');
 { const A = armar({ cap: 2, cont: true, panel: true, save: { jugado: true } });
   const vis = t => A.objs.filter(o => o.texto === t).map(o => o.visible);
