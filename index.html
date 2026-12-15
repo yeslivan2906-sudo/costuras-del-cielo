@@ -14070,7 +14070,9 @@ class Capitulo extends Phaser.Scene {
     if (data && data.cap === 3) return this.capitulo3(volver);
     if (data && data.cap === 4) return this.capitulo4(volver);
     if (data && data.cap === 5) return this.capitulo5(volver);
-    if (data && data.cap === 6) return this.capitulo6(() => this.scene.start('TierraVecina'));
+    // Cap. VI: con el mapa del mundo de 8 capítulos se entra directo desde el invernadero («Directo al VI»), así que volver lleva
+    // a ese mapa; sin él, al mapa de la Tierra del Tapiz como antes
+    if (data && data.cap === 6) return this.capitulo6(this.textures.exists('a/menus/mapa_mundo8') ? volver : () => this.scene.start('TierraVecina'));
     // MAPA DE CARPAS de Yesli (15 dic 2026: «el primer mundo es de carpas»): igual que la isla de la carpa de su mapa del
     // mundo. Si no está, el mapa de antes (cascadas y nubes que se mueven).
     if (this.textures.exists('a/menus/mapa_capitulo1_carpas')) return this.capitulo1Carpas(volver);
