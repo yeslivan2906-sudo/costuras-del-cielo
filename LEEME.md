@@ -139,6 +139,9 @@ El código de respaldo sigue, pero no se usa. Copias en git y en /mnt/project-fi
 ### Jardín que Florece con el arte de Yesli (15 dic 2026)
 El minijuego del Cap. VI usa sus imágenes (`assets/tapiz/jardin_*`): tablero de fieltro verde con flores en las esquinas (336 u, centrado en 180,372), un cuadro de fieltro con pasto por casilla, capullos cerrados y flores abiertas en rosa, turquesa y amarillo, y la mata de hilo gris en las casillas malas. Con su arte la cuadrícula es de 60 u por casilla en 4 × 4 y 50 u en 5 × 5, para que las flores de las esquinas del tablero se vean. Las piezas se crean una sola vez y cada 60 ms solo se muestran u ocultan; la flor abierta se achica cuando le queda poco y el anillo dorado (rojo al final), las marcas de pista de Nube y la lógica siguen igual. Si faltan las imágenes, se dibuja como antes. Prueba: `node herramientas/pruebas/minijuegos_tapiz.js`.
 
+### Pesca de Botones: animación (15 dic 2026)
+A pedido de Yesli («arreglemos la animación también»): los botones flotan y se mecen sobre el agua, el anzuelo se balancea mientras va de lado a lado, el carrete de la punta de la vara gira al soltar y recoger el hilo, el agua salpica (ondas y gotitas) cuando el anzuelo entra y sale y cuando un botón equivocado vuelve al agua, y el botón bueno vuela hasta su círculo de abajo. La lógica (qué botón engancha) no cambió. Prueba: `node herramientas/pruebas/minijuegos_tapiz.js`.
+
 ### Mapa del mundo: panel encima y botones separados (15 dic 2026)
 Con el panel «Continuar» abierto, el «Taller de Nube» y los carteles de los Capítulos I y II salían encima del panel. Ahora el
 panel sube 20 de profundidad y una zona invisible bajo sus botones no deja tocar las islas de atrás. El cartel del Capítulo I subió
