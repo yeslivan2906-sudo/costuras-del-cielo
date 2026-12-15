@@ -52,6 +52,20 @@ for (const A of [{ tipo: 'jardin', lado: 4, semilla: 3, matas: 2 }, { tipo: 'jar
   bien(M4.marcas.size === M4.G.minimo && [...M4.marcas].every(i => M4.G.solucion.includes(i)), 'la pista de Nube marca, una a una, las flores de la solución');
   if (M4.G.mala.size) { const m = [...M4.G.mala][0]; M4.tocar(m); bien(M4.cosidas.length === 0, 'tocar una mata gris no gasta puntadas'); }
   M.limpiar(); }
+// con el arte de Yesli (15 dic 2026): tablero, cuadros, capullos, flores y matas como imágenes, y el juego funciona igual
+{ const imgs = [], A = { tipo: 'jardin', lado: 4, semilla: 3, matas: 2 }, sc = escena(); sc.textures = { exists: k => k.startsWith('a/tapiz/jardin_') };
+  const base = sc.add; sc.add = new Proxy({}, { get: (t, k) => k === 'image' ? (x, y, key) => { const o = { x, y, key, visible: true, height: 100, scale: 1, setDisplaySize() { return o; }, setDepth() { return o; }, setOrigin() { return o; },
+    setScale(v) { o.scale = v; return o; }, setVisible(v) { o.visible = v; return o; }, setScrollFactor() { return o; }, destroy() {} }; imgs.push(o); return o; } : base[k] });
+  const M = nuevoM(sc, A); N.miniJardin.call(sc, M); const G = M.G, n = G.n, de = k => imgs.filter(o => o.key === 'a/tapiz/jardin_' + k);
+  bien(de('tablero').length === 1 && de('cuadro').length === n * n, 'arte: un tablero y un cuadro de fieltro por casilla');
+  bien(de('mata').length === G.mala.size && G.mala.size > 0, 'arte: una mata de hilo gris en cada casilla mala');
+  const botones = imgs.filter(o => /jardin_boton_/.test(o.key)), flores = imgs.filter(o => /jardin_flor_/.test(o.key));
+  bien(['rosa', 'turquesa', 'amarillo'].every(c => botones.some(o => o.key.endsWith(c))), 'arte: capullos de los 3 colores');
+  bien(botones.filter(o => o.visible).length === n * n - G.mala.size && !flores.some(o => o.visible), 'arte: al empezar todas son capullos cerrados');
+  M.tocar(G.solucion[0]); const abiertas = flores.filter(o => o.visible).length; bien(abiertas > 0 && abiertas === M.abiertas(), 'arte: al coser, las flores vecinas se abren');
+  G.solucion.slice(1).forEach(i => { M.tocar(i); sc.correr(400); }); bien(M.resuelto, 'arte: cosiendo la solución el jardín florece entero');
+  const rx = /piezas\[i\] = P|KJ \+ 'tablero'/g; bien((src.match(rx) || []).length >= 2, 'arte: las piezas se crean una vez (no cada 60 ms)');
+  M.limpiar(); }
 console.log('— Tejer al Ritmo —');
 { const A = { tipo: 'ritmo', meta: 12, notas: 16, semilla: 5 }, sc = escena(), M = nuevoM(sc, A); N.miniRitmo.call(sc, M); sc.correr(600);
   const L = P.ritmoGenerar({ notas: 16, semilla: 5 }), t0 = sc.time.now; let k = 0;

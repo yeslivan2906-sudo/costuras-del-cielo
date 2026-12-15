@@ -20382,20 +20382,44 @@ class Game extends Phaser.Scene {
   // poco (anillo dorado). Hay que tener TODO el jardín abierto a la vez, con las puntadas justas (y una de sobra).
   miniJardin(M) {
     const { sf, D, A } = M, G = jardinGenerar({ lado: A.lado || 4, semilla: A.semilla || 3, matas: A.matas == null ? 2 : A.matas }), n = G.n;
-    const cel = Math.min(66, 290 / n), x0 = 180 - n * cel / 2, y0 = 372 - n * cel / 2, VIDA = (A.vida || 9) * 1000, PUNT = G.minimo + (A.margen == null ? 1 : A.margen);
+    // ARTE DE YESLI (15 dic 2026): tablero de fieltro con flores en las esquinas, cuadros de fieltro con pasto, capullos, flores
+    // abiertas y la mata de hilo gris (assets/tapiz/jardin_*). Con su arte la cuadrícula es un poco más chica (60 u por casilla
+    // en 4 × 4, 50 en 5 × 5) para que las flores de las esquinas del tablero se vean. Si faltan las imágenes, se dibuja como antes.
+    const KJ = 'a/tapiz/jardin_', arte = ['tablero', 'cuadro', 'mata', 'boton_rosa', 'flor_rosa'].every(k => this.textures.exists(KJ + k)), TAB = 336;
+    const cel = arte ? Math.min(60, 250 / n) : Math.min(66, 290 / n), x0 = 180 - n * cel / 2, y0 = 372 - n * cel / 2, VIDA = (A.vida || 9) * 1000, PUNT = G.minimo + (A.margen == null ? 1 : A.margen);
     const PET = [0xe86a9a, 0x3cc0b4, 0xf28ab8, 0x58d0c4, 0xf2c14e, 0xb48ae0];
     M.G = G; M.cosidas = []; M.marcas = M.marcas || new Set(); const abre = new Array(n * n).fill(0);
     const cx = i => x0 + (i % n + 0.5) * cel, cy = i => y0 + (Math.floor(i / n) + 0.5) * cel;
     const g = sf(this.add.graphics().setDepth(D + 3)), gf = sf(this.add.graphics().setDepth(D + 4));
-    const info = sf(this.add.text(s(180), s(y0 - 26), '', { fontFamily: TITLE_FONT, fontSize: s(13) + 'px', color: '#fff4f8', fontStyle: 'bold', stroke: '#5a1e48', strokeThickness: s(3) }).setOrigin(0.5).setDepth(D + 5));
-    // tela del jardín (fondo fijo)
+    const info = sf(this.add.text(s(180), s(arte ? 372 - TAB / 2 - 12 : y0 - 26), '', { fontFamily: TITLE_FONT, fontSize: s(13) + 'px', color: '#fff4f8', fontStyle: 'bold', stroke: '#5a1e48', strokeThickness: s(3) }).setOrigin(0.5).setDepth(D + 5));
+    // piezas de su arte, una por casilla (se crean una vez; cada 60 ms solo se muestran, ocultan o cambian de tamaño)
+    const COLJ = ['rosa', 'turquesa', 'amarillo'], piezas = [];
+    if (arte) {
+      sf(this.add.image(s(180), s(372), KJ + 'tablero').setDisplaySize(s(TAB), s(TAB)).setDepth(D + 3));
+      for (let i = 0; i < n * n; i++) { const x = x0 + (i % n + 0.5) * cel, y = y0 + (Math.floor(i / n) + 0.5) * cel, col = COLJ[(i * 7 + 3) % 3];
+        sf(this.add.image(s(x), s(y), KJ + 'cuadro').setDisplaySize(s(cel - 3), s(cel - 3)).setDepth(D + 3.2));
+        const alto = (im, h) => im.setScale(s(h) / im.height), kb = this.textures.exists(KJ + 'boton_' + col) ? KJ + 'boton_' + col : KJ + 'boton_rosa';
+        const kf = this.textures.exists(KJ + 'flor_' + (col === 'amarillo' ? 'amarilla' : col)) ? KJ + 'flor_' + (col === 'amarillo' ? 'amarilla' : col) : KJ + 'flor_rosa';
+        const P = { mata: G.mala.has(i) ? alto(sf(this.add.image(s(x), s(y + cel * 0.02), KJ + 'mata').setDepth(D + 3.6)), cel * 0.82) : null,
+          boton: alto(sf(this.add.image(s(x), s(y), kb).setDepth(D + 3.6)), cel * 0.82), flor: sf(this.add.image(s(x), s(y), kf).setDepth(D + 3.6)), alto };
+        if (P.mata) { P.boton.setVisible(false); P.flor.setVisible(false); }
+        piezas[i] = P; }
+    }
+    // tela del jardín (fondo fijo, solo sin arte)
+    if (!arte) {
     g.fillStyle(0x000000, 0.25); g.fillRoundedRect(s(x0 - 8), s(y0 - 6), s(n * cel + 16), s(n * cel + 16), s(14));
     g.fillStyle(0x7fcf9a, 1); g.fillRoundedRect(s(x0 - 10), s(y0 - 10), s(n * cel + 20), s(n * cel + 20), s(14));
     g.lineStyle(s(2), 0xf2c14e, 1); for (let k = 0; k < 4 * n * 3; k++) { const per = 4 * (n * cel + 8), d = k / (4 * n * 3) * per, L = n * cel + 8, X = x0 - 4, Y = y0 - 4;
       const p = d < L ? [X + d, Y] : d < 2 * L ? [X + L, Y + d - L] : d < 3 * L ? [X + L - (d - 2 * L), Y + L] : [X, Y + L - (d - 3 * L)];
       const q = d < L ? [p[0] + 6, p[1]] : d < 2 * L ? [p[0], p[1] + 6] : d < 3 * L ? [p[0] - 6, p[1]] : [p[0], p[1] - 6]; g.lineBetween(s(p[0]), s(p[1]), s(q[0]), s(q[1])); }
     for (let i = 0; i < n * n; i++) { g.fillStyle((i + Math.floor(i / n)) % 2 ? 0x6cc08a : 0x86d6a2, 1); g.fillRoundedRect(s(cx(i) - cel / 2 + 2), s(cy(i) - cel / 2 + 2), s(cel - 4), s(cel - 4), s(8)); }
+    }
     const flor = (i, vida) => { const x = cx(i), y = cy(i), r = cel * 0.36, col = PET[(i * 7 + 3) % PET.length];
+      if (arte) { const P = piezas[i]; if (P.mata) return;
+        // capullo cerrado, o flor abierta que se va achicando cuando le queda poco (y el anillo dorado igual que antes)
+        P.boton.setVisible(!vida); P.flor.setVisible(!!vida); if (!vida) return;
+        const abre_ = Math.min(1, 0.4 + vida * 1.2); P.alto(P.flor, cel * 0.9 * (0.55 + 0.45 * abre_));
+        gf.lineStyle(s(2.6), vida < 0.3 ? 0xff8a8a : 0xf2c14e, 0.95); gf.beginPath(); gf.arc(s(x), s(y), s(cel * 0.47), -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * vida, false); gf.strokePath(); return; }
       if (G.mala.has(i)) { gf.lineStyle(s(2), 0x8a8a96, 1); for (let k = 0; k < 5; k++) { const a = k * 1.3; gf.strokeEllipse(s(x + Math.cos(a) * r * 0.25), s(y + Math.sin(a) * r * 0.2), s(r * 1.1), s(r * 0.55)); }
         gf.fillStyle(0x6a6a74, 1); gf.fillCircle(s(x + r * 0.5), s(y + r * 0.4), s(2.4)); return; }
       gf.lineStyle(s(2.4), 0x3a8a4a, 1); gf.lineBetween(s(x), s(y + r * 0.2), s(x), s(y + cel * 0.42));
@@ -20432,7 +20456,7 @@ class Game extends Phaser.Scene {
     // pista: Nube marca con un círculo dorado dónde coser (una flor de la solución más corta cada vez)
     M.pista = () => { const i = G.solucion.find(c => !M.marcas.has(c)); if (i != null) M.marcas.add(i); M.reiniciar(); M.msg.setColor('#fff1b0').setText('Nube marcó dónde coser con un círculo dorado'); };
     M.reiniciar = () => { if (M.resuelto) return; M.cosidas = []; abre.fill(0); M.esperando = false; M.msg.setText(''); dibuja(); };
-    M.msg.setY(s(y0 + n * cel + 26)); M.reiniciar();
+    M.msg.setY(s(arte ? 372 + TAB / 2 + 20 : y0 + n * cel + 26)); M.reiniciar();
   }
 
   // TEJER AL RITMO (Cap. VI): una canción de cajita de música. Las notas bajan por 3 hilos de colores; hay que tocar el hilo

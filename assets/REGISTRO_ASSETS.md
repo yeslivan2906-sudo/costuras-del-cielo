@@ -240,3 +240,7 @@ Falta para la batalla jugable el látigo (B4), opcional.
   - Mapa del Cap. VI con invernaderos (como el invernadero de su mapa del mundo): `herramientas/arboles/fuentes/tapiz_mapa6.png` (941×1672) → `assets/menus/mapa_capitulo6.jpg` (720×1280) con `preparar_kit_6.py`. Sus 12 círculos están en `MAPA_CAP6`.
 
 - 15 dic 2026 · QUITADOS de assets/menus (Yesli: «quitas las imágenes que ya no son necesarias»): mapa_capitulo1.jpg, mapa_cap1_agua1-3.png, mapa_cap1_nube1-5.png (mapa viejo del Cap. I), mapa_costura.jpg (mapa viejo del mundo), mapa_tierra_vecina.jpg (mapa de 3 círculos). Quedan en el historial de git y en los fuentes de herramientas/.
+- 15 dic 2026 · Minijuego «Jardín que Florece» (Cap. VI) con arte de Yesli (ChatGPT, «vamos a mejorar esto con imágenes y todo»):
+  - `herramientas/tapiz/fuentes/jardin_piezas.png` (1774×887, fondo azul #0000FF, hoja 4 × 2) → `assets/tapiz/jardin_boton_rosa|turquesa|amarillo.png` (capullos cerrados), `jardin_flor_rosa|turquesa|amarilla.png` (flores abiertas con botón), `jardin_mata.png` (mata de hilo gris), `jardin_cuadro.png` (casilla de fieltro con pasto). 160 px de alto (el cuadro 128).
+  - `herramientas/tapiz/fuentes/jardin_tablero.png` (1254×1254) → `assets/tapiz/jardin_tablero.png` (600×600, 256 colores con tramado, ~160 KB).
+  - Script: `python3 -I herramientas/tapiz/preparar_jardin6.py` (quita el azul con borde suave, recorta y achica).

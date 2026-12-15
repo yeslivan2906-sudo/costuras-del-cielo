@@ -136,6 +136,9 @@ salieron de `assets/menus` (y de los paquetes) las imágenes que ya no se ven: e
 Tierra del Tapiz (`mapa_tierra_vecina`). Después del duelo del Cap. V se ve la llegada y se va al mapa del mundo de 8 capítulos.
 El código de respaldo sigue, pero no se usa. Copias en git y en /mnt/project-files/costuras_cap6/respaldo_mapas_viejos/.
 
+### Jardín que Florece con el arte de Yesli (15 dic 2026)
+El minijuego del Cap. VI usa sus imágenes (`assets/tapiz/jardin_*`): tablero de fieltro verde con flores en las esquinas (336 u, centrado en 180,372), un cuadro de fieltro con pasto por casilla, capullos cerrados y flores abiertas en rosa, turquesa y amarillo, y la mata de hilo gris en las casillas malas. Con su arte la cuadrícula es de 60 u por casilla en 4 × 4 y 50 u en 5 × 5, para que las flores de las esquinas del tablero se vean. Las piezas se crean una sola vez y cada 60 ms solo se muestran u ocultan; la flor abierta se achica cuando le queda poco y el anillo dorado (rojo al final), las marcas de pista de Nube y la lógica siguen igual. Si faltan las imágenes, se dibuja como antes. Prueba: `node herramientas/pruebas/minijuegos_tapiz.js`.
+
 ### Mapa del mundo: panel encima y botones separados (15 dic 2026)
 Con el panel «Continuar» abierto, el «Taller de Nube» y los carteles de los Capítulos I y II salían encima del panel. Ahora el
 panel sube 20 de profundidad y una zona invisible bajo sus botones no deja tocar las islas de atrás. El cartel del Capítulo I subió
