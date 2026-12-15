@@ -104,7 +104,7 @@ esa imagen de Yesli. Todos los dibujos de estos minijuegos son provisionales has
 
 Dibujo de Yesli (`herramientas/menus/fuentes/mapa_mundo8.png` → `assets/menus/mapa_mundo8.jpg` con `preparar_mapa_mundo8.py`). Llena la pantalla; si está, la escena Mundos lo usa (`mapaMundo8`) y el mapa viejo (`mapaCostura`) queda de respaldo.
 Orden elegido por Yesli («Sí, con ese orden»), de abajo arriba: carpa I, ovillos II, máquina de coser III, nubes con puerta IV, cristales V, invernadero VI, río con lavanda y molinos VII, montañas nevadas VIII. La cúpula con el loto es el Taller de Nube.
-Zonas, carteles y pin en `MAPA_MUNDO8`. I–V se abren como antes; VI–VIII (Tierra del Tapiz) al ganar el duelo del Cap. V; el VI ve la llegada la primera vez y entra directo a su mapa; VII y VIII avisan «llegará en una actualización». Con partida guardada sale el panel «Continuar» abajo y se cierra con ✕. Prueba: `node herramientas/pruebas/mapa_mundo8.js`.
+Zonas, carteles y pin en `MAPA_MUNDO8`. I–V se abren como antes; VI–VIII (Tierra del Tapiz) al ganar el duelo del Cap. V; el VI ve la llegada la primera vez y entra directo a su mapa; VII y VIII avisan «llegará en una actualización». Con partida guardada el panel «Continuar» empieza cerrado para que se vea todo el mapa (pedido de Yesli, 15 dic 2026): el botón «Continuar» de abajo lo abre y la ✕ lo cierra. Prueba: `node herramientas/pruebas/mapa_mundo8.js`.
 
 ## Capítulo VI: 3 minijuegos nuevos y repartidos en los niveles (14 dic 2026)
 

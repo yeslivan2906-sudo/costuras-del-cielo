@@ -71,9 +71,9 @@ console.log('— Tierra del Tapiz abierta —');
 console.log('— Con partida guardada («Continuar») —');
 { const A = armar({ cap: 2, cont: true, panel: true, save: { jugado: true } });
   const vis = t => A.objs.filter(o => o.texto === t).map(o => o.visible);
-  ok(vis('Continuar').every(v => !v) && vis('Abrir el Capítulo II').every(v => !v) && A.objs.filter(o => o.type === 'image').length > 4, 'sale el panel «Continuar» de Yesli y los botones pequeños de abajo quedan ocultos');
-  const cerrar = A.hs.find(h => h.x === 342 && h.y === 470); cerrar.cb();
-  ok(vis('Abrir el Capítulo II').every(v => v) && vis('Continuar').every(v => v), '✕ cierra el panel: quedan «Abrir el Capítulo II» y «Continuar» abajo');
-  ok(!cerrar.z.input.enabled, 'con el panel cerrado, sus zonas ya no se pueden tocar');
-  A.hs.find(h => h.x === 290 && h.y === 619).cb(); ok(cerrar.z.input.enabled && cerrar.z.visible, '«Continuar» vuelve a abrir el panel'); }
+  const cerrar = A.hs.find(h => h.x === 342 && h.y === 470);
+  ok(vis('Abrir el Capítulo II').every(v => v) && vis('Continuar').some(v => v) && !cerrar.z.input.enabled, 'el panel empieza cerrado (se ve todo el mapa): abajo quedan «Abrir el Capítulo II» y «Continuar»');
+  A.hs.find(h => h.x === 290 && h.y === 619).cb();
+  ok(cerrar.z.input.enabled && cerrar.z.visible && vis('Abrir el Capítulo II').every(v => !v), '«Continuar» abre el panel de Yesli');
+  cerrar.cb(); ok(!cerrar.z.input.enabled && vis('Abrir el Capítulo II').every(v => v), '✕ lo vuelve a cerrar'); }
 console.log(mal ? `FALLAN ${mal}` : 'TODO CORRECTO'); process.exit(mal ? 1 : 0);

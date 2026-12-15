@@ -13648,8 +13648,10 @@ class Mundos extends Phaser.Scene {
       const za = hotspot(this, 290, BY, 114, 36, () => ver(true), 30, 16);
       const vis = (os, v) => os.forEach(o => { if (!o || !o.setVisible) return; o.setVisible(v); if (o.input) o.input.enabled = v; });
       // panel abierto: tapa la parte de abajo del mapa; cerrado: quedan «Abrir el Capítulo» y «Continuar»
+      // 15 dic 2026, Yesli: el panel tapaba el mapa («debemos de colocarlo más pequeño o que haya un icono donde uno le dé y
+      // abra»): empieza CERRADO, se ven todas las islas, y el botón «Continuar» de abajo lo abre; la ✕ lo vuelve a cerrar
       const ver = v => { vis([...panel, cerrar, cx, zc], v); vis([abre, abreT, za], !v); vis(abajo, !v); };
-      ver(true);
+      ver(false);
     }
   }
 
