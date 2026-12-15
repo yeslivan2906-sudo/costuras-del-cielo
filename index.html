@@ -14008,6 +14008,11 @@ const MAPA_CAP5 = [[130, 535], [191, 507], [108, 485], [149, 430], [213, 394], [
 // los 12 círculos del mapa de invernaderos de Yesli (15 dic 2026), medidos en su dibujo (941 × 1672 → 360 × 640), de abajo hacia arriba
 const MAPA_CAP6 = [[50, 554], [187, 510], [103, 467], [187, 436], [269, 391], [119, 378], [157, 324], [240, 281], [120, 242], [174, 194], [267, 164], [324, 111]];
 const MAPA_CAP4 = [[175, 555], [92, 507], [106, 443], [199, 416], [202, 364], [108, 345], [85, 298], [181, 287], [253, 254], [164, 218], [223, 178], [288, 125]];
+// mapa de costura de Yesli del Cap. III (15 dic 2026): centros de sus 12 parches, medidos en su dibujo (941 × 1672 → 360 × 640;
+// herramientas/mapa_capitulo/preparar_mapa3_costura.py), de abajo hacia arriba siguiendo el hilo dorado
+const MAPA_CAP3_COSTURA = [[52, 575], [100, 509], [184, 475], [262, 426], [177, 386], [99, 336], [185, 294], [291, 277], [238, 229], [167, 184], [239, 130], [317, 94]];
+// insignias del Cap. III (med3_*): centro del parche crema y los 3 huecos de estrella (fracción del ancho/alto de la pieza)
+const MED3 = { centro: [0.485, 0.514], est: { abierto: [[0.264, 0.196], [0.504, 0.121], [0.738, 0.194]], actual: [[0.267, 0.212], [0.501, 0.137], [0.731, 0.219]] }, hueco: 0.17 };
 const MAPA_CAP3 = [[45, 530], [161, 470], [87, 424], [243, 400], [318, 360], [263, 320], [147, 294], [73, 254], [193, 224], [297, 189], [230, 156], [233, 92]];
 const MAPA_CAP2 = [[112, 534], [188, 512], [262, 490], [305, 459], [229, 415], [154, 381], [229, 350], [292, 325], [173, 294], [111, 272], [204, 225], [292, 181]];
 // los 12 círculos del mapa de carpas de Yesli (15 dic 2026), medidos en su dibujo (941 × 1671 → 360 × 640), de abajo hacia arriba
@@ -14020,7 +14025,7 @@ const MAPA_CAP1 = [[130, 518], [125, 465], [225, 440], [150, 405], [76, 385], [1
 function caerAlCapitulo(sc, x, y, cap = 1) {
   // Cap. I: la grulla descubre el mapa de CARPAS (el que queda, 15 dic 2026), no el mapa viejo: Yesli vio que «muestra esas
   // imágenes y después salen las imágenes que sí quedaron». El mapa viejo del Cap. I ya no va en el juego.
-  const kf = cap === 1 && sc.textures.exists('a/menus/mapa_capitulo1_carpas') ? 'a/menus/mapa_capitulo1_carpas' : 'a/menus/mapa_capitulo' + cap, kg = 'a/historia/cap5_grulla';
+  const kf = cap === 1 && sc.textures.exists('a/menus/mapa_capitulo1_carpas') ? 'a/menus/mapa_capitulo1_carpas' : cap === 3 && sc.textures.exists('a/menus/mapa_capitulo3_costura') ? 'a/menus/mapa_capitulo3_costura' : 'a/menus/mapa_capitulo' + cap, kg = 'a/historia/cap5_grulla';
   if (!sc.textures.exists(kf) || !sc.textures.exists(kg)) return caerAlCapituloNubes(sc, x, y, cap);
   sc.cayendo = true; sc.input.enabled = false; try { Sfx.init(); Sfx.click(); } catch (e) {}
   const D = 900, mapa = sc.add.image(0, 0, kf).setOrigin(0).setDisplaySize(s(W), s(H)).setScrollFactor(0).setDepth(D);
@@ -14274,6 +14279,7 @@ class Capitulo extends Phaser.Scene {
 
   // los mismos botones del mapa del Capítulo I de Yesli (recortados de su mapa: herramientas/mapa_capitulo/preparar_botones_capitulo.py)
   botonesCapitulo(volver, cap) {
+    if (cap === 3 && this.textures.exists('a/menus/mapa_capitulo3_costura') && this.textures.exists('a/interfaz2/cap3_volver')) return this.botonesCap3(volver);
     const pon = (k, x, y, ancho, fn) => { const kk = 'a/interfaz2/' + k; if (this.textures.exists(kk)) { const o = this.add.image(s(x), s(y), kk).setDepth(20); o.setScale(s(ancho) / o.width); }
       hotspot(this, x, y, ancho, ancho, fn, 30, 10); };
     pon('cap_volver', 26, 28, 40, volver);
@@ -14292,6 +14298,25 @@ class Capitulo extends Phaser.Scene {
       } else uiButton(this, 66, yh, 104, 34, 'Historia', ver, 30, 14);
     }
     this.botonesPremios = [[37, 100], [37, 236]]; this.avisosPremios(); this.regaloAutomatico();
+  }
+
+  // BOTONES DEL CAPÍTULO III (Yesli, 15 dic 2026: «También los botones»): sus botones de costura de fieltro. Van sin letras
+  // en el dibujo; el nombre lo pone el juego debajo para que quede bien escrito. Solo este capítulo; los demás, los de siempre.
+  botonesCap3(volver) {
+    const cap = 3;
+    const pon = (k, x, y, ancho, nombre, fn) => { const kk = 'a/interfaz2/cap3_' + k; let o = null;
+      if (this.textures.exists(kk)) { o = this.add.image(s(x), s(y), kk).setDepth(20); o.setScale(s(ancho) / o.width); }
+      if (nombre) { const l = txt(this, x, y + ancho / 2 + 5, nombre, 9, '#fff4dc', 21, true, TITLE_FONT); l.setStroke('#7a1e5a', s(3)); if (l.width > s(70)) l.setScale(s(70) / l.width); }
+      const h = hotspot(this, x, y, ancho, ancho, fn, 30, 10);
+      if (o) { const e0 = o.scale; h.on('pointerdown', () => this.tweens.add({ targets: o, scale: e0 * 0.92, duration: 70, yoyo: true })); }
+      return o; };
+    pon('volver', 26, 28, 40, null, volver);
+    pon('recompensas', 34, 96, 54, 'Recompensas', () => ventanaRegalos(this, () => this.avisosPremios()));
+    pon('apariencias', 34, 166, 54, 'Apariencias', () => this.scene.start('Tienda', { from: 'Capitulo', back: { cap }, tab: 'capuchas' }));
+    pon('misiones', 34, 236, 54, 'Misiones', () => ventanaRetos(this, () => this.avisosPremios()));
+    if (HISTORIAS[cap]) pon('historia', 34, 302, 50, 'Historia', () => verHistoria(cap, () => { if (HISTORIAS[cap + 'fin'] && historiaVista(cap + 'fin')) verHistoria(cap + 'fin', () => { if (HISTORIAS[cap + 'fin2'] && historiaVista(cap + 'fin2')) verHistoria(cap + 'fin2'); }); }));
+    pon('mapa_mundo', 322, 582, 58, 'Mapa del Mundo', volver);
+    this.botonesPremios = [[34, 96], [34, 236]]; this.avisosPremios(); this.regaloAutomatico();
   }
 
   // CAPÍTULO VI «Jardines bordados» (Tierra del Tapiz): el mapa de invernaderos de Yesli (15 dic 2026, assets/menus/mapa_capitulo6,
@@ -14364,6 +14389,7 @@ class Capitulo extends Phaser.Scene {
 
   // CAPÍTULO III «Ruinas del Cielo»: el mapa de Yesli (islas de ruinas con un camino de piedras redondas hasta la gran puerta)
   capitulo3(volver) {
+    if (this.textures.exists('a/menus/mapa_capitulo3_costura')) return this.capitulo3Costura(volver);
     const mapa = this.textures.exists('a/menus/mapa_capitulo3');
     if (mapa) { this.add.image(0, 0, 'a/menus/mapa_capitulo3').setOrigin(0).setDisplaySize(s(W), s(H)).setDepth(0); try { this.mapa3Vivo(); } catch (e) { console.warn('mapa3', e); } } else this.fondoBosqueCap2();
     const comp = Save.data.completados || {}, est = Save.data.estrellas || {}, sig = (CAP3.find(l => !comp[l.key]) || {}).id;
@@ -14373,6 +14399,52 @@ class Capitulo extends Phaser.Scene {
     txt(this, 312, 62, `${estTot} / ${12 * 3}`, 15, '#fff4dc', 10, true, TITLE_FONT).setStroke('#4a1e4a', s(3));
     this.botonesCapitulo(volver, 3);
     this.medallonesCap2(MAPA_CAP3, comp, est, sig, CAP3, '3');
+  }
+
+  // CAPÍTULO III con el mapa de costura de Yesli (15 dic 2026: como la isla de la máquina de coser de su mapa del mundo).
+  // Sus propias insignias de nivel (estrellas ARRIBA, en corona) y sus propios botones del costado («También los botones»).
+  // Si falta el mapa nuevo, el de las ruinas de antes.
+  capitulo3Costura(volver) {
+    this.aguas = [];
+    this.add.image(0, 0, 'a/menus/mapa_capitulo3_costura').setOrigin(0).setDisplaySize(s(W), s(H)).setDepth(0);
+    // el farol de arriba a la derecha brilla
+    const luz = this.add.circle(s(334), s(40), s(16), 0xffd36a, 0.3).setDepth(0.9).setBlendMode(Phaser.BlendModes.ADD);
+    this.tweens.add({ targets: luz, alpha: 0.08, scale: 1.35, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    const comp = Save.data.completados || {}, est = Save.data.estrellas || {}, sig = (CAP3.find(l => !comp[l.key]) || {}).id;
+    const estTot = CAP3.reduce((a, l) => a + (est[l.key] || 0), 0);
+    txt(this, W / 2 + 10, 28, 'Capítulo III · Ruinas del Cielo', 17, '#fff4dc', 10, true, TITLE_FONT).setStroke('#7a1e5a', s(4));
+    // estrellas debajo del título (arriba a la derecha está el nivel 3-12 con su corona de estrellas)
+    if (this.textures.exists('a/ui/estrella_llena')) { const e = this.add.image(s(160), s(54), 'a/ui/estrella_llena').setDepth(10); e.setScale(s(18) / e.width); }
+    txt(this, 196, 54, `${estTot} / ${12 * 3}`, 14, '#fff4dc', 10, true, TITLE_FONT).setStroke('#7a1e5a', s(3));
+    this.botonesCapitulo(volver, 3);
+    this.medallonesCap3(comp, est, sig);
+  }
+
+  // insignias del Cap. III: abierta · la que toca (brilla) · cerrada (candado). Número en el parche; las estrellas ganadas
+  // llenan los huecos de la corona de arriba.
+  medallonesCap3(comp, est, sig) {
+    const AN = 80;   // ancho de la insignia en el mapa (el parche crema queda del tamaño del parche del dibujo)
+    this.casillas = MAPA_CAP3_COSTURA.map(([cx, cy], i) => {
+      const L = CAP3[i], existe = !!L, abierto = existe && (i === 0 || !!comp[CAP3[i - 1].key] || !!comp[L.key]), hecho = existe && !!comp[L.key], toca = abierto && L.id === sig && !hecho;
+      const tipo = !abierto ? 'cerrado' : toca ? 'actual' : 'abierto', k = 'a/interfaz2/med3_' + tipo;
+      if (!this.textures.exists(k)) return { L, abierto, hecho, toca };
+      // la cerrada no tiene corona: es casi todo círculo, así que va más pequeña y centrada en su círculo
+      const o = this.add.image(s(cx), s(cy), k).setOrigin(...(abierto ? MED3.centro : [0.5, 0.475])).setDepth(5); o.setScale(s(abierto ? AN : 56) / o.width);
+      if (!existe) o.setAlpha(0.6);
+      const ah = AN * o.height / o.width, px = (fx, fy) => [cx + (fx - MED3.centro[0]) * AN, cy + (fy - MED3.centro[1]) * ah];
+      if (toca) this.tweens.add({ targets: o, scale: o.scale * 1.05, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      if (abierto) {
+        txt(this, cx, cy + 1, '3-' + (i + 1), 15, '#ffffff', 7, true, TITLE_FONT).setStroke('#8a2a5a', s(4));
+        for (let e = 0; e < (est[L.key] || 0) && e < 3; e++) { const ke = 'a/ui/estrella_llena';
+          if (this.textures.exists(ke)) { const [ex, ey] = px(...MED3.est[tipo][e]); const st = this.add.image(s(ex), s(ey), ke).setDepth(7); st.setScale(s(AN * MED3.hueco * 1.05) / st.width); } }
+      }
+      hotspot(this, cx, cy - 4, 58, 58, () => {
+        if (abierto) this.scene.start('Game', { level: L.id });
+        else if (!existe) aviso(this, 'Este nivel llegará pronto');
+        else aviso(this, `Termina el nivel 3-${i} para abrir este`);
+      }, 30, 14);
+      return { L, abierto, hecho, toca };
+    });
   }
 
   // MAPA DEL CAPÍTULO III EN MOVIMIENTO (pedido de Yesli): el agua de los ríos y de todas las cascadas de su mapa corre
