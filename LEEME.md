@@ -139,5 +139,5 @@ El código de respaldo sigue, pero no se usa. Copias en git y en /mnt/project-fi
 ### Mapa del mundo: panel encima y botones separados (15 dic 2026)
 Con el panel «Continuar» abierto, el «Taller de Nube» y los carteles de los Capítulos I y II salían encima del panel. Ahora el
 panel sube 20 de profundidad y una zona invisible bajo sus botones no deja tocar las islas de atrás. El cartel del Capítulo I subió
-(574) para no tocar «Continuar», el del Taller pasó a su isla (534), y «Abrir el Capítulo» es más pequeño (136 de ancho, letra 10)
+(574) para no tocar «Continuar», el del Taller quedó más abajo (562), como pidió Yesli, y «Abrir el Capítulo» es más pequeño (136 de ancho, letra 10)
 y quedó a la izquierda, separado de «Continuar». Prueba: herramientas/pruebas/mapa_mundo8.js.
