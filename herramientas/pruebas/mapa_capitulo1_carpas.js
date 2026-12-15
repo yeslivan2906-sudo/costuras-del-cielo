@@ -1,5 +1,5 @@
 // MAPA DEL CAPÍTULO I CON CARPAS (dibujo de Yesli, 15 dic 2026). Sin navegador: node herramientas/pruebas/mapa_capitulo1_carpas.js
-// · el dibujo está en los paquetes y el Cap. I lo usa antes que el mapa de antes (que queda de respaldo)
+// · el dibujo está en los paquetes y el Cap. I lo usa antes que el mapa de antes (el de antes se quitó el 15 dic 2026)
 // · 12 medallones sobre sus 12 círculos: dentro de la pantalla, sin pisarse, sin tapar las estrellas ni el título
 // · se arma sin errores en partida nueva y con niveles hechos; tocar abre el nivel o avisa cuál falta
 // · los botones de Recompensas, Apariencias, Misiones, Historia y Mapa del Mundo están y no pisan los medallones
@@ -8,7 +8,10 @@ const html = fs.readFileSync(path.join(R, 'index.html'), 'utf8');
 let mal = 0; const ok = (c, m) => { if (!c) mal++; console.log((c ? '  ✓ ' : '  ✗ ') + m); };
 const claves = new Set(); ['paquete_assets.js', 'paquete_assets2.js', 'paquete_assets3.js'].forEach(f => { const t = fs.readFileSync(path.join(R, 'assets', f), 'utf8'); for (const m of t.matchAll(/"([a-z0-9_]+\/[a-z0-9_]+)"\s*:/gi)) claves.add(m[1]); });
 ok(claves.has('menus/mapa_capitulo1_carpas'), 'el mapa de carpas está en los paquetes');
-ok(claves.has('menus/mapa_capitulo1'), 'el mapa de antes sigue en los paquetes (respaldo)');
+// 15 dic 2026: Yesli pidió quitar las imágenes que ya no sirven (el mapa viejo salía un instante antes del de carpas)
+['menus/mapa_capitulo1', 'menus/mapa_cap1_agua1', 'menus/mapa_cap1_nube1', 'menus/mapa_costura', 'menus/mapa_tierra_vecina']
+  .forEach(k => ok(!claves.has(k), `la imagen vieja ${k} ya no va en los paquetes`));
+ok(/const kf = cap === 1 && sc\.textures\.exists\('a\/menus\/mapa_capitulo1_carpas'\) \? 'a\/menus\/mapa_capitulo1_carpas'/.test(html), 'la grulla del Cap. I descubre el mapa de carpas, no el viejo');
 ok(/mapa_capitulo1_carpas'\)\) return this\.capitulo1Carpas\(volver\);\s*const kf = 'a\/menus\/mapa_capitulo1';/.test(html), 'el Cap. I usa el mapa de carpas antes que el de antes');
 const trozo = (ini, fin) => { const a = html.indexOf(ini); if (a < 0) throw new Error('falta ' + ini); return html.slice(a, html.indexOf(fin, a) + fin.length); };
 const met = ['\n  capitulo1Carpas(volver) {', '\n  medallonesCap1(POS, sig, comp, est) {', '\n  botonesCapitulo(volver, cap) {'].map(i => trozo(i, '\n  }\n').trim());

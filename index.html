@@ -13360,6 +13360,10 @@ class Opciones extends Phaser.Scene {
 // directo a su mapa. El Cap. VI ya se juega; el VII y el VIII todavía dicen «Muy pronto».
 function tierraVecinaAbierta() { return !!(Save.data && (Save.data.duelo5 || historiaVista('5fin2'))); }
 function irTierraVecina(sc) {
+  // con el mapa del mundo de 8 capítulos (14 dic 2026) la Tierra del Tapiz ya está en ese mapa: después del duelo se ve la llegada
+  // y se vuelve al mapa del mundo. El mapa viejo de 3 círculos (menus/mapa_tierra_vecina) se quitó el 15 dic 2026 porque Yesli
+  // vio imágenes viejas antes de las nuevas.
+  if (sc.textures.exists('a/menus/mapa_mundo8')) return conHistoria('vecina', () => { try { sc.scene.start('Mundos', { cont: true }); } catch (e) {} });
   if (!sc.textures.exists('a/menus/mapa_tierra_vecina')) return;
   conHistoria('vecina', () => { try { sc.scene.start('TierraVecina'); } catch (e) {} });
 }
@@ -14000,7 +14004,9 @@ const MAPA_CAP1 = [[130, 518], [125, 465], [225, 440], [150, 405], [76, 385], [1
 // el borde es ondulado como tela y lo cose un hilo dorado con estrellitas que titilan. 2 s, sin temblor ni destello.
 // Si faltara el mapa del capítulo o la grulla, se usa la caída de antes (caerAlCapituloNubes).
 function caerAlCapitulo(sc, x, y, cap = 1) {
-  const kf = 'a/menus/mapa_capitulo' + cap, kg = 'a/historia/cap5_grulla';
+  // Cap. I: la grulla descubre el mapa de CARPAS (el que queda, 15 dic 2026), no el mapa viejo: Yesli vio que «muestra esas
+  // imágenes y después salen las imágenes que sí quedaron». El mapa viejo del Cap. I ya no va en el juego.
+  const kf = cap === 1 && sc.textures.exists('a/menus/mapa_capitulo1_carpas') ? 'a/menus/mapa_capitulo1_carpas' : 'a/menus/mapa_capitulo' + cap, kg = 'a/historia/cap5_grulla';
   if (!sc.textures.exists(kf) || !sc.textures.exists(kg)) return caerAlCapituloNubes(sc, x, y, cap);
   sc.cayendo = true; sc.input.enabled = false; try { Sfx.init(); Sfx.click(); } catch (e) {}
   const D = 900, mapa = sc.add.image(0, 0, kf).setOrigin(0).setDisplaySize(s(W), s(H)).setScrollFactor(0).setDepth(D);

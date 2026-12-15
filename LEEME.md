@@ -127,3 +127,11 @@ Los niveles 6-2 a 6-12 mezclan los 6 tipos (al menos uno nuevo y uno de los prim
 - Pruebas: `node herramientas/pruebas/geometria_jardin6.js` (saltos posibles, nada encima de nada) y `node herramientas/pruebas/flor_dormida_cap6.js`.
 - Niveles 6-2 a 6-12 (14 dic 2026): `trabajo/cap6/hacer_specs6.js` escribe los specs (copia en /mnt/project-files/costuras_cap6/). De 5 a 8 pisos, abejas más rápidas (vuelta de 4,6 s a 3,3 s), más orugas, jardines de 5 × 5 desde el 6-6, ritmo más rápido y más pedidos de pesca. Cada nivel tiene los 3 minijuegos del Cap. VI en otro orden y con otra semilla.
 - No se ha jugado en un celular.
+
+### Imágenes viejas quitadas (15 dic 2026)
+Yesli vio que al abrir un mapa salía un instante la imagen vieja y después la nueva. Causa: la grulla de entrada al Cap. I
+descubría el mapa viejo (`menus/mapa_capitulo1`) y luego el capítulo pintaba el de carpas. Ahora la grulla usa el de carpas, y
+salieron de `assets/menus` (y de los paquetes) las imágenes que ya no se ven: el mapa viejo del Cap. I con sus cascadas y nubes
+(`mapa_capitulo1`, `mapa_cap1_agua1-3`, `mapa_cap1_nube1-5`), el mapa viejo del mundo (`mapa_costura`) y el mapa de 3 círculos de la
+Tierra del Tapiz (`mapa_tierra_vecina`). Después del duelo del Cap. V se ve la llegada y se va al mapa del mundo de 8 capítulos.
+El código de respaldo sigue, pero no se usa. Copias en git y en /mnt/project-files/costuras_cap6/respaldo_mapas_viejos/.

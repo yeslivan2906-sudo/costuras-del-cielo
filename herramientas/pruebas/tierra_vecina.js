@@ -19,7 +19,10 @@ H.escenas.forEach((e, i) => {
   if (e.q) ok(['Lumi', 'Nube'].includes(e.q), `vecina.${i + 1}: habla alguien nuevo (${e.q}); Yesli no quiere personajes nuevos`);
 });
 [H.titulo, H.grande, H.cinta, H.boton].forEach(x => ok(TRAD.has(x), 'falta traducción de ' + x));
-ok(claves.has('menus/mapa_tierra_vecina'), 'falta el mapa de la tierra vecina en los paquetes');
+// 15 dic 2026: el mapa de 3 círculos se quitó; con el mapa del mundo de 8 capítulos, después del duelo se ve la llegada y se va al mapa del mundo
+ok(!claves.has('menus/mapa_tierra_vecina'), 'el mapa viejo de la tierra vecina sigue en los paquetes');
+ok(claves.has('menus/mapa_mundo8'), 'falta el mapa del mundo de 8 capítulos');
+ok(/if \(sc\.textures\.exists\('a\/menus\/mapa_mundo8'\)\) return conHistoria\('vecina', \(\) => \{ try \{ sc\.scene\.start\('Mundos', \{ cont: true \}\)/.test(html), 'después del duelo no va al mapa del mundo');
 ['Muy pronto', 'Nuevo', 'Tierra del Tapiz', 'Ver la llegada', 'Jardines bordados', 'Ríos de cinta', 'Nieve de algodón'].forEach(x => ok(TRAD.has(x), 'falta traducción de ' + x));
 // coreografía
 const a = src.indexOf('  const DIRIGEV = ['), b = src.indexOf('  const DIRIGE = cap1');
