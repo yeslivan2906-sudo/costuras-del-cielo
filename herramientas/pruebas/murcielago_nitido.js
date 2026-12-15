@@ -18,5 +18,15 @@ ok(/if \(c\.tipo === 'murcielago'\) o\.setScale\(170 \/ o\.width\);/.test(html),
 const m = html.match(/tipo: 'murcielago', nombre: 'Murciélago de retazos', k: 'a\/criaturas\/murcielago_volar1', caja: \[(\d+), (\d+), (\d+), (\d+)\]/);
 ok(m, 'la galería tiene el recorte del murciélago');
 if (m) { const [x, y, w, h] = m.slice(1).map(Number); ok(x >= 0 && y >= 0 && x + w <= 340 && y + h <= 260 && w > 150, 'el recorte de la galería cabe en el cuadro nuevo y es grande'); }
+// la galería ajusta la caja al tamaño real del dibujo (con el dibujo viejo guardado en el celular salía vacía)
+const rec = html.match(/  recorte\(c\) \{[^\n]*\n/); ok(rec && /c\.base \? tx\.source\[0\]\.width \/ c\.base/.test(rec[0]), 'el recorte de la galería se ajusta al ancho real del dibujo');
+ok(/caja: \[42, 75, 231, 114\], base: 340/.test(html), 'la caja del murciélago dice para qué ancho se midió');
+if (m) for (const ancho of [340, 170]) { const f = ancho / 340, c = m.slice(1).map(v => Math.round(+v * f)); ok(c[0] + c[2] <= ancho && c[1] + c[3] <= ancho * 260 / 340, `con un dibujo de ${ancho} de ancho el recorte cabe dentro`); }
+// el celular baja el paquete nuevo cuando cambia (huella ?v= en index.html, la pone empaquetar_assets.py)
+const crypto = require('crypto');
+for (const [i, f] of ['paquete_assets.js', 'paquete_assets2.js', 'paquete_assets3.js'].entries()) {
+  const h = crypto.createHash('sha1').update(fs.readFileSync(path.join(R, 'assets', f))).digest('hex').slice(0, 10);
+  ok(html.includes(`src="assets/${f}?v=${h}"`), `index.html carga ${f} con su huella al día`);
+}
 ok(fs.existsSync(path.join(R, 'herramientas', 'criaturas', 'fuentes', 'murcielago_hoja_verde.png')), 'la hoja de Yesli queda guardada como fuente');
 if (fallos.length) { console.log('FALLOS:\n- ' + fallos.join('\n- ')); process.exit(1); } else console.log('TODO CORRECTO');

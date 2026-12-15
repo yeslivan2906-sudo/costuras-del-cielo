@@ -1408,9 +1408,9 @@ function verHistoria(cap, alTerminar) {
 </script>
 <!-- /HISTORIA -->
 <!-- Recursos de assets/ empaquetados (herramientas/empaquetar_assets.py). Si falta, el juego usa el arte dibujado por código. -->
-<script src="assets/paquete_assets.js"></script>
-<script src="assets/paquete_assets2.js"></script>
-<script src="assets/paquete_assets3.js"></script>
+<script src="assets/paquete_assets.js?v=55f9234b5e"></script>
+<script src="assets/paquete_assets2.js?v=0d4994c1b5"></script>
+<script src="assets/paquete_assets3.js?v=49a198640f"></script>
 </head>
 <body>
 <div id="game"></div>
@@ -14495,7 +14495,7 @@ const GAL_X = [72.5, 180, 287.5], GAL_Y = [192.5, 296, 399, 503];
 const CRIATURAS_GALERIA = [
   { tipo: 'lobo', nombre: 'Lobo descosido', k: 'a/criaturas/lobo_quieto1', caja: [47, 46, 205, 124], frase: 'Gruñe mucho, pero solo quería un hilo para su bufanda.' },
   { tipo: 'arana', nombre: 'Araña de hilo', k: 'a/criaturas/arana_colgar1', caja: [30, 36, 137, 81], frase: 'Teje de cabeza; ahora teje para el cielo.' },
-  { tipo: 'murcielago', nombre: 'Murciélago de retazos', k: 'a/criaturas/murcielago_volar1', caja: [42, 75, 231, 114], frase: 'Vuela en picada… y luego pide perdón.' },
+  { tipo: 'murcielago', nombre: 'Murciélago de retazos', k: 'a/criaturas/murcielago_volar1', caja: [42, 75, 231, 114], base: 340, frase: 'Vuela en picada… y luego pide perdón.' },
   { tipo: 'tijeras', nombre: 'Tijeras voladoras', k: 'a/criaturas/tijeras_volar1', caja: [26, 1, 307, 182], frase: 'Cortaban todo. Ahora solo cortan los hilos sueltos.' },
   { tipo: 'guardian', nombre: 'Guardián del telar', k: 'a/pasillo/guardian1', caja: [0, 0, 239, 234], frase: 'Cuida el pasillo del telar con su aguja.' },
   { tipo: 'eryndor', nombre: 'Eryndor', k: 'a/criaturas/eryndor_flotar1', caja: [98, 39, 165, 180], frase: 'El búho que deshilachaba el cielo. Remendado, vuelve a tejerlo.' }
@@ -14513,7 +14513,9 @@ function galeriaNuevos() {
 }
 class Galeria extends Phaser.Scene {
   constructor() { super('Galeria'); }
-  recorte(c) { const tx = this.textures.get(c.k); if (c.caja && !tx.has('gal')) tx.add('gal', 0, ...c.caja); return c.caja ? 'gal' : undefined; }   // sin el aire de alrededor
+  recorte(c) { const tx = this.textures.get(c.k); if (c.caja && !tx.has('gal')) { const f = c.base ? tx.source[0].width / c.base : 1; tx.add('gal', 0, ...c.caja.map(v => Math.round(v * f))); } return c.caja ? 'gal' : undefined; }   // sin el aire de alrededor
+  // base = ancho del dibujo para el que se midió la caja: si el celular aún tiene guardado el dibujo viejo (más chico), la caja
+  // se ajusta a su tamaño y la criatura sale entera igual (15 dic 2026: con el murciélago nuevo, la galería salió vacía).
   create(data) {
     this.pest = (data && data.pestana) || 'recuerdos';
     const volver = () => this.scene.start('Title');
