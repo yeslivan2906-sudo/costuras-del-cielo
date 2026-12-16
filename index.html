@@ -15744,18 +15744,27 @@ class Game extends Phaser.Scene {
     }
     // fondos propios con otra colocación de las placas (Suma 10 de Yesli: título a 88, texto a 166)
     const LY = (kf === 'a/menus/numeros_fondo') ? { tit: 88, tex: 166, tam: 10.5, ancho: 262 } : { tit: 72, tex: A.pista ? 123 : 134, tam: 12, ancho: 232 };
-    if (cap5) { const gp = sf(this.add.graphics().setDepth(D + 1)), placa = (x, y, w, h, r) => { gp.fillStyle(0x000000, 0.3); gp.fillRoundedRect(s(x + 2), s(y + 3), s(w), s(h), s(r));
+    if (cap5) { const gp = sf(this.add.graphics().setDepth(D + 1));
+      // 16 dic 2026 (Yesli: «debemos colocar el diseño con imágenes cosidas de todo»): en el Cap. V el título va en su botón ancho de
+      // fieltro (ui/boton_ancho) y la explicación en la placa crema cosida (ui/premio_placa, estirada en 9 partes)
+      const placa = (x, y, w, h, r) => { if (M.fieltro) { if (h <= 44) { const im = sf(this.add.image(s(x + w / 2), s(y + h / 2), 'a/ui/boton_ancho').setDepth(D + 1)); im.setDisplaySize(s(w + 20), s(h + 8)); }
+          else if (this.game && this.game.renderer && this.game.renderer.type === Phaser.WEBGL && this.add.nineslice) sf(this.add.nineslice(s(x + w / 2), s(y + h / 2), 'a/ui/premio_placa', null, s(w + 4), s(h + 6), 48, 48, 40, 40).setDepth(D + 1));
+          else sf(this.add.image(s(x + w / 2), s(y + h / 2), 'a/ui/premio_placa').setDisplaySize(s(w + 4), s(h + 6)).setDepth(D + 1));   // sin WebGL no hay 9 partes
+          return; }
+        gp.fillStyle(0x000000, 0.3); gp.fillRoundedRect(s(x + 2), s(y + 3), s(w), s(h), s(r));
         gp.fillStyle(0x2a1640, 0.9); gp.fillRoundedRect(s(x), s(y), s(w), s(h), s(r)); gp.lineStyle(s(1.5), 0xf2c14e, 0.9); gp.strokeRoundedRect(s(x + 3), s(y + 3), s(w - 6), s(h - 6), s(r - 2)); };
+      M.fieltro = cap5 && this.textures.exists('a/ui/boton_ancho') && this.textures.exists('a/ui/premio_placa');
       placa(64, 52, 234, 40, 14);
       // 16 dic 2026 (Yesli: «debemos mejorar todo, que se ve feo»): la explicación se salía de su placa; ahora la placa crece
       // hasta que quepa el texto y el tablero empieza debajo (M.tope)
       if (A.pista) { placa(24, 102, 312, 66, 12); M.tope = 176; }
-      else { const prueba = this.add.text(0, 0, A.texto || '', { fontFamily: TITLE_FONT, fontSize: s(LY.tam) + 'px', fontStyle: 'bold', align: 'center', wordWrap: { width: s(290) } });
-        const hT = prueba.height / s(1); prueba.destroy(); M.placaH = Math.max(64, Math.ceil(hT + 16)); M.tope = 102 + M.placaH + 10;
+      else { const prueba = this.add.text(0, 0, A.texto || '', { fontFamily: TITLE_FONT, fontSize: s(LY.tam) + 'px', fontStyle: 'bold', align: 'center', wordWrap: { width: s(M.fieltro ? 272 : 290) } });
+        const hT = prueba.height / s(1); prueba.destroy(); M.placaH = Math.max(64, Math.ceil(hT + (M.fieltro ? 24 : 16))); M.tope = 102 + M.placaH + 10;
         placa(24, 102, 312, M.placaH, 12); } }
-    const tTit = sf(this.add.text(s(181), s(LY.tit), A.titulo || 'Acertijo', { fontFamily: TITLE_FONT, fontSize: s((A.titulo || '').length > 20 ? 15.5 : 18) + 'px', color: '#fbe9c6', fontStyle: 'bold' }).setOrigin(0.5).setDepth(D + 2));
-    sf(this.add.text(s(180), s(M.placaH ? 102 + M.placaH / 2 : LY.tex), A.texto || '', { fontFamily: TITLE_FONT, fontSize: s(LY.tam) + 'px', color: cap5 ? '#fbe9c6' : '#3a1e14', fontStyle: 'bold', align: 'center', wordWrap: { width: s(cap5 ? 290 : LY.ancho) } }).setOrigin(0.5).setDepth(D + 2));
-    if (A.pista) sf(this.add.text(s(180), s(152), '«' + A.pista + '»', { fontFamily: TITLE_FONT, fontSize: s(10.5) + 'px', color: cap5 ? '#e8c8ff' : '#6a3a1a', fontStyle: 'italic', align: 'center', wordWrap: { width: s(236) } }).setOrigin(0.5).setDepth(D + 2));
+    const tTit = sf(this.add.text(s(181), s(LY.tit), A.titulo || 'Acertijo', { fontFamily: TITLE_FONT, fontSize: s((A.titulo || '').length > 20 ? 15.5 : 18) + 'px', color: M.fieltro ? '#5a1e48' : '#fbe9c6', fontStyle: 'bold' }).setOrigin(0.5).setDepth(D + 2));
+    if (M.fieltro && tTit.width > s(196)) tTit.setScale(s(196) / tTit.width);   // que el título quepa entre los dos botones cosidos
+    sf(this.add.text(s(180), s(M.placaH ? 102 + M.placaH / 2 : LY.tex), A.texto || '', { fontFamily: TITLE_FONT, fontSize: s(LY.tam) + 'px', color: M.fieltro ? '#5a1e48' : cap5 ? '#fbe9c6' : '#3a1e14', fontStyle: 'bold', align: 'center', wordWrap: { width: s(M.fieltro ? 272 : cap5 ? 290 : LY.ancho) } }).setOrigin(0.5).setDepth(D + 2));
+    if (A.pista) sf(this.add.text(s(180), s(152), '«' + A.pista + '»', { fontFamily: TITLE_FONT, fontSize: s(10.5) + 'px', color: M.fieltro ? '#7a3a8a' : cap5 ? '#e8c8ff' : '#6a3a1a', fontStyle: 'italic', align: 'center', wordWrap: { width: s(236) } }).setOrigin(0.5).setDepth(D + 2));
     M.msg = sf(this.add.text(s(180), s(482), '', { fontFamily: TITLE_FONT, fontSize: s(12) + 'px', color: '#ffd6d6', fontStyle: 'bold', align: 'center', stroke: '#2a1430', strokeThickness: s(3), wordWrap: { width: s(300) } }).setOrigin(0.5).setDepth(D + 6));
     const boton = (x, y, key, cb) => { const im = sf(this.add.image(s(x), s(y), key).setDepth(D + 4));
       const z = sf(this.add.zone(s(x), s(y), im.displayWidth, im.displayHeight).setInteractive().setDepth(D + 8));
@@ -17071,8 +17080,14 @@ class Game extends Phaser.Scene {
       modos.forEach(([o, t, m]) => { const si = M.modo === m; o.setFillStyle(si ? 0xf2c94c : 0x5a3a6a, 1); t.setColor(si ? '#3a1e14' : '#fbe9c6'); }); };
     // los dos modos: Destapar y Alfiler
     const yB = y0 + h * cel + 30, modos = [['abrir', 'Destapar', 120], ['alfiler', 'Alfiler', 240]].map(([m, nombre, x]) => {
-      const o = sf(this.add.rectangle(s(x), s(yB), s(104), s(32), 0x5a3a6a).setStrokeStyle(s(2), 0xfff1b0).setDepth(D + 5));
+      // 16 dic 2026 (Yesli: «imágenes cosidas de todo»): botón ancho de fieltro; el modo elegido se ve apretado (morado)
+      const kN = this.textures.exists('a/ui/boton_ancho') ? 'a/ui/boton_ancho' : null, kA = this.textures.exists('a/ui/boton_ancho_apretado') ? 'a/ui/boton_ancho_apretado' : null;
+      const pieza = k => this.game && this.game.renderer && this.game.renderer.type === Phaser.WEBGL && this.add.nineslice ? this.add.nineslice(s(x), s(yB), k, null, s(112), s(36), 60, 60, 18, 18) : this.add.image(s(x), s(yB), k).setDisplaySize(s(112), s(36));
+      const o = kN && kA ? (() => { const a = sf(pieza(kN).setDepth(D + 5)), b = sf(pieza(kA).setDepth(D + 5));
+          return { setFillStyle: c => { const si = c === 0xf2c94c; a.setVisible(!si); b.setVisible(si); return this; }, fieltro: true }; })()
+        : sf(this.add.rectangle(s(x), s(yB), s(104), s(32), 0x5a3a6a).setStrokeStyle(s(2), 0xfff1b0).setDepth(D + 5));
       const t = sf(this.add.text(s(x), s(yB), nombre, { fontFamily: TITLE_FONT, fontSize: s(13) + 'px', color: '#fbe9c6', fontStyle: 'bold' }).setOrigin(0.5).setDepth(D + 6));
+      if (o.fieltro) { const sc = t.setColor.bind(t); t.setColor = c => sc(c === '#3a1e14' ? '#ffffff' : '#4a2448'); }
       const z = sf(this.add.zone(s(x), s(yB), s(108), s(40)).setInteractive().setDepth(D + 8)); z.on('pointerdown', () => { if (M.resuelto) return; Sfx.init(); Sfx.click(); M.modo = m; dibuja(); });
       return [o, t, m]; });
     M.msg.setY(s(yB + 34));
@@ -17254,8 +17269,11 @@ class Game extends Phaser.Scene {
     // la fila de números para elegir altura
     const yB = y0 + n * cel + cel * 0.9 + 22, ops = [...Array(n).keys()].map(v => v + 1).concat([0]), anB = Math.min(44, 300 / ops.length);
     ops.forEach((v, k) => { const x = 180 + (k - (ops.length - 1) / 2) * anB;
-      sf(this.add.rectangle(s(x), s(yB), s(anB - 6), s(34), v ? 0x5a3a6a : 0x7a3a3a).setStrokeStyle(s(2), 0xfff1b0).setDepth(D + 5));
-      txt(x, yB, v ? String(v) : '✕', 15, '#fbe9c6');
+      // 16 dic 2026 (Yesli: «imágenes cosidas de todo»): cada tecla es una casilla de fieltro cosida (ui/casilla_vacia)
+      const kc = this.textures.exists('a/ui/casilla_vacia') ? 'a/ui/casilla_vacia' : null;
+      if (kc) sf(this.add.image(s(x), s(yB), kc).setDisplaySize(s(anB - 4), s(36)).setDepth(D + 5));
+      else sf(this.add.rectangle(s(x), s(yB), s(anB - 6), s(34), v ? 0x5a3a6a : 0x7a3a3a).setStrokeStyle(s(2), 0xfff1b0).setDepth(D + 5));
+      txt(x, yB, v ? String(v) : '✕', 15, kc ? (v ? '#4a2448' : '#b03040') : '#fbe9c6');
       const z = sf(this.add.zone(s(x), s(yB), s(anB - 2), s(40)).setInteractive().setDepth(D + 8)); z.on('pointerdown', () => { Sfx.init(); M.poner(M.sel, v); }); });
     M.msg.setY(s(yB + 32));
     M.poner = (i, v) => { if (M.resuelto || M.ocupado) return; if (i == null || i < 0) { M.msg.setText('Toca primero una casilla'); return; } if (G.D.has(i)) return;
@@ -17593,8 +17611,11 @@ class Game extends Phaser.Scene {
     // la fila de números para elegir
     const yB = y0 + n * cel + 30, ops = [...Array(G.hasta).keys()].map(v => v + 1).concat([0]), anB = Math.min(44, 300 / ops.length);
     ops.forEach((v, k) => { const x = 180 + (k - (ops.length - 1) / 2) * anB;
-      sf(this.add.rectangle(s(x), s(yB), s(anB - 6), s(34), v ? 0x5a3a6a : 0x7a3a3a).setStrokeStyle(s(2), 0xfff1b0).setDepth(D + 5));
-      txt(x, yB, v ? String(v) : '✕', 15, '#fbe9c6');
+      // 16 dic 2026 (Yesli: «imágenes cosidas de todo»): cada tecla es una casilla de fieltro cosida (ui/casilla_vacia)
+      const kc = this.textures.exists('a/ui/casilla_vacia') ? 'a/ui/casilla_vacia' : null;
+      if (kc) sf(this.add.image(s(x), s(yB), kc).setDisplaySize(s(anB - 4), s(36)).setDepth(D + 5));
+      else sf(this.add.rectangle(s(x), s(yB), s(anB - 6), s(34), v ? 0x5a3a6a : 0x7a3a3a).setStrokeStyle(s(2), 0xfff1b0).setDepth(D + 5));
+      txt(x, yB, v ? String(v) : '✕', 15, kc ? (v ? '#4a2448' : '#b03040') : '#fbe9c6');
       const z = sf(this.add.zone(s(x), s(yB), s(anB - 2), s(40)).setInteractive().setDepth(D + 8)); z.on('pointerdown', () => { Sfx.init(); M.poner(M.sel, v); }); });
     M.msg.setY(s(yB + 32));
     M.poner = (i, v) => { if (M.resuelto || M.ocupado) return; if (i == null || i < 0) { M.msg.setText('Toca primero una casilla'); return; } if (G.B.has(i)) return;
@@ -17701,8 +17722,11 @@ class Game extends Phaser.Scene {
     // la fila de números para elegir
     const yB = y0 + n * cel + 30, ops = [...Array(n).keys()].map(v => v + 1).concat([0]), anB = Math.min(44, 300 / ops.length);
     ops.forEach((v, k) => { const x = 180 + (k - (ops.length - 1) / 2) * anB;
-      sf(this.add.rectangle(s(x), s(yB), s(anB - 6), s(34), v ? 0x5a3a6a : 0x7a3a3a).setStrokeStyle(s(2), 0xfff1b0).setDepth(D + 5));
-      txt(x, yB, v ? String(v) : '✕', 15, '#fbe9c6');
+      // 16 dic 2026 (Yesli: «imágenes cosidas de todo»): cada tecla es una casilla de fieltro cosida (ui/casilla_vacia)
+      const kc = this.textures.exists('a/ui/casilla_vacia') ? 'a/ui/casilla_vacia' : null;
+      if (kc) sf(this.add.image(s(x), s(yB), kc).setDisplaySize(s(anB - 4), s(36)).setDepth(D + 5));
+      else sf(this.add.rectangle(s(x), s(yB), s(anB - 6), s(34), v ? 0x5a3a6a : 0x7a3a3a).setStrokeStyle(s(2), 0xfff1b0).setDepth(D + 5));
+      txt(x, yB, v ? String(v) : '✕', 15, kc ? (v ? '#4a2448' : '#b03040') : '#fbe9c6');
       const z = sf(this.add.zone(s(x), s(yB), s(anB - 2), s(40)).setInteractive().setDepth(D + 8)); z.on('pointerdown', () => { Sfx.init(); M.poner(M.sel, v); }); });
     M.msg.setY(s(yB + 32));
     M.poner = (i, v) => { if (M.resuelto || M.ocupado) return; if (i == null || i < 0) { M.msg.setText('Toca primero una casilla'); return; } if (G.D.has(i)) return;
