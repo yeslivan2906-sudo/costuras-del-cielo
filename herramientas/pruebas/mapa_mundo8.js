@@ -40,7 +40,7 @@ function armar(est) {
     const txt = (sc, x, y, t) => { const o = sc.add.text(x, y, t); o.texto = t; return o; };
     ${consts}
     const m = { ${metodo.trim()}, ${panel.trim()} };
-    m.mapaMundo8.call(Object.assign(S, { panelContinuarArte: m.panelContinuarArte }));
+    m.mapaMundo8.call(Object.assign(S, { panelContinuarArte: m.panelContinuarArte, animarMapaMundo8() {} }));   // las luces se prueban en mapas_animados.js
     return { MAPA_MUNDO8, capituloActual8 };`);
   const r = f(sc, est, hs, avisos, log);
   return { sc, objs, hs, avisos, log, ...r };

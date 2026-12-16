@@ -259,3 +259,9 @@ Falta para la batalla jugable el látigo (B4), opcional.
 
 ## Murciélago nítido (15 dic 2026)
 - criaturas/murcielago_{volar1-4, aviso1-2, picada1-3, golpe1-2, remendarse1-4}.png: rehechos a 340×260 (antes 170×130) desde la hoja nueva de Yesli en grande (fondo verde), con herramientas/criaturas/preparar_murcielago_verde.py. El juego los dibuja a escala 0,5: mismo tamaño en pantalla, más detalle. La hoja queda en herramientas/criaturas/fuentes/murcielago_hoja_verde.png. El script viejo (preparar_murcielago.py, fondo magenta) se queda por si acaso.
+
+## Mapas en movimiento (16 dic 2026)
+- menus/mapa_costura.jpg VUELVE: es el dibujo nuevo de Yesli sin el marco cosido (fuente herramientas/menus/fuentes/mapa_costura.png, 1122×1402 → 720×1280 con preparar_mapa_costura.py). El de marco queda en fuentes/mapa_costura_con_marco.png.
+- menus/mapa_molino_aspas.png (209×209, centro 104,104) y mapa_molino_fondo.png ← recorte de su mapa con herramientas/menus/preparar_molino_mapa.py.
+- menus/mapa_p_estrella1-4(.png y _fondo.png), mapa_p_grulla1-2(.png y _fondo.png) ← recortes de su mapa con herramientas/menus/preparar_piezas_mapa.py.
+- El mapa de 8 capítulos no trae imágenes nuevas: todo su movimiento es código.

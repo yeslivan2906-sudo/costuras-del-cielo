@@ -106,6 +106,13 @@ Dibujo de Yesli (`herramientas/menus/fuentes/mapa_mundo8.png` → `assets/menus/
 Orden elegido por Yesli («Sí, con ese orden»), de abajo arriba: carpa I, ovillos II, máquina de coser III, nubes con puerta IV, cristales V, invernadero VI, río con lavanda y molinos VII, montañas nevadas VIII. La cúpula con el loto es el Taller de Nube.
 Zonas, carteles y pin en `MAPA_MUNDO8`. I–V se abren como antes; VI–VIII (Tierra del Tapiz) al ganar el duelo del Cap. V; el VI ve la llegada la primera vez y entra directo a su mapa; VII y VIII avisan «llegará en una actualización». Con partida guardada el panel «Continuar» empieza cerrado para que se vea todo el mapa (pedido de Yesli, 15 dic 2026): el botón «Continuar» de abajo lo abre y la ✕ lo cierra. Prueba: `node herramientas/pruebas/mapa_mundo8.js`.
 
+### Mapas en movimiento (16 dic 2026)
+Yesli: «el mapa principal lo vas a animar y el mapa del mundo». Su video de Gemini solo sirvió de muestra; no va en el juego.
+- **Mapa principal** (`mapaCostura` → `animarMapaPrincipal`): su dibujo nuevo sin marco (`herramientas/menus/fuentes/mapa_costura.png`, el de marco quedó como `mapa_costura_con_marco.png`) vuelve a `assets/menus/mapa_costura.jpg`. Las aspas del molino se recortan del dibujo (`preparar_molino_mapa.py`) y dan una vuelta entera cada 6 s, así siempre terminan como en el dibujo. Las 4 estrellas colgantes y las 2 grullas también son recortes (`preparar_piezas_mapa.py`, cada una con su «fondo» que tapa el hueco): las estrellas se mecen y las grullas flotan. En código: luces que corren por el hilo dorado, brillo de estrellas y del telar, rayo en La Fisura, luciérnagas y chispas.
+- **Mapa de 8 capítulos** (`mapaMundo8` → `animarMapaMundo8`): luces por el camino dorado, destellos en el río (`MAPA8_AGUA`, medido con `medir_agua_mapa8.py`), nieve en las montañas, brillo del sol, la cinta del cielo, los cristales y los lotos, faroles y estrellas.
+- Si falta una imagen, esa parte no se mueve y nada se rompe. Prueba: `node herramientas/pruebas/mapas_animados.js`. En la página de prueba: `#mapa-principal` y `#mundo8`. Sin probar en celular.
+
+
 ## Capítulo VI: 3 minijuegos nuevos y repartidos en los niveles (14 dic 2026)
 
 Yesli pidió más minijuegos para el VI («Haz 2 o 3 más»). Hay 3 nuevos, todos con fondo de tapiz rosa y turquesa, con pista de Nube y sin «saltar»:

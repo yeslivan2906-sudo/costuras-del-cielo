@@ -9,7 +9,7 @@ let mal = 0; const ok = (c, m) => { if (!c) mal++; console.log((c ? '  ✓ ' : '
 const claves = new Set(); ['paquete_assets.js', 'paquete_assets2.js', 'paquete_assets3.js'].forEach(f => { const t = fs.readFileSync(path.join(R, 'assets', f), 'utf8'); for (const m of t.matchAll(/"([a-z0-9_]+\/[a-z0-9_]+)"\s*:/gi)) claves.add(m[1]); });
 ok(claves.has('menus/mapa_capitulo1_carpas'), 'el mapa de carpas está en los paquetes');
 // 15 dic 2026: Yesli pidió quitar las imágenes que ya no sirven (el mapa viejo salía un instante antes del de carpas)
-['menus/mapa_capitulo1', 'menus/mapa_cap1_agua1', 'menus/mapa_cap1_nube1', 'menus/mapa_costura', 'menus/mapa_tierra_vecina']
+['menus/mapa_capitulo1', 'menus/mapa_cap1_agua1', 'menus/mapa_cap1_nube1', 'menus/mapa_tierra_vecina']   // menus/mapa_costura volvió el 16 dic (su mapa principal nuevo, sin marco)
   .forEach(k => ok(!claves.has(k), `la imagen vieja ${k} ya no va en los paquetes`));
 ok(/const kf = cap === 1 && sc\.textures\.exists\('a\/menus\/mapa_capitulo1_carpas'\) \? 'a\/menus\/mapa_capitulo1_carpas'/.test(html), 'la grulla del Cap. I descubre el mapa de carpas, no el viejo');
 ok(/mapa_capitulo1_carpas'\)\) return this\.capitulo1Carpas\(volver\);\s*const kf = 'a\/menus\/mapa_capitulo1';/.test(html), 'el Cap. I usa el mapa de carpas antes que el de antes');
