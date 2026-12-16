@@ -1358,8 +1358,8 @@ function verHistoria(cap, alTerminar) {
 <!-- /HISTORIA -->
 <!-- Recursos de assets/ empaquetados (herramientas/empaquetar_assets.py). Si falta, el juego usa el arte dibujado por código. -->
 <script src="assets/paquete_assets.js?v=7da660500a"></script>
-<script src="assets/paquete_assets2.js?v=953144fa15"></script>
-<script src="assets/paquete_assets3.js?v=bb3cb7e88a"></script>
+<script src="assets/paquete_assets2.js?v=04f1efa223"></script>
+<script src="assets/paquete_assets3.js?v=b62cafdc46"></script>
 </head>
 <body>
 <div id="game"></div>
@@ -11809,12 +11809,67 @@ class Mundos extends Phaser.Scene {
     if (Ly === MAP_LAYOUTS.normal) this.mapaEnMovimiento(Ly, full);
   }
 
+  animarMapaPrincipal() {
+    const K = 360 / 1122, ESC = s(K), tw = o => this.tweens.add(o), R = Phaser.Math.Between, RF = Phaser.Math.FloatBetween;
+    if (!this.textures.exists('glow_suave')) {   // brillo redondo y suave (para luces y destellos)
+      const tx = this.textures.createCanvas('glow_suave', 64, 64), cx = tx.getContext(), gr = cx.createRadialGradient(32, 32, 0, 32, 32, 32);
+      gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,255,255,0.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+      cx.fillStyle = gr; cx.fillRect(0, 0, 64, 64); tx.refresh();
+    }
+    const luz = (x, y, tam, color, a, d = 0.8) => this.add.image(s(x), s(y), 'glow_suave').setScale(s(tam) / 64).setTint(color).setAlpha(a).setBlendMode(Phaser.BlendModes.ADD).setDepth(d);
+    // piezas recortadas: lo de detrás (quieto) y la pieza encima, con su punto de giro
+    const pieza = (n, x, y, px, py) => { const k = 'a/menus/mapa_p_' + n; if (!this.textures.exists(k)) return null;
+      if (this.textures.exists(k + '_fondo')) this.add.image(s(x), s(y), k + '_fondo').setOrigin(0).setScale(ESC).setDepth(0.5);
+      const o = this.add.image(s(x + px * K), s(y + py * K), k).setScale(ESC).setDepth(0.6); o.setOrigin(px / o.width, py / o.height); return o; };
+    [['estrella1', 41.7, 0, 43, 11, 5, 2600], ['estrella2', 301.6, 0, 48, 7, 4.5, 3000], ['estrella3', 17.6, 86.6, 44, 18, 6, 2300], ['estrella4', 308, 64.2, 54, 31, 5.5, 2800]]
+      .forEach(([n, x, y, px, py, ang, dur], i) => { const o = pieza(n, x, y, px, py); if (!o) return; o.angle = -ang;
+        tw({ targets: o, angle: ang, duration: dur, yoyo: true, repeat: -1, ease: 'Sine.easeInOut', delay: i * 350 }); });
+    [['grulla1', 190.9, 234.2, 56, 51, 0], ['grulla2', 296.8, 224.6, 44, 37, 1]].forEach(([n, x, y, px, py, f]) => { const o = pieza(n, x, y, px, py); if (!o) return;
+      tw({ targets: o, y: o.y - s(3), duration: 1700 + f * 300, yoyo: true, repeat: -1, ease: 'Sine.easeInOut', delay: f * 600 });
+      tw({ targets: o, angle: { from: -4, to: 4 }, duration: 2300 + f * 400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' }); });
+    // molino: una vuelta entera y descansa (empieza y termina igual que en el dibujo)
+    if (this.textures.exists('a/menus/mapa_molino_aspas')) {
+      if (this.textures.exists('a/menus/mapa_molino_fondo')) this.add.image(s(238 * K), s(797 * K), 'a/menus/mapa_molino_fondo').setOrigin(0).setScale(ESC).setDepth(0.5);
+      const a = this.add.image(s(342 * K), s(901 * K), 'a/menus/mapa_molino_aspas').setScale(ESC).setDepth(0.6); a.setOrigin(104 / a.width, 104 / a.height);
+      tw({ targets: a, angle: { from: 0, to: 360 }, duration: 2800, ease: 'Sine.easeInOut', repeat: -1, repeatDelay: 3200, delay: 1200 });
+    }
+    // brillo de las estrellas y del telar
+    [[56, 35, 30], [316, 31, 24], [32, 123, 30], [325, 95, 30], [179, 98, 30], [236.6, 332, 26]].forEach(([x, y, t], i) => {
+      const g = luz(x, y + 2, t, 0xffd86a, 0.25); tw({ targets: g, alpha: 0.6, scale: g.scale * 1.25, duration: 1100 + i * 170, yoyo: true, repeat: -1, ease: 'Sine.easeInOut', delay: i * 260 }); });
+    { const g = luz(180, 82, 90, 0xffc94a, 0.08); g.scaleY *= 0.55; tw({ targets: g, alpha: 0.26, duration: 2200, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' }); }
+    // luces que corren por el hilo dorado, de isla en isla
+    const HILO = [[[177, 124], [176, 134], [179, 143], [187, 151], [198, 157], [207, 163], [213, 170]],
+      [[210, 180], [200, 184], [190, 185.5], [180, 186], [170, 188], [160, 191], [152, 196]],
+      [[126, 236], [130, 242], [140, 246], [152, 248], [163, 249], [174, 252], [183, 257], [188, 264]],
+      [[207, 294], [196, 301], [184, 304], [170, 305], [156, 305], [146, 308], [138, 314]]];
+    HILO.forEach((pts, i) => { const cur = new Phaser.Curves.Spline(pts.map(([x, y]) => new Phaser.Math.Vector2(s(x), s(y))));
+      [0, 1].forEach(j => { const g = luz(pts[0][0], pts[0][1], 16, 0xffe08a, 0), c = this.add.image(0, 0, 'spark').setTint(0xfff3c4).setScale(0.6).setAlpha(0).setBlendMode(Phaser.BlendModes.ADD).setDepth(0.85);
+        this.tweens.addCounter({ from: 0, to: 1, duration: 2400, repeat: -1, repeatDelay: 1400, delay: i * 900 + j * 1900, ease: 'Sine.easeInOut',
+          onUpdate: q => { const v = q.getValue(), p = cur.getPoint(v), a = Math.sin(Math.PI * v); g.setPosition(p.x, p.y).setAlpha(0.85 * a); c.setPosition(p.x, p.y).setAlpha(a).setAngle(v * 180); } }); }); });
+    // La Fisura: destellos del rayo de vez en cuando
+    { const g = luz(277, 150, 70, 0xe2b4ff, 0, 0.85), g2 = luz(277, 150, 26, 0xffffff, 0, 0.86);
+      const rayo = () => { if (!g.active) return; const p = [0.85, 0.15, 0.6, 0];
+        p.forEach((a, k) => this.time.delayedCall(k * 90, () => { if (g.active) { g.setAlpha(a); g2.setAlpha(a); } }));
+        this.time.delayedCall(R(2200, 4200), rayo); };
+      this.time.delayedCall(1500, rayo); }
+    // luciérnagas del bosque
+    for (let i = 0; i < 7; i++) { const x0 = 232 + RF(-30, 34), y0 = 262 + RF(-14, 12), g = luz(x0, y0, 9, 0xfff3a0, 0, 0.82);
+      tw({ targets: g, x: s(x0 + RF(-10, 10)), y: s(y0 + RF(-8, 8)), duration: R(2200, 3600), yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      tw({ targets: g, alpha: { from: 0.1, to: 0.95 }, duration: R(500, 1000), yoyo: true, repeat: -1, delay: R(0, 1500) }); }
+    // chispas que aparecen y se apagan por el cielo
+    for (let i = 0; i < 9; i++) { const c = this.add.image(0, 0, 'spark').setTint(0xfff0b0).setAlpha(0).setBlendMode(Phaser.BlendModes.ADD).setDepth(0.85);
+      const otra = () => { if (!c.active) return; c.setPosition(s(RF(10, 350)), s(RF(8, 380))).setScale(RF(0.35, 0.75));
+        tw({ targets: c, alpha: { from: 0, to: 0.9 }, angle: '+=90', duration: 700, yoyo: true, onComplete: () => this.time.delayedCall(R(300, 2400), otra) }); };
+      this.time.delayedCall(R(0, 3000), otra); }
+  }
+
   // MAPA DEL MUNDO DE COSTURA (dibujo de Yesli, herramientas/menus/preparar_mapa_costura.py): el dibujo arriba
   // (0…450) y un parche de fieltro abajo (450…640) para el panel «Continuar» y el botón de abrir capítulos.
   // Aquí se ponen encima: carteles con el nombre de cada capítulo, candados o ✓, el pin de Lumi, Exploración,
   // el Taller, el botón de volver y las zonas para tocar cada isla.
   mapaCostura() {
     this.add.image(0, 0, 'a/menus/mapa_costura').setOrigin(0).setDisplaySize(s(W), s(H)).setDepth(0);
+    this.animarMapaPrincipal();
     const cont = this.args.cont && Save.data.jugado;
     // centro de cada isla (zona para tocar) · dónde va su cartel · punta del pin
     const ISLA = { 1: { c: [92, 322, 150, 95], cartel: [92, 374], pin: [130, 330] }, 2: { c: [262, 266, 150, 95], cartel: [262, 322], pin: [262, 276] },
