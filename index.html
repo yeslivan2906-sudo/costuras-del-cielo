@@ -1408,9 +1408,9 @@ function verHistoria(cap, alTerminar) {
 </script>
 <!-- /HISTORIA -->
 <!-- Recursos de assets/ empaquetados (herramientas/empaquetar_assets.py). Si falta, el juego usa el arte dibujado por código. -->
-<script src="assets/paquete_assets.js?v=77e5ad245c"></script>
-<script src="assets/paquete_assets2.js?v=2dd3bfa424"></script>
-<script src="assets/paquete_assets3.js?v=40d223127d"></script>
+<script src="assets/paquete_assets.js?v=42776edb8b"></script>
+<script src="assets/paquete_assets2.js?v=9a6692ed82"></script>
+<script src="assets/paquete_assets3.js?v=b1ec110aeb"></script>
 </head>
 <body>
 <div id="game"></div>
@@ -13891,7 +13891,8 @@ class Mundos extends Phaser.Scene {
     if (cont && this.textures.exists('a/menus/mp_continuar')) return this.panelContinuarArte(capPct, sig0, abrirSig);
     if (cont) { this.panelContinuarEn(capPct, 449); }
     else {
-      // el parche de abajo ya trae el botón cosido (dibujo de Yesli): solo el texto encima
+      // 16 dic 2026: ya no hay parche debajo (Yesli: «sube solo lo fondo morado de continuar»); el botón dorado va encima del cielo de fieltro
+      if (this.textures.exists('a/menus/mp_boton')) { const bb = this.add.image(s(180), s(588), 'a/menus/mp_boton').setDepth(6); bb.setScale(s(245) / bb.width); }
       const t = txt(this, 180, 505, 'Mapa del Mundo', 19, '#fff4dc', 6, true, TITLE_FONT); t.setStroke('#3a1450', s(4));
       txt(this, 180, 531, 'Toca una isla para entrar', 11, '#e8d8ff', 6, true);
       const b = txt(this, 180, 588, sig0 ? `Abrir el Capítulo ${sig0.roman}` : '✓ Capítulos abiertos', 14.5, '#fbe9c6', 7, true, TITLE_FONT); b.setStroke('#2a0a3a', s(3));
