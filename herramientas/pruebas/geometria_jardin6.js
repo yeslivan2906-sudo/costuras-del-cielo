@@ -4,6 +4,9 @@
 // tarea de la misión tenga con qué cumplirse. No juega el nivel (eso se prueba en el celular).
 // Uso: node herramientas/pruebas/geometria_jardin6.js [index.html]
 const fs = require('fs'), src = fs.readFileSync(process.argv[2] || __dirname + '/../../index.html', 'utf8');
+// 16 dic 2026: aplica la variante de plataformas de index.html (bloque <variantes-nivel>), como hace el juego
+const variante = (() => { const b = src.match(/\/\/ <variantes-nivel>([\s\S]*?)\/\/ <\/variantes-nivel>/); if (!b) return () => {};
+  const [f, T] = new Function(b[1] + '; return [variarNivel, VARIANTES_NIVEL];')(); return L => { if (T[L.id]) f(L, T[L.id]); }; })();
 const fallos = []; const ok = (c, m, x) => { if (!c) fallos.push(m); if (!c || process.env.TODO) console.log((c ? '  ✓ ' : '  ✗ ') + m + (x !== undefined ? ' ' + JSON.stringify(x) : '')); };
 const PHYS = { gravity: 1000, speed: 120, jump: 400 }, alto = PHYS.jump ** 2 / (2 * PHYS.gravity), alcance = PHYS.speed * 2 * PHYS.jump / PHYS.gravity;
 console.log(`física: salto ≈ ${Math.round(alto)} u de alto y ≈ ${Math.round(alcance)} u de largo en plano`);
@@ -11,7 +14,7 @@ const juego = src.match(/const juego = \{([\s\S]*?)\}\[A\.tipo\]/)[1];
 const cap6 = (src.match(/const CAP6 = \[([^\]]*)\]/) || [, ''])[1];
 let n = 0;
 for (const m of src.matchAll(/const LEVEL_JARDIN6_(\d+) = (\{[\s\S]*?\n\});/g)) {
-  n++; const N = m[1], L = new Function('return ' + m[2])(), id = '6-' + N; console.log(`nivel ${id} «${L.name}»`); const f0 = fallos.length;
+  n++; const N = m[1], L = new Function('return ' + m[2])(), id = '6-' + N; variante(L); console.log(`nivel ${id} «${L.name}»`); const f0 = fallos.length;
   const pisos = [...L.islands.map(i => ({ ...i, tipo: 'isla' })), ...(L.ledges || []).map(l => ({ ...l, id: 'repisa', tipo: 'repisa' })), ...L.descosidos.map((d, k) => ({ ...d, id: 'pastilla' + (k + 1), tipo: 'pastilla' }))];
   const sobre = (x, y) => pisos.find(p => Math.abs(p.top - y) < 1 && x >= p.x && x <= p.x + p.w);
   const en = (q, x, y, solo) => { const p = sobre(x, y); ok(!!p && (!solo || p.tipo === solo), `${id}: ${q} está sobre ${p ? p.id : 'NADA'}`, { x, y }); };

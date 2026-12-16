@@ -211,3 +211,14 @@ achica si taparía los botones de los costados. Los botones de menos de 100 de a
 `assets/ui/casilla_vacia`. Si falta la imagen, queda el botón de código. Algunos pares de botones se
 ensancharon un poco (132 de ancho) para que el texto quepa. Prueba: `herramientas/pruebas/botones_fieltro.js`.
 No probado en celular.
+
+### Niveles que repetían plataformas, con su propio recorrido (16 dic 2026)
+En la revisión que pidió Yesli ("revisa eso mundo que ves simple") salió que 4-7 a 4-12 tenían las mismas islas que el 3-12,
+4-1 a 4-6 copiaban las del 3-6 al 3-11, 5-7 a 5-12 eran iguales al 5-6 y el 6-3 igual al 6-1. Sin tocar los datos de cada
+nivel, el bloque `<variantes-nivel>` de index.html (función `variarNivel` y tabla `VARIANTES_NIVEL`, aplicada justo después de
+`LEVELS`) voltea la torre (espejo) y corre el hueco con su puente a otro lugar en varios pisos; lo que está en ese piso se
+estira o encoge con él y los 150 u de cada orilla no se mueven. Los valores los eligió
+`herramientas/niveles_variados/elegir_variantes.js`, que solo acepta una variante si `geometria_torres.js` (o
+`geometria_jardin6.js`) sube la torre con la física del juego, si nada interactivo queda apretado y si el dibujo no es igual al
+de otro nivel. Ninguno de los 74 niveles repite islas. En el Cap. IV solo 4 de 9 pisos se pueden mover (rayos de las estatuas y
+el hongo del suelo), así que esos niveles siguen pareciéndose en la forma de torre. No probado en celular.

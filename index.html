@@ -10333,7 +10333,77 @@ const LEVEL_TEJIDO5_JEFE = {
 };
 
 // ---------- Utilidades ----------
+// <variantes-nivel>
+// VARIANTES DE NIVEL (16 dic 2026, a pedido de Yesli: "revisa eso mundo que ves simple"). Varios niveles-torre de los
+// Caps. IV y V tenían exactamente las mismas plataformas (4-7 a 4-12 iguales al 3-12; 4-1 a 4-6 copias del 3-6 al 3-11;
+// 5-7 a 5-12 iguales al 5-6) y el 6-3 igual al 6-1. Sin tocar sus datos, cada uno recibe aquí su propio recorrido:
+//  · espejo: la torre se voltea de lado (lo del este queda al oeste); las estatuas miran al otro lado.
+//  · huecos: { altura del piso: nuevo borde izquierdo del hueco }: en ese piso el hueco con su puente de cuerda (o sus repisas)
+//    se corre a otro lugar; lo que está sobre ese piso se estira o se encoge con él. Los 150 u de cada orilla no se mueven,
+//    así los hongos de los bordes y las monedas de sus columnas quedan donde estaban.
+// Los valores los eligió herramientas/niveles_variados/elegir_variantes.js y los revisa herramientas/pruebas/geometria_torres.js
+// (y geometria_jardin6.js), que suben la torre con la física del juego, compuerta por compuerta.
+function variarNivel(L, v) {
+  const W = L.worldW, F = 150, R = Math.round;
+  const filas = [...new Set(L.islands.map(i => i.top))].sort((a, b) => b - a);
+  const filaDe = y => { let f = null; for (const t of filas) if (t >= y - 50 && (f === null || t < f)) f = t; return f === null ? filas[0] : f; };
+  const mapas = {};
+  for (const t in (v.huecos || {})) {
+    const top = +t, isl = L.islands.filter(i => i.top === top).sort((a, b) => a.x - b.x), d = (L.descosidos || []).filter(d => d.top === top);
+    if (!d.length) continue;
+    const g0 = Math.max(...isl.filter(i => i.x + i.w <= Math.min(...d.map(d => d.x)) + 0.5).map(i => i.x + i.w)), g1 = Math.min(...isl.filter(i => i.x >= Math.max(...d.map(d => d.x + d.w)) - 0.5).map(i => i.x));
+    const a = v.huecos[t], b = a + (g1 - g0);
+    mapas[top] = x => x <= F || x >= W - F ? x : x <= g0 ? F + (x - F) * (a - F) / (g0 - F) : x >= g1 ? b + (x - g1) * (W - F - b) / (W - F - g1) : a + (x - g0);
+  }
+  const mx = (x, y) => { const m = mapas[filaDe(y)]; return m ? R(m(x)) : x; };
+  const rect = (o, y) => { const x0 = mx(o.x, y), x1 = mx(o.x + o.w, y); o.x = x0; o.w = x1 - x0; };
+  const pts = o => { if (!o) return; const y = o.y !== undefined ? o.y : o.top; if (o.x !== undefined) o.x = mx(o.x, y); };
+  // 1) correr los huecos
+  if (Object.keys(mapas).length) {
+    L.islands.forEach(i => rect(i, i.top)); (L.ledges || []).forEach(l => rect(l, l.top)); (L.descosidos || []).forEach(d => rect(d, d.top));
+    (L.moviles || []).forEach(m => rect(m, m.top));
+    ['hongos', 'compuertas', 'palancas', 'estatuas', 'puas', 'controles', 'anchors', 'items', 'acertijos'].forEach(k => (L[k] || []).forEach(pts));
+    pts(L.door); pts(L.spawn); (L.escaleras || []).forEach(e => { e.x = mx(e.x, e.y1); });
+    (L.criaturas || []).forEach(c => { const y = c.suelo; c.x = mx(c.x, y); c.desde = mx(c.desde, y); c.hasta = mx(c.hasta, y); if (c.monedasX) c.monedasX = c.monedasX.map(x => mx(x, y)); if (c.regreso) c.regreso.x = mx(c.regreso.x, c.regreso.y + 15); });
+    ['coins', 'leaves', 'lanterns'].forEach(k => (L[k] || []).forEach(p => { p[0] = mx(p[0], p[1]); }));
+  }
+  // 2) espejo
+  if (v.espejo) {
+    const X = x => W - x, rx = o => { o.x = W - o.x - o.w; };
+    ['islands', 'ledges', 'descosidos'].forEach(k => (L[k] || []).forEach(rx));
+    (L.moviles || []).forEach(m => { m.x = W - (m.x + (m.dx || 0)) - m.w; });   // mismo viaje, empezando por el otro extremo
+    ['hongos', 'compuertas', 'palancas', 'puas', 'controles', 'anchors', 'items', 'acertijos', 'escaleras'].forEach(k => (L[k] || []).forEach(o => { o.x = X(o.x); }));
+    (L.estatuas || []).forEach(e => { e.x = X(e.x); e.dir = -e.dir; });
+    L.door.x = X(L.door.x); L.spawn.x = X(L.spawn.x);
+    (L.criaturas || []).forEach(c => { c.x = X(c.x); const d = X(c.hasta); c.hasta = X(c.desde); c.desde = d; if (c.monedasX) c.monedasX = c.monedasX.map(X); if (c.regreso) c.regreso.x = X(c.regreso.x); });
+    ['coins', 'leaves', 'lanterns'].forEach(k => (L[k] || []).forEach(p => { p[0] = X(p[0]); }));
+  }
+  return L;
+}
+const VARIANTES_NIVEL = {
+  fisura4_1: {espejo: true, huecos: {}},
+  fisura4_2: {espejo: false, huecos: {3280: 420, 3560: 580}},
+  fisura4_3: {espejo: true, huecos: {3300: 410, 3580: 410, 4140: 410}},
+  fisura4_4: {espejo: false, huecos: {3320: 610, 3880: 390, 4160: 580}},
+  fisura4_5: {espejo: true, huecos: {3600: 420, 4160: 580, 4440: 360}},
+  fisura4_6: {espejo: false, huecos: {3320: 420, 4440: 580, 4720: 420}},
+  fisura4_7: {espejo: true, huecos: {3600: 420, 4160: 420, 4720: 420, 5000: 420}},
+  fisura4_8: {espejo: false, huecos: {4160: 420, 4720: 390, 5000: 610}},
+  fisura4_9: {espejo: true, huecos: {3600: 580, 4160: 610, 5000: 580}},
+  fisura4_10: {espejo: false, huecos: {3600: 580, 4160: 610, 4720: 420, 5000: 580}},
+  fisura4_11: {espejo: true, huecos: {3600: 580, 4160: 420, 4720: 420, 5000: 580}},
+  fisura4_12: {espejo: false, huecos: {3600: 610, 4160: 420, 4720: 420, 5000: 610}},
+  tejido5_7: {espejo: false, huecos: {3320: 410, 3600: 570, 3880: 410, 4160: 570, 4440: 410, 4720: 600, 5000: 350, 5280: 410}},
+  tejido5_8: {espejo: true, huecos: {3320: 410, 3600: 410, 4720: 600, 5000: 350, 5280: 410}},
+  tejido5_9: {espejo: false, huecos: {3600: 410, 3880: 410, 4440: 410, 4720: 410, 5000: 600, 5280: 410}},
+  tejido5_10: {espejo: true, huecos: {3320: 410, 3600: 410, 3880: 410, 4160: 380, 4720: 570, 5000: 410, 5280: 410}},
+  tejido5_11: {espejo: false, huecos: {3320: 410, 3600: 380, 3880: 410, 4720: 570, 5280: 410}},
+  tejido5_12: {espejo: true, huecos: {3320: 410, 3600: 380, 3880: 410, 4160: 380, 4440: 410, 4720: 570, 5000: 380, 5280: 410}},
+  jardin6_3: {espejo: true}
+};
+// </variantes-nivel>
 const LEVELS = { aldea: LEVEL_ALDEA, puntada: LEVEL1, tendederos: LEVEL_TENDEDEROS, bosque: LEVEL_BOSQUE, arroyo: LEVEL_ARROYO, faroles: LEVEL_FAROLES, engranajes: LEVEL_ENGRANAJES, desvan: LEVEL_DESVAN, agujas: LEVEL_AGUJAS, pasillo: LEVEL_PASILLO, bosque2_1: LEVEL_BOSQUE2_1, bosque2_2: LEVEL_BOSQUE2_2, bosque2_3: LEVEL_BOSQUE2_3, bosque2_4: LEVEL_BOSQUE2_4, bosque2_5: LEVEL_BOSQUE2_5, bosque2_6: LEVEL_BOSQUE2_6, bosque2_7: LEVEL_BOSQUE2_7, bosque2_8: LEVEL_BOSQUE2_8, bosque2_9: LEVEL_BOSQUE2_9, bosque2_10: LEVEL_BOSQUE2_10, bosque2_11: LEVEL_BOSQUE2_11, bosque2_12: LEVEL_BOSQUE2_12, ruinas3_1: LEVEL_RUINAS3_1, ruinas3_2: LEVEL_RUINAS3_2, ruinas3_3: LEVEL_RUINAS3_3, ruinas3_4: LEVEL_RUINAS3_4, ruinas3_5: LEVEL_RUINAS3_5, ruinas3_6: LEVEL_RUINAS3_6, ruinas3_7: LEVEL_RUINAS3_7, ruinas3_8: LEVEL_RUINAS3_8, ruinas3_9: LEVEL_RUINAS3_9, ruinas3_10: LEVEL_RUINAS3_10, ruinas3_11: LEVEL_RUINAS3_11, ruinas3_12: LEVEL_RUINAS3_12, fisura4_1: LEVEL_FISURA4_1, fisura4_2: LEVEL_FISURA4_2, fisura4_3: LEVEL_FISURA4_3, fisura4_4: LEVEL_FISURA4_4, fisura4_5: LEVEL_FISURA4_5, fisura4_6: LEVEL_FISURA4_6, fisura4_7: LEVEL_FISURA4_7, fisura4_8: LEVEL_FISURA4_8, fisura4_9: LEVEL_FISURA4_9, fisura4_10: LEVEL_FISURA4_10, fisura4_11: LEVEL_FISURA4_11, fisura4_12: LEVEL_FISURA4_12, tejido5_1: LEVEL_TEJIDO5_1, tejido5_2: LEVEL_TEJIDO5_2, tejido5_3: LEVEL_TEJIDO5_3, tejido5_4: LEVEL_TEJIDO5_4, tejido5_5: LEVEL_TEJIDO5_5, tejido5_6: LEVEL_TEJIDO5_6, tejido5_7: LEVEL_TEJIDO5_7, tejido5_8: LEVEL_TEJIDO5_8, tejido5_9: LEVEL_TEJIDO5_9, tejido5_10: LEVEL_TEJIDO5_10, tejido5_11: LEVEL_TEJIDO5_11, tejido5_12: LEVEL_TEJIDO5_12, jardin6_1: LEVEL_JARDIN6_1, jardin6_2: LEVEL_JARDIN6_2, jardin6_3: LEVEL_JARDIN6_3, jardin6_4: LEVEL_JARDIN6_4, jardin6_5: LEVEL_JARDIN6_5, jardin6_6: LEVEL_JARDIN6_6, jardin6_7: LEVEL_JARDIN6_7, jardin6_8: LEVEL_JARDIN6_8, jardin6_9: LEVEL_JARDIN6_9, jardin6_10: LEVEL_JARDIN6_10, jardin6_11: LEVEL_JARDIN6_11, jardin6_12: LEVEL_JARDIN6_12, tejido5_jefe: LEVEL_TEJIDO5_JEFE, torre: LEVEL_TORRE, corazon: LEVEL_CORAZON };
+for (const id in VARIANTES_NIVEL) if (LEVELS[id]) variarNivel(LEVELS[id], VARIANTES_NIVEL[id]);   // cada nivel con su propio recorrido (ver arriba)
 // orden del Capítulo I (12 niveles cuando estén todos); el número que se ve sale de la posición, no de la clave de guardado
 // diamantes de las misiones: solo en el último nivel de cada capítulo (el del jefe); en los demás se cambian por monedas
 const jefesQuest = () => [CAP1, CAP2, CAP3, CAP4, CAP5, CAP6].forEach(cap => cap.forEach((L, i) => { const R = L.quest && L.quest.reward;
