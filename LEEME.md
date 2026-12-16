@@ -113,6 +113,12 @@ Yesli: «el mapa principal lo vas a animar y el mapa del mundo». Su video de Ge
 - 16 dic 2026 (Yesli: «sube solo lo fondo morado de continuar»): sin el fondo morado con borde dorado alrededor de «Continuar»; `preparar_mapa_costura.py` sigue el cielo del dibujo hacia abajo (`--parche` arma el de antes). Los carteles de los capítulos quedan como siempre.
 - Si falta una imagen, esa parte no se mueve y nada se rompe. Prueba: `node herramientas/pruebas/mapas_animados.js`. En la página de prueba: `#mapa-principal` y `#mundo8`. Sin probar en celular.
 
+### Sin diamantes sueltos en los niveles (16 dic 2026)
+Yesli: «no me has quitado los diamantes que hay por los niveles» (regla suya: los diamantes solo se compran).
+- Los 2 diamantes puestos en niveles y los premios `'crystal'` de los acertijos ya no son diamantes: salen como **moneda grande** (`type_ 'secreto'`, textura `coin` ×1,4, gira como las monedas). La primera da +5 monedas y cuenta como el secreto del nivel (`collected.crystal`, logro de secretos intacto); las siguientes, +2.
+- El final del nivel ya no suma diamantes por el secreto (`newCrys = 0`). La fruta de cristal da +10 monedas. Las pistas del bastidor y el cuco dicen «te dejó un regalo».
+- Siguen dando unos pocos diamantes: misiones (nivel del jefe), calendario (días 7 y 14). Prueba: `node herramientas/pruebas/sin_diamantes_niveles.js`.
+
 
 ## Capítulo VI: 3 minijuegos nuevos y repartidos en los niveles (14 dic 2026)
 

@@ -210,7 +210,7 @@ Tus corazones ya están llenos.	Your hearts are already full.	Seus corações j�
 No tienes pociones. Búscalas por las islas: curan un corazón.	You have no potions. Look for them on the islands: they heal one heart.	Você não tem poções. Procure nas ilhas: elas curam um coração.
 Hilo dorado: acércate a un anclaje ✦ y toca el botón del carrete para reparar.	Golden thread: go near an anchor ✦ and tap the spool button to repair.	Fio dourado: chegue perto de uma âncora ✦ e toque no botão do carretel para consertar.
 No tienes hilo dorado. ¡Búscalo brillando por las islas!	You have no golden thread. Look for it shining on the islands!	Você não tem fio dourado. Procure-o brilhando pelas ilhas!
-Diamantes: unos pocos se ganan en secretos y jefes; los demás, en el Taller de Nube. Sirven para personajes, capuchas, pistas y capítulos.	Diamonds: you earn a few from secrets and bosses; the rest are in Nube's Workshop. Use them for characters, hoods, hints and chapters.	Diamantes: você ganha alguns em segredos e chefes; os outros, na Oficina da Nube. Servem para personagens, capuzes, dicas e capítulos.
+Diamantes: se compran en el Taller de Nube; unos pocos llegan con los regalos diarios, las misiones y los jefes. Sirven para personajes, capuchas, pistas y capítulos.	Diamonds: buy them in Nube's Workshop; a few come from daily gifts, quests and bosses. Use them for characters, hoods, hints and chapters.	Diamantes: compre na Oficina da Nube; alguns vêm com os presentes diários, as missões e os chefes. Servem para personagens, capuzes, dicas e capítulos.
 Hojas doradas: {0} de {1} en este nivel.	Golden leaves: {0} of {1} in this level.	Folhas douradas: {0} de {1} nesta fase.
 ¡Misión completada!	Quest complete!	Missão concluída!
 +{0} monedas	+{0} coins	+{0} moedas
@@ -251,6 +251,8 @@ Nube: con la aguja te defenderás de las criaturas de papel. ¡Pronto las conoce
 ¡Un carrete de hilo dorado!	A spool of golden thread!	Um carretel de fio dourado!
 Con él podemos coser el puente roto. Está al otro lado de esta isla, ¡vamos!	With it we can sew the broken bridge. It's on the other side of this island, let's go!	Com ele podemos costurar a ponte quebrada. Fica do outro lado desta ilha, vamos!
 ¡Un diamante! Úsalos en el Taller de Nube para personajes y capuchas.	A diamond! Use them in Nube's Workshop for characters and hoods.	Um diamante! Use-os na Oficina da Nube para personagens e capuzes.
+¡Un secreto! Moneda grande: +5 monedas.	A secret! Big coin: +5 coins.	Um segredo! Moeda grande: +5 moedas.
+¡Otro tesoro escondido! +2 monedas	Another hidden treasure! +2 coins	Outro tesouro escondido! +2 moedas
 ¡Una poción! Tócala en la barra de abajo para curar un corazón.	A potion! Tap it in the bottom bar to heal a heart.	Uma poção! Toque nela na barra de baixo para curar um coração.
 ¡Corazón de cartón! Ganas una vida extra.	Cardboard heart! You get an extra life.	Coração de papelão! Você ganha uma vida extra.
 Nube: Eryndor no nos dejará pasar mientras siga descosido.	Nube: Eryndor won't let us through while he's still unstitched.	Nube: o Eryndor não vai nos deixar passar enquanto estiver descosturado.
@@ -314,10 +316,10 @@ Nube: ¡el telar se abrió! Ya puedes cruzar la puerta.	Nube: the loom opened! N
 Nube: ¡el cofre se abrió! Recoge lo que había dentro.	Nube: the chest opened! Grab what was inside.	Nube: o baú se abriu! Pegue o que tinha dentro.
 Nube: ¡el reloj vuelve a andar! Mira lo que dejó.	Nube: the clock is running again! Look what it left.	Nube: o relógio voltou a funcionar! Veja o que ele deixou.
 Nube: ¡hilos en su sitio! La caja de costura te dejó un regalo.	Nube: threads in place! The sewing box left you a gift.	Nube: fios no lugar! A caixa de costura deixou um presente.
-Nube: ¡qué flor tan bonita! El bastidor dejó un diamante.	Nube: what a pretty flower! The hoop left a diamond.	Nube: que flor bonita! O bastidor deixou um diamante.
+Nube: ¡qué flor tan bonita! El bastidor te dejó un regalo.	Nube: what a pretty flower! The hoop left you a gift.	Nube: que flor bonita! O bastidor deixou um presente.
 Nube: ¡carretes en orden! El baúl te dejó un regalo.	Nube: spools in order! The trunk left you a gift.	Nube: carretéis em ordem! O baú deixou um presente.
 Nube: ¡qué bordado tan bonito! Mira lo que dejó.	Nube: what lovely embroidery! Look what it left.	Nube: que bordado bonito! Veja o que deixou.
-Nube: ¡cucú! El reloj vuelve a andar y te dejó un diamante.	Nube: cuckoo! The clock is running again and left you a diamond.	Nube: cuco! O relógio voltou a funcionar e deixou um diamante.
+Nube: ¡cucú! El reloj vuelve a andar y te dejó un regalo.	Nube: cuckoo! The clock is running again and left you a gift.	Nube: cuco! O relógio voltou a funcionar e deixou um presente.
 Nube: ¡la bailarina vuelve a girar! Mira lo que dejó la caja de música.	Nube: the dancer spins again! Look what the music box left.	Nube: a bailarina voltou a girar! Veja o que a caixinha de música deixou.
 Nube: ¡lo lograste! Mira lo que dejó.	Nube: you did it! Look what it left.	Nube: você conseguiu! Veja o que deixou.
 Acertijo	Puzzle	Enigma
@@ -680,7 +682,7 @@ Nube hizo que la aguja vaya más despacio	Nube made the needle go slower	A Nube 
 +1 diamante	+1 diamond	+1 diamante
 Diamantes +{0}	Diamonds +{0}	Diamantes +{0}
 Diamantes	Diamonds	Diamantes
-¡Fruta de cristal! +1 diamante	Crystal fruit! +1 diamond	Fruta de cristal! +1 diamante
+¡Fruta de cristal! +10 monedas	Crystal fruit! +10 coins	Fruta de cristal! +10 moedas
 Anuncio	Ad	Anúncio
 ▶ Anuncio	▶ Ad	▶ Anúncio
 Gratis	Free	Grátis
