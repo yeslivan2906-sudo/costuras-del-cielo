@@ -1474,7 +1474,8 @@ const agujaActual = () => AGUJAS.find(a => !a.pronto && a.id === (Save.data && S
 const lk = pose => 'lumi_' + (Save.data ? Save.data.skin : 'clasica') + '_' + pose;
 
 // ECONOMÍA (ver el plan de negocio). Monedas: se ganan jugando; sirven para pistas y capuchas sencillas.
-// Diamantes (en el código «cristales»): pocos se ganan jugando (secretos, jefes, días grandes del calendario); el resto
+// Diamantes (en el código «cristales»): pocos se ganan jugando (misiones, jefes, días grandes del calendario; desde el 16 dic 2026 ni los
+// secretos ni los premios de acertijos ni la fruta de cristal dan diamantes: dan monedas); el resto
 // se compran. Sirven para personajes y capuchas especiales, pistas, saltar minijuegos y abrir capítulos.
 // Capítulos: el I es gratis; cada uno de los siguientes se abre con anuncios (se ven poco a poco y el avance se guarda),
 // con diamantes, o comprando ESE capítulo (pago único, uno por uno).
@@ -13240,8 +13241,12 @@ class Game extends Phaser.Scene {
     // Objetos
     const bob = (o, y, i = 0) => this.tweens.add({ targets: o, y: s(y - 4), duration: 900 + i * 30, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     this.items = L.items.map((it, i) => {
-      const o = this.physics.add.image(s(it.x), s(it.y), it.type === 'spool' ? 'spool_big' : it.type).setDepth(15);
-      o.body.allowGravity = false; o.type_ = it.type; o.clave = 'i' + i; bob(o, it.y);
+      // 16 dic 2026 (pedido de Yesli: «no me has quitado los diamantes que hay por los niveles»): los diamantes solo se compran;
+      // el secreto que antes era un diamante ahora es una moneda grande (+5 monedas) y sigue contando como secreto del nivel
+      const sec = it.type === 'crystal';
+      const o = this.physics.add.image(s(it.x), s(it.y), it.type === 'spool' ? 'spool_big' : sec ? 'coin' : it.type).setDepth(15);
+      o.body.allowGravity = false; o.type_ = sec ? 'secreto' : it.type; o.clave = 'i' + i; bob(o, it.y);
+      if (sec) o.setScale(1.4);
       if (this.reclamados.has(o.clave)) o.disableBody(true, true);
       return o;
     });
@@ -13487,14 +13492,14 @@ class Game extends Phaser.Scene {
 
   refreshMoney() {
     this.coinTxt.setText(String((Save.data.monedas || 0) + this.coinsGot));
-    this.crysTxt.setText(String((Save.data.cristales || 0) + (this.collected.crystal ? 1 : 0) + (this.cristalesExtra || 0)));
+    this.crysTxt.setText(String((Save.data.cristales || 0) + (this.cristalesExtra || 0)));   // el secreto ya no suma diamantes
   }
 
   refreshSlots() {
     if (!this.slots) return;
     this.slots.potion.tx.setText(String(Save.data.pociones || 0));
     if (this.slots.spool) this.slots.spool.tx.setText(String(this.spools));
-    this.slots.crystal.tx.setText(String((Save.data.cristales || 0) + (this.collected.crystal ? 1 : 0)));
+    this.slots.crystal.tx.setText(String(Save.data.cristales || 0));
     this.slots.leaf.tx.setText(String(this.leaves));
     this.slots.potion.ic.setAlpha(Save.data.pociones ? 1 : 0.45);
     if (this.slots.spool) this.slots.spool.ic.setAlpha(this.spools ? 1 : 0.45);
@@ -13512,7 +13517,7 @@ class Game extends Phaser.Scene {
     const msg = {
       potion: 'No tienes pociones. Búscalas por las islas: curan un corazón.',
       spool: this.spools ? 'Hilo dorado: acércate a un anclaje ✦ y toca el botón del carrete para reparar.' : 'No tienes hilo dorado. ¡Búscalo brillando por las islas!',
-      crystal: 'Diamantes: unos pocos se ganan en secretos y jefes; los demás, en el Taller de Nube. Sirven para personajes, capuchas, pistas y capítulos.',
+      crystal: 'Diamantes: se compran en el Taller de Nube; unos pocos llegan con los regalos diarios, las misiones y los jefes. Sirven para personajes, capuchas, pistas y capítulos.',
       leaf: `Hojas doradas: ${this.leaves} de ${this.L.leaves.length} en este nivel.`
     }[k];
     this.hint(msg, 3500, true);
@@ -14280,7 +14285,7 @@ class Game extends Phaser.Scene {
     if (!it.active) return;
     it.disableBody(true, false);
     if (it.clave) this.reclamados.add(it.clave);
-    if ((it.type_ === 'coin' || it.type_ === 'crystal') && this.textures.exists(it.type_ + '_g5')) it.setTexture(it.type_ + '_g5');   // brilla al recogerla
+    if ((it.type_ === 'coin' || it.type_ === 'secreto') && this.textures.exists('coin_g5')) it.setTexture('coin_g5');   // brilla al recogerla
     this.tweens.killTweensOf(it);
     this.tweens.add({ targets: it, y: it.y - s(30), alpha: 0, scale: 1.8, duration: 450, onComplete: () => it.destroy() });
     const small = it.type_ === 'leaf' || it.type_ === 'coin';
@@ -14299,9 +14304,11 @@ class Game extends Phaser.Scene {
         ['Lumi', '¡Un carrete de hilo dorado!'],
         ['Nube', 'Con él podemos coser el puente roto. Está al otro lado de esta isla, ¡vamos!']
       ]));
-    } else if (it.type_ === 'crystal') {
-      this.collected.crystal = true; this.refreshMoney();
-      this.hint('¡Un diamante! Úsalos en el Taller de Nube para personajes y capuchas.', 3500);
+    } else if (it.type_ === 'secreto' || it.type_ === 'crystal') {   // el secreto del nivel (collected.crystal sigue siendo su marca)
+      const nuevo = !this.collected.crystal; this.collected.crystal = true;
+      this.coinsGot += nuevo ? 5 : 2;
+      this.refreshMoney(); Sfx.collect();
+      this.hint(nuevo ? '¡Un secreto! Moneda grande: +5 monedas.' : '¡Otro tesoro escondido! +2 monedas', 3000);
     } else if (it.type_ === 'potion') {
       Save.data.pociones = (Save.data.pociones || 0) + 1; Save.save(); this.tutPocion = true;
       this.hint('¡Una poción! Tócala en la barra de abajo para curar un corazón.', 3500);
@@ -14652,7 +14659,7 @@ class Game extends Phaser.Scene {
     const bonoEst = nuevasEst * PREMIO_ESTRELLA; this.coinsGot += bonoEst;
     // guardar progreso
     const prevSec = Save.data.secretos[L.key] || 0;
-    const newCrys = Math.max(0, (this.collected.crystal ? 1 : 0) - Math.min(prevSec, 1));
+    const newCrys = 0;   // 16 dic 2026: los secretos ya no dan diamantes (dan monedas al recogerlos); los diamantes se compran
     Save.data.hojas[L.key] = Math.max(Save.data.hojas[L.key] || 0, this.leaves);
     Save.data.secretos[L.key] = Math.max(prevSec, secrets);
     Save.data.completados[L.key] = true;
@@ -15334,7 +15341,7 @@ class Game extends Phaser.Scene {
       const f = [1, 2, 3, 4, 3, 2][Math.floor(time / 110) % 6];
       (this.coinItems || []).forEach(o => o.active && o.body && o.body.enable && o.setTexture('coin_g' + f));
       const fc = [1, 2, 3, 4, 3, 2][Math.floor(time / 160) % 6];
-      (this.items || []).forEach(o => o.active && o.type_ === 'crystal' && o.body && o.body.enable && o.setTexture('crystal_g' + fc));
+      (this.items || []).forEach(o => o.active && o.type_ === 'secreto' && o.body && o.body.enable && o.setTexture('coin_g' + f));   // la moneda grande del secreto gira como las demás
     }
     if (this.hilosTex) this.hilosTex = this.hilosTex.filter(g => { if (!g.active) return false; g._ts.setAlpha(g.alpha).setVisible(g.visible); return true; });
     if (this.talking || this.paused || this.won) this.moviles.forEach(m => m.o.body.setVelocity(0, 0));   // quietos con el juego parado
@@ -15690,15 +15697,17 @@ class Game extends Phaser.Scene {
       if (!this.reclamados.has(clave)) this.time.delayedCall(150 + i * 90, () => this.soltarPremio(tipo, sp.A.x + dx, sp.A.y + dy, clave)); });
     this.questEvent('acertijo:' + sp.A.id);
     this.hint({ cofre: 'Nube: ¡el cofre se abrió! Recoge lo que había dentro.', reloj: 'Nube: ¡el reloj vuelve a andar! Mira lo que dejó.',
-      caja: 'Nube: ¡hilos en su sitio! La caja de costura te dejó un regalo.', bastidor: 'Nube: ¡qué flor tan bonita! El bastidor dejó un diamante.',
+      caja: 'Nube: ¡hilos en su sitio! La caja de costura te dejó un regalo.', bastidor: 'Nube: ¡qué flor tan bonita! El bastidor te dejó un regalo.',
       baul: 'Nube: ¡carretes en orden! El baúl te dejó un regalo.', postecito: 'Nube: ¡qué bordado tan bonito! Mira lo que dejó.',
-      cuco: 'Nube: ¡cucú! El reloj vuelve a andar y te dejó un diamante.', musica: 'Nube: ¡la bailarina vuelve a girar! Mira lo que dejó la caja de música.' }[sp.A.objeto] || 'Nube: ¡lo lograste! Mira lo que dejó.', 3500, true);
+      cuco: 'Nube: ¡cucú! El reloj vuelve a andar y te dejó un regalo.', musica: 'Nube: ¡la bailarina vuelve a girar! Mira lo que dejó la caja de música.' }[sp.A.objeto] || 'Nube: ¡lo lograste! Mira lo que dejó.', 3500, true);
   }
 
   // aparece un objeto recogible (moneda, poción, cristal…) donde se resolvió un acertijo
   soltarPremio(tipo, x, y, clave) {
-    const o = this.physics.add.image(s(x), s(y + 14), tipo === 'spool' ? 'spool_big' : tipo).setDepth(15).setAlpha(0);
-    o.body.allowGravity = false; o.type_ = tipo; o.clave = clave;
+    // 16 dic 2026: un premio 'crystal' ya no suelta un diamante (se compran); suelta la moneda grande del secreto (+5 monedas)
+    const sec = tipo === 'crystal';
+    const o = this.physics.add.image(s(x), s(y + 14), tipo === 'spool' ? 'spool_big' : sec ? 'coin' : tipo).setDepth(15).setAlpha(0);
+    o.body.allowGravity = false; o.type_ = sec ? 'secreto' : tipo; o.clave = clave; if (sec) o.setScale(1.4);
     this.tweens.add({ targets: o, y: s(y), alpha: 1, duration: 300, ease: 'Back.easeOut', onComplete: () => { if (o.active) this.tweens.add({ targets: o, y: s(y - 3), duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' }); } });
     (tipo === 'coin' ? this.coinItems : this.items).push(o);
   }
@@ -19357,7 +19366,7 @@ class Game extends Phaser.Scene {
         // fruta dorada o de cristal: ¡atrapada!
         f.fin = true; f.borrar = true; this.sparks.explode(18, f.o.x, f.o.y); f.o.destroy(); f.sombra.destroy();
         if (f.tipo === 'dorada') { this.coinsGot += 5; Sfx.tone(1320, 0.08, 'square', 0.03); Sfx.tone(1760, 0.12, 'square', 0.03, null, 0.06); this.hint('¡Fruta dorada! +5 monedas', 1800); }
-        else { this.cristalesExtra += 1; Sfx.collect(); this.hint('¡Fruta de cristal! +1 diamante', 1800); }
+        else { this.coinsGot += 10; this.refreshMoney(); Sfx.collect(); this.hint('¡Fruta de cristal! +10 monedas', 1800); }   // 16 dic 2026: ya no da diamante
         this.refreshMoney(); continue;
       }
       if (f.suelo !== null && f.y >= f.suelo - r) {   // se estrella contra la plataforma
