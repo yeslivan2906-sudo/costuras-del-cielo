@@ -188,3 +188,4 @@ Yesli: «areglemos el personje se ve muy pexelado que se vea mucho mejor». Los 
 
 ### Los enemigos pelean (15 dic 2026)
 Yesli: «los enemigos uno le da un golpe y se quedan quietos y no pelean arregla eso es para todo los enemigos». Antes cada golpe los atontaba y luego descansaban; pegando seguido (la aguja deja cada 0,38 s) el lobo, la ardilla, el gólem, el erizo, el ratón, la oruga, el guardián y las tijeras no volvían a atacar nunca. Ahora (`golpearCriaturas`): **aguante**, solo se atontan con un golpe cada 1,3 s y nunca mientras atacan (el golpe quita vida igual); **contraataque**, tras el atontón avisan enseguida y embisten / cortan si Lumi sigue cerca; el murciélago y la araña vuelven antes a la carga; las criaturas de suelo también se enfadan (furia) con media vida. Nube lo explica la primera vez. Los jefes no cambian. Prueba: `herramientas/pruebas/enemigos_pelean.js` (con el código de antes fallaba en lobo, ardilla, guardián y tijeras).
+
