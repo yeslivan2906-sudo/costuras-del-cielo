@@ -119,6 +119,11 @@ Yesli: «no me has quitado los diamantes que hay por los niveles» (regla suya: 
 - El final del nivel ya no suma diamantes por el secreto (`newCrys = 0`). La fruta de cristal da +10 monedas. Las pistas del bastidor y el cuco dicen «te dejó un regalo».
 - Siguen dando unos pocos diamantes: misiones (nivel del jefe), calendario (días 7 y 14). Prueba: `node herramientas/pruebas/sin_diamantes_niveles.js`.
 
+### Minijuegos del Capítulo V más limpios (16 dic 2026)
+Yesli (captura de Las Polillas): «debemos mejorar todo, que se ve feo».
+- La explicación se salía de su placa de fieltro (textos de 4 a 6 líneas en una placa de 64). Ahora la placa crece con el texto (`M.placaH`) y el tablero se acomoda debajo (`M.tope`).
+- Las Polillas salía a la mitad de tamaño: el acomodo del Cap. V tomaba `G.n` (número de polillas) como lado del tablero. Ahora usa `M.nCasillas`. Prueba: `node herramientas/pruebas/minijuegos_cap5_placa.js`.
+
 
 ## Capítulo VI: 3 minijuegos nuevos y repartidos en los niveles (14 dic 2026)
 
