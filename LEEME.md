@@ -123,6 +123,7 @@ Yesli: «no me has quitado los diamantes que hay por los niveles» (regla suya: 
 Yesli (captura de Las Polillas): «debemos mejorar todo, que se ve feo».
 - La explicación se salía de su placa de fieltro (textos de 4 a 6 líneas en una placa de 64). Ahora la placa crece con el texto (`M.placaH`) y el tablero se acomoda debajo (`M.tope`).
 - Las Polillas salía a la mitad de tamaño: el acomodo del Cap. V tomaba `G.n` (número de polillas) como lado del tablero. Ahora usa `M.nCasillas`. Prueba: `node herramientas/pruebas/minijuegos_cap5_placa.js`.
+- Yesli: «debemos colocar el diseño con imágenes cosidas de todo». En el Cap. V el título va en `ui/boton_ancho`, la explicación en `ui/premio_placa` (estirada en 9 partes; sin WebGL, estirada entera) con letra morada (`M.fieltro`). Destapar/Alfiler de Las Polillas son `ui/boton_ancho` (el modo elegido, `boton_ancho_apretado`), y las teclas de números de Torres, Sumas y Mayores son `ui/casilla_vacia`. No se dibujó arte nuevo: son sus imágenes que ya estaban en el juego.
 
 
 ## Capítulo VI: 3 minijuegos nuevos y repartidos en los niveles (14 dic 2026)
