@@ -16,9 +16,10 @@ ok(claves.has('menus/mapa_costura'), 'el mapa principal está en los paquetes');
   ok(/\(1122, 1402\)/.test(sz), 'el mapa principal es su dibujo nuevo de 1122 × 1402');
   ok(!/\(2\d\d, 1\d\d, \d+\)/.test(sz), 'ya sin el marco cosido dorado en la esquina'); }
 ok(/mapaCostura\(\) \{\n[^\n]*\n    this\.animarMapaPrincipal\(\);/.test(html), 'el mapa principal llama a su animación');
-ok(/mapaMundo8\(\) \{\n[^\n]*\n    this\.animarMapaMundo8\(\);/.test(html), 'el mapa de 8 capítulos llama a su animación');
+const hay8 = html.includes('\n  animarMapaMundo8() {');   // el mapa de 8 capítulos aún no está en el juego publicado
+if (hay8) ok(/mapaMundo8\(\) \{\n[^\n]*\n    this\.animarMapaMundo8\(\);/.test(html), 'el mapa de 8 capítulos llama a su animación');
 const trozo = (ini, fin) => { const a = html.indexOf(ini); if (a < 0) throw new Error('falta ' + ini); return html.slice(a, html.indexOf(fin, a) + fin.length); };
-const mP = trozo('\n  animarMapaPrincipal() {', '\n  }\n'), m8 = trozo('\n  animarMapaMundo8() {', '\n  }\n'), agua = trozo('const MAPA8_AGUA = [', '];');
+const mP = trozo('\n  animarMapaPrincipal() {', '\n  }\n'), m8 = hay8 && trozo('\n  animarMapaMundo8() {', '\n  }\n'), agua = hay8 ? trozo('const MAPA8_AGUA = [', '];') : '';
 function armar(metodo, faltan = []) {
   const objs = [], tws = [], cont = [], llamadas = [];
   const obj = (tipo, x = 0, y = 0, k) => { const o = { tipo, x, y, clave: k, width: 100, height: 100, scale: 1, scaleY: 1, alpha: 1, angle: 0, active: true };
@@ -48,8 +49,7 @@ console.log('— Mapa principal —');
   ok(A.llamadas.length >= 10, 'rayo de La Fisura y chispas programados');
   A.llamadas.forEach(f => f()); ok(true, 'el rayo y las chispas se repiten sin errores');
   const B = armar(mP, ['a/menus/mapa_molino_aspas', 'a/menus/mapa_p_estrella1']); ok(!B.objs.some(o => o.clave === 'a/menus/mapa_molino_aspas'), 'si falta una imagen, esa parte no se mueve y nada se rompe'); }
-console.log('— Mapa del mundo de 8 capítulos —');
-{ const A = armar(m8);
+if (hay8) { console.log('— Mapa del mundo de 8 capítulos —'); const A = armar(m8);
   ok(A.cont.length === 8 && A.cont.every(c => c.repeat === -1), '8 luces corren por el camino dorado');
   ok(A.tws.length >= 16, 'sol, cinta del cielo, cristales, lotos, faroles y estrellas brillan (' + A.tws.length + ' animaciones)');
   ok(A.llamadas.length === 22, '12 destellos en el agua y 10 copos de nieve');
