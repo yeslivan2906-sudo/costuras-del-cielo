@@ -202,3 +202,12 @@ Yesli: «areglemos el personje se ve muy pexelado que se vea mucho mejor». Los 
 ### Los enemigos pelean (15 dic 2026)
 Yesli: «los enemigos uno le da un golpe y se quedan quietos y no pelean arregla eso es para todo los enemigos». Antes cada golpe los atontaba y luego descansaban; pegando seguido (la aguja deja cada 0,38 s) el lobo, la ardilla, el gólem, el erizo, el ratón, la oruga, el guardián y las tijeras no volvían a atacar nunca. Ahora (`golpearCriaturas`): **aguante**, solo se atontan con un golpe cada 1,3 s y nunca mientras atacan (el golpe quita vida igual); **contraataque**, tras el atontón avisan enseguida y embisten / cortan si Lumi sigue cerca; el murciélago y la araña vuelven antes a la carga; las criaturas de suelo también se enfadan (furia) con media vida. Nube lo explica la primera vez. Los jefes no cambian. Prueba: `herramientas/pruebas/enemigos_pelean.js` (con el código de antes fallaba en lobo, ardilla, guardián y tijeras).
 
+### Botones de fieltro cosido en todo el juego (16 dic 2026)
+A pedido de Yesli ("el diseño con imágenes cosidas de todo"), `uiButton` usa su botón ancho de fieltro
+(`assets/ui/boton_ancho`, y `boton_ancho_apretado` al tocarlo) en menús, Opciones, borrar partida, tienda,
+reparar, resultados, «Continuar» del fin del Capítulo I y la ayuda «¡Sí, ayúdame!». En WebGL se estira con
+nineslice (60/60/18/18) para que las esquinas cosidas no se deformen; el texto es oscuro (#4a2448) y se
+achica si taparía los botones de los costados. Los botones de menos de 100 de ancho (número, precio) usan
+`assets/ui/casilla_vacia`. Si falta la imagen, queda el botón de código. Algunos pares de botones se
+ensancharon un poco (132 de ancho) para que el texto quepa. Prueba: `herramientas/pruebas/botones_fieltro.js`.
+No probado en celular.
