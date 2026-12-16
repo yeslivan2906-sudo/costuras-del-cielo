@@ -13812,19 +13812,15 @@ class Mundos extends Phaser.Scene {
           onComplete: () => { halo.setPosition(s(x1), s(y1 + 4)).setVisible(true); Sfx.bloom(); flotar(); Save.data.pinCap = capAhora; Save.save(); } });
       } else { flotar(); if (Save.data.pinCap !== capAhora) { Save.data.pinCap = capAhora; Save.save(); } }
     }
-    // MEDALLAS con el número de cada capítulo (16 dic 2026, Yesli eligió «Opción B: medalla con número»: los carteles grandes
-    // con el nombre tapaban las islas). Botón redondo dorado de 26 de ancho, crema si está abierto y gris si no; candado chico encima.
+    // NOMBRES de cada capítulo en letras con borde, sin cartel (16 dic 2026: los carteles grandes tapaban las islas; Yesli probó
+    // la medalla con número y dijo «me gusta con nombre» → la Opción A que vio: «Capítulo I» chico y el nombre debajo; candado chico)
     MUNDOS.forEach(m => {
-      const I = ISLA[m.n], [cx, cy] = I.cartel, open = capAbierto(m.n), w = 30, hh = 30, R = 13;
-      const g = this.add.graphics().setDepth(6);
-      g.fillStyle(0x1e0a32, 0.45); g.fillCircle(s(cx - 1.5), s(cy + 1.5), s(R));
-      g.fillStyle(0xc9963e); g.fillCircle(s(cx), s(cy), s(R));
-      g.fillStyle(open ? 0xfbecd0 : 0xd9cbbb); g.fillCircle(s(cx), s(cy), s(R - 2.5));
-      g.lineStyle(s(0.8), 0xc9963e, 0.9); for (let a = 0; a < 360; a += 30) { const r = Phaser.Math.DegToRad(a), r2 = Phaser.Math.DegToRad(a + 14);
-        g.beginPath(); g.arc(s(cx), s(cy), s(R - 4.5), r, r2); g.strokePath(); }   // puntadas
-      this.add.text(s(cx), s(cy + 0.5), m.roman, { fontFamily: TITLE_FONT, fontSize: s(m.roman.length > 2 ? 9 : 10.5) + 'px', color: open ? '#3a1e14' : '#4a3e38', fontStyle: 'bold' }).setOrigin(0.5).setDepth(7);
+      const I = ISLA[m.n], [cx, cy] = I.cartel, open = capAbierto(m.n), w = 96, hh = 28;
+      this.add.text(s(cx), s(cy - 6), `Capítulo ${m.roman}`, { fontFamily: FONT, fontSize: s(7) + 'px', color: open ? '#ffe9a8' : '#d9cbbb', fontStyle: 'bold', stroke: '#3a1450', strokeThickness: s(2.6) }).setOrigin(0.5).setDepth(7);
+      const nm = this.add.text(s(cx), s(cy + 4.5), m.name, { fontFamily: TITLE_FONT, fontSize: s(9.5) + 'px', color: open ? '#fff4dc' : '#e6dcd2', fontStyle: 'bold', stroke: '#3a1450', strokeThickness: s(3.2) }).setOrigin(0.5).setDepth(7);
+      if (nm.width > s(110)) nm.setScale(s(110) / nm.width);
       if (!open) { const kk = this.textures.exists('a/menus/mp_candado') ? 'a/menus/mp_candado' : 'a/menus/mapa_candado';
-        if (this.textures.exists(kk)) { const k = this.add.image(s(cx + 11), s(cy - 10), kk).setDepth(8); k.setScale(s(12) / k.height); } }
+        if (this.textures.exists(kk)) { const k = this.add.image(s(cx) + nm.displayWidth / 2 + s(8), s(cy + 3), kk).setDepth(8); k.setScale(s(13) / k.height); } }
       const [x, y, ww, h2] = I.c;
       hotspot(this, x, y, ww, h2, () => {
         if (m.ready && open) { if (!this.cayendo) caerAlCapitulo(this, x, y, m.n); }
