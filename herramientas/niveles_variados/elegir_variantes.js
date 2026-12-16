@@ -1,6 +1,6 @@
 // Elige las VARIANTES DE NIVEL (16 dic 2026): para cada nivel que repetía plataformas, prueba al azar (con semilla) dónde
 // correr el hueco de cada piso y si voltear la torre, y se queda con la primera que pasa TODO:
-//  · herramientas/pruebas/geometria_torres.js (o geometria_jardin6.js): cada cosa sobre su isla y la torre se puede subir
+//  · herramientas/pruebas/geometria_torres.js: cada cosa sobre su isla y la torre se puede subir
 //    con la física del juego, compuerta por compuerta;
 //  · nada interactivo (minijuego, palanca, compuerta, carrete, espinas, hongo, estatua, puerta) queda a menos de 40 u de otro
 //    si antes estaba más lejos; las monedas de la columna de un hongo siguen sobre el hongo;
@@ -40,8 +40,7 @@ function huecosPosibles(L) {   // pisos con hueco (puente o repisas), sin el sue
 }
 const OBJETIVOS = [
   // 4-7 a 4-12 y 5-7 a 5-12 ya no: se rehicieron a mano con forma propia (rehacer_torres.js, 16 dic 2026)
-  ...[1, 2, 3, 4, 5, 6].map(n => ({ id: 'fisura4_' + n, prueba: ['geometria_torres.js', '4_' + n], espejo: n % 2 === 1 })),
-  { id: 'jardin6_3', prueba: ['geometria_jardin6.js'], espejo: true, soloEspejo: true }
+  ...[1, 2, 3, 4, 5, 6].map(n => ({ id: 'fisura4_' + n, prueba: ['geometria_torres.js', '4_' + n], espejo: n % 2 === 1 }))
 ];
 const todos = [...src.matchAll(/^const LEVEL_\w+ = (\{[\s\S]*?\n\});/gm)].map(m => { try { return new Function('return ' + m[1])(); } catch (e) { return null; } }).filter(L => L && L.islands);
 const tabla = {}, usadas = new Set(todos.filter(L => !OBJETIVOS.some(o => o.id === L.id)).map(firma));
