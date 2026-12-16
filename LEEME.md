@@ -222,3 +222,15 @@ estira o encoge con él y los 150 u de cada orilla no se mueven. Los valores los
 `geometria_jardin6.js`) sube la torre con la física del juego, si nada interactivo queda apretado y si el dibujo no es igual al
 de otro nivel. Ninguno de los 74 niveles repite islas. En el Cap. IV solo 4 de 9 pisos se pueden mover (rayos de las estatuas y
 el hongo del suelo), así que esos niveles siguen pareciéndose en la forma de torre. No probado en celular.
+
+### 4-7 a 4-12 y 5-7 a 5-12 rehechos a mano con forma propia (16 dic 2026)
+Yesli eligió rehacerlos ("Sí, rehazlos") porque con las variantes seguían teniendo la misma torre de pisos de lado a lado. Cada
+uno tiene ahora su receta de subidas en `herramientas/niveles_variados/rehacer_torres.js` (RECETAS): escaleras de repisas en
+diagonal con rellano y hongo, repisas que suben de vuelta por encima del piso, chimeneas en zigzag, terrazas de ramas, pisos en
+tres brazos con dos puentes y repisas que se desmoronan. Por ejemplo 4-7 «La escalinata», 4-9 «Las chimeneas», 5-7 «La espiral
+del telar», 5-12 «El gran bastidor». El script arma los pisos, las compuertas, la cima (J, gran grieta, K y la repisa secreta),
+los 8 puentes, y reparte palancas, minijuegos (cada uno detrás de su compuerta), ardillas, búhos, carretes, espinas, monedas, 22
+hojas y faroles; solo acepta un nivel si `geometria_torres.js` lo sube entero con la física del juego. Con `--escribir` cambia en
+index.html de cada LEVEL_… lo que va de `spawn:` a `lanterns:` (los minijuegos solo cambian x e y; nombre, misión y frutas
+igual). Esos 12 ya no están en `VARIANTES_NIVEL` ni en `elegir_variantes.js`. Solo usa el arte de cada capítulo (ramas y
+repisas de su kit). Ningún nivel de torre repite islas. No probado en celular.

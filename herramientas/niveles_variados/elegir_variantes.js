@@ -39,8 +39,8 @@ function huecosPosibles(L) {   // pisos con hueco (puente o repisas), sin el sue
   return out;
 }
 const OBJETIVOS = [
-  ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(n => ({ id: 'fisura4_' + n, prueba: ['geometria_torres.js', '4_' + n], espejo: n % 2 === 1 })),
-  ...[7, 8, 9, 10, 11, 12].map(n => ({ id: 'tejido5_' + n, prueba: ['geometria_torres.js', '5_' + n], espejo: n % 2 === 0 })),
+  // 4-7 a 4-12 y 5-7 a 5-12 ya no: se rehicieron a mano con forma propia (rehacer_torres.js, 16 dic 2026)
+  ...[1, 2, 3, 4, 5, 6].map(n => ({ id: 'fisura4_' + n, prueba: ['geometria_torres.js', '4_' + n], espejo: n % 2 === 1 })),
   { id: 'jardin6_3', prueba: ['geometria_jardin6.js'], espejo: true, soloEspejo: true }
 ];
 const todos = [...src.matchAll(/^const LEVEL_\w+ = (\{[\s\S]*?\n\});/gm)].map(m => { try { return new Function('return ' + m[1])(); } catch (e) { return null; } }).filter(L => L && L.islands);
