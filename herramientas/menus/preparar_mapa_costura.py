@@ -1,9 +1,10 @@
 """MAPA DEL MUNDO de costura (dibujo de Yesli, fuentes/mapa_costura.png, 1122 × 1402) → assets/menus/mapa_costura.jpg (720 × 1280).
-El dibujo es más ancho que la pantalla: va a lo ancho arriba (720 × 900, con su marco cosido) y debajo se cose un
-«parche» de fieltro morado acolchado (con borde de puntadas doradas y los botones de las esquinas del propio dibujo),
-donde van el panel «Continuar» y el botón para abrir capítulos.
-Uso: python3 -I herramientas/menus/preparar_mapa_costura.py"""
-import os, math
+El dibujo va a lo ancho arriba (720 × 900). Debajo sigue su mismo cielo de fieltro: las nubes de abajo del dibujo, en espejo,
+detrás del panel «Continuar» y el botón para abrir capítulos.
+16 dic 2026: Yesli pidió quitar el fondo que había alrededor del cuadro «Continuar» (antes era un parche morado con borde de
+puntadas doradas y botones en las esquinas; se puede volver a armar con --parche).
+Uso: python3 -I herramientas/menus/preparar_mapa_costura.py [--parche]"""
+import os, math, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 R = os.path.dirname(os.path.abspath(__file__))
@@ -30,6 +31,11 @@ for y in range(30, PH - 20, 14): d.line((8, y, 12, y + 7), fill=(255, 225, 140, 
 bot = m.crop((4, H0 - 50, 50, H0 - 4)); mk = Image.new('L', bot.size, 0); ImageDraw.Draw(mk).ellipse((2, 2, bot.width - 3, bot.height - 3), fill=255)
 for (x, y) in ((0, PH - 50), (720 - bot.width - 0, PH - 50)): p.paste(bot, (x, y), mk)
 out = Image.new('RGB', (720, 1280)); out.paste(m, (0, 0))
+if '--parche' not in sys.argv:   # sin parche: el cielo del dibujo sigue hacia abajo (nubes de abajo en espejo, sin costura visible)
+    a = np.asarray(m); banda = a[780:H0]; filas = []; i = 0
+    while sum(f.shape[0] for f in filas) < 1280 - H0: filas.append(banda[::-1] if i % 2 == 0 else banda); i += 1
+    out.paste(Image.fromarray(np.concatenate(filas)[:1280 - H0]), (0, H0))
+    out.save(os.path.join(R, '..', '..', 'assets', 'menus', 'mapa_costura.jpg'), quality=88); print(out.size, 'sin parche'); sys.exit()
 # sombra suave donde se cose el parche
 sh = Image.new('RGBA', (720, 30), (0, 0, 0, 0)); ImageDraw.Draw(sh).rectangle((0, 0, 720, 30), fill=(20, 8, 40, 90))
 out.paste(sh.filter(ImageFilter.GaussianBlur(8)), (0, H0 - 22), sh.filter(ImageFilter.GaussianBlur(8)))

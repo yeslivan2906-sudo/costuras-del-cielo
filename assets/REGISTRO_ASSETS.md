@@ -265,3 +265,4 @@ Falta para la batalla jugable el látigo (B4), opcional.
 - menus/mapa_molino_aspas.png (209×209, centro 104,104) y mapa_molino_fondo.png ← recorte de su mapa con herramientas/menus/preparar_molino_mapa.py.
 - menus/mapa_p_estrella1-4(.png y _fondo.png), mapa_p_grulla1-2(.png y _fondo.png) ← recortes de su mapa con herramientas/menus/preparar_piezas_mapa.py.
 - El mapa de 8 capítulos no trae imágenes nuevas: todo su movimiento es código.
+- 16 dic 2026: menus/mapa_costura.jpg rehecho sin el parche morado de abajo (Yesli: quitar el fondo alrededor de «Continuar»); abajo sigue el cielo de fieltro del dibujo en espejo.
