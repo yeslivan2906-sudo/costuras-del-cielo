@@ -15746,9 +15746,15 @@ class Game extends Phaser.Scene {
     const LY = (kf === 'a/menus/numeros_fondo') ? { tit: 88, tex: 166, tam: 10.5, ancho: 262 } : { tit: 72, tex: A.pista ? 123 : 134, tam: 12, ancho: 232 };
     if (cap5) { const gp = sf(this.add.graphics().setDepth(D + 1)), placa = (x, y, w, h, r) => { gp.fillStyle(0x000000, 0.3); gp.fillRoundedRect(s(x + 2), s(y + 3), s(w), s(h), s(r));
         gp.fillStyle(0x2a1640, 0.9); gp.fillRoundedRect(s(x), s(y), s(w), s(h), s(r)); gp.lineStyle(s(1.5), 0xf2c14e, 0.9); gp.strokeRoundedRect(s(x + 3), s(y + 3), s(w - 6), s(h - 6), s(r - 2)); };
-      placa(64, 52, 234, 40, 14); placa(24, 102, 312, A.pista ? 66 : 64, 12); }
-    sf(this.add.text(s(181), s(LY.tit), A.titulo || 'Acertijo', { fontFamily: TITLE_FONT, fontSize: s((A.titulo || '').length > 20 ? 15.5 : 18) + 'px', color: '#fbe9c6', fontStyle: 'bold' }).setOrigin(0.5).setDepth(D + 2));
-    sf(this.add.text(s(180), s(LY.tex), A.texto || '', { fontFamily: TITLE_FONT, fontSize: s(LY.tam) + 'px', color: cap5 ? '#fbe9c6' : '#3a1e14', fontStyle: 'bold', align: 'center', wordWrap: { width: s(cap5 ? 290 : LY.ancho) } }).setOrigin(0.5).setDepth(D + 2));
+      placa(64, 52, 234, 40, 14);
+      // 16 dic 2026 (Yesli: «debemos mejorar todo, que se ve feo»): la explicación se salía de su placa; ahora la placa crece
+      // hasta que quepa el texto y el tablero empieza debajo (M.tope)
+      if (A.pista) { placa(24, 102, 312, 66, 12); M.tope = 176; }
+      else { const prueba = this.add.text(0, 0, A.texto || '', { fontFamily: TITLE_FONT, fontSize: s(LY.tam) + 'px', fontStyle: 'bold', align: 'center', wordWrap: { width: s(290) } });
+        const hT = prueba.height / s(1); prueba.destroy(); M.placaH = Math.max(64, Math.ceil(hT + 16)); M.tope = 102 + M.placaH + 10;
+        placa(24, 102, 312, M.placaH, 12); } }
+    const tTit = sf(this.add.text(s(181), s(LY.tit), A.titulo || 'Acertijo', { fontFamily: TITLE_FONT, fontSize: s((A.titulo || '').length > 20 ? 15.5 : 18) + 'px', color: '#fbe9c6', fontStyle: 'bold' }).setOrigin(0.5).setDepth(D + 2));
+    sf(this.add.text(s(180), s(M.placaH ? 102 + M.placaH / 2 : LY.tex), A.texto || '', { fontFamily: TITLE_FONT, fontSize: s(LY.tam) + 'px', color: cap5 ? '#fbe9c6' : '#3a1e14', fontStyle: 'bold', align: 'center', wordWrap: { width: s(cap5 ? 290 : LY.ancho) } }).setOrigin(0.5).setDepth(D + 2));
     if (A.pista) sf(this.add.text(s(180), s(152), '«' + A.pista + '»', { fontFamily: TITLE_FONT, fontSize: s(10.5) + 'px', color: cap5 ? '#e8c8ff' : '#6a3a1a', fontStyle: 'italic', align: 'center', wordWrap: { width: s(236) } }).setOrigin(0.5).setDepth(D + 2));
     M.msg = sf(this.add.text(s(180), s(482), '', { fontFamily: TITLE_FONT, fontSize: s(12) + 'px', color: '#ffd6d6', fontStyle: 'bold', align: 'center', stroke: '#2a1430', strokeThickness: s(3), wordWrap: { width: s(300) } }).setOrigin(0.5).setDepth(D + 6));
     const boton = (x, y, key, cb) => { const im = sf(this.add.image(s(x), s(y), key).setDepth(D + 4));
@@ -15789,8 +15795,10 @@ class Game extends Phaser.Scene {
     M.enCont = true; const n0 = parts.length;
     if (juego) juego();
     if (MINI_ANIMADOS.has(A.tipo)) this.animarMini(M, n0);
-    if (cap5 && M.pos && M.G && M.G.n) { const n = M.G.n, cel = M.pos(1).x - M.pos(0).x, arriba = M.pos(0).y - cel / 2 - 28, abajo = Math.max(M.pos(n * n - 1).y + cel / 2 + 12, M.msg.y / s(1) + 16);
-      const A0 = 176, A1 = 568, k = Math.min(1, (A1 - A0) / (abajo - arriba)), off = A0 + ((A1 - A0) - (abajo - arriba) * k) / 2;
+    if (cap5 && M.pos && M.G && M.G.n) { const n = M.G.n, cel = M.pos(1).x - M.pos(0).x, arriba = M.pos(0).y - cel / 2 - 28;
+      // 16 dic 2026: en Las Polillas G.n es el número de polillas, no el lado; la última casilla es nCasillas − 1 (antes el tablero salía a la mitad)
+      const ult = A.tipo === 'polillas' && M.nCasillas ? M.nCasillas - 1 : n * n - 1, abajo = Math.max(M.pos(ult).y + cel / 2 + 12, M.msg.y / s(1) + 16);
+      const A0 = M.tope || 176, A1 = 568, k = Math.min(1, (A1 - A0) / (abajo - arriba)), off = A0 + ((A1 - A0) - (abajo - arriba) * k) / 2;
       M.caja.setPosition(s(180 * (1 - k)), s(off - arriba * k)).setScale(k); M.mapY = y => off + (y - arriba) * k; }
     M.enCont = false;
     if (M.caja) M.msg.setY(s(Math.min(cap5 ? 572 : 512, M.mapY(M.msg.y / s(1)))));
