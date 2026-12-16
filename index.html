@@ -11193,7 +11193,31 @@ function drawThread(g, x1, y1, x2, y2, p) {
 }
 
 // ---------- Botón de interfaz ----------
+// FIELTRO COSIDO (16 dic 2026, a pedido de Yesli: "el diseño con imágenes cosidas de todo"):
+// si está su botón ancho de fieltro (assets/ui/boton_ancho y boton_ancho_apretado), todos los botones
+// de menús, tienda, reparar, resultados y ayuda usan esa pieza; en WebGL se estira con nineslice
+// (las esquinas cosidas no se deforman), si no con setDisplaySize. Sin la imagen queda el botón de código.
 function uiButton(scene, x, y, w, h, label, cb, depth = 210, fs = 18) {
+  const tx = scene.textures, chico = w < 100;   // botones chicos (número, precio): casilla cosida, sin botones de costado
+  const kN = chico ? 'a/ui/casilla_vacia' : 'a/ui/boton_ancho', kA = chico ? null : 'a/ui/boton_ancho_apretado';
+  if (tx && tx.exists && tx.exists(kN)) {
+    const nine = scene.game && scene.game.renderer && scene.game.renderer.type === Phaser.WEBGL && scene.add.nineslice;
+    const pieza = k => (nine && !chico ? scene.add.nineslice(s(x), s(y), k, null, s(w), s(h), 60, 60, 18, 18)
+      : scene.add.image(s(x), s(y), k).setDisplaySize(s(w), s(h))).setScrollFactor(0).setDepth(depth);
+    const g = pieza(kN), gA = kA && tx.exists(kA) ? pieza(kA).setVisible(false) : null;
+    const t = scene.add.text(s(x), s(y), label, { fontFamily: FONT, fontSize: s(fs) + 'px', color: '#4a2448', fontStyle: 'bold', align: 'center' })
+      .setOrigin(0.5).setScrollFactor(0).setDepth(depth + 1);
+    const libre = s(w - (chico ? 12 : 62));   // el texto no tapa los botones cosidos de los costados
+    if (t.width > libre) t.setScale(libre / t.width);
+    const z = scene.add.zone(s(x), s(y), s(w), s(h)).setScrollFactor(0).setDepth(depth + 2).setInteractive();
+    z.on('pointerdown', () => {
+      Sfx.init(); Sfx.click();
+      if (gA) { gA.setVisible(true); g.setVisible(false); t.setColor('#ffffff');
+        if (scene.time) scene.time.delayedCall(140, () => { if (g.active) { g.setVisible(true); gA.setVisible(false); t.setColor('#4a2448'); } }); }
+      cb();
+    });
+    return { g, gA, t, z, destroy() { g.destroy(); if (gA) gA.destroy(); t.destroy(); z.destroy(); } };
+  }
   const g = scene.add.graphics().setScrollFactor(0).setDepth(depth);
   g.fillStyle(0x1a0f0a, 0.45); g.fillRoundedRect(s(x - w / 2), s(y - h / 2 + 3), s(w), s(h), s(12));
   g.fillStyle(C.goldDark); g.fillRoundedRect(s(x - w / 2), s(y - h / 2), s(w), s(h), s(12));
@@ -11514,10 +11538,10 @@ class Title extends Phaser.Scene {
     parts.push(panel(this, 30, 210, 300, 210, D + 1));
     parts.push(txt(this, 180, 245, '¿Empezar de nuevo?', 22, '#3d2a20', D + 2, true, TITLE_FONT));
     parts.push(txt(this, 180, 290, 'Se borra tu progreso (hojas y secretos). Tus compras y capuchas se conservan.', 13, '#5e4330', D + 2, false, FONT, 260));
-    parts.push(uiButton(this, 112, 375, 120, 42, 'Sí, empezar', () => {
+    parts.push(uiButton(this, 108, 375, 132, 42, 'Sí, empezar', () => {
       Save.borrarPartida(); close(); empezar();
     }, D + 3, 14));
-    parts.push(uiButton(this, 248, 375, 120, 42, 'Cancelar', close, D + 3, 14));
+    parts.push(uiButton(this, 252, 375, 132, 42, 'Cancelar', close, D + 3, 14));
   }
 
   opciones() {
@@ -12162,8 +12186,8 @@ class Mundos extends Phaser.Scene {
     parts.push(panel(this, 30, 210, 300, 210, D + 1));
     parts.push(txt(this, 180, 245, '¿Eliminar partida?', 22, '#3d2a20', D + 2, true, TITLE_FONT));
     parts.push(txt(this, 180, 292, 'Se borran tu progreso y tu tiempo de juego. Tus compras y capuchas se conservan.', 13, '#5e4330', D + 2, false, FONT, 260));
-    parts.push(uiButton(this, 112, 375, 120, 42, 'Eliminar', () => { Save.borrarPartida(); close(); aviso(this, 'Partida eliminada'); this.time.delayedCall(900, () => this.scene.start('Title')); }, D + 3, 14));
-    parts.push(uiButton(this, 248, 375, 120, 42, 'Cancelar', close, D + 3, 14));
+    parts.push(uiButton(this, 108, 375, 132, 42, 'Eliminar', () => { Save.borrarPartida(); close(); aviso(this, 'Partida eliminada'); this.time.delayedCall(900, () => this.scene.start('Title')); }, D + 3, 14));
+    parts.push(uiButton(this, 252, 375, 132, 42, 'Cancelar', close, D + 3, 14));
   }
 }
 
@@ -14090,8 +14114,8 @@ class Game extends Phaser.Scene {
     parts.push(this.add.image(s(160), s(318), 'spool_big').setScrollFactor(0).setDepth(D + 2));
     parts.push(txt(this, 196, 318, '×1', 20, '#fbe9c6', D + 2, true, TITLE_FONT));
     if (this.spools > 0) {
-      parts.push(uiButton(this, 124, 362, 110, 34, 'Reparar', () => { close(); this.spools--; this.refreshSlots(); this.sew(link, true); }, D + 3, 15));
-      parts.push(uiButton(this, 238, 362, 110, 34, 'Cancelar', close, D + 3, 15));
+      parts.push(uiButton(this, 116, 362, 124, 36, 'Reparar', () => { close(); this.spools--; this.refreshSlots(); this.sew(link, true); }, D + 3, 15));
+      parts.push(uiButton(this, 246, 362, 124, 36, 'Cancelar', close, D + 3, 15));
     } else {
       parts.push(txt(this, 180, 345, 'Necesitas 1 hilo dorado', 12, '#f3c6e8', D + 2, true));
       parts.push(uiButton(this, 180, 370, 120, 30, 'Cerrar', () => { close(); this.hint('Nube: Tilo dijo que el carrete brilla sobre las hojas de papel.', 4000, true); }, D + 3, 14));
@@ -14706,8 +14730,8 @@ class Game extends Phaser.Scene {
     line(357, sub, 11.5, nueva || capuchaEst ? '#c9902a' : '#7a6a86', nueva || capuchaEst ? 'bold' : 'italic');
     let y = 392;
     if (L.next) { uiButton(this, 180, y, 210, 42, 'Siguiente nivel', () => this.scene.restart({ level: L.next }), D + 3, 17); y += 50; }
-    uiButton(this, 120, y, 120, 36, 'Repetir', () => this.scene.restart({ level: L.id }), D + 3, 14);
-    uiButton(this, 240, y, 120, 36, 'Mapa', () => this.scene.start('Capitulo', { cap: capDe(this.L) }), D + 3, 14);
+    uiButton(this, 112, y, 128, 38, 'Repetir', () => this.scene.restart({ level: L.id }), D + 3, 14);
+    uiButton(this, 248, y, 128, 38, 'Mapa', () => this.scene.start('Capitulo', { cap: capDe(this.L) }), D + 3, 14);
   }
 
   // panel de resultados con las piezas de Yesli: barras (icono bordado + texto + valor) y botones de fieltro
@@ -20697,8 +20721,8 @@ class Game extends Phaser.Scene {
       parts.push(txt(this, 180, 290, 'Nube: este nivel está difícil, ¿verdad? ¿Quieres que te ayude?', 14, '#3d2a20', D + 2, true, FONT, 260));
       parts.push(txt(this, 180, 332, 'Más corazones, frutas más lentas, viento suave y más tiempo en los acertijos.', 11, '#6a5a78', D + 2, false, FONT, 260));
       const fin = si => { parts.forEach(o => o.destroy()); this.talking = false; this.physics.resume(); if (si) this.activarAyuda(); };
-      parts.push(uiButton(this, 112, 384, 120, 38, '¡Sí, ayúdame!', () => fin(true), D + 3, 13));
-      parts.push(uiButton(this, 248, 384, 120, 38, 'No, gracias', () => fin(false), D + 3, 13));
+      parts.push(uiButton(this, 108, 384, 132, 40, '¡Sí, ayúdame!', () => fin(true), D + 3, 13));
+      parts.push(uiButton(this, 252, 384, 132, 40, 'No, gracias', () => fin(false), D + 3, 13));
     });
   }
 
