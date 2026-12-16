@@ -232,3 +232,4 @@ Falta para la batalla jugable el látigo (B4), opcional.
 - menus/mapa_costura.jpg: ahora es el dibujo nuevo de Yesli sin el marco cosido (fuente herramientas/menus/fuentes/mapa_costura.png, 1122×1402 → 720×1280 con preparar_mapa_costura.py). El de marco queda en fuentes/mapa_costura_con_marco.png.
 - menus/mapa_molino_aspas.png (209×209, centro 104,104) y mapa_molino_fondo.png ← recorte de su mapa con herramientas/menus/preparar_molino_mapa.py.
 - menus/mapa_p_estrella1-4(.png y _fondo.png), mapa_p_grulla1-2(.png y _fondo.png) ← recortes de su mapa con herramientas/menus/preparar_piezas_mapa.py.
+- 16 dic 2026: menus/mapa_costura.jpg rehecho sin el parche morado de abajo (Yesli: «sube solo lo fondo morado de continuar»); abajo sigue el cielo de fieltro del dibujo en espejo. Los carteles de capítulos no cambian.
