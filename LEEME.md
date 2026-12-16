@@ -79,3 +79,47 @@ Yesli: «los enemigos uno le da un golpe y se quedan quietos y no pelean arregla
 
 ### Mapa principal en movimiento (16 dic 2026)
 Yesli: «el mapa principal lo vas a animar» (su video de Gemini solo fue de muestra). Su dibujo nuevo sin marco (`herramientas/menus/fuentes/mapa_costura.png`; el de marco quedó como `mapa_costura_con_marco.png`) → `assets/menus/mapa_costura.jpg`. `mapaCostura` llama a `animarMapaPrincipal`: las aspas del molino (recortadas con `preparar_molino_mapa.py`) dan una vuelta entera cada 6 s; las 4 estrellas colgantes y las 2 grullas (recortadas con `preparar_piezas_mapa.py`, cada una con su «fondo») se mecen y flotan; luces por el hilo dorado, rayo en La Fisura, luciérnagas y chispas en código. Sin el fondo morado con borde dorado alrededor de «Continuar» (16 dic, Yesli: «sube solo lo fondo morado de continuar»): `preparar_mapa_costura.py` sigue el cielo del dibujo hacia abajo (`--parche` arma el de antes); los carteles de los capítulos siguen como siempre. Si falta una imagen, esa parte no se mueve y nada se rompe. Prueba: `node herramientas/pruebas/mapas_animados.js`. Sin probar en celular.
+
+### Sin diamantes sueltos en los niveles (16 dic 2026)
+Yesli: «no me has quitado los diamantes que hay por los niveles» (regla suya: los diamantes solo se compran).
+- Los 2 diamantes puestos en niveles y los premios `'crystal'` de los acertijos ya no son diamantes: salen como **moneda grande** (`type_ 'secreto'`, textura `coin` ×1,4, gira como las monedas). La primera da +5 monedas y cuenta como el secreto del nivel (`collected.crystal`, logro de secretos intacto); las siguientes, +2.
+- El final del nivel ya no suma diamantes por el secreto (`newCrys = 0`). La fruta de cristal da +10 monedas. Las pistas del bastidor y el cuco dicen «te dejó un regalo».
+- Siguen dando unos pocos diamantes: misiones (nivel del jefe), calendario (días 7 y 14). Prueba: `node herramientas/pruebas/sin_diamantes_niveles.js`.
+
+### Minijuegos del Capítulo V más limpios (16 dic 2026)
+Yesli (captura de Las Polillas): «debemos mejorar todo, que se ve feo».
+- La explicación se salía de su placa de fieltro (textos de 4 a 6 líneas en una placa de 64). Ahora la placa crece con el texto (`M.placaH`) y el tablero se acomoda debajo (`M.tope`).
+- Las Polillas salía a la mitad de tamaño: el acomodo del Cap. V tomaba `G.n` (número de polillas) como lado del tablero. Ahora usa `M.nCasillas`. Prueba: `node herramientas/pruebas/minijuegos_cap5_placa.js`.
+- Yesli: «debemos colocar el diseño con imágenes cosidas de todo». En el Cap. V el título va en `ui/boton_ancho`, la explicación en `ui/premio_placa` (estirada en 9 partes; sin WebGL, estirada entera) con letra morada (`M.fieltro`). Destapar/Alfiler de Las Polillas son `ui/boton_ancho` (el modo elegido, `boton_ancho_apretado`), y las teclas de números de Torres, Sumas y Mayores son `ui/casilla_vacia`. No se dibujó arte nuevo: son sus imágenes que ya estaban en el juego.
+
+### Botones de fieltro cosido en todo el juego (16 dic 2026)
+A pedido de Yesli ("el diseño con imágenes cosidas de todo"), `uiButton` usa su botón ancho de fieltro
+(`assets/ui/boton_ancho`, y `boton_ancho_apretado` al tocarlo) en menús, Opciones, borrar partida, tienda,
+reparar, resultados, «Continuar» del fin del Capítulo I y la ayuda «¡Sí, ayúdame!». En WebGL se estira con
+nineslice (60/60/18/18) para que las esquinas cosidas no se deformen; el texto es oscuro (#4a2448) y se
+achica si taparía los botones de los costados. Los botones de menos de 100 de ancho (número, precio) usan
+`assets/ui/casilla_vacia`. Si falta la imagen, queda el botón de código. Algunos pares de botones se
+ensancharon un poco (132 de ancho) para que el texto quepa. Prueba: `herramientas/pruebas/botones_fieltro.js`.
+No probado en celular.
+
+### Niveles que repetían plataformas, con su propio recorrido (16 dic 2026)
+En la revisión que pidió Yesli ("revisa eso mundo que ves simple") salió que 4-7 a 4-12 tenían las mismas islas que el 3-12,
+4-1 a 4-6 copiaban las del 3-6 al 3-11, 5-7 a 5-12 eran iguales al 5-6. Sin tocar los datos de cada
+nivel, el bloque `<variantes-nivel>` de index.html (función `variarNivel` y tabla `VARIANTES_NIVEL`, aplicada justo después de
+`LEVELS`) voltea la torre (espejo) y corre el hueco con su puente a otro lugar en varios pisos; lo que está en ese piso se
+estira o encoge con él y los 150 u de cada orilla no se mueven. Los valores los eligió
+`herramientas/niveles_variados/elegir_variantes.js`, que solo acepta una variante si `geometria_torres.js` sube la torre con la física del juego, si nada interactivo queda apretado y si el dibujo no es igual al
+de otro nivel. Ningún nivel repite islas. En el Cap. IV solo 4 de 9 pisos se pueden mover (rayos de las estatuas y
+el hongo del suelo), así que esos niveles siguen pareciéndose en la forma de torre. No probado en celular.
+
+### 4-7 a 4-12 y 5-7 a 5-12 rehechos a mano con forma propia (16 dic 2026)
+Yesli eligió rehacerlos ("Sí, rehazlos") porque con las variantes seguían teniendo la misma torre de pisos de lado a lado. Cada
+uno tiene ahora su receta de subidas en `herramientas/niveles_variados/rehacer_torres.js` (RECETAS): escaleras de repisas en
+diagonal con rellano y hongo, repisas que suben de vuelta por encima del piso, chimeneas en zigzag, terrazas de ramas, pisos en
+tres brazos con dos puentes y repisas que se desmoronan. Por ejemplo 4-7 «La escalinata», 4-9 «Las chimeneas», 5-7 «La espiral
+del telar», 5-12 «El gran bastidor». El script arma los pisos, las compuertas, la cima (J, gran grieta, K y la repisa secreta),
+los 8 puentes, y reparte palancas, minijuegos (cada uno detrás de su compuerta), ardillas, búhos, carretes, espinas, monedas, 22
+hojas y faroles; solo acepta un nivel si `geometria_torres.js` lo sube entero con la física del juego. Con `--escribir` cambia en
+index.html de cada LEVEL_… lo que va de `spawn:` a `lanterns:` (los minijuegos solo cambian x e y; nombre, misión y frutas
+igual). Esos 12 ya no están en `VARIANTES_NIVEL` ni en `elegir_variantes.js`. Solo usa el arte de cada capítulo (ramas y
+repisas de su kit). Ningún nivel de torre repite islas. No probado en celular.
