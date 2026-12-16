@@ -7,8 +7,10 @@
 // que las compuertas de verdad cierran el paso (que no se puedan rodear). No juega el nivel.
 // Uso: node herramientas/pruebas/geometria_torres.js <3_6 | 3_7 | … | 4_1 | …> [index.html]
 const fs = require('fs'), NV = process.argv[2] || '3_6', src = fs.readFileSync(process.argv[3] || __dirname + '/../../index.html', 'utf8');
+const variante = (() => { const b = src.match(/\/\/ <variantes-nivel>([\s\S]*?)\/\/ <\/variantes-nivel>/); if (!b) return () => {};
+  const [f, T] = new Function(b[1] + '; return [variarNivel, VARIANTES_NIVEL];')(); return L => { if (T[L.id]) f(L, T[L.id]); }; })();
 const PRE = n => n.startsWith('5_') ? 'TEJIDO' : n.startsWith('4_') ? 'FISURA' : 'RUINAS', pre = n => PRE(n).toLowerCase();
-const t = src.match(new RegExp('const LEVEL_' + PRE(NV) + NV + ' = (\\{[\\s\\S]*?\\n\\});'))[1], L = new Function('return ' + t)();
+const t = src.match(new RegExp('const LEVEL_' + PRE(NV) + NV + ' = (\\{[\\s\\S]*?\\n\\});'))[1], L = new Function('return ' + t)(); variante(L);   // 16 dic 2026: la variante de plataformas de index.html (bloque <variantes-nivel>)
 // lo que tiene que quedar detrás de cada compuerta, y cuántos minijuegos lleva el nivel (con la Puntada de la puerta)
 // 14 dic 2026: en 3-9 a 3-11 y 4-7 a 4-12 el Tetris de la compuerta 1 se cambió por otro minijuego (más variedad, pedido de Yesli).
 const CONF = { '3_6': { detras: { g1: ['luces', 'frascos'], g2: ['botones'], g3: ['tubos'] }, total: 8, antes: '3_5' },
