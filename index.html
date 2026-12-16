@@ -1408,9 +1408,9 @@ function verHistoria(cap, alTerminar) {
 </script>
 <!-- /HISTORIA -->
 <!-- Recursos de assets/ empaquetados (herramientas/empaquetar_assets.py). Si falta, el juego usa el arte dibujado por código. -->
-<script src="assets/paquete_assets.js?v=42776edb8b"></script>
-<script src="assets/paquete_assets2.js?v=9a6692ed82"></script>
-<script src="assets/paquete_assets3.js?v=b1ec110aeb"></script>
+<script src="assets/paquete_assets.js?v=77e5ad245c"></script>
+<script src="assets/paquete_assets2.js?v=2dd3bfa424"></script>
+<script src="assets/paquete_assets3.js?v=40d223127d"></script>
 </head>
 <body>
 <div id="game"></div>
@@ -13812,19 +13812,21 @@ class Mundos extends Phaser.Scene {
           onComplete: () => { halo.setPosition(s(x1), s(y1 + 4)).setVisible(true); Sfx.bloom(); flotar(); Save.data.pinCap = capAhora; Save.save(); } });
       } else { flotar(); if (Save.data.pinCap !== capAhora) { Save.data.pinCap = capAhora; Save.save(); } }
     }
-    // MEDALLAS con el número de cada capítulo (16 dic 2026, Yesli eligió «Opción B: medalla con número»: los carteles grandes
-    // con el nombre tapaban las islas). Botón redondo dorado de 26 de ancho, crema si está abierto y gris si no; candado chico encima.
+    // carteles de fieltro con el nombre (y candado o ✓)
     MUNDOS.forEach(m => {
-      const I = ISLA[m.n], [cx, cy] = I.cartel, open = capAbierto(m.n), w = 30, hh = 30, R = 13;
-      const g = this.add.graphics().setDepth(6);
-      g.fillStyle(0x1e0a32, 0.45); g.fillCircle(s(cx - 1.5), s(cy + 1.5), s(R));
-      g.fillStyle(0xc9963e); g.fillCircle(s(cx), s(cy), s(R));
-      g.fillStyle(open ? 0xfbecd0 : 0xd9cbbb); g.fillCircle(s(cx), s(cy), s(R - 2.5));
-      g.lineStyle(s(0.8), 0xc9963e, 0.9); for (let a = 0; a < 360; a += 30) { const r = Phaser.Math.DegToRad(a), r2 = Phaser.Math.DegToRad(a + 14);
-        g.beginPath(); g.arc(s(cx), s(cy), s(R - 4.5), r, r2); g.strokePath(); }   // puntadas
-      this.add.text(s(cx), s(cy + 0.5), m.roman, { fontFamily: TITLE_FONT, fontSize: s(m.roman.length > 2 ? 9 : 10.5) + 'px', color: open ? '#3a1e14' : '#4a3e38', fontStyle: 'bold' }).setOrigin(0.5).setDepth(7);
+      const I = ISLA[m.n], [cx, cy] = I.cartel, open = capAbierto(m.n), w = 122, hh = 36;
+      const kc = 'a/menus/mp_cartel' + (open ? '' : '_cerrado');
+      if (this.textures.exists(kc)) { const c = this.add.image(s(cx), s(cy), kc).setDepth(6); c.setScale(s(w) / c.width); }
+      else { const g = this.add.graphics().setDepth(6); g.fillStyle(0xc9963e); g.fillRoundedRect(s(cx - w / 2), s(cy - hh / 2), s(w), s(hh), s(9));
+        g.fillStyle(open ? 0xfbecd0 : 0xd9cbbb); g.fillRoundedRect(s(cx - w / 2 + 2), s(cy - hh / 2 + 2), s(w - 4), s(hh - 4), s(7.5)); }
+      this.add.text(s(cx), s(cy - 5), `Capítulo ${m.roman}`, { fontFamily: FONT, fontSize: s(7) + 'px', color: '#7a4a3a', fontStyle: 'bold' }).setOrigin(0.5).setDepth(7);
+      const nm = this.add.text(s(cx), s(cy + 5), m.name, { fontFamily: TITLE_FONT, fontSize: s(10) + 'px', color: open ? '#3a1e14' : '#2e2622', fontStyle: 'bold' }).setOrigin(0.5).setDepth(7);
+      if (nm.width > s(w * 0.62)) nm.setScale(s(w * 0.62) / nm.width);
+      const bx = cx + w / 2 - 6, by = cy - hh / 2 + 2;
       if (!open) { const kk = this.textures.exists('a/menus/mp_candado') ? 'a/menus/mp_candado' : 'a/menus/mapa_candado';
-        if (this.textures.exists(kk)) { const k = this.add.image(s(cx + 11), s(cy - 10), kk).setDepth(8); k.setScale(s(12) / k.height); } }
+        if (this.textures.exists(kk)) { const k = this.add.image(s(bx), s(by), kk).setDepth(8); k.setScale(s(20) / k.height); } }
+      else if (m.n > 1) { if (this.textures.exists('a/menus/mp_abierto')) { const k = this.add.image(s(bx), s(by), 'a/menus/mp_abierto').setDepth(8); k.setScale(s(26) / k.width); }
+        else { const gg = this.add.graphics().setDepth(8); gg.fillStyle(0x3a7a3a); gg.fillCircle(s(bx), s(by), s(7)); } }
       const [x, y, ww, h2] = I.c;
       hotspot(this, x, y, ww, h2, () => {
         if (m.ready && open) { if (!this.cayendo) caerAlCapitulo(this, x, y, m.n); }
@@ -13889,8 +13891,7 @@ class Mundos extends Phaser.Scene {
     if (cont && this.textures.exists('a/menus/mp_continuar')) return this.panelContinuarArte(capPct, sig0, abrirSig);
     if (cont) { this.panelContinuarEn(capPct, 449); }
     else {
-      // 16 dic 2026: ya no hay parche debajo (Yesli pidió quitar ese fondo); el botón dorado va encima del cielo de fieltro
-      if (this.textures.exists('a/menus/mp_boton')) { const bb = this.add.image(s(180), s(588), 'a/menus/mp_boton').setDepth(6); bb.setScale(s(245) / bb.width); }
+      // el parche de abajo ya trae el botón cosido (dibujo de Yesli): solo el texto encima
       const t = txt(this, 180, 505, 'Mapa del Mundo', 19, '#fff4dc', 6, true, TITLE_FONT); t.setStroke('#3a1450', s(4));
       txt(this, 180, 531, 'Toca una isla para entrar', 11, '#e8d8ff', 6, true);
       const b = txt(this, 180, 588, sig0 ? `Abrir el Capítulo ${sig0.roman}` : '✓ Capítulos abiertos', 14.5, '#fbe9c6', 7, true, TITLE_FONT); b.setStroke('#2a0a3a', s(3));

@@ -18,9 +18,6 @@ ok(claves.has('menus/mapa_costura'), 'el mapa principal está en los paquetes');
 ok(/mapaCostura\(\) \{\n[^\n]*\n    this\.animarMapaPrincipal\(\);/.test(html), 'el mapa principal llama a su animación');
 const hay8 = html.includes('\n  animarMapaMundo8() {');   // el mapa de 8 capítulos aún no está en el juego publicado
 if (hay8) ok(/mapaMundo8\(\) \{\n[^\n]*\n    this\.animarMapaMundo8\(\);/.test(html), 'el mapa de 8 capítulos llama a su animación');
-{ const mc = html.slice(html.indexOf('\n  mapaCostura() {'), html.indexOf('\n  }\n', html.indexOf('\n  mapaCostura() {')));
-  ok(/MEDALLAS con el número/.test(mc) && !/mp_cartel' \+ \(open/.test(mc), 'mapa principal: medallas con el número en vez de carteles grandes (16 dic, opción B de Yesli)');
-  ok(/a\/menus\/mp_boton/.test(mc.slice(mc.indexOf('ya no hay parche'))), 'sin parche: el botón «Abrir el Capítulo» trae su propio botón dorado'); }
 const trozo = (ini, fin) => { const a = html.indexOf(ini); if (a < 0) throw new Error('falta ' + ini); return html.slice(a, html.indexOf(fin, a) + fin.length); };
 const mP = trozo('\n  animarMapaPrincipal() {', '\n  }\n'), m8 = hay8 && trozo('\n  animarMapaMundo8() {', '\n  }\n'), agua = hay8 ? trozo('const MAPA8_AGUA = [', '];') : '';
 function armar(metodo, faltan = []) {
