@@ -1,6 +1,8 @@
 // Prueba de la música del juego (Musica en index.html) con un AudioContext de mentira.
 // Revisa: cada tema cuadra (compases completos y un acorde por compás), notas en rango, volumen de Ajustes,
 // «Sonido: no», callada en historias y en segundo plano, cambio de tema sin cortar el mismo tema.
+// Segunda parte: las 5 melodías grabadas (assets/musica/*.mp3) con un <audio> de mentira: qué archivo suena en cada
+// pantalla, volumen, pausa en historias y segundo plano, fundido al cambiar y respaldo si un archivo falta.
 // Uso: node herramientas/pruebas/musica.js [ruta/index.html]
 const fs = require('fs'), path = require('path');
 const archivo = process.argv[2] || path.join(__dirname, '..', '..', 'index.html');
@@ -56,8 +58,39 @@ Musica.tocar('cap3'); ok(Musica.sonando.nombre === 'cap3' && timers.filter(Boole
 // 5) qué suena en cada pantalla
 ok(Musica.temaDe('Title', {}) === 'portada' && Musica.temaDe('Mundos', {}) === 'portada', 'menús sin piano');
 ok(Musica.temaDe('Game', { L: { cap: 4 } }) === 'cap4', 'nivel del cap. IV');
-ok(Musica.temaDe('Game', { L: { cap: 8 } }) === 'cap6', 'cap. VIII sin tema');
+ok(Musica.temaDe('Game', { L: { cap: 8 } }) === 'cap8', 'cap. VIII sin su melodía');
 ok(Musica.temaDe('Capitulo', { sys: { settings: { data: { cap: 2 } } } }) === 'cap2', 'mapa del cap. II');
 ok(Musica.temaDe('Boot', {}) === null, 'suena en la carga');
+// 6) melodías grabadas
+(async () => {
+  const creados = [];
+  class Audio { constructor(src) { this.src = src; this.volume = 1; this.paused = true; this.loop = false; this.oy = {}; creados.push(this); }
+    play() { if (Audio.bloquear) return Promise.reject(new Error('sin toque')); this.paused = false; return Promise.resolve(); }
+    pause() { this.paused = true; } load() {} removeAttribute(a) { if (a === 'src') this.src = ''; }
+    addEventListener(e, f) { this.oy[e] = f; } }
+  const tic = [];
+  const setInterval = f => { tic.push(f); return tic.length; }, clearInterval = id => { tic[id - 1] = null; };
+  const correr = n => { for (let i = 0; i < n; i++) tic.forEach(f => f && f()); };
+  Sfx.on = true; Save.data.ajustes.musica = 80;
+  const M = eval('(' + html.slice(ini + 'const Musica = '.length, fin + 2).replace(/;\s*$/, '') + ')');
+  for (const [k, a] of Object.entries(M.GRABADAS)) ok(fs.existsSync(path.join(path.dirname(archivo), M.RUTA, a + '.mp3')), `falta el archivo de ${k}: ${a}.mp3`);
+  ok(Object.keys(new Set(Object.values(M.GRABADAS))).length === 0 && new Set(Object.values(M.GRABADAS)).size === 5, 'no se usan las 5 melodías');
+  ['portada', 'cap1', 'cap2', 'cap3', 'cap4', 'cap5', 'cap6', 'cap7', 'cap8'].forEach(k => ok(M.GRABADAS[k], `${k} sin melodía grabada`));
+  Audio.bloquear = true; M.tocar('portada'); const a1 = creados[0]; await null;
+  ok(a1 && a1.src.endsWith('cajita_del_taller.mp3') && a1.loop, 'la portada no es Cajita del taller en bucle');
+  ok(M.sonando.bloqueado, 'sin toque debería esperar'); Audio.bloquear = false;
+  M.sonando.bloqueado = false; correr(20); ok(!a1.paused && Math.abs(a1.volume - .7 * .8) < 1e-9, 'no sube al volumen de Ajustes 80: ' + a1.volume);
+  M.tocar('portada'); ok(creados.length === 1, 'reinició la misma melodía');
+  M.callar(true); ok(a1.volume === 0 && a1.paused, 'suena durante la historia'); M.callar(false); correr(2); ok(!a1.paused && a1.volume > 0, 'no volvió tras la historia');
+  M.oculta = true; M.volumen(true); ok(a1.paused, 'suena en segundo plano'); M.oculta = false; M.volumen(true); ok(!a1.paused, 'no volvió del segundo plano');
+  Sfx.on = false; M.volumen(true); ok(a1.paused, '«Sonido: no» y suena'); Sfx.on = true; M.volumen(true);
+  Save.data.ajustes.musica = 0; M.volumen(true); ok(a1.volume === 0, 'Música en 0 y suena'); Save.data.ajustes.musica = 80; M.volumen(true);
+  M.tocar('cap2'); const a2 = creados[1]; ok(a2.src.endsWith('paseo_de_lumi.mp3'), 'el cap. II no es Paseo de Lumi');
+  correr(3); ok(!a1.paused && a1.volume > 0 && a2.volume > 0, 'no hay fundido entre melodías');
+  correr(30); ok(a1.paused && a1.src === '' && M.saliendo.length === 0, 'la melodía vieja no se soltó');
+  correr(5); ok(tic.filter(Boolean).length === 1, 'quedaron relojes de más');
+  M.tocar('cap8'); const a3 = creados[2]; ok(a3.src.endsWith('jardin_de_botones.mp3'), 'el cap. VIII no es Jardín de botones');
+  Sfx.ctx = ctx; a3.oy.error(); ok(M.sinArchivo.cap8 && M.sonando && !M.sonando.el && M.sonando.nombre === 'cap6', 'si falta el archivo no cae a la música de código');
 console.log(fallas ? fallas + ' fallas' : 'música: todo bien (' + Object.keys(Musica.TEMAS).length + ' temas)');
 process.exit(fallas ? 1 : 0);
+})();

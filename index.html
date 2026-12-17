@@ -12593,6 +12593,8 @@ const Sfx = {
 // · Volumen = Ajustes › Música (cambia al momento). «Sonido: no» la apaga. Callada durante las historias (que traen su
 //   propia cajita) y cuando el teléfono deja el juego; vuelve sola. Arranca con el primer toque (regla de los navegadores).
 // · Ligera para Android: un solo eco de 1,2 s, notas cortas y como mucho ~8 voces a la vez.
+// · Desde el 17 dic suenan las 5 grabaciones dulces que Yesli escogió (GRABADAS, en assets/musica/, con <audio> para
+//   no gastar memoria en Android); lo hecho con código queda solo de respaldo si un archivo no carga.
 const Musica = {
   tema: null, sonando: null, callada: false, oculta: false, maestro: null, eco: null,
   TEMPO: 1,   // reservado por si un día se quiere acelerar todo
@@ -12602,23 +12604,6 @@ const Musica = {
       mel: 'A4:1.5 G4:.5 F4 | D5:2 C5 | A#4 D5 F5 | E5:2 G4 | A4:1.5 A#4:.5 C5 | E5:2 C5 | D5 C5 A#4 | G4:3 |' +
            'F5:1.5 E5:.5 D5 | D5:2 A#4 | C5 A4 F4 | G4:2 E4 | F4 A#4 D5 | C5:1.5 A#4:.5 G4 | F4:3 | -:3',
       ac: 'F Dm A# C F Am A# C7 Dm A# F C A# C F F' },
-    // Las 4 melodías de piano para que Yesli elija la de la portada (pidió «varias melodías de piano y yo te digo cuál»).
-    piano1: { nombre: 'Canción de cuna del taller', bpm: 72, compas: 4, mano: 'piano', acomp: 'piano', izq: 'arpegio4', vol: 1,
-      mel: 'E5:1.5 D5:.5 C5 G4 | D5:2 B4 G4 | C5:1.5 B4:.5 A4 E5 | G4:3 B4 | A4:1.5 C5:.5 F5 E5 | E5:2 G5:2 | F5 E5 D5 C5 | D5:4 |' +
-           'E5:1.5 D5:.5 C5 G4 | D5:2 B4 D5 | E5:1.5 F5:.5 E5 C5 | B4:3 G4 | A4 C5 F5 A5 | G5:1.5 F5:.5 D5 B4 | C5:4 | -:4',
-      ac: 'C G Am Em F C Dm G C G Am Em F G C C' },
-    piano2: { nombre: 'Vals de las estrellas', bpm: 100, compas: 3, mano: 'piano', acomp: 'piano', izq: 'arpegio3', vol: 1,
-      mel: 'A4 D5 F#5 | E5:2 C#5 | D5 F#5 B5 | A5:2 F#5 | G5 B5 D6 | A5:2 F#5 | G5 F#5 E5 | E5:3 |' +
-           'F#5:1.5 G5:.5 A5 | E5:2 C#5 | D5 E5 F#5 | B5:2 G5 | E5 G5 B5 | A5:1.5 G5:.5 E5 | D5:3 | -:3',
-      ac: 'D A Bm F#m G D Em A D A Bm G Em A D D' },
-    piano3: { nombre: 'Nana de la luna', bpm: 80, compas: 3, mano: 'piano', acomp: 'piano', izq: 'vals', vol: 1,
-      mel: 'E5:2 A4 | F5:2 D5 | D5 B4 G4 | C5:3 | A4 C5 F5 | E5:2 D5 | B4 C5 D5 | B4:3 |' +
-           'E5:2 C5 | F5 A5 F5 | G5:2 D5 | E5:3 | F5 E5 D5 | G#4 B4 D5 | A4:3 | -:3',
-      ac: 'Am Dm G C F Dm E E Am Dm G C F E Am Am' },
-    piano4: { nombre: 'Hilo dorado', bpm: 88, compas: 4, mano: 'piano', acomp: 'piano', izq: 'arpegio4', vol: 1,
-      mel: 'C5 F5 A5:2 | G5:1.5 F5:.5 E5:2 | F5 D5 A4:2 | A#4 D5 F5:2 | A5:1.5 G5:.5 F5 C5 | E5:2 G5:2 | F5 D5 A#4 D5 | C5:4 |' +
-           'D5 F5 A5:2 | A#5:1.5 A5:.5 F5:2 | A5 G5 F5 C5 | E5:2 G5:2 | F5:2 E5 D5 | D5 F5 A#5 A5 | G5:2 E5 C5 | F5:4',
-      ac: 'F C Dm A# F C A# C Dm A# F C Dm A# C F' },
     cap1: { bpm: 104, compas: 3, mano: 'cajita', acomp: 'cajita', izq: 'arpegio3', vol: .8,
       mel: 'E5 G5 C6 | B5:2 G5 | A5 F5 D5 | G5:3 | E5 G5 C6 | D6:2 B5 | C6 A5 F5 | G5:3 |' +
            'A5:1.5 G5:.5 F5 | E5:2 C5 | D5 E5 F5 | G5:2 E5 | F5 D5 B4 | C5:2 E5 | D5:1.5 E5:.5 D5 | C5:3',
@@ -12643,6 +12628,36 @@ const Musica = {
       mel: 'B4 D5 G5 | F#5:2 D5 | E5 G5 B5 | A5:3 | G5 E5 C5 | D5:2 B4 | A4 B4 C5 | D5:3 |' +
            'E5:1.5 F#5:.5 G5 | D5:2 B4 | C5 E5 A5 | G5:2 F#5 | E5 D5 C5 | B4:2 G4 | A4:1.5 B4:.5 A4 | G4:3',
       ac: 'G D C D C G Am D Em G Am D C G D G' }
+  },
+  // Las 5 melodías grabadas con instrumentos de verdad que Yesli escogió (17 dic: «mejor no piano… dulces y no tristes»;
+  // escogió las 5). Hechas con herramientas/musica (banco GeneralUser GS, libre también para juegos que se venden).
+  // Si un archivo no carga, suena el tema hecho con código del mismo nombre (TEMAS) para que nunca quede mudo.
+  RUTA: 'assets/musica/',
+  GRABADAS: { portada: 'cajita_del_taller', cap1: 'hilo_de_estrellas', cap2: 'paseo_de_lumi', cap3: 'cajita_del_taller',
+    cap4: 'nubes_de_algodon', cap5: 'hilo_de_estrellas', cap6: 'jardin_de_botones', cap7: 'jardin_de_botones', cap8: 'jardin_de_botones' },
+  sinArchivo: {}, saliendo: [],
+  volGrabada() { if (!Sfx.on || this.callada || this.oculta) return 0; const aj = Save.data ? Save.aj() : { musica: 80 }; return .7 * (aj.musica ?? 80) / 100; },
+  // Un solo reloj sube y baja el volumen de los <audio> (fundidos de 0,9 s) y pausa los que se callan.
+  ajustarGrabadas() {
+    const obj = this.volGrabada(), s = this.sonando;
+    if (s && s.el) {
+      s.nivel = Math.min(1, s.nivel + .07); s.el.volume = Math.max(0, Math.min(1, obj * s.nivel));
+      if (obj === 0) { if (!s.el.paused) s.el.pause(); }
+      else if (s.el.paused && !s.bloqueado) s.el.play().catch(() => { s.bloqueado = true; });
+    }
+    this.saliendo = this.saliendo.filter(o => { o.nivel -= .07; if (o.nivel <= 0) { o.el.pause(); o.el.removeAttribute('src'); try { o.el.load(); } catch (e) {} return false; } o.el.volume = Math.max(0, Math.min(1, obj * o.nivel)); return true; });
+    if (!(s && s.el) && !this.saliendo.length) { clearInterval(this.relojGrab); this.relojGrab = null; }
+  },
+  tocarGrabada(nombre) {
+    const s0 = this.sonando;
+    if (s0 && s0.nombre === nombre) { s0.bloqueado = false; this.ajustarGrabadas(); return; }
+    this.parar(.9);
+    const el = new Audio(this.RUTA + this.GRABADAS[nombre] + '.mp3'); el.loop = true; el.preload = 'auto'; el.volume = 0;
+    const s = { nombre, el, nivel: 0, bloqueado: false };
+    el.addEventListener('error', () => { this.sinArchivo[nombre] = true; if (this.sonando === s) { this.sonando = null; this.tocar(nombre); } });
+    this.sonando = s;
+    if (this.volGrabada() > 0) el.play().catch(() => { s.bloqueado = true; });   // sin toque aún: espera al primero
+    if (!this.relojGrab) this.relojGrab = setInterval(() => this.ajustarGrabadas(), 60);
   },
   NOTAS: { C: 0, 'C#': 1, D: 2, 'D#': 3, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8, A: 9, 'A#': 10, B: 11 },
   midi(n) { const m = /^([A-G]#?)(\d)$/.exec(n); return m ? 12 * (+m[2] + 1) + this.NOTAS[m[1]] : null; },
@@ -12713,6 +12728,7 @@ const Musica = {
     const aj = Save.data ? Save.aj() : { musica: 80 }; return .55 * (aj.musica ?? 80) / 100;
   },
   volumen(rapido) {   // aplica Ajustes › Música, «Sonido» y si está callada (historias, segundo plano)
+    if (this.sonando && this.sonando.el) { if (rapido) { const s = this.sonando; s.el.volume = Math.max(0, Math.min(1, this.volGrabada() * s.nivel)); } this.ajustarGrabadas(); }
     if (!this.maestro) return;
     const ctx = Sfx.ctx, v = this.volObjetivo();
     this.maestro.gain.cancelScheduledValues(ctx.currentTime);
@@ -12737,7 +12753,8 @@ const Musica = {
   },
   // Pide un tema; si ya suena, sigue sin cortar. Si el audio aún no despierta (sin toque), queda pendiente.
   tocar(nombre) {
-    if (!this.TEMAS[nombre]) nombre = 'portada';
+    if (this.GRABADAS[nombre] && !this.sinArchivo[nombre] && typeof Audio !== 'undefined') { this.tema = nombre; return this.tocarGrabada(nombre); }
+    if (!this.TEMAS[nombre]) nombre = /^cap\d/.test(nombre) ? 'cap6' : 'portada';   // cap. VII/VIII sin tema de código: el del VI
     this.tema = nombre;
     if (!Sfx.ctx || Sfx.ctx.state !== 'running' || !this.preparar()) return;
     if (this.sonando && this.sonando.nombre === nombre) return;
@@ -12758,21 +12775,25 @@ const Musica = {
     this.sonando = s; this.volumen();
   },
   parar(fundido = .6) {
-    const s = this.sonando; if (!s) return; this.sonando = null; clearInterval(s.reloj);
+    const s = this.sonando; if (!s) return; this.sonando = null;
+    if (s.el) { this.saliendo.push(s); if (!this.relojGrab) this.relojGrab = setInterval(() => this.ajustarGrabadas(), 60); return; }
+    clearInterval(s.reloj);
     try { const t = Sfx.ctx.currentTime; s.g.gain.cancelScheduledValues(t); s.g.gain.setTargetAtTime(0.0001, t, fundido / 3); } catch (e) {}
     setTimeout(() => { try { s.g.disconnect(); } catch (e) {} }, fundido * 1000 + 3000);
   },
   callar(si) { this.callada = !!si; this.volumen(); },
   // Qué tema va en cada pantalla.
   temaDe(key, sc) {
-    if (key === 'Game') { const c = sc.L ? capDe(sc.L) : 1; return this.TEMAS['cap' + c] ? 'cap' + c : 'cap6'; }
-    if (key === 'Capitulo') { const d = sc.sys.settings.data, c = (d && d.cap) || 1; return this.TEMAS['cap' + c] ? 'cap' + c : 'cap6'; }
+    const de = c => (this.GRABADAS['cap' + c] || this.TEMAS['cap' + c]) ? 'cap' + c : 'cap6';
+    if (key === 'Game') return de(sc.L ? capDe(sc.L) : 1);
+    if (key === 'Capitulo') { const d = sc.sys.settings.data; return de((d && d.cap) || 1); }
     if (key === 'Boot') return null;
     return 'portada';
   },
   vigilar(game) {
     game.scene.scenes.forEach(sc => sc.sys.events.on('create', () => { const t = this.temaDe(sc.sys.settings.key, sc); if (t) this.tocar(t); }));
     const despertar = () => { Sfx.init(); const c = Sfx.ctx; if (!c) return;
+      if (this.sonando && this.sonando.el) { this.sonando.bloqueado = false; this.ajustarGrabadas(); }
       const ir = () => { if (this.tema && !this.sonando) this.tocar(this.tema); else this.volumen(); };
       if (c.state === 'running') ir(); else c.resume().then(ir).catch(() => {}); };
     ['pointerdown', 'touchend', 'keydown'].forEach(e => document.addEventListener(e, despertar, true));

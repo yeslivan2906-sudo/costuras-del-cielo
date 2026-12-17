@@ -287,3 +287,8 @@ Sin imágenes nuevas. Piezas que ya estaban, usadas ahora también en un obstác
 que suben por las corrientes del Cap. IV) y `tejido/polvo` (los retazos que vuelan con las ráfagas del Cap. V).
 Script: `herramientas/niveles_variados/obstaculos_capitulos.js`.
 
+## Música (17 dic 2026)
+- `assets/musica/cajita_del_taller.mp3`, `paseo_de_lumi.mp3`, `jardin_de_botones.mp3`, `nubes_de_algodon.mp3`,
+  `hilo_de_estrellas.mp3`: melodías originales compuestas por código (herramientas/musica/componer.mjs) y grabadas con
+  el banco de sonidos libre GeneralUser GS v1.471 de S. Christian Collins (su licencia deja usarlo sin restricción en
+  música propia, también comercial). Escogidas por Yesli el 17 dic. Bucle sin corte; MP3 112 kbps, 44,1 kHz estéreo.

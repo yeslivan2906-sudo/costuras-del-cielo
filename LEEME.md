@@ -300,5 +300,18 @@ index.html, junto a `Sfx`): sin archivos de audio, gratis, y no pesa en la desca
 - Sin probar en teléfono.
 - 17 dic, 3 PM: Yesli pidió cambiar el piano de la portada («pásame varias melodías de piano y yo te digo cuál»).
   Sonido de piano mejorado (cuerda que se oscurece al sonar) y 4 melodías nuevas en `Musica.TEMAS` (piano1 «Canción de
-  cuna del taller», piano2 «Vals de las estrellas», piano3 «Nana de la luna», piano4 «Hilo dorado"). La portada sigue
+  cuna del taller», piano2 «Vals de las estrellas», piano3 «Nana de la luna», piano4 «Hilo dorado»). La portada sigue
   con la de antes hasta que ella elija; en la página de prueba están en «Escuchar las melodías».
+- 17 dic, 3:13 PM: le parecieron «tristes y feas»; pidió «otras melodías, dulces y no tristes», sin piano. Se quitaron
+  piano1–4. Se grabaron 5 melodías con sonidos de instrumentos de verdad (herramientas/musica) y a las 3:19 PM escogió
+  las 5. Ahora suenan en el juego desde `assets/musica/` (`Musica.GRABADAS`):
+  - Portada y menús: «Cajita del taller» (cajita de música, arpa y cuerdas).
+  - Cap. I y V: «Hilo de estrellas» (ocarina, pizzicato y campanitas).
+  - Cap. II: «Paseo de Lumi» (flauta, pizzicato y campanitas).
+  - Cap. III: «Cajita del taller».
+  - Cap. IV: «Nubes de algodón» (celesta, arpa y cuerdas, en 3/4).
+  - Cap. VI, VII y VIII: «Jardín de botones» (kalimba y marimba, en 6/8).
+  Suenan con `<audio>` (no se decodifican enteras, para no gastar ~26 MB por canción en Android), con fundido de 0,9 s
+  al cambiar, siguen Ajustes › Música y «Sonido», se pausan en historias y en segundo plano, y si un archivo no carga
+  suena la música hecha con código. Las 5 pesan ~4,5 MB en total (MP3 a 112 kbps) y van al APK (preparar_www.js).
+  Prueba: herramientas/pruebas/musica.js. Sin probar en teléfono.

@@ -10,4 +10,6 @@ Yesli: «mejor no piano, otras melodías y que sean dulces y no tristes». El pi
 
 1 Cajita del taller (cajita de música + arpa) · 2 Paseo de Lumi (flauta + cuerdas punteadas) · 3 Jardín de botones
 (kalimba + marimba) · 4 Nubes de algodón (celesta + arpa) · 5 Hilo de estrellas (ocarina + cuerdas punteadas).
-Esperando que Yesli elija; todavía no están en el juego.
+Yesli escogió las 5 (17 dic, 3:19 PM). Están en el juego como `assets/musica/*.mp3` (dulce1 = cajita_del_taller,
+dulce2 = paseo_de_lumi, dulce3 = jardin_de_botones, dulce4 = nubes_de_algodon, dulce5 = hilo_de_estrellas).
+Para pasar el WAV a MP3: `ffmpeg -i dulceN.wav -codec:a libmp3lame -b:a 112k nombre.mp3`.
