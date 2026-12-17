@@ -234,3 +234,9 @@ hojas y faroles; solo acepta un nivel si `geometria_torres.js` lo sube entero co
 index.html de cada LEVEL_… lo que va de `spawn:` a `lanterns:` (los minijuegos solo cambian x e y; nombre, misión y frutas
 igual). Esos 12 ya no están en `VARIANTES_NIVEL` ni en `elegir_variantes.js`. Solo usa el arte de cada capítulo (ramas y
 repisas de su kit). Ningún nivel de torre repite islas. No probado en celular.
+
+### Historia del Capítulo VI «Jardines bordados» (17 dic 2026, rama capitulo-5)
+Entrada (5 escenas, la primera vez que se entra al Cap. VI desde la Tierra del Tapiz, con `conHistoria`) y final (6 escenas, al ganar
+el 6-12 la primera vez, `verHistoria('6fin')`). Guion aprobado por Yesli. Fondo provisional `arboles/kit_6_1_fondo` hasta que lleguen
+sus 2 fondos del jardín. Detalle en `herramientas/historia/LEEME.md`; prueba `node herramientas/pruebas/historia_cap6.js`.
+No probado en celular.

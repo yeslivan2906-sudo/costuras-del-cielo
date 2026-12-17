@@ -188,3 +188,18 @@ Arte: poses de Yesli historia/cap1_tilo_explica (quieto), cap1_tilo_camina (al c
 con dos brinquitos y chispas); si faltan, historia/tilo_senala (quieto, 58 de alto, respira ±1,8 %) y historia/tilo_corre (al
 caminar; brinquitos de 3, saltos en arco de 40 en 520 ms). Cara del diálogo: historia/cap1_tilo_cara (170 × 170, recorte
 de tilo_senala 25,5–365,345). Prueba: `node herramientas/pruebas/tutorial_tilo.js`.
+
+## Capítulo VI · «Jardines bordados» (17 dic 2026)
+Primer capítulo de la Tierra del Tapiz. Guion aprobado por Yesli el 17 dic («si esta bien»). Se ve la primera vez que se entra al
+Cap. VI desde el mapa de la Tierra del Tapiz (`HISTORIAS[6]`, 5 escenas: el puente baja en un jardín con las flores dormidas y
+grises, los cortes de tijera y el hilo gris, «¿El aprendiz llegó antes que nosotros?», «¡A coser!») y al ganar el 6-12, solo la
+primera vez (`HISTORIAS['6fin']`, 6 escenas: el color vuelve a los tallos, el círculo cortado en el centro, el aprendiz —«Esta
+tierra tiene más hilos que la tuya, y me los voy a llevar todos»— huye río abajo por los ríos de cinta, «Lo que él corte, lo
+volvemos a coser»; termina en «Continuará…»). El botón Historia del mapa del Cap. VI las repite.
+Coreografía en `DIRIGE6` y `DIRIGE6F` (con `hebrasGrises()`, `circulo6()` el círculo cortado con su borde de puntadas rotas, y
+`rioCinta()`); solo personajes que ya existen (Lumi, Nube, la tijera y el aprendiz del Cap. V). Prueba:
+`node herramientas/pruebas/historia_cap6.js`.
+FONDO PROVISIONAL: mientras llegan los 2 fondos de Yesli (el jardín bordado dormido y gris; el mismo jardín florecido con el círculo
+cortado en el centro), todas las escenas usan su fondo de nivel `arboles/kit_6_1_fondo` (en gris con `filtro` en la entrada; en la
+primera escena del final el gris es `antes` y se desvanece). Cuando lleguen, solo se cambia `img` (y `antes`) de cada escena.
+No probado en celular.
