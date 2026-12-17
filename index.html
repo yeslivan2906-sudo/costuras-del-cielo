@@ -235,6 +235,7 @@ function conHistoria(cap, luego) { if (HISTORIAS[cap] && !historiaVista(cap)) ve
 
 function verHistoria(cap, alTerminar) {
   const H = HISTORIAS[cap]; if (!H || document.getElementById('hist_capa')) { if (alTerminar) alTerminar(); return; }
+  try { Musica.callar(true); } catch (e) {}   // la historia trae su propia cajita: la música del juego se calla
   try { (Save.data.historias = Save.data.historias || {})[cap] = true; Save.save(); } catch (e) {}
   const A = k => (window.ASSETS || {})[k] || '', fondo = k => A(k.includes('/') ? k : 'historia/' + k), cap1 = String(cap) === '1';
   const E = H.escenas.map(e => Object.assign({}, e, { t: T(e.t), q: e.q ? T(e.q) : '' }));
@@ -1534,6 +1535,7 @@ function verHistoria(cap, alTerminar) {
     [79, 83, 86, 91].forEach((m, j) => nota(m, j * .12, .07, 1.6));
     for (let i = 0; i < 70; i++) part({ x: 360 + (R() - .5) * 300, y: 520, vx: (R() - .5) * 6, vy: -2 - R() * 5, g: .08, max: 90, s: 2 + R() * 3, tipo: R() < .3 ? 'destello' : '' }); }
   function cerrar() { if (!vivo) return; vivo = false; clearInterval(timerTxt); clearInterval(musica);
+    try { Musica.callar(false); } catch (e) {}
     try { if (AC) [MUS, FX].forEach(b => b.gain.setTargetAtTime(0, AC.currentTime, .15)); setTimeout(() => { try { MUS.disconnect(); FX.disconnect(); } catch (e) {} }, 900); } catch (e) {}
     try { if (juego && juego.loop) juego.loop.wake(); } catch (e) {}
     removeEventListener('resize', ajustar); capa.classList.remove('on');
@@ -12582,6 +12584,186 @@ const Sfx = {
   click()   { this.tone(660, 0.05, 'triangle', 0.08); }
 };
 
+// ---------- Música del juego (hecha con código, sin archivos, gratis) ----------
+// Pedido de Yesli (17 dic 2026): «hagamos la música, quiero una melodía de piano en el principio».
+// · 'portada': vals de piano original (3/4) para la portada y los menús (Título, Opciones, Mundos, Galería, Tienda,
+//   Tierra Vecina). Cada capítulo tiene su propia melodía con su instrumento (cap1 cajita de música, cap2 arpa y
+//   flauta del bosque, cap3 marimba en menor, cap4 celesta de nubes, cap5 piano y arpa de cristal, cap6 flauta del
+//   jardín); suena en el mapa del capítulo y en sus niveles. Caps. VII y VIII usan la del VI hasta que tengan la suya.
+// · Volumen = Ajustes › Música (cambia al momento). «Sonido: no» la apaga. Callada durante las historias (que traen su
+//   propia cajita) y cuando el teléfono deja el juego; vuelve sola. Arranca con el primer toque (regla de los navegadores).
+// · Ligera para Android: un solo eco de 1,2 s, notas cortas y como mucho ~8 voces a la vez.
+const Musica = {
+  tema: null, sonando: null, callada: false, oculta: false, maestro: null, eco: null,
+  TEMPO: 1,   // reservado por si un día se quiere acelerar todo
+  // Notación: «nota:duración» separadas por espacio, compases con «|»; «-» = silencio; duración en tiempos (1 por defecto).
+  TEMAS: {
+    portada: { bpm: 84, compas: 3, mano: 'piano', acomp: 'piano', izq: 'vals', vol: 1,
+      mel: 'A4:1.5 G4:.5 F4 | D5:2 C5 | A#4 D5 F5 | E5:2 G4 | A4:1.5 A#4:.5 C5 | E5:2 C5 | D5 C5 A#4 | G4:3 |' +
+           'F5:1.5 E5:.5 D5 | D5:2 A#4 | C5 A4 F4 | G4:2 E4 | F4 A#4 D5 | C5:1.5 A#4:.5 G4 | F4:3 | -:3',
+      ac: 'F Dm A# C F Am A# C7 Dm A# F C A# C F F' },
+    cap1: { bpm: 104, compas: 3, mano: 'cajita', acomp: 'cajita', izq: 'arpegio3', vol: .8,
+      mel: 'E5 G5 C6 | B5:2 G5 | A5 F5 D5 | G5:3 | E5 G5 C6 | D6:2 B5 | C6 A5 F5 | G5:3 |' +
+           'A5:1.5 G5:.5 F5 | E5:2 C5 | D5 E5 F5 | G5:2 E5 | F5 D5 B4 | C5:2 E5 | D5:1.5 E5:.5 D5 | C5:3',
+      ac: 'C G F G C G F C F C Dm C G C G C' },
+    cap2: { bpm: 76, compas: 4, mano: 'flauta', acomp: 'arpa', izq: 'arpegio4', vol: .85,
+      mel: 'D5:2 B4 A4 | G4:3 B4 | C5:2 E5 D5 | D5:4 | E5:2 D5 B4 | A4:2 G4 A4 | B4:1.5 A4:.5 G4 E4 | D4:4 |' +
+           'G4:2 A4 B4 | C5:3 B4 | A4 B4 C5 E5 | D5:4 | E5 D5 C5 B4 | A4:2 B4 C5 | B4:2 A4:2 | G4:4',
+      ac: 'G Em C D C G Em D G C Am D C Am D G' },
+    cap3: { bpm: 112, compas: 4, mano: 'marimba', acomp: 'marimba', izq: 'bajo4', vol: .8,
+      mel: 'D5 F5 A5 F5 | E5:2 C5:2 | D5 F5 A5 C6 | A#5:2 A5:2 | G5 A#5 D6 A#5 | A5:2 F5:2 | E5 G5 F5 E5 | D5:4 |' +
+           'A5 A5 G5 F5 | E5:2 C5:2 | F5 G5 A5 F5 | G5:2 E5:2 | D5 E5 F5 G5 | A5 C6 A#5 A5 | G5:1.5 F5:.5 E5 C#5 | D5:4',
+      ac: 'Dm C Dm A# Gm Dm C Dm Dm Am F C Dm F Gm Dm' },
+    cap4: { bpm: 66, compas: 3, mano: 'celesta', acomp: 'piano', izq: 'vals', vol: .9,
+      mel: 'D#5:2 G5 | A#5:2 G5 | G#5:2 F5 | D#5:3 | C5:2 D#5 | G#5:2 G5 | F5:2 D5 | A#4:3 |' +
+           'G5:2 A#5 | D#6:2 D6 | C6:2 G#5 | G5:3 | F5:2 G5 | G#5 G5 F5 | D#5:2 D5 | D#5:3',
+      ac: 'D# Gm G# D# Cm G# A# A# D# D# G# D# A# Cm A# D#' },
+    cap5: { bpm: 92, compas: 4, mano: 'piano', acomp: 'arpa', izq: 'arpegio4', vol: .9,
+      mel: 'A4 C5 E5 A5 | G5:2 E5:2 | F5 E5 D5 C5 | B4:4 | A4 C5 E5 A5 | B5:2 G#5:2 | A5:3 E5 | E5:4 |' +
+           'F5:2 E5 D5 | C5:2 A4:2 | D5:2 C5 B4 | E5:4 | C5 D5 E5 F5 | G#5:2 B5:2 | A5:3 G#5 | A5:4',
+      ac: 'Am C Dm E Am E Am E F Am Dm E Am E Am Am' },
+    cap6: { bpm: 96, compas: 3, mano: 'flauta', acomp: 'arpa', izq: 'arpegio3', vol: .85,
+      mel: 'B4 D5 G5 | F#5:2 D5 | E5 G5 B5 | A5:3 | G5 E5 C5 | D5:2 B4 | A4 B4 C5 | D5:3 |' +
+           'E5:1.5 F#5:.5 G5 | D5:2 B4 | C5 E5 A5 | G5:2 F#5 | E5 D5 C5 | B4:2 G4 | A4:1.5 B4:.5 A4 | G4:3',
+      ac: 'G D C D C G Am D Em G Am D C G D G' }
+  },
+  NOTAS: { C: 0, 'C#': 1, D: 2, 'D#': 3, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8, A: 9, 'A#': 10, B: 11 },
+  midi(n) { const m = /^([A-G]#?)(\d)$/.exec(n); return m ? 12 * (+m[2] + 1) + this.NOTAS[m[1]] : null; },
+  acorde(nom) {   // «F», «Dm», «C7», «A#» → notas de la mano izquierda (bajo + tríada)
+    const m = /^([A-G]#?)(m?)(7?)$/.exec(nom); if (!m) return [48, 52, 55];
+    const r = 48 + this.NOTAS[m[1]] - (this.NOTAS[m[1]] > 7 ? 12 : 0);   // bajo entre F#2 y G3
+    const t = [r, r + (m[2] ? 3 : 4), r + 7]; if (m[3]) t.push(r + 10); return t;
+  },
+  // Convierte un tema a una lista de eventos [tiempo en pulsos, midi, duración, voz, fuerza] con largo total en pulsos.
+  compilar(T) {
+    if (T._ev) return T._ev;
+    const ev = []; let t = 0;
+    T.mel.split(/[\s|]+/).filter(Boolean).forEach(tok => {
+      const [n, d] = tok.split(':'), dur = d ? +d : 1, m = this.midi(n);
+      if (m != null) ev.push([t, m, dur, T.mano, .55]); t += dur;
+    });
+    const largo = T.ac.split(' ').length * T.compas;
+    T.ac.split(' ').forEach((c, i) => {
+      const [b, ...tri] = this.acorde(c), t0 = i * T.compas, up = tri.map(x => x + 12);
+      if (T.izq === 'vals') { ev.push([t0, b, 1.2, T.acomp, .42]); for (let k = 1; k < 3; k++) up.forEach(x => ev.push([t0 + k, x, .8, T.acomp, .2])); }
+      else if (T.izq === 'bajo4') { ev.push([t0, b, 1.5, T.acomp, .45], [t0 + 2, b + 7, 1.5, T.acomp, .35]); [1, 3].forEach(k => up.slice(0, 3).forEach(x => ev.push([t0 + k, x, .5, T.acomp, .16]))); }
+      else {   // arpegio: bajo y la tríada subiendo en corcheas
+        ev.push([t0, b, T.compas * .9, T.acomp, .4]);
+        const sube = [b + 12, ...up.slice(0, 3), up[1] + 12, up[0] + 12].slice(0, T.compas * 2 - 1);
+        sube.forEach((x, k) => ev.push([t0 + (k + 1) * .5, x, .9, T.acomp, .2]));
+      }
+    });
+    ev.sort((a, b) => a[0] - b[0]);
+    return (T._ev = { ev, largo: Math.max(largo, t) });
+  },
+  hz: m => 440 * Math.pow(2, (m - 69) / 12),
+  // Las voces: cada una son 1–3 osciladores con su envolvente (barato para el teléfono).
+  voz(ctx, dest, tipo, m, t, dur, fuerza) {
+    const f = this.hz(m), sale = ctx.createGain(); sale.connect(dest);
+    const osc = (fr, forma, vol, caida, ataque = .006, sostiene = false) => {
+      const o = ctx.createOscillator(), g = ctx.createGain(); o.type = forma; o.frequency.value = fr;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + ataque);
+      if (sostiene) { g.gain.setValueAtTime(vol, t + Math.max(ataque, dur - .08)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur + .25); }
+      else g.gain.exponentialRampToValueAtTime(0.0001, t + caida);
+      o.connect(g); g.connect(sale); o.start(t); o.stop(t + (sostiene ? dur + .3 : caida) + .02); return o;
+    };
+    const v = fuerza;
+    if (tipo === 'piano') {   // martillo: fundamental + 2.º y 3.er armónico que se apagan antes
+      const larga = Math.min(2.4, .9 + dur * .8) * (m < 55 ? 1.3 : 1);
+      osc(f, 'sine', v, larga); osc(f * 2.002, 'sine', v * .35, larga * .55); osc(f * 3.003, 'sine', v * .12, larga * .3);
+      osc(f * .999, 'triangle', v * .18, .25, .003);
+    } else if (tipo === 'cajita') {   // cajita de música: puntas altas, campanita
+      osc(f * 2, 'sine', v * .55, 1.1, .003); osc(f * 8.01, 'sine', v * .1, .25, .002); osc(f, 'triangle', v * .2, .5, .003);
+    } else if (tipo === 'arpa') {
+      osc(f, 'triangle', v * .8, 1.3, .004); osc(f * 2, 'sine', v * .25, .6, .004);
+    } else if (tipo === 'flauta') {   // flauta de papel: entra suave y sostiene, con un poco de vibrato
+      const o = osc(f, 'sine', v * .7, 0, .07, true); osc(f * 2, 'sine', v * .08, 0, .09, true);
+      const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 5; lg.gain.value = f * .006;
+      lfo.connect(lg); lg.connect(o.frequency); lfo.start(t + .15); lfo.stop(t + dur + .3);
+    } else if (tipo === 'celesta') {
+      osc(f * 2, 'sine', v * .5, 1.6, .003); osc(f * 4.01, 'sine', v * .18, .5, .002); osc(f, 'sine', v * .25, .9, .004);
+    } else {   // marimba: golpe de madera, corto
+      osc(f, 'sine', v * .9, .55, .003); osc(f * 3.95, 'sine', v * .25, .12, .002);
+    }
+    setTimeout(() => { try { sale.disconnect(); } catch (e) {} }, (dur + 3) * 1000 + (t - ctx.currentTime) * 1000);
+  },
+  volObjetivo() {
+    if (!Sfx.on || this.callada || this.oculta) return 0;
+    const aj = Save.data ? Save.aj() : { musica: 80 }; return .55 * (aj.musica ?? 80) / 100;
+  },
+  volumen(rapido) {   // aplica Ajustes › Música, «Sonido» y si está callada (historias, segundo plano)
+    if (!this.maestro) return;
+    const ctx = Sfx.ctx, v = this.volObjetivo();
+    this.maestro.gain.cancelScheduledValues(ctx.currentTime);
+    this.maestro.gain.setTargetAtTime(v, ctx.currentTime, rapido ? .03 : .25);
+  },
+  preparar() {
+    const ctx = Sfx.ctx; if (!ctx || this.maestro) return !!this.maestro;
+    try {
+      this.maestro = ctx.createGain(); this.maestro.gain.value = 0;
+      const filtro = ctx.createBiquadFilter(); filtro.type = 'lowpass'; filtro.frequency.value = 5200;
+      this.eco = ctx.createConvolver();
+      const n = Math.floor(ctx.sampleRate * 1.2), buf = ctx.createBuffer(2, n, ctx.sampleRate);
+      for (let c = 0; c < 2; c++) { const d = buf.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3); }
+      this.eco.buffer = buf;
+      const mojado = ctx.createGain(); mojado.gain.value = .22;
+      this.entrada = ctx.createGain(); this.entrada.connect(filtro);
+      filtro.connect(this.maestro); filtro.connect(this.eco); this.eco.connect(mojado); mojado.connect(this.maestro);
+      const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4;   // sin saturar en parlantes pequeños
+      this.maestro.connect(comp); comp.connect(ctx.destination);
+    } catch (e) { this.maestro = null; return false; }
+    return true;
+  },
+  // Pide un tema; si ya suena, sigue sin cortar. Si el audio aún no despierta (sin toque), queda pendiente.
+  tocar(nombre) {
+    if (!this.TEMAS[nombre]) nombre = 'portada';
+    this.tema = nombre;
+    if (!Sfx.ctx || Sfx.ctx.state !== 'running' || !this.preparar()) return;
+    if (this.sonando && this.sonando.nombre === nombre) return;
+    this.parar(.9);
+    const ctx = Sfx.ctx, T = this.TEMAS[nombre], { ev, largo } = this.compilar(T), spb = 60 / T.bpm / this.TEMPO;
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, ctx.currentTime); g.gain.exponentialRampToValueAtTime(T.vol, ctx.currentTime + 1.2); g.connect(this.entrada);
+    const s = { nombre, g, i: 0, t0: ctx.currentTime + .15 };
+    const paso = () => {
+      if (ctx.state !== 'running') return;
+      if (s.t0 + ev[s.i][0] * spb < ctx.currentTime - .2) s.t0 = ctx.currentTime + .1 - ev[s.i][0] * spb;   // volvió de pausa: sin amontonar notas
+      let k = 0;
+      while (k++ < 24 && s.t0 + ev[s.i][0] * spb < ctx.currentTime + .45) {
+        const [t, m, d, voz, fz] = ev[s.i]; this.voz(ctx, g, voz, m, s.t0 + t * spb, d * spb, fz);
+        if (++s.i >= ev.length) { s.i = 0; s.t0 += largo * spb; }
+      }
+    };
+    s.reloj = setInterval(paso, 120); paso();
+    this.sonando = s; this.volumen();
+  },
+  parar(fundido = .6) {
+    const s = this.sonando; if (!s) return; this.sonando = null; clearInterval(s.reloj);
+    try { const t = Sfx.ctx.currentTime; s.g.gain.cancelScheduledValues(t); s.g.gain.setTargetAtTime(0.0001, t, fundido / 3); } catch (e) {}
+    setTimeout(() => { try { s.g.disconnect(); } catch (e) {} }, fundido * 1000 + 3000);
+  },
+  callar(si) { this.callada = !!si; this.volumen(); },
+  // Qué tema va en cada pantalla.
+  temaDe(key, sc) {
+    if (key === 'Game') { const c = sc.L ? capDe(sc.L) : 1; return this.TEMAS['cap' + c] ? 'cap' + c : 'cap6'; }
+    if (key === 'Capitulo') { const d = sc.sys.settings.data, c = (d && d.cap) || 1; return this.TEMAS['cap' + c] ? 'cap' + c : 'cap6'; }
+    if (key === 'Boot') return null;
+    return 'portada';
+  },
+  vigilar(game) {
+    game.scene.scenes.forEach(sc => sc.sys.events.on('create', () => { const t = this.temaDe(sc.sys.settings.key, sc); if (t) this.tocar(t); }));
+    const despertar = () => { Sfx.init(); const c = Sfx.ctx; if (!c) return;
+      const ir = () => { if (this.tema && !this.sonando) this.tocar(this.tema); else this.volumen(); };
+      if (c.state === 'running') ir(); else c.resume().then(ir).catch(() => {}); };
+    ['pointerdown', 'touchend', 'keydown'].forEach(e => document.addEventListener(e, despertar, true));
+    document.addEventListener('visibilitychange', () => {
+      this.oculta = document.hidden; this.volumen(true);
+      const c = Sfx.ctx; if (!c) return;
+      if (document.hidden) setTimeout(() => { if (document.hidden && c.state === 'running') c.suspend().catch(() => {}); }, 120);
+      else c.resume().then(() => this.volumen()).catch(() => {});
+    });
+  }
+};
+
 // ---------- Texturas (arte de papel hecho con código) ----------
 // MONEDAS Y CRISTALES DE FIELTRO de Yesli (assets/items/moneda1..5, cristal1..5): 1 de frente, 2 girando, 3 de canto,
 // 4 del revés, 5 brillando. Se pintan al mismo tamaño que las de código ('coin' 18 × 18, 'crystal' 22 × 26 unidades),
@@ -13713,7 +13895,7 @@ class Title extends Phaser.Scene {
     parts.push(panel(this, 40, 190, 280, 252, D + 1));
     parts.push(txt(this, 180, 225, 'Opciones', 24, '#3d2a20', D + 2, true, TITLE_FONT));
     const b = uiButton(this, 180, 285, 200, 42, Sfx.on ? 'Sonido: sí' : 'Sonido: no', () => {
-      Sfx.on = !Sfx.on; Save.data.sonido = Sfx.on; Save.save(); b.t.setText(Sfx.on ? 'Sonido: sí' : 'Sonido: no');
+      Sfx.on = !Sfx.on; Save.data.sonido = Sfx.on; Save.save(); Musica.volumen(true); b.t.setText(Sfx.on ? 'Sonido: sí' : 'Sonido: no');
     }, D + 3, 16);
     parts.push(b);
     parts.push(uiButton(this, 180, 337, 200, 42, 'Taller de Nube', () => { close(); this.scene.start('Tienda', { from: 'Title' }); }, D + 3, 16));
@@ -13854,7 +14036,7 @@ class Opciones extends Phaser.Scene {
     const [a, b] = OPT.track;
     const v = Math.round(Phaser.Math.Clamp((x - a) / (b - a), 0, 1) * 20) * 5;
     if (Save.aj()[sl.key] === v) return;
-    Save.data.ajustes[sl.key] = v; this.drawSlider(sl);
+    Save.data.ajustes[sl.key] = v; this.drawSlider(sl); if (sl.key === 'musica') Musica.volumen(true);
   }
 
   drawSlider(sl) {
@@ -17345,7 +17527,7 @@ class Game extends Phaser.Scene {
       const b1 = botonFieltro(this, 180, 266, 'Seguir', 'seguir', () => this.togglePause(), D + 3);
       const b2 = botonFieltro(this, 180, 314, 'Reiniciar', 'reiniciar', () => this.scene.restart({ level: this.L.id }), D + 3);
       const b3 = botonFieltro(this, 180, 362, Sfx.on ? 'Sonido: sí' : 'Sonido: no', Sfx.on ? 'sonido_si' : 'sonido_no', () => {
-        Sfx.on = !Sfx.on; Save.data.sonido = Sfx.on; Save.save(); b3.t.setText(Sfx.on ? 'Sonido: sí' : 'Sonido: no');
+        Sfx.on = !Sfx.on; Save.data.sonido = Sfx.on; Save.save(); Musica.volumen(true); b3.t.setText(Sfx.on ? 'Sonido: sí' : 'Sonido: no');
         const ki = uiK(this, Sfx.on ? 'icono_sonido_si' : 'icono_sonido_no'); if (b3.ic && ki) b3.ic.setTexture(ki); }, D + 3);
       // pista: el jugador elige si la quiere y cómo (anuncio opcional, monedas o diamantes)
       const b4 = botonFieltro(this, 180, 412, 'Pista de Nube', 'pista', () => {
@@ -24036,6 +24218,7 @@ window.__g = new Phaser.Game({
 });
 Arte.instalar(__g.textures);                                // arte bajo demanda (ver Arte)
 __g.events.once('ready', () => Arte.vigilar(__g));          // y soltar lo grande que ya no se usa
+__g.events.once('ready', () => Musica.vigilar(__g));        // música de cada pantalla (ver Musica)
 
 // ---------- SI ALGO FALLA (para encontrar congelamientos en el teléfono) ----------
 // · Un error del juego se muestra abajo en una franja roja con su texto (Yesli puede mandar captura) y se guarda en

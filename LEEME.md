@@ -286,3 +286,15 @@ Revisión completa del código pedida por Yesli. Lo primero que eligió arreglar
   y `variedad_minijuegos.js` encuentran solas el `index.html`; `panel_prueba_android.js` (es del teléfono, no de node) ya no
   falla al correr la carpeta. Toda la carpeta de pruebas pasa.
 - Sin probar en un teléfono: cuánto baja la memoria de verdad hay que medirlo allí.
+
+## Música del juego (17 dic 2026, rama capitulo-5)
+Pedido de Yesli: «hagamos la música, quiero una melodía de piano en el principio». Todo hecho con código (`Musica` en
+index.html, junto a `Sfx`): sin archivos de audio, gratis, y no pesa en la descarga.
+- **Portada y menús** (Título, Opciones, Mundos, Galería, Tienda, Tierra Vecina): vals de piano original en 3/4.
+- **Cada capítulo** suena en su mapa y en sus niveles: I cajita de música, II flauta y arpa del bosque, III marimba en
+  menor, IV celesta de nubes, V piano y arpa de cristal, VI flauta del jardín. VII y VIII usan la del VI por ahora.
+- Volumen = Ajustes › Música (cambia al momento); «Sonido: no» la apaga; se calla en las historias (tienen su cajita)
+  y cuando el teléfono deja el juego; arranca con el primer toque (regla de los navegadores).
+- Para cambiar una melodía: editar `Musica.TEMAS` (notas «A4:1.5», compases con «|», un acorde por compás).
+- Prueba: `node herramientas/pruebas/musica.js` (compases completos, volumen, silencio en historias y segundo plano).
+- Sin probar en teléfono.
