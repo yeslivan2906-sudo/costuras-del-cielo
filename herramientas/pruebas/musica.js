@@ -10,7 +10,7 @@ if (ini < 0 || fin < 0) { console.log('FALLA: no encontré Musica'); process.exi
 let fallas = 0; const ok = (c, m) => { if (!c) { fallas++; console.log('FALLA: ' + m); } };
 let osc = 0;
 const P = () => ({ value: 0, setValueAtTime(v) { this.value = v; }, exponentialRampToValueAtTime(v) { this.value = v; }, setTargetAtTime(v) { this.value = v; }, cancelScheduledValues() {} });
-const nodo = () => ({ connect() {}, disconnect() {}, gain: P(), frequency: P(), threshold: P(), ratio: P(), start() { osc++; }, stop() {} });
+const nodo = () => ({ connect() {}, disconnect() {}, gain: P(), frequency: P(), threshold: P(), ratio: P(), Q: P(), type: '', start() { osc++; }, stop() {} });
 const ctx = { state: 'running', currentTime: 0, sampleRate: 8000, destination: {},
   createGain: nodo, createOscillator: nodo, createBiquadFilter: nodo, createDynamicsCompressor: nodo, createConvolver: nodo,
   createBuffer: (c, n) => ({ getChannelData: () => new Float32Array(n) }), resume: () => Promise.resolve(), suspend: () => Promise.resolve() };

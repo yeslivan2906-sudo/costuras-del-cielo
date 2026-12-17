@@ -12602,6 +12602,23 @@ const Musica = {
       mel: 'A4:1.5 G4:.5 F4 | D5:2 C5 | A#4 D5 F5 | E5:2 G4 | A4:1.5 A#4:.5 C5 | E5:2 C5 | D5 C5 A#4 | G4:3 |' +
            'F5:1.5 E5:.5 D5 | D5:2 A#4 | C5 A4 F4 | G4:2 E4 | F4 A#4 D5 | C5:1.5 A#4:.5 G4 | F4:3 | -:3',
       ac: 'F Dm A# C F Am A# C7 Dm A# F C A# C F F' },
+    // Las 4 melodías de piano para que Yesli elija la de la portada (pidió «varias melodías de piano y yo te digo cuál»).
+    piano1: { nombre: 'Canción de cuna del taller', bpm: 72, compas: 4, mano: 'piano', acomp: 'piano', izq: 'arpegio4', vol: 1,
+      mel: 'E5:1.5 D5:.5 C5 G4 | D5:2 B4 G4 | C5:1.5 B4:.5 A4 E5 | G4:3 B4 | A4:1.5 C5:.5 F5 E5 | E5:2 G5:2 | F5 E5 D5 C5 | D5:4 |' +
+           'E5:1.5 D5:.5 C5 G4 | D5:2 B4 D5 | E5:1.5 F5:.5 E5 C5 | B4:3 G4 | A4 C5 F5 A5 | G5:1.5 F5:.5 D5 B4 | C5:4 | -:4',
+      ac: 'C G Am Em F C Dm G C G Am Em F G C C' },
+    piano2: { nombre: 'Vals de las estrellas', bpm: 100, compas: 3, mano: 'piano', acomp: 'piano', izq: 'arpegio3', vol: 1,
+      mel: 'A4 D5 F#5 | E5:2 C#5 | D5 F#5 B5 | A5:2 F#5 | G5 B5 D6 | A5:2 F#5 | G5 F#5 E5 | E5:3 |' +
+           'F#5:1.5 G5:.5 A5 | E5:2 C#5 | D5 E5 F#5 | B5:2 G5 | E5 G5 B5 | A5:1.5 G5:.5 E5 | D5:3 | -:3',
+      ac: 'D A Bm F#m G D Em A D A Bm G Em A D D' },
+    piano3: { nombre: 'Nana de la luna', bpm: 80, compas: 3, mano: 'piano', acomp: 'piano', izq: 'vals', vol: 1,
+      mel: 'E5:2 A4 | F5:2 D5 | D5 B4 G4 | C5:3 | A4 C5 F5 | E5:2 D5 | B4 C5 D5 | B4:3 |' +
+           'E5:2 C5 | F5 A5 F5 | G5:2 D5 | E5:3 | F5 E5 D5 | G#4 B4 D5 | A4:3 | -:3',
+      ac: 'Am Dm G C F Dm E E Am Dm G C F E Am Am' },
+    piano4: { nombre: 'Hilo dorado', bpm: 88, compas: 4, mano: 'piano', acomp: 'piano', izq: 'arpegio4', vol: 1,
+      mel: 'C5 F5 A5:2 | G5:1.5 F5:.5 E5:2 | F5 D5 A4:2 | A#4 D5 F5:2 | A5:1.5 G5:.5 F5 C5 | E5:2 G5:2 | F5 D5 A#4 D5 | C5:4 |' +
+           'D5 F5 A5:2 | A#5:1.5 A5:.5 F5:2 | A5 G5 F5 C5 | E5:2 G5:2 | F5:2 E5 D5 | D5 F5 A#5 A5 | G5:2 E5 C5 | F5:4',
+      ac: 'F C Dm A# F C A# C Dm A# F C Dm A# C F' },
     cap1: { bpm: 104, compas: 3, mano: 'cajita', acomp: 'cajita', izq: 'arpegio3', vol: .8,
       mel: 'E5 G5 C6 | B5:2 G5 | A5 F5 D5 | G5:3 | E5 G5 C6 | D6:2 B5 | C6 A5 F5 | G5:3 |' +
            'A5:1.5 G5:.5 F5 | E5:2 C5 | D5 E5 F5 | G5:2 E5 | F5 D5 B4 | C5:2 E5 | D5:1.5 E5:.5 D5 | C5:3',
@@ -12668,10 +12685,14 @@ const Musica = {
       o.connect(g); g.connect(sale); o.start(t); o.stop(t + (sostiene ? dur + .3 : caida) + .02); return o;
     };
     const v = fuerza;
-    if (tipo === 'piano') {   // martillo: fundamental + 2.º y 3.er armónico que se apagan antes
-      const larga = Math.min(2.4, .9 + dur * .8) * (m < 55 ? 1.3 : 1);
-      osc(f, 'sine', v, larga); osc(f * 2.002, 'sine', v * .35, larga * .55); osc(f * 3.003, 'sine', v * .12, larga * .3);
-      osc(f * .999, 'triangle', v * .18, .25, .003);
+    if (tipo === 'piano') {   // cuerda de piano: brillante al golpe y se va oscureciendo (filtro que baja), más el cuerpo redondo
+      const larga = Math.min(3, 1.1 + dur * .9) * (m < 55 ? 1.35 : 1);
+      const o = ctx.createOscillator(), fl = ctx.createBiquadFilter(), g = ctx.createGain();
+      o.type = 'sawtooth'; o.frequency.value = f * 1.0012; fl.type = 'lowpass'; fl.Q.value = .6;
+      fl.frequency.setValueAtTime(Math.min(8000, f * 7), t); fl.frequency.exponentialRampToValueAtTime(Math.max(180, f * 1.3), t + larga * .5);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v * .3, t + .004); g.gain.exponentialRampToValueAtTime(0.0001, t + larga);
+      o.connect(fl); fl.connect(g); g.connect(sale); o.start(t); o.stop(t + larga + .02);
+      osc(f, 'sine', v * .55, larga); osc(f * 2.003, 'sine', v * .12, larga * .4); osc(f * 4.01, 'triangle', v * .05, .07, .002);
     } else if (tipo === 'cajita') {   // cajita de música: puntas altas, campanita
       osc(f * 2, 'sine', v * .55, 1.1, .003); osc(f * 8.01, 'sine', v * .1, .25, .002); osc(f, 'triangle', v * .2, .5, .003);
     } else if (tipo === 'arpa') {

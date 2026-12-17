@@ -298,3 +298,7 @@ index.html, junto a `Sfx`): sin archivos de audio, gratis, y no pesa en la desca
 - Para cambiar una melodía: editar `Musica.TEMAS` (notas «A4:1.5», compases con «|», un acorde por compás).
 - Prueba: `node herramientas/pruebas/musica.js` (compases completos, volumen, silencio en historias y segundo plano).
 - Sin probar en teléfono.
+- 17 dic, 3 PM: Yesli pidió cambiar el piano de la portada («pásame varias melodías de piano y yo te digo cuál»).
+  Sonido de piano mejorado (cuerda que se oscurece al sonar) y 4 melodías nuevas en `Musica.TEMAS` (piano1 «Canción de
+  cuna del taller», piano2 «Vals de las estrellas», piano3 «Nana de la luna», piano4 «Hilo dorado"). La portada sigue
+  con la de antes hasta que ella elija; en la página de prueba están en «Escuchar las melodías».
