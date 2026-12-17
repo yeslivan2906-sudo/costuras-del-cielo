@@ -3,6 +3,7 @@
 // puente → casa G3 → puerta), FPS durante TODA la partida, tramos lentos por zona, y que la decoración no tiene física.
 // Al llegar a la puerta (o con «Terminar») muestra el informe con botón para copiarlo.
 (() => {
+  if (typeof document === 'undefined') { console.log('panel_prueba_android.js se usa en el teléfono (index_prueba_android.html), no en node'); return; }
   const css = 'position:fixed;z-index:9;font:13px/1.35 monospace;color:#fff;background:rgba(10,8,20,.82);border-radius:10px;padding:8px 10px';
   const caja = document.createElement('div'); caja.style.cssText = css + ';left:6px;right:6px;top:6px;white-space:pre-wrap;pointer-events:none';
   const btn = document.createElement('button'); btn.textContent = '▶ Empezar prueba (juega la Aldea hasta la puerta)';

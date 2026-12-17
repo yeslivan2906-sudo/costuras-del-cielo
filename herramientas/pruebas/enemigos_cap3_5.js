@@ -18,7 +18,7 @@ for (const [key, pre] of Object.entries(esperado)) {
   for (const a of ['quieta', 'corre']) for (let n = 1; n <= 4; n++) ok(A[(pre + a + n).slice(2)], 'falta en el paquete ' + pre + a + n);
   ok(b.alto > 0 && b.hw > 0 && b.top > 0 && b.barra > b.top, key + ': medidas raras');
 }
-// textos: los niveles III–V ya no hablan de ardillas y todo lo nuevo está en TRAD (es, en, pt)
+// textos: los niveles III–V ya no hablan de ardillas (el VI habla de orugas grises) y todo lo nuevo está en TRAD (es, en, pt)
 const TRAD = JSON.parse(html.split('\n')[17].slice('const TRAD = '.length, -1));
 const trad = new Map(TRAD.map(t => [t[0], t]));
 const niveles = html.match(/\nconst LEVEL_\w+ = \{[\s\S]*?(?=\nconst |$)/g);
@@ -29,6 +29,7 @@ for (const t of niveles) {
   for (const x of textos) {
     vistos++;
     if (k === 'bosque2') ok(/ardilla/.test(x), 'Cap. II perdió su ardilla: ' + x);
+    else if (k === 'jardin6') ok(/orugas? gris/.test(x), 'Cap. VI perdió sus orugas grises: ' + x);   // 17 dic 2026: el Cap. VI remienda orugas
     else ok(!/ardilla/.test(x) && /gólem|erizo|ratón|ratones/.test(x), k + ' aún dice: ' + x);
     const tr = trad.get(x); ok(tr && tr[1] && tr[2], 'sin traducción: ' + x);
   }

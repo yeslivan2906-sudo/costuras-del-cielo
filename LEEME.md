@@ -268,3 +268,21 @@ del nivel; `ponerObstaculos()` los agrega al cargar). Los elige `node herramient
 --escribir` (siempre igual; cada corriente se prueba con geometria_torres.js antes de ponerla) y los revisan
 `node herramientas/pruebas/obstaculos_capitulos.js` y `geometria_torres.js` (que ahora también sube por las corrientes y
 comprueba que no dejan saltarse una compuerta). Nube avisa la primera vez con su propio texto. No probado en celular.
+
+## Memoria y arreglos pequeños (17 dic 2026, rama capitulo-5)
+Revisión completa del código pedida por Yesli. Lo primero que eligió arreglar: la memoria y los errores pequeños.
+
+- **Arte bajo demanda** (bloque `const Arte` en `index.html`, antes de las escenas). Antes, al abrir, el juego subía a la
+  memoria de video todo el arte de los 8 capítulos (unas 1.800 imágenes, ~470 MB sin comprimir). Ahora Boot solo las
+  carga; cada imagen `a/…` se sube la primera vez que el juego la pide, y las grandes (1 MB o más: fondos, mapas, tableros)
+  se sueltan 1,5 s después de cambiar de pantalla si la pantalla nueva no las usó. Si vuelven a hacer falta, se suben solas.
+  No se sueltan las de personajes ni las de una animación. El resto del código no cambió: sigue preguntando
+  `textures.exists('a/…')` igual. Prueba: `herramientas/pruebas/arte_bajo_demanda.js`.
+- **App Android**: `app_android/preparar_www.js` ahora copia también `assets/menus/mapa_video.mp4` (sin él, el mapa del
+  mundo no se movía en la app).
+- **Traducción**: las 21 misiones del Cap. VI (orugas, flores dormidas, enredaderas, abejas de botón) ya están en inglés y
+  portugués.
+- **Pruebas al día**: `enemigos_cap3_5.js` conoce las orugas del Cap. VI; `movimiento_aprendiz.js`, `pistas_minijuegos.js`
+  y `variedad_minijuegos.js` encuentran solas el `index.html`; `panel_prueba_android.js` (es del teléfono, no de node) ya no
+  falla al correr la carpeta. Toda la carpeta de pruebas pasa.
+- Sin probar en un teléfono: cuánto baja la memoria de verdad hay que medirlo allí.

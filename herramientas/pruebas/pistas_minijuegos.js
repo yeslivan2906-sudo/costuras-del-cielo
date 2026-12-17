@@ -2,7 +2,7 @@
 // así que todos deben tener pista). Saca los métodos del index.html, los corre con una escena falsa y comprueba que
 // pedir pistas una y otra vez resuelve el minijuego (o, en el reloj y la costura, lo deja listo para que Lumi termine).
 // Uso: node herramientas/pruebas/pistas_minijuegos.js index.html
-const fs = require('fs'), src = fs.readFileSync(process.argv[2] || 'index.html', 'utf8');
+const fs = require('fs'), src = fs.readFileSync(process.argv[2] || require('path').join(__dirname, '../../index.html'), 'utf8');   // sin argumento: el index.html del juego
 const metodo = n => { const i = src.indexOf('\n  ' + n + '('); if (i < 0) throw n; let j = src.indexOf('{', i), d = 0;
   for (let k = j; k < src.length; k++) { if (src[k] === '{') d++; else if (src[k] === '}' && --d === 0) return src.slice(i + 3, k + 1); } };
 const P = () => new Proxy(function () {}, { get: (t, k) => k === Symbol.toPrimitive ? () => 100 : k === 'then' ? undefined : P(), apply: () => P() });

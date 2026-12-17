@@ -1,5 +1,5 @@
 // Prueba sin navegador del movimiento del aprendiz (14 dic 2026): recorre todas las acciones y golpes y comprueba que no salga NaN y que el giro y el encogido queden moderados.
-const src=require('fs').readFileSync(process.argv[2],'utf8');
+const src=require('fs').readFileSync(process.argv[2]||require('path').join(__dirname,'../../index.html'),'utf8');   // sin argumento: el index.html del juego
 const a=src.indexOf('  jefeMueveAprendiz(J, time, lx) {'), b=src.indexOf('  // al soltar las tijeras',a);
 const body=src.slice(a,b).trim().replace(/^jefeMueveAprendiz\(J, time, lx\) \{/,'').replace(/\}$/,'');
 const s=v=>v*2; let rec;
