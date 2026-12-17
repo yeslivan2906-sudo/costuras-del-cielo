@@ -251,3 +251,20 @@ un hongo, una estatua o una criatura. Los pone `node herramientas/niveles_variad
 igual; se puede volver a correr) y los revisa `node herramientas/pruebas/decoracion_caps.js`. Cada adorno lleva `piso` para
 que `variarNivel()` lo corra con su isla. El Cap. II lleva pocos (1 a 4 por nivel) porque sus niveles son angostos y están
 llenos. No probado en celular.
+### Un obstáculo propio para cada capítulo, de 3-6 a 5-12 (17 dic 2026, rama capitulo-5)
+Pedido de Yesli: «Variar los obstáculos». Los 31 niveles de 3-6 a 5-12 usaban los mismos 7 obstáculos. Cada capítulo recibe
+uno suyo, con una mecánica que ya existía y con SU arte (nada nuevo, ningún personaje nuevo):
+- **Cap. III, péndulos de piedra:** el bloque de piedra (`a/ruinas/bloque`) colgado de un hilo dorado sobre un puente de
+  cuerda (en el 3-6, sobre el hueco que se salta). Se mece y hiere; desde la orilla nunca alcanza a Lumi y cada pasada deja
+  ~1,3 s libres para cruzar (el puente se cruza en 0,83 s). 1 en el 3-6, 2 del 3-7 al 3-9, 3 del 3-10 al 3-12.
+- **Cap. IV, corrientes de nubes:** la columna de aire del Cap. II, pero suben las nubecitas de la Fisura (`a/fisura/polvo`)
+  y el brillo es lila. Ocupan el sitio de la mitad de los hongos saltarines de cada nivel y suben al mismo piso que ellos;
+  la otra mitad de los hongos sigue igual.
+- **Cap. V, ráfagas de retazos:** el viento que cambia de lado del Cap. II, con los retazos del Tejido (`a/tejido/polvo`), en
+  2 o 3 pisos del medio de la torre (nunca en el piso de salida ni en el de la puerta). Más suave en el suelo (12) para que no
+  tumbe a Lumi de una repisa.
+Están en el bloque `<obstaculos-capitulo>` de index.html (tabla `OBSTACULOS_CAP`, con coordenadas que ya llevan la variante
+del nivel; `ponerObstaculos()` los agrega al cargar). Los elige `node herramientas/niveles_variados/obstaculos_capitulos.js
+--escribir` (siempre igual; cada corriente se prueba con geometria_torres.js antes de ponerla) y los revisan
+`node herramientas/pruebas/obstaculos_capitulos.js` y `geometria_torres.js` (que ahora también sube por las corrientes y
+comprueba que no dejan saltarse una compuerta). Nube avisa la primera vez con su propio texto. No probado en celular.

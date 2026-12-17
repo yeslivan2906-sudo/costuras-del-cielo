@@ -280,3 +280,10 @@ Sin imágenes nuevas. Ahora sí se dibujan piezas que estaban sin usar: `arboles
 `kit_5_1_columna_rota` (carrete), y del jardín `tapiz/jardin_mata|jardin_flor_rosa|turquesa|amarilla`. Siguen sin usar:
 `kit_2_x_espiral` (columpio en 2-1 y 2-2, espiral de viento en 2-3 a 2-5), para no confundirlas con algo que se usa.
 Script: `herramientas/niveles_variados/decorar_niveles.js`.
+
+## Obstáculos propios de los Caps. III, IV y V (17 dic 2026)
+Sin imágenes nuevas. Piezas que ya estaban, usadas ahora también en un obstáculo de su mismo capítulo:
+`ruinas/bloque` (péndulo de piedra del Cap. III, 32 u de ancho, hilo dorado dibujado en código), `fisura/polvo` (las nubecitas
+que suben por las corrientes del Cap. IV) y `tejido/polvo` (los retazos que vuelan con las ráfagas del Cap. V).
+Script: `herramientas/niveles_variados/obstaculos_capitulos.js`.
+

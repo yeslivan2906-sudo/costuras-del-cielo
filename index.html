@@ -10716,8 +10716,61 @@ const VARIANTES_NIVEL = {   // 4-7 a 4-12 y 5-7 a 5-12 ya no van aquí: se rehic
   jardin6_3: {espejo: true}
 };
 // </variantes-nivel>
+// <obstaculos-capitulo>
+// OBSTÁCULOS PROPIOS DE CADA CAPÍTULO (17 dic 2026, pedido de Yesli: «Variar los obstáculos»). De 3-6 a 5-12 todos los niveles
+// usaban los mismos 7 obstáculos. Cada capítulo recibe aquí uno suyo, hecho con una mecánica que ya existía y con SU arte:
+//  · Cap. III (Ruinas): PÉNDULOS DE PIEDRA: el bloque de piedra de Yesli (a/ruinas/bloque) colgado de un hilo dorado sobre un
+//    puente de cuerda; se mece y hiere, así que hay que esperar en la orilla y cruzar cuando se va hacia un lado.
+//  · Cap. IV (Fisura): CORRIENTES DE NUBES: columnas que suben a Lumi un piso; suben las nubecitas de Yesli (a/fisura/polvo).
+//    Cada corriente va donde estaba un hongo saltarín (sinHongos: [x, alto del piso]) y sube al mismo piso que él; la otra
+//    mitad de los hongos del nivel se queda como estaba.
+//  · Cap. V  (Tejido): RÁFAGAS DE RETAZOS: viento que cambia de lado en una parte de la torre; vuelan los retazos (a/tejido/polvo).
+// Las coordenadas ya son las del nivel con su variante (se ponen después de variarNivel). Las eligió
+// herramientas/niveles_variados/obstaculos_capitulos.js y las revisa herramientas/pruebas/geometria_torres.js (las corrientes no
+// dejan saltarse una compuerta) y herramientas/pruebas/obstaculos_capitulos.js.
+function ponerObstaculos(L, o) {
+  if (o.sinHongos) L.hongos = (L.hongos || []).filter(h => !o.sinHongos.some(([x, y]) => h.x === x && h.top === y));
+  for (const k of ['pendulos', 'corrientes']) if (o[k]) L[k] = [...(L[k] || []), ...o[k].map(x => ({ ...x }))];
+  if (o.viento) L.viento = { ...o.viento };
+  return L;
+}
+const OBSTACULOS_CAP = {
+  ruinas3_6: {pendulos: [{tipo: 'bloque', arte: 'a/ruinas/bloque', px: 300, py: 3512, largo: 70, amp: 1, periodo: 4000, fase: 0.8}]},
+  ruinas3_7: {pendulos: [{tipo: 'bloque', arte: 'a/ruinas/bloque', px: 550, py: 4012, largo: 70, amp: 1, periodo: 4100, fase: 0.2}, {tipo: 'bloque', arte: 'a/ruinas/bloque', px: 550, py: 3172, largo: 70, amp: 1, periodo: 4000, fase: 0.9}]},
+  ruinas3_8: {pendulos: [{tipo: 'bloque', arte: 'a/ruinas/bloque', px: 530, py: 4032, largo: 70, amp: 1, periodo: 3900, fase: 0.7}, {tipo: 'bloque', arte: 'a/ruinas/bloque', px: 530, py: 3192, largo: 70, amp: 1, periodo: 4000, fase: 0.2}]},
+  ruinas3_9: {pendulos: [{tipo: 'bloque', arte: 'a/ruinas/bloque', px: 550, py: 4332, largo: 70, amp: 1, periodo: 4200, fase: 0.1}, {tipo: 'bloque', arte: 'a/ruinas/bloque', px: 550, py: 3212, largo: 70, amp: 1, periodo: 4000, fase: 0.4}]},
+  ruinas3_10: {pendulos: [{tipo: 'bloque', arte: 'a/ruinas/bloque', px: 550, py: 4892, largo: 70, amp: 1, periodo: 3900, fase: 0.5}, {tipo: 'bloque', arte: 'a/ruinas/bloque', px: 550, py: 4052, largo: 70, amp: 1, periodo: 3900, fase: 0.7}, {tipo: 'bloque', arte: 'a/ruinas/bloque', px: 550, py: 3492, largo: 70, amp: 1, periodo: 3900, fase: 0.7}]},
+  ruinas3_11: {pendulos: [{tipo: 'bloque', arte: 'a/ruinas/bloque', px: 550, py: 4892, largo: 70, amp: 1, periodo: 3900, fase: 0.8}, {tipo: 'bloque', arte: 'a/ruinas/bloque', px: 550, py: 4332, largo: 70, amp: 1, periodo: 3900, fase: 0.7}, {tipo: 'bloque', arte: 'a/ruinas/bloque', px: 550, py: 3772, largo: 70, amp: 1, periodo: 3900, fase: 0.9}]},
+  ruinas3_12: {pendulos: [{tipo: 'bloque', arte: 'a/ruinas/bloque', px: 550, py: 4332, largo: 70, amp: 1, periodo: 4200, fase: 0.6}, {tipo: 'bloque', arte: 'a/ruinas/bloque', px: 550, py: 3772, largo: 70, amp: 1, periodo: 4100, fase: 0.8}, {tipo: 'bloque', arte: 'a/ruinas/bloque', px: 550, py: 3212, largo: 70, amp: 1, periodo: 3800, fase: 0.7}]},
+  fisura4_1: {corrientes: [{x: 440, w: 40, desde: 3900, hasta: 3608, particula: 'a/fisura/polvo'}, {x: 25, w: 40, desde: 3340, hasta: 3048, particula: 'a/fisura/polvo'}], sinHongos: [[460, 3900], [45, 3340]]},
+  fisura4_2: {corrientes: [{x: 120, w: 40, desde: 4120, hasta: 3828, particula: 'a/fisura/polvo'}, {x: 980, w: 40, desde: 3840, hasta: 3548, particula: 'a/fisura/polvo'}], sinHongos: [[140, 4120], [1000, 3840]]},
+  fisura4_3: {corrientes: [{x: 120, w: 40, desde: 4420, hasta: 4128, particula: 'a/fisura/polvo'}, {x: 980, w: 40, desde: 4140, hasta: 3848, particula: 'a/fisura/polvo'}, {x: 1000, w: 40, desde: 3580, hasta: 3288, particula: 'a/fisura/polvo'}], sinHongos: [[140, 4420], [1000, 4140], [1020, 3580]]},
+  fisura4_4: {corrientes: [{x: 120, w: 40, desde: 4720, hasta: 4428, particula: 'a/fisura/polvo'}, {x: 980, w: 40, desde: 4440, hasta: 4148, particula: 'a/fisura/polvo'}, {x: 1000, w: 40, desde: 3880, hasta: 3588, particula: 'a/fisura/polvo'}], sinHongos: [[140, 4720], [1000, 4440], [1020, 3880]]},
+  fisura4_5: {corrientes: [{x: 920, w: 40, desde: 5000, hasta: 4708, particula: 'a/fisura/polvo'}, {x: 60, w: 40, desde: 4720, hasta: 4428, particula: 'a/fisura/polvo'}, {x: 40, w: 40, desde: 4160, hasta: 3868, particula: 'a/fisura/polvo'}, {x: 40, w: 40, desde: 3600, hasta: 3308, particula: 'a/fisura/polvo'}], sinHongos: [[940, 5000], [80, 4720], [60, 4160], [60, 3600]]},
+  fisura4_6: {corrientes: [{x: 120, w: 40, desde: 5280, hasta: 4988, particula: 'a/fisura/polvo'}, {x: 980, w: 40, desde: 5000, hasta: 4708, particula: 'a/fisura/polvo'}, {x: 1000, w: 40, desde: 4440, hasta: 4148, particula: 'a/fisura/polvo'}, {x: 1000, w: 40, desde: 3880, hasta: 3588, particula: 'a/fisura/polvo'}], sinHongos: [[140, 5280], [1000, 5000], [1020, 4440], [1020, 3880]]},
+  fisura4_7: {corrientes: [{x: 971, w: 40, desde: 5672, hasta: 5483, particula: 'a/fisura/polvo'}, {x: 964, w: 40, desde: 5231, hasta: 4887, particula: 'a/fisura/polvo'}, {x: 107, w: 40, desde: 4731, hasta: 4542, particula: 'a/fisura/polvo'}], sinHongos: [[991, 5672], [984, 5231], [127, 4731]]},
+  fisura4_8: {corrientes: [{x: 30, w: 40, desde: 5840, hasta: 5671, particula: 'a/fisura/polvo'}, {x: 510, w: 40, desde: 5683, hasta: 5514, particula: 'a/fisura/polvo'}, {x: 972, w: 40, desde: 4752, hasta: 4566, particula: 'a/fisura/polvo'}, {x: 94, w: 40, desde: 4578, hasta: 4402, particula: 'a/fisura/polvo'}, {x: 574, w: 40, desde: 4414, hasta: 4237, particula: 'a/fisura/polvo'}, {x: 939, w: 40, desde: 3920, hasta: 3747, particula: 'a/fisura/polvo'}], sinHongos: [[50, 5840], [530, 5683], [992, 4752], [114, 4578], [594, 4414], [959, 3920]]},
+  fisura4_9: {corrientes: [{x: 31, w: 40, desde: 5538, hasta: 5211, particula: 'a/fisura/polvo'}, {x: 55, w: 40, desde: 3696, hasta: 3332, particula: 'a/fisura/polvo'}], sinHongos: [[51, 5538], [75, 3696]]},
+  fisura4_10: {corrientes: [{x: 58, w: 40, desde: 5728, hasta: 5509, particula: 'a/fisura/polvo'}, {x: 936, w: 40, desde: 5409, hasta: 5194, particula: 'a/fisura/polvo'}, {x: 943, w: 40, desde: 4834, hasta: 4604, particula: 'a/fisura/polvo'}, {x: 101, w: 40, desde: 3819, hasta: 3642, particula: 'a/fisura/polvo'}], sinHongos: [[78, 5728], [956, 5409], [963, 4834], [121, 3819]]},
+  fisura4_11: {corrientes: [{x: 992, w: 40, desde: 5672, hasta: 5490, particula: 'a/fisura/polvo'}, {x: 987, w: 40, desde: 4956, hasta: 4838, particula: 'a/fisura/polvo'}, {x: 146, w: 40, desde: 4850, hasta: 4682, particula: 'a/fisura/polvo'}, {x: 101, w: 40, desde: 3763, hasta: 3597, particula: 'a/fisura/polvo'}], sinHongos: [[1012, 5672], [1007, 4956], [166, 4850], [121, 3763]]},
+  fisura4_12: {corrientes: [{x: 94, w: 40, desde: 5302, hasta: 4971, particula: 'a/fisura/polvo'}, {x: 378, w: 40, desde: 4822, hasta: 4649, particula: 'a/fisura/polvo'}, {x: 948, w: 40, desde: 4549, hasta: 4337, particula: 'a/fisura/polvo'}, {x: 81, w: 40, desde: 4181, hasta: 3998, particula: 'a/fisura/polvo'}, {x: 174, w: 40, desde: 3692, hasta: 3528, particula: 'a/fisura/polvo'}], sinHongos: [[114, 5302], [398, 4822], [968, 4549], [101, 4181], [194, 3692]]},
+  tejido5_1: {viento: {desde: 4140, hasta: 3530, fuerza: 44, suelo: 12, calma: 2800, rafaga: 1600, particula: 'a/tejido/polvo'}},
+  tejido5_2: {viento: {desde: 4160, hasta: 3550, fuerza: 44, suelo: 12, calma: 2800, rafaga: 1600, particula: 'a/tejido/polvo'}},
+  tejido5_3: {viento: {desde: 3900, hasta: 3290, fuerza: 44, suelo: 12, calma: 2800, rafaga: 1600, particula: 'a/tejido/polvo'}},
+  tejido5_4: {viento: {desde: 4180, hasta: 3570, fuerza: 44, suelo: 12, calma: 2800, rafaga: 1600, particula: 'a/tejido/polvo'}},
+  tejido5_5: {viento: {desde: 4460, hasta: 3850, fuerza: 44, suelo: 12, calma: 2800, rafaga: 1600, particula: 'a/tejido/polvo'}},
+  tejido5_6: {viento: {desde: 5300, hasta: 4690, fuerza: 44, suelo: 12, calma: 2800, rafaga: 1600, particula: 'a/tejido/polvo'}},
+  tejido5_7: {viento: {desde: 5570, hasta: 4594, fuerza: 44, suelo: 12, calma: 2800, rafaga: 1600, particula: 'a/tejido/polvo'}},
+  tejido5_8: {viento: {desde: 5156, hasta: 4693, fuerza: 44, suelo: 12, calma: 2800, rafaga: 1600, particula: 'a/tejido/polvo'}},
+  tejido5_9: {viento: {desde: 3869, hasta: 3329, fuerza: 44, suelo: 12, calma: 2800, rafaga: 1600, particula: 'a/tejido/polvo'}},
+  tejido5_10: {viento: {desde: 5477, hasta: 5008, fuerza: 44, suelo: 12, calma: 2800, rafaga: 1600, particula: 'a/tejido/polvo'}},
+  tejido5_11: {viento: {desde: 5695, hasta: 4858, fuerza: 44, suelo: 12, calma: 2800, rafaga: 1600, particula: 'a/tejido/polvo'}},
+  tejido5_12: {viento: {desde: 5636, hasta: 5136, fuerza: 44, suelo: 12, calma: 2800, rafaga: 1600, particula: 'a/tejido/polvo'}}
+};
+// </obstaculos-capitulo>
 const LEVELS = { aldea: LEVEL_ALDEA, puntada: LEVEL1, tendederos: LEVEL_TENDEDEROS, bosque: LEVEL_BOSQUE, arroyo: LEVEL_ARROYO, faroles: LEVEL_FAROLES, engranajes: LEVEL_ENGRANAJES, desvan: LEVEL_DESVAN, agujas: LEVEL_AGUJAS, pasillo: LEVEL_PASILLO, bosque2_1: LEVEL_BOSQUE2_1, bosque2_2: LEVEL_BOSQUE2_2, bosque2_3: LEVEL_BOSQUE2_3, bosque2_4: LEVEL_BOSQUE2_4, bosque2_5: LEVEL_BOSQUE2_5, bosque2_6: LEVEL_BOSQUE2_6, bosque2_7: LEVEL_BOSQUE2_7, bosque2_8: LEVEL_BOSQUE2_8, bosque2_9: LEVEL_BOSQUE2_9, bosque2_10: LEVEL_BOSQUE2_10, bosque2_11: LEVEL_BOSQUE2_11, bosque2_12: LEVEL_BOSQUE2_12, ruinas3_1: LEVEL_RUINAS3_1, ruinas3_2: LEVEL_RUINAS3_2, ruinas3_3: LEVEL_RUINAS3_3, ruinas3_4: LEVEL_RUINAS3_4, ruinas3_5: LEVEL_RUINAS3_5, ruinas3_6: LEVEL_RUINAS3_6, ruinas3_7: LEVEL_RUINAS3_7, ruinas3_8: LEVEL_RUINAS3_8, ruinas3_9: LEVEL_RUINAS3_9, ruinas3_10: LEVEL_RUINAS3_10, ruinas3_11: LEVEL_RUINAS3_11, ruinas3_12: LEVEL_RUINAS3_12, fisura4_1: LEVEL_FISURA4_1, fisura4_2: LEVEL_FISURA4_2, fisura4_3: LEVEL_FISURA4_3, fisura4_4: LEVEL_FISURA4_4, fisura4_5: LEVEL_FISURA4_5, fisura4_6: LEVEL_FISURA4_6, fisura4_7: LEVEL_FISURA4_7, fisura4_8: LEVEL_FISURA4_8, fisura4_9: LEVEL_FISURA4_9, fisura4_10: LEVEL_FISURA4_10, fisura4_11: LEVEL_FISURA4_11, fisura4_12: LEVEL_FISURA4_12, tejido5_1: LEVEL_TEJIDO5_1, tejido5_2: LEVEL_TEJIDO5_2, tejido5_3: LEVEL_TEJIDO5_3, tejido5_4: LEVEL_TEJIDO5_4, tejido5_5: LEVEL_TEJIDO5_5, tejido5_6: LEVEL_TEJIDO5_6, tejido5_7: LEVEL_TEJIDO5_7, tejido5_8: LEVEL_TEJIDO5_8, tejido5_9: LEVEL_TEJIDO5_9, tejido5_10: LEVEL_TEJIDO5_10, tejido5_11: LEVEL_TEJIDO5_11, tejido5_12: LEVEL_TEJIDO5_12, jardin6_1: LEVEL_JARDIN6_1, jardin6_2: LEVEL_JARDIN6_2, jardin6_3: LEVEL_JARDIN6_3, jardin6_4: LEVEL_JARDIN6_4, jardin6_5: LEVEL_JARDIN6_5, jardin6_6: LEVEL_JARDIN6_6, jardin6_7: LEVEL_JARDIN6_7, jardin6_8: LEVEL_JARDIN6_8, jardin6_9: LEVEL_JARDIN6_9, jardin6_10: LEVEL_JARDIN6_10, jardin6_11: LEVEL_JARDIN6_11, jardin6_12: LEVEL_JARDIN6_12, tejido5_jefe: LEVEL_TEJIDO5_JEFE, torre: LEVEL_TORRE, corazon: LEVEL_CORAZON };
 for (const id in VARIANTES_NIVEL) if (LEVELS[id]) variarNivel(LEVELS[id], VARIANTES_NIVEL[id]);   // cada nivel con su propio recorrido (ver arriba)
+for (const id in OBSTACULOS_CAP) if (LEVELS[id]) ponerObstaculos(LEVELS[id], OBSTACULOS_CAP[id]);   // el obstáculo propio de su capítulo (ver arriba)
 // orden del Capítulo I (12 niveles cuando estén todos); el número que se ve sale de la posición, no de la clave de guardado
 // diamantes de las misiones: solo en el último nivel de cada capítulo (el del jefe); en los demás se cambian por monedas
 const jefesQuest = () => [CAP1, CAP2, CAP3, CAP4, CAP5, CAP6].forEach(cap => cap.forEach((L, i) => { const R = L.quest && L.quest.reward;
@@ -22205,12 +22258,13 @@ class Game extends Phaser.Scene {
     // CORRIENTES DE AIRE (Capítulo II): columnas donde el aire sube y levanta a Lumi; arriba la deja flotando. Se ven por las
     // hojas de Yesli que suben girando dentro de la columna.
     this.corrientes = (L.corrientes || []).map(c => {
-      const alto = c.desde - c.hasta, tex = this.textures.exists('a/bosque2/hoja1') ? 'a/bosque2/hoja1' : 'fx_petalo';
+      // 17 dic 2026: c.particula = otra pieza del arte de Yesli que sube por la columna (Cap. IV: las nubecitas de a/fisura/polvo)
+      const alto = c.desde - c.hasta, tex = c.particula && this.textures.exists(c.particula) ? c.particula : this.textures.exists('a/bosque2/hoja1') ? 'a/bosque2/hoja1' : 'fx_petalo';
       const pe = this.add.particles(s(c.x + c.w / 2), s(c.desde), tex, { x: { min: -s(c.w / 2), max: s(c.w / 2) }, y: { min: -s(6), max: s(6) },
-        speedY: { min: -s(150), max: -s(105) }, speedX: { min: -s(14), max: s(14) }, rotate: { start: 0, end: 540 }, scale: { min: 0.1, max: 0.17 },
+        speedY: { min: -s(150), max: -s(105) }, speedX: { min: -s(14), max: s(14) }, rotate: c.particula ? { min: -20, max: 20 } : { start: 0, end: 540 }, scale: c.particula ? { min: 0.07, max: 0.12 } : { min: 0.1, max: 0.17 },
         alpha: { start: 1, end: 0.15 }, lifespan: Math.round(alto / 125 * 1000), frequency: Math.max(28, Math.round(5000 / c.w)) }).setDepth(3);
       // brillo suave de la columna (más fuerte abajo) para que se vea dónde sube el aire
-      const gl = this.add.graphics().setDepth(2); gl.fillGradientStyle(0xffffff, 0xffffff, 0xfff3c4, 0xfff3c4, 0, 0, 0.22, 0.22);
+      const gl = this.add.graphics().setDepth(2), pie = c.particula ? 0xf3d6ff : 0xfff3c4; gl.fillGradientStyle(0xffffff, 0xffffff, pie, pie, 0, 0, 0.22, 0.22);
       gl.fillRect(s(c.x), s(c.hasta - 20), s(c.w), s(alto + 20));
       this.tweens.add({ targets: gl, alpha: 0.55, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
       const pe2 = this.add.particles(s(c.x + c.w / 2), s(c.desde), 'fx_petalo', { x: { min: -s(c.w / 2), max: s(c.w / 2) }, speedY: { min: -s(190), max: -s(140) },
@@ -22259,7 +22313,8 @@ class Game extends Phaser.Scene {
     // Geometría en px de su imagen: botón de arriba (ox, oy) y círculos que pinchan (x, y, r).
     const PEND = { cuchilla: { ancho: 44, ox: 55, oy: 18, golpe: [[18, 86, 16], [55, 94, 16], [92, 86, 16]] },
                    maza: { ancho: 50, ox: 60, oy: 16, golpe: [[30, 120, 24], [93, 118, 25]] },
-                   tronco: { ancho: 54, ox: 84, oy: 2, golpe: [[84, 106, 34]] } };   // tronco colgante del kit de Yesli: golpea con el centro del tronco   // tronco colgante del kit de Yesli
+                   tronco: { ancho: 54, ox: 84, oy: 2, golpe: [[84, 106, 34]] },
+                   bloque: { ancho: 32, ox: 84, oy: 6, golpe: [[84, 92, 76]] } };   // 17 dic 2026: bloque de piedra del Cap. III (a/ruinas/bloque) colgado de un hilo   // tronco colgante del kit de Yesli: golpea con el centro del tronco   // tronco colgante del kit de Yesli
     this.pendulos = (L.pendulos || []).map(c => {
       const G = PEND[c.tipo] || PEND.maza, k = c.arte || 'a/pasillo/' + c.tipo, ok = this.textures.exists(k);
       const im = ok ? this.add.image(0, 0, k).setDepth(13) : this.add.circle(0, 0, s(12), 0x9a8aa0).setDepth(13);
@@ -22614,7 +22669,7 @@ class Game extends Phaser.Scene {
       if (!this.mini && !this.enEscalera && b.right > s(c.x) && b.left < s(c.x + c.w) && b.bottom < s(c.desde) && b.bottom > s(c.hasta)) {
         b.setVelocityY(Math.max(b.velocity.y - s(c.empuje || 2700) * dt / 1000, -s(c.max || 250)));
         if (!this.corrienteUsada) { this.corrienteUsada = true; this.questEvent('corriente'); }
-        if (!this.hintFlags.corriente) { this.hintFlags.corriente = true; this.hint('Nube: ¡una corriente de aire! Te sube hasta arriba. Muévete a un lado para bajarte.', 4500, true); }
+        if (!this.hintFlags.corriente) { this.hintFlags.corriente = true; this.hint(c.particula ? 'Nube: ¡una corriente de nubes! Métete y te sube hasta el piso de arriba. Muévete a un lado para bajarte.' : 'Nube: ¡una corriente de aire! Te sube hasta arriba. Muévete a un lado para bajarte.', 4500, true); }
       }
     }
     // VIENTO QUE CAMBIA DE LADO (Capítulo II): calma → aviso (las hojas empiezan a volar) → ráfaga hacia un lado (cambia
@@ -22625,10 +22680,11 @@ class Game extends Phaser.Scene {
       const dentro = b.bottom < s(V.desde) && b.bottom > s(V.hasta);
       if (Wv.fase === 'rafaga' && dentro && !this.mini && !this.enEscalera) {
         const f = ((b.blocked.down || b.touching.down) ? (V.suelo || 22) : (V.fuerza || 55)) * (this.ayuda ? 0.4 : 1); p.x += s(f) * Wv.dir * dt / 1000;
-        if (!this.hintFlags.viento) { this.hintFlags.viento = true; this.hint('Nube: ¡viento del bosque! Cuando las hojas vuelan, espera a que pare antes de saltar.', 4500, true); }
+        if (!this.hintFlags.viento) { this.hintFlags.viento = true; this.hint(V.particula ? 'Nube: ¡ráfagas de retazos! Cuando los retazos vuelan, espera a que pare antes de saltar.' : 'Nube: ¡viento del bosque! Cuando las hojas vuelan, espera a que pare antes de saltar.', 4500, true); }
       }
       // hojitas que vuelan con el viento (avisan de qué lado sopla)
-      if (!this.hojasViento) { this.hojasViento = this.add.particles(0, 0, this.textures.exists('a/bosque2/hoja1') ? 'a/bosque2/hoja1' : 'fx_petalo', {
+      // 17 dic 2026: V.particula = la pieza del capítulo que vuela con el viento (Cap. V: los retazos de a/tejido/polvo)
+      if (!this.hojasViento) { this.hojasViento = this.add.particles(0, 0, V.particula && this.textures.exists(V.particula) ? V.particula : this.textures.exists('a/bosque2/hoja1') ? 'a/bosque2/hoja1' : 'fx_petalo', {
           x: 0, y: { min: 0, max: s(H) }, lifespan: 1600, speedX: { min: 260, max: 420 }, speedY: { min: -30, max: 40 }, rotate: { min: 0, max: 360 },
           scale: { min: 0.08, max: 0.14 }, alpha: { start: 0.95, end: 0.2 }, frequency: 70, emitting: false }).setScrollFactor(0).setDepth(14); }
       const sopla = (Wv.fase === 'rafaga' || Wv.fase === 'aviso') && dentro, HV = this.hojasViento;

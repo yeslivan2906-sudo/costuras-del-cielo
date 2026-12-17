@@ -10,7 +10,11 @@ const fs = require('fs'), NV = process.argv[2] || '3_6', src = fs.readFileSync(p
 const variante = (() => { const b = src.match(/\/\/ <variantes-nivel>([\s\S]*?)\/\/ <\/variantes-nivel>/); if (!b) return () => {};
   const [f, T] = new Function(b[1] + '; return [variarNivel, VARIANTES_NIVEL];')(); return L => { if (T[L.id]) f(L, T[L.id]); }; })();
 const PRE = n => n.startsWith('5_') ? 'TEJIDO' : n.startsWith('4_') ? 'FISURA' : 'RUINAS', pre = n => PRE(n).toLowerCase();
-const t = src.match(new RegExp('const LEVEL_' + PRE(NV) + NV + ' = (\\{[\\s\\S]*?\\n\\});'))[1], L = new Function('return ' + t)(); variante(L);   // 16 dic 2026: la variante de plataformas de index.html (bloque <variantes-nivel>)
+const t = src.match(new RegExp('const LEVEL_' + PRE(NV) + NV + ' = (\\{[\\s\\S]*?\\n\\});'))[1], L = new Function('return ' + t)(); variante(L);
+// 17 dic 2026: el obstáculo propio de su capítulo (bloque <obstaculos-capitulo>): péndulos, corrientes de nubes o ráfagas
+const OB = (() => { const b = src.match(/\/\/ <obstaculos-capitulo>([\s\S]*?)\/\/ <\/obstaculos-capitulo>/); if (!b) return null;
+  return new Function(b[1] + '; return [ponerObstaculos, OBSTACULOS_CAP];')(); })();
+if (OB && OB[1][L.id]) OB[0](L, OB[1][L.id]);   // 16 dic 2026: la variante de plataformas de index.html (bloque <variantes-nivel>)
 // lo que tiene que quedar detrás de cada compuerta, y cuántos minijuegos lleva el nivel (con la Puntada de la puerta)
 // 14 dic 2026: en 3-9 a 3-11 y 4-7 a 4-12 el Tetris de la compuerta 1 se cambió por otro minijuego (más variedad, pedido de Yesli).
 const CONF = { '3_6': { detras: { g1: ['luces', 'frascos'], g2: ['botones'], g3: ['tubos'] }, total: 8, antes: '3_5' },
@@ -96,6 +100,10 @@ const vecinos = (q, abiertas) => { const out = [];
     else if (sube < 0 && hueco > 0 && hueco < alcance - 8) out.push(r); });   // saltar hacia abajo a una isla que no queda justo debajo
   if (grieta && (q.p.id === 'J' || q.p.id === 'K')) out.push(tramos.find(r => r.p.id === (q.p.id === 'J' ? 'K' : 'J')));   // la gran grieta, ya cosida
   L.hongos.forEach(h => { if (h.top === q.p.top && h.x > q.x0 && h.x < q.x1) destinosHongo(h).forEach(r => out.push(r)); });
+  // corrientes de nubes: quien entra caminando a la columna sube hasta su tope (flota con los pies en «hasta») y de ahí se
+  // corre a un lado y cae al primer piso que está justo debajo de ese tope (a ≤ 40 u de la columna)
+  (L.corrientes || []).forEach(c => { if (q.p.top > c.desde + 2 || q.p.top < c.hasta || q.x1 < c.x || q.x0 > c.x + c.w) return;
+    tramos.forEach(r => { if (r.p.top >= c.hasta && r.p.top <= c.hasta + 60 && r.x0 < c.x + c.w + 40 && r.x1 > c.x - 40 && !cierra(q, r, abiertas)) out.push(r); }); });
   // dejarse caer por un borde libre (cualquier punto hasta 60 u más allá: en el aire se puede dirigir)
   const borde = (x, dir) => { if (x <= 20 || x >= W - 20) return; if (tramos.some(r => r !== q && r.p.top === q.p.top && (dir > 0 ? Math.abs(r.x0 - x) < 1 : Math.abs(r.x1 - x) < 1))) return;
     for (let d = MEDIO + 1; d <= 60; d += 2) { const c = caer(x + dir * d, q.p.top); if (!c) continue; if (c.hongo) destinosHongo(c.hongo).forEach(r => out.push(r)); else out.push(c.tramo);
