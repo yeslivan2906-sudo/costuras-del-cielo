@@ -240,3 +240,14 @@ Entrada (5 escenas, la primera vez que se entra al Cap. VI desde la Tierra del T
 el 6-12 la primera vez, `verHistoria('6fin')`). Guion aprobado por Yesli. Fondos de Yesli: el jardín flotante y las ruinas del
 jardín, cada uno gris y florecido (`preparar_fondos_cap6.py`). Detalle en `herramientas/historia/LEEME.md`; prueba `node herramientas/pruebas/historia_cap6.js`.
 No probado en celular.
+
+### Adornos en los niveles de los Capítulos II a VI (17 dic 2026, rama capitulo-5)
+Los 60 niveles de los Caps. II a VI tenían `deco: []`. Ahora llevan 406 adornos, cada uno del arte de Yesli de SU capítulo:
+II molinete y flor del kit de cada árbol; III y IV la antorcha y la columna rota de su kit; V el farol que cuelga bajo los
+banderines (se mece) y el carrete; VI la mata y las tres flores del jardín. No se usan piezas que en el juego son algo (hongo
+saltarín, farol que se enciende, espinas, tronco colgante, flor cerrada, telaraña, espiral de viento). Van detrás de las islas
+y de Lumi, sin física, y nunca junto a la puerta, un minijuego, un corazón, un carrete, una compuerta, una palanca, espinas,
+un hongo, una estatua o una criatura. Los pone `node herramientas/niveles_variados/decorar_niveles.js --escribir` (siempre
+igual; se puede volver a correr) y los revisa `node herramientas/pruebas/decoracion_caps.js`. Cada adorno lleva `piso` para
+que `variarNivel()` lo corra con su isla. El Cap. II lleva pocos (1 a 4 por nivel) porque sus niveles son angostos y están
+llenos. No probado en celular.

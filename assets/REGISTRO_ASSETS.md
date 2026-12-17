@@ -273,3 +273,10 @@ assets/historia: `cap6_ruinas_gris.jpg` y `cap6_ruinas_flor.jpg` (964 × 713), `
 florecido. Se cortaron de sus dos imágenes (antes arriba, después abajo) sin el marco, sin agrandar (preparar_fondos_cap6.py; fuentes
 en herramientas/historia/fuentes/cap6). Apaisados: en la historia van con `tam` y `base`. Sin fotogramas; encima solo luces,
 partículas, hilos y el círculo cortado dibujados por código. Personajes: los de los Caps. I–V (no hay personajes nuevos).
+
+## Adornos de los Caps. II a VI (17 dic 2026)
+Sin imágenes nuevas. Ahora sí se dibujan piezas que estaban sin usar: `arboles/kit_2_1…2_5_molinete`, `kit_2_1…2_5_flor`,
+`kit_2_8_flor`, `kit_3_1_antorcha|columna_rota`, `kit_4_1_antorcha|columna_rota`, `kit_5_1_antorcha` (farol colgante) y
+`kit_5_1_columna_rota` (carrete), y del jardín `tapiz/jardin_mata|jardin_flor_rosa|turquesa|amarilla`. Siguen sin usar:
+`kit_2_x_espiral` (columpio en 2-1 y 2-2, espiral de viento en 2-3 a 2-5), para no confundirlas con algo que se usa.
+Script: `herramientas/niveles_variados/decorar_niveles.js`.
