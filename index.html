@@ -209,22 +209,24 @@ const HISTORIAS = {
   // ---------- CAPÍTULO VI «Jardines bordados» (guion aprobado por Yesli el 17 dic 2026: «si esta bien»). HISTORIAS[6] al entrar al
   //   capítulo (el jardín dormido y gris) y HISTORIAS['6fin'] al ganar el 6-12 (el jardín despierta, pero queda un círculo cortado
   //   y el aprendiz se va por los ríos de cinta, hacia el Cap. VII). Solo Lumi, Nube y el aprendiz (sus dibujos del Cap. V).
-  //   FONDO PROVISIONAL: el fondo de los niveles del Cap. VI de Yesli (arboles/kit_6_1_fondo), gris con filtro. Cuando lleguen sus
-  //   dos fondos (jardín dormido y gris; jardín florecido con el círculo cortado) se cambia solo `img` (y `tam` si no miden 720 × 1280).
+  //   FONDOS de Yesli (17 dic 2026): sus dos jardines, cada uno dormido (gris) y florecido (preparar_fondos_cap6.py): el jardín
+  //   flotante (llegada y huida río abajo) y las ruinas con el templete (los cortes, el corazón del jardín y el círculo). Son
+  //   apaisados: `base` elige qué parte se ve, y cada coreografía llama vista6(c, -2 × base[0]) para dibujar en px de pantalla.
+  //   El círculo cortado no está en sus dibujos: lo dibuja circulo6() sobre el césped.
   6: { titulo: 'Jardines bordados', romano: 'VI', escenas: [
-    { img: 'arboles/kit_6_1_fondo', tam: [720, 1226], pan: [0, -10], triste: 1, filtro: 'grayscale(.85) brightness(.82)', fijos: ['lumi_espalda_aguja', 'nube_preocupado'], t: 'El puente de hilo dorado bajó en medio de un jardín bordado. Las flores estaban cerradas y grises.' },
-    { img: 'arboles/kit_6_1_fondo', tam: [720, 1226], zoom: 1.25, origen: '25% 75%', pan: [4, -4], triste: 1, filtro: 'grayscale(.85) brightness(.8)', q: 'Nube', fijos: ['lumi_escucha', 'nube_preocupado'], t: 'Lumi… las flores están dormidas. Alguien les sacó el color hilo por hilo.' },
-    { img: 'arboles/kit_6_1_fondo', tam: [720, 1226], zoom: 1.45, origen: '15% 75%', pan: [-4, 4], triste: 1, filtro: 'grayscale(.9) brightness(.75)', q: 'Lumi', actores: ['cap5_tijera'], fijos: ['lumi_asombro'], t: 'Mira estos cortes en los tallos. Son de tijera… y este hilo gris ya lo conozco.' },
-    { img: 'arboles/kit_6_1_fondo', tam: [720, 1226], pan: [0, -6], triste: 1, filtro: 'grayscale(.9) brightness(.7)', q: 'Nube', fijos: ['lumi_espalda_aguja', 'nube_preocupado'], t: '¿El aprendiz llegó antes que nosotros?' },
-    { img: 'arboles/kit_6_1_fondo', tam: [720, 1226], pan: [0, -10], filtro: 'grayscale(.7) brightness(.88)', q: 'Lumi', fijos: ['lumi_espalda_aguja', 'nube_feliz'], t: 'Si despertamos las flores, el jardín nos dirá por dónde se fue. ¡A coser!' }
+    { img: 'cap6_flotante_gris', tam: [1434, 1280], base: [-178.5, 0], pan: [-14, -6], triste: 1, filtro: 'brightness(.92)', fijos: ['lumi_espalda_aguja', 'nube_preocupado'], t: 'El puente de hilo dorado bajó en medio de un jardín bordado. Las flores estaban cerradas y grises.' },
+    { img: 'cap6_flotante_gris', tam: [1434, 1280], base: [-178.5, 0], zoom: 1.2, origen: '278px 450px', pan: [6, -4], triste: 1, filtro: 'brightness(.9)', q: 'Nube', fijos: ['lumi_escucha', 'nube_preocupado'], t: 'Lumi… las flores están dormidas. Alguien les sacó el color hilo por hilo.' },
+    { img: 'cap6_ruinas_gris', tam: [1731, 1280], base: [-100, 0], pan: [-8, 4], triste: 1, filtro: 'brightness(.88)', q: 'Lumi', actores: ['cap5_tijera'], fijos: ['lumi_asombro'], t: 'Mira estos cortes en los tallos. Son de tijera… y este hilo gris ya lo conozco.' },
+    { img: 'cap6_ruinas_gris', tam: [1731, 1280], base: [-440, 0], pan: [10, -6], triste: 1, filtro: 'brightness(.82)', q: 'Nube', fijos: ['lumi_espalda_aguja', 'nube_preocupado'], t: '¿El aprendiz llegó antes que nosotros?' },
+    { img: 'cap6_ruinas_gris', tam: [1731, 1280], base: [-252.5, 0], pan: [0, -10], filtro: 'brightness(.95)', q: 'Lumi', fijos: ['lumi_espalda_aguja', 'nube_feliz'], t: 'Si despertamos las flores, el jardín nos dirá por dónde se fue. ¡A coser!' }
   ] },
   '6fin': { titulo: 'Jardines bordados', romano: 'VI', cinta: 'Capítulo VI', grande: 'Continuará…', boton: 'Continuar', escenas: [
-    { img: 'arboles/kit_6_1_fondo', antes: 'arboles/kit_6_1_fondo', tam: [720, 1226], pan: [0, -10], fijos: ['lumi_espalda_aguja', 'nube_feliz'], t: 'En el corazón del jardín, Lumi cosió la última flor y el color subió por los tallos.' },
-    { img: 'arboles/kit_6_1_fondo', tam: [720, 1226], zoom: 1.2, origen: '50% 70%', pan: [0, -6], q: 'Nube', fijos: ['lumi_sentada_feliz', 'nube_habla'], t: '¡Despertaron todas!' },
-    { img: 'arboles/kit_6_1_fondo', tam: [720, 1226], zoom: 1.3, origen: '50% 78%', pan: [0, 4], triste: 1, filtro: 'brightness(.85) saturate(.85)', fijos: ['lumi_asombro', 'nube_preocupado'], t: 'Pero en el centro quedó un círculo sin flores, cortado de un tijeretazo.' },
-    { img: 'arboles/kit_6_1_fondo', tam: [720, 1226], pan: [0, -4], triste: 1, filtro: 'brightness(.7) saturate(.75)', q: 'El aprendiz', actores: ['cap5_aprendiz_listo'], fijos: ['lumi_espalda_aguja'], t: 'Coser flores no detiene nada. Esta tierra tiene más hilos que la tuya, y me los voy a llevar todos.' },
-    { img: 'arboles/kit_6_1_fondo', tam: [720, 1226], pan: [0, -6], triste: 1, filtro: 'brightness(.75) saturate(.8)', q: 'Nube', actores: ['cap5_aprendiz_huye'], fijos: ['lumi_asombro', 'nube_preocupado'], t: '¡Se va río abajo, por los ríos de cinta!' },
-    { img: 'arboles/kit_6_1_fondo', tam: [720, 1226], pan: [0, -10], filtro: 'sepia(.25) saturate(1.15) brightness(1.04)', q: 'Lumi', fijos: ['lumi_espalda_aguja', 'nube_feliz'], t: 'Entonces lo seguimos. Lo que él corte, lo volvemos a coser.' }
+    { img: 'cap6_ruinas_flor', antes: 'cap6_ruinas_gris', tam: [1731, 1280], base: [-252.5, 0], pan: [0, -10], fijos: ['lumi_espalda_aguja', 'nube_feliz'], t: 'En el corazón del jardín, Lumi cosió la última flor y el color subió por los tallos.' },
+    { img: 'cap6_ruinas_flor', tam: [1731, 1280], base: [-440, 0], pan: [-10, -6], q: 'Nube', fijos: ['lumi_sentada_feliz', 'nube_habla'], t: '¡Despertaron todas!' },
+    { img: 'cap6_ruinas_flor', tam: [1731, 1280], base: [-252.5, 0], zoom: 1.2, origen: '432px 480px', pan: [0, 4], triste: 1, filtro: 'brightness(.88) saturate(.9)', fijos: ['lumi_asombro', 'nube_preocupado'], t: 'Pero en el centro quedó un círculo sin flores, cortado de un tijeretazo.' },
+    { img: 'cap6_ruinas_flor', tam: [1731, 1280], base: [-252.5, 0], pan: [0, -4], triste: 1, filtro: 'brightness(.75) saturate(.8)', q: 'El aprendiz', actores: ['cap5_aprendiz_listo'], fijos: ['lumi_espalda_aguja'], t: 'Coser flores no detiene nada. Esta tierra tiene más hilos que la tuya, y me los voy a llevar todos.' },
+    { img: 'cap6_flotante_flor', tam: [1434, 1280], base: [-178.5, 0], pan: [-16, -6], triste: 1, filtro: 'brightness(.85) saturate(.9)', q: 'Nube', actores: ['cap5_aprendiz_huye'], fijos: ['lumi_asombro', 'nube_preocupado'], t: '¡Se va río abajo, por los ríos de cinta!' },
+    { img: 'cap6_flotante_flor', tam: [1434, 1280], base: [-178.5, 0], pan: [-10, -10], filtro: 'sepia(.15) saturate(1.1) brightness(1.04)', q: 'Lumi', fijos: ['lumi_espalda_aguja', 'nube_feliz'], t: 'Entonces lo seguimos. Lo que él corte, lo volvemos a coser.' }
   ] }
 };
 const historiaVista = cap => !!(Save.data && (Save.data.historias || {})[cap]);
@@ -1303,8 +1305,11 @@ function verHistoria(cap, alTerminar) {
       if (t > decide + 300) hilo(c, curva([[380, 760], [330, 620], [300, 520], [250, 420], [200, 330]]), ease((t - decide - 300) / 2600), .9, 5);
     }
   ];
-  // CAPÍTULO VI «Jardines bordados» (17 dic 2026). Coordenadas en la escala de 720 sobre el fondo de los niveles del Cap. VI
-  // (rosas abajo a la izquierda, flor grande abajo a la derecha, lomas en el centro). Hebras grises = el hilo del aprendiz.
+  // CAPÍTULO VI «Jardines bordados» (17 dic 2026). Coordenadas en px de la pantalla de 720 sobre los fondos de Yesli (ver vista6).
+  // Hebras grises = el hilo del aprendiz.
+  // los fondos del Cap. VI son apaisados y se ven corridos (base): el lienzo se corre igual para dibujar en px de la pantalla
+  // (ox = -2 × base[0] de la escena); los actores (dentro de la cámara) se suman ox a mano. Los fijos ya van en px de pantalla.
+  const vista6 = (c, ox) => c.setTransform(1, 0, 0, 1, ox, 0);
   const hebrasGrises = (p, x0, x1, y0, y1) => { if (R() < p) part({ x: x0 + R() * (x1 - x0), y: y0 + R() * (y1 - y0), vx: (R() - .5) * .5, vy: .3 + R() * .4, max: 200, s: 2 + R() * 2, c: '178,178,190' }); };
   // el círculo sin flores del centro del jardín: tela gris cortada, con el borde de puntadas rotas y hilos sueltos que se mecen
   function circulo6(c, t, a) {
@@ -1327,6 +1332,7 @@ function verHistoria(cap, alTerminar) {
   }
   const DIRIGE6 = [
     (c, t, d) => {   // 6·1 · el jardín dormido: caen hebras grises; Lumi llega de espaldas y Nube mira preocupada
+      vista6(c, 357);
       if (!d.v) { d.v = 1; sViento(); }
       hebrasGrises(.35, 0, 720, 150, 650);
       brillo(c, 360, 160, 220, '200,200,210', .12 + .04 * Math.sin(t / 700));
@@ -1334,14 +1340,16 @@ function verHistoria(cap, alTerminar) {
       const kn = ease((t - 400) / 900); pon('nube_preocupado', 560, 900 + 12 * Math.sin(t / 470) + 60 * (1 - kn), 190, { flip: 1, a: kn, rot: 3 * Math.sin(t / 300) });
     },
     (c, t, d) => {   // 6·2 · «las flores están dormidas»: una rosa intenta abrirse (brillo tibio) y se apaga otra vez
+      vista6(c, 357);
       const lat = Math.max(0, Math.sin(t / 900)); brillo(c, 110, 900, 90, '255,190,200', .22 * lat);
       hebrasGrises(.25, 40, 300, 700, 1000);
       const kl = ease(t / 800); pon('lumi_escucha', 250, 1000 + 40 * (1 - kl), 320, { a: kl, sy: resp(t) });
       const kn = ease((t - 200) / 700), tn = 2 * Math.sin(t / 26); pon('nube_preocupado', 540 + tn, 880 + 10 * Math.sin(t / 420) - salto(t, tHabla) * .5 + 50 * (1 - kn), 200, { flip: 1, a: kn, rot: 3 * Math.sin(t / 240) + tn });
     },
     (c, t, d) => {   // 6·3 · los cortes: la sombra de unas tijeras pasa sobre los tallos (ris-ras) y quedan hilos grises colgando
+      vista6(c, 200);
       const tc = 900, kc = ease((t - tc) / 1100);
-      if (t > tc && t < tc + 1600) pon('cap5_tijera', 120 + 260 * kc, 780 + 40 * Math.sin(kc * Math.PI), 130, { a: .55 * (1 - ease((t - tc - 1100) / 500)), rot: -20 + 40 * kc });
+      if (t > tc && t < tc + 1600) pon('cap5_tijera', 200 + 120 + 260 * kc, 780 + 40 * Math.sin(kc * Math.PI), 130, { a: .55 * (1 - ease((t - tc - 1100) / 500)), rot: -20 + 40 * kc });
       if (t > tc && !d.ti) { d.ti = 1; sTijera(); }
       if (t > tc + 700 && !d.ti2) { d.ti2 = 1; sTijera(); }
       c.save(); c.strokeStyle = 'rgba(185,185,198,.9)'; c.lineWidth = 3; c.lineCap = 'round';
@@ -1351,6 +1359,7 @@ function verHistoria(cap, alTerminar) {
       const kl = ease(t / 700); pon('lumi_asombro', 480, 1000 + 40 * (1 - kl), 330, { a: kl, sy: resp(t), flip: 1 });
     },
     (c, t, d) => {   // 6·4 · «¿llegó antes que nosotros?»: una ráfaga gris cruza las lomas; Nube tiembla
+      vista6(c, 880);
       if (!d.v) { d.v = 1; sViento(); }
       const kr = (t % 3200) / 3200; brillo(c, 720 - 900 * kr, 760, 160, '170,170,185', .2 * Math.sin(kr * Math.PI));
       if (R() < .5) part({ x: 720 - 900 * kr + R() * 80, y: 700 + R() * 120, vx: -1.2 - R(), vy: (R() - .5) * .3, max: 140, s: 2 + R() * 2, c: '180,178,190' });
@@ -1358,6 +1367,7 @@ function verHistoria(cap, alTerminar) {
       const kn = ease((t - 300) / 800), tn = 2.4 * Math.sin(t / 24 + 1); pon('nube_preocupado', 560 + tn, 920 + 10 * Math.sin(t / 420) - salto(t, tHabla) * .5 + 50 * (1 - kn), 190, { flip: 1, a: kn, rot: 3 * Math.sin(t / 230) + tn });
     },
     (c, t, d) => {   // 6·5 · «¡A coser!»: Lumi rebota y su hilo dorado llega a la primera rosa, que vuelve a tener color
+      vista6(c, 505);
       const decide = tHabla + 250, ka = ease(t / 900);
       if (t < decide) pon('lumi_espalda_aguja', 360, 1000 + 60 * (1 - ka), 450, { a: ka, sy: resp(t) });
       else { const r = rebote(t, decide); pon('lumi_espalda_aguja', 360, 1000 - salto(t, decide), 450, { sx: 1 + r, sy: (1 - r) * resp(t) }); if (!d.dec) { d.dec = 1; sBrillo(); } }
@@ -1368,7 +1378,7 @@ function verHistoria(cap, alTerminar) {
   ];
   const DIRIGE6F = [
     (c, t, d) => {   // 6F·1 · la última flor: el gris se va de abajo hacia arriba y suben chispas doradas de los tallos
-      if (ES[n].antes && !d.g) { d.g = 1; ES[n].antes.style.filter = 'grayscale(.9) brightness(.8)'; }
+      vista6(c, 505);
       const k = ease((t - 600) / 3200); if (ES[n].antes) ES[n].antes.style.opacity = 1 - k;
       if (t > 600 && !d.b) { d.b = 1; sBrillo(); }
       if (k > 0 && k < 1 && R() < .6) part({ x: R() * 720, y: 1150 - 700 * k + R() * 80, vx: (R() - .5) * .4, vy: -.6 - R() * .5, max: 160, s: 2 + R() * 2, c: R() < .5 ? '255,215,120' : '255,170,200' });
@@ -1376,11 +1386,13 @@ function verHistoria(cap, alTerminar) {
       const kn = ease((t - 400) / 900); pon('nube_feliz', 560, 880 + 12 * Math.sin(t / 470) + 60 * (1 - kn), 190, { flip: 1, a: kn, rot: 5 * Math.sin(t / 600) });
     },
     (c, t, d) => {   // 6F·2 · «¡Despertaron todas!»: Nube salta de alegría y caen pétalos rosados y turquesa
+      vista6(c, 880);
       if (R() < .4) part({ x: R() * 720, y: 100 + R() * 200, vx: (R() - .5) * .6, vy: .5 + R() * .5, max: 260, s: 3 + R() * 2, c: R() < .6 ? '255,170,200' : '140,225,215' });
       const kl = ease(t / 800); pon('lumi_sentada_feliz', 230, 1010 + 40 * (1 - kl), 280, { a: kl, sy: resp(t) });
       const kn = ease((t - 200) / 700); pon('nube_habla', 520, 860 - salto(t, tHabla) - 30 * Math.abs(Math.sin(t / 260)) + 50 * (1 - kn), 210, { flip: 1, a: kn, rot: 6 * Math.sin(t / 200) });
     },
     (c, t, d) => {   // 6F·3 · el círculo cortado en el centro: aparece con un ris-ras y una sacudida; Lumi y Nube lo miran
+      vista6(c, 505);
       const tc = 1000; if (t > tc - 120 && !d.ti) { d.ti = 1; sTijera(); }
       if (t > tc && !d.c) { d.c = 1; ES[n].sacudir = performance.now(); sRompe(); }
       circulo6(c, t, ease((t - tc) / 500)); hebrasGrises(t > tc ? .3 : 0, 230, 490, 900, 1000);
@@ -1388,22 +1400,25 @@ function verHistoria(cap, alTerminar) {
       const kn = ease((t - 300) / 800), tn = 2.4 * Math.sin(t / 24 + 1); pon('nube_preocupado', 600 + tn, 860 + 10 * Math.sin(t / 420) + 50 * (1 - kn), 180, { flip: 1, a: kn, rot: 3 * Math.sin(t / 230) + tn });
     },
     (c, t, d) => {   // 6F·4 · el aprendiz aparece desde la derecha con su hilo gris y habla; el círculo sigue ahí
+      vista6(c, 505);
       circulo6(c, t, 1); hebrasGrises(.25, 380, 720, 600, 1000);
-      const ka = ease((t - 200) / 900); aprendiz('cap5_aprendiz_listo', 560 + 80 * (1 - ka), 1000, 580, t, { a: ka });
+      const ka = ease((t - 200) / 900); aprendiz('cap5_aprendiz_listo', 505 + 560 + 80 * (1 - ka), 1000, 580, t, { a: ka });
       if (t > 200 && !d.v) { d.v = 1; sViento(); }
       brillo(c, 520, 700, 180, '170,170,185', .2 + .05 * Math.sin(t / 300));
       const kl = ease(t / 800); pon('lumi_espalda_aguja', 180, 1000 + 50 * (1 - kl), 380, { a: kl, sy: resp(t) });
     },
     (c, t, d) => {   // 6F·5 · se va río abajo: un río de cinta turquesa se dibuja y él se aleja por la orilla, cada vez más chico
+      vista6(c, 357);
       circulo6(c, t, 1); rioCinta(c, t, ease(t / 1400));
       const tl = 900, kf = ease((t - tl) / 3600), x = 520 + 190 * kf, y = 1080 - 240 * kf, h = 560 * (1 - .8 * kf);
-      pon('cap5_aprendiz_huye', x, y, h, { a: ease((t - tl) / 400) * (1 - ease((kf - .85) / .15)), rot: 4 * kf, sy: resp(t) });
+      pon('cap5_aprendiz_huye', 357 + x, y, h, { a: ease((t - tl) / 400) * (1 - ease((kf - .85) / .15)), rot: 4 * kf, sy: resp(t) });
       if (kf > 0 && kf < .95 && R() < .5) part({ x: x, y: y - .5 * h, vx: (R() - .5) * .6, vy: .4 + R() * .6, max: 120, s: 2 + R() * 2, c: '185,185,200' });
       if (t > tl && !d.v) { d.v = 1; sViento(); }
       const kl = ease(t / 700); pon('lumi_asombro', 150, 1000 + 40 * (1 - kl), 300, { a: kl, sy: resp(t) });
       const kn = ease((t - 300) / 800), tn = 2.4 * Math.sin(t / 24 + 1); pon('nube_preocupado', 300 + tn, 800 - salto(t, tHabla) * .5 + 10 * Math.sin(t / 420) + 50 * (1 - kn), 170, { a: kn, rot: 3 * Math.sin(t / 230) + tn });
     },
     (c, t, d) => {   // 6F·6 · «lo seguimos»: Lumi rebota y su hilo dorado sigue el río de cinta hacia las lomas
+      vista6(c, 357);
       circulo6(c, t, 1); rioCinta(c, t, 1);
       const decide = tHabla + 250, ka = ease(t / 900);
       if (t < decide) pon('lumi_espalda_aguja', 300, 1000 + 60 * (1 - ka), 430, { a: ka, sy: resp(t) });
@@ -1538,9 +1553,9 @@ function verHistoria(cap, alTerminar) {
 </script>
 <!-- /HISTORIA -->
 <!-- Recursos de assets/ empaquetados (herramientas/empaquetar_assets.py). Si falta, el juego usa el arte dibujado por código. -->
-<script src="assets/paquete_assets.js?v=42776edb8b"></script>
-<script src="assets/paquete_assets2.js?v=9a6692ed82"></script>
-<script src="assets/paquete_assets3.js?v=b1ec110aeb"></script>
+<script src="assets/paquete_assets.js?v=83a82bb55f"></script>
+<script src="assets/paquete_assets2.js?v=402fdf82b6"></script>
+<script src="assets/paquete_assets3.js?v=4172ba8154"></script>
 </head>
 <body>
 <div id="game"></div>

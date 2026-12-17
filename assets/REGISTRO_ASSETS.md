@@ -266,3 +266,10 @@ Falta para la batalla jugable el látigo (B4), opcional.
 - menus/mapa_p_estrella1-4(.png y _fondo.png), mapa_p_grulla1-2(.png y _fondo.png) ← recortes de su mapa con herramientas/menus/preparar_piezas_mapa.py.
 - El mapa de 8 capítulos no trae imágenes nuevas: todo su movimiento es código.
 - 16 dic 2026: menus/mapa_costura.jpg rehecho sin el parche morado de abajo (Yesli: «sube solo lo fondo morado de continuar»); abajo sigue el cielo de fieltro del dibujo en espejo. Los carteles de capítulos no cambian.
+
+## Historia del Cap. VI «Jardines bordados» (17 dic 2026)
+assets/historia: `cap6_ruinas_gris.jpg` y `cap6_ruinas_flor.jpg` (964 × 713), `cap6_flotante_gris.jpg` y `cap6_flotante_flor.jpg`
+(877 × 783). Fondos de Yesli (ChatGPT, 17 dic): las ruinas del jardín con el templete y el jardín flotante, cada uno dormido en gris y
+florecido. Se cortaron de sus dos imágenes (antes arriba, después abajo) sin el marco, sin agrandar (preparar_fondos_cap6.py; fuentes
+en herramientas/historia/fuentes/cap6). Apaisados: en la historia van con `tam` y `base`. Sin fotogramas; encima solo luces,
+partículas, hilos y el círculo cortado dibujados por código. Personajes: los de los Caps. I–V (no hay personajes nuevos).

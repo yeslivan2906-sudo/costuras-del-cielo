@@ -237,6 +237,6 @@ repisas de su kit). Ningún nivel de torre repite islas. No probado en celular.
 
 ### Historia del Capítulo VI «Jardines bordados» (17 dic 2026, rama capitulo-5)
 Entrada (5 escenas, la primera vez que se entra al Cap. VI desde la Tierra del Tapiz, con `conHistoria`) y final (6 escenas, al ganar
-el 6-12 la primera vez, `verHistoria('6fin')`). Guion aprobado por Yesli. Fondo provisional `arboles/kit_6_1_fondo` hasta que lleguen
-sus 2 fondos del jardín. Detalle en `herramientas/historia/LEEME.md`; prueba `node herramientas/pruebas/historia_cap6.js`.
+el 6-12 la primera vez, `verHistoria('6fin')`). Guion aprobado por Yesli. Fondos de Yesli: el jardín flotante y las ruinas del
+jardín, cada uno gris y florecido (`preparar_fondos_cap6.py`). Detalle en `herramientas/historia/LEEME.md`; prueba `node herramientas/pruebas/historia_cap6.js`.
 No probado en celular.

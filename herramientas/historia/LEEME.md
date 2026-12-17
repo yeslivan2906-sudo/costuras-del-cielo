@@ -199,7 +199,11 @@ volvemos a coser»; termina en «Continuará…»). El botón Historia del mapa 
 Coreografía en `DIRIGE6` y `DIRIGE6F` (con `hebrasGrises()`, `circulo6()` el círculo cortado con su borde de puntadas rotas, y
 `rioCinta()`); solo personajes que ya existen (Lumi, Nube, la tijera y el aprendiz del Cap. V). Prueba:
 `node herramientas/pruebas/historia_cap6.js`.
-FONDO PROVISIONAL: mientras llegan los 2 fondos de Yesli (el jardín bordado dormido y gris; el mismo jardín florecido con el círculo
-cortado en el centro), todas las escenas usan su fondo de nivel `arboles/kit_6_1_fondo` (en gris con `filtro` en la entrada; en la
-primera escena del final el gris es `antes` y se desvanece). Cuando lleguen, solo se cambia `img` (y `antes`) de cada escena.
+Fondos de Yesli (17 dic 2026, ChatGPT), cada imagen con el antes gris arriba y el después florecido abajo, en
+`fuentes/cap6/` (`ruinas_jardin_antes_despues.png`, `jardin_flotante_antes_despues.png`); `preparar_fondos_cap6.py` corta cada mitad
+sin su marco y deja `cap6_ruinas_gris`, `cap6_ruinas_flor` (964 × 713, tam [1731, 1280]) y `cap6_flotante_gris`, `cap6_flotante_flor`
+(877 × 783, tam [1434, 1280]). Son apaisados: `base` elige qué parte se ve y cada coreografía llama `vista6(c, -2 × base[0])` para
+dibujar en px de pantalla (la prueba revisa que coincidan). Entrada: jardín flotante gris (1–2), ruinas grises (3–5). Final: ruinas
+(el gris se va con `antes`, el templete florecido, el círculo cortado —no está en sus dibujos, lo dibuja `circulo6()` en el
+césped— y el aprendiz) y el jardín flotante florecido para la huida río abajo (5–6).
 No probado en celular.

@@ -3,6 +3,7 @@
 // · cada escena tiene su coreografía (DIRIGE6 / DIRIGE6F) y corre 14 s sin errores, con un lienzo y personajes de mentira
 // · los personajes quedan dentro de la pantalla y por encima del panel del texto; los textos tienen inglés y portugués
 // · el final se muestra al ganar el 6-12 y el botón Historia del mapa del Cap. VI no tapa ningún nivel
+// · los fondos de Yesli son apaisados: cada coreografía corre el lienzo (vista6) lo mismo que la cámara (base)
 // · algunos personajes se van a propósito (la tijera que corta y se va, el aprendiz que huye río abajo): SE_VAN
 const fs = require('fs'), path = require('path'), R = path.join(__dirname, '..', '..');
 const html = fs.readFileSync(path.join(R, 'index.html'), 'utf8'), src = fs.readFileSync(path.join(R, 'herramientas/historia/historia.js'), 'utf8');
@@ -52,6 +53,10 @@ for (const [cap, D] of [['6', D6], ['6fin', D6F]]) HISTORIAS[cap].escenas.forEac
   [...(e.actores || []), ...(e.fijos || [])].forEach(k => ok(puestos[k], `${cap}.${i + 1}: ${k} nunca se pone`));
   if (e.antes) ok(+ES[i].antes.style.opacity < .02, `${cap}.${i + 1}: el gris no termina de irse`);
 });
+// vista6(c, ox) de cada coreografía = -2 × base[0] de su escena (si no, los dibujos quedan corridos respecto al fondo)
+const blk6 = src.slice(src.indexOf('  const DIRIGE6 = ['), src.indexOf('  const DIRIGE = cap1')), oxs = [...blk6.matchAll(/vista6\(c, (\d+)\)/g)].map(m => +m[1]);
+const bases = [...HISTORIAS[6].escenas, ...HISTORIAS['6fin'].escenas].map(e => -2 * (e.base ? e.base[0] : 0));
+ok(oxs.length === bases.length && oxs.every((o, i) => o === bases[i]), 'vista6 no coincide con base: ' + oxs + ' / ' + bases);
 // el final al ganar el 6-12, el selector de coreografía y el botón del mapa
 ok(/L\.key === 'jardin6_12'[^\n]*verHistoria\('6fin'\)/.test(html), 'el 6-12 no lleva al final del Cap. VI');
 ok(src.includes("String(cap) === '6' ? DIRIGE6") && src.includes("String(cap) === '6fin' ? DIRIGE6F"), 'falta el selector de DIRIGE6');
