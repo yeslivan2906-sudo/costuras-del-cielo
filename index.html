@@ -1735,17 +1735,57 @@ const MUNDOS = [
 // ---------- Guardado local ----------
 const Save = {
   key: 'costuras_save_v1', data: null,
+  // GUARDADO SEGURO (18 dic 2026; Yesli dijo «Dale» al guardado seguro):
+  // · Cada guardado se escribe dos veces en el celular: primero la COPIA (costuras_save_v1_copia) y luego el principal.
+  //   Si el celular se apaga o se queda sin espacio a mitad de un guardado, una de las dos queda entera.
+  // · Al abrir: si el principal está roto o vacío, o la copia es más nueva (se cortó el guardado), se usa la copia.
+  //   Si faltan las dos, se usa la tercera copia, en IndexedDB (se escribe ~1 s después de cada guardado, sin frenar
+  //   el juego). Lo recuperado se vuelve a guardar en los dos lugares.
+  // · Se le pide al navegador guardado «persistente», para que no borre el avance cuando el celular anda corto de espacio.
+  // · En la app Android, la copia de seguridad de Google del celular lleva el avance al celular nuevo: las reglas están
+  //   en app_android/android/app/src/main/res/xml/respaldo_*.xml (solo el avance, no los dibujos en caché).
+  // Prueba: herramientas/pruebas/guardado.js
+  COPIA: 'costuras_save_v1_copia', IDB: 'costuras_respaldo', recuperado: null,
+  leer(k) {
+    try { const t = localStorage.getItem(k); if (!t) return null; const d = JSON.parse(t); return d && typeof d === 'object' && !Array.isArray(d) ? d : null; }
+    catch (e) { return null; }
+  },
   load() {
-    let d = null;
-    try { d = JSON.parse(localStorage.getItem(this.key)); } catch (e) {}
+    let d = this.leer(this.key); const c = this.leer(this.COPIA);
+    if (c && (!d || (c._n || 0) > (d._n || 0))) { d = c; this.recuperado = 'copia'; }   // _n: cuántas veces se guardó
+    if (!d && this.deIDB) { d = this.deIDB; this.recuperado = 'idb'; }
     this.data = Object.assign({ owned: {}, skin: 'clasica', secretos: {}, hojas: {}, completados: {}, misiones: {}, monedas: 0, cristales: 0, nivel: 1, ads: { fecha: '', n: 0 }, sonido: true, tiempo: 0, guardado: 0 }, d || {});
     try { Idioma.elegir(this.data); } catch (e) {}
     try { sinCapuchaVieja(); } catch (e) {}
+    if (this.recuperado) this.save();
     return this.data;
+  },
+  // antes de load(): si en localStorage no queda nada, trae la copia de IndexedDB (espera como mucho 0,8 s)
+  recuperar() {
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
+    if (typeof indexedDB === 'undefined' || this.leer(this.key) || this.leer(this.COPIA)) return Promise.resolve();
+    const leer = this.abrirIDB().then(db => new Promise(ok => { const q = db.transaction('p').objectStore('p').get('partida'); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null); }))
+      .then(t => { try { const d = JSON.parse(t); if (d && typeof d === 'object' && !Array.isArray(d)) this.deIDB = d; } catch (e) {} }).catch(() => {});
+    return Promise.race([leer, new Promise(ok => setTimeout(ok, 800))]);
+  },
+  abrirIDB() {
+    if (!this._db) { this._db = new Promise((ok, mal) => { try { const q = indexedDB.open(this.IDB, 1); q.onupgradeneeded = () => q.result.createObjectStore('p'); q.onsuccess = () => ok(q.result); q.onerror = () => mal(q.error); } catch (e) { mal(e); } }); this._db.catch(() => {}); }
+    return this._db;
+  },
+  alIDB(t) {
+    this._pend = t; if (this._tIDB || typeof indexedDB === 'undefined') return;
+    this._tIDB = setTimeout(() => { this._tIDB = null; const v = this._pend;
+      this.abrirIDB().then(db => db.transaction('p', 'readwrite').objectStore('p').put(v, 'partida')).catch(() => {}); }, 1200);
   },
   AJUSTES: { musica: 80, efectos: 100, voces: 75, vibracion: true, tutoriales: true, pistas: 1, nube: false },
   aj() { const a = this.data.ajustes || (this.data.ajustes = {}); for (const k in this.AJUSTES) if (!(k in a)) a[k] = this.AJUSTES[k]; return a; },
-  save() { try { localStorage.setItem(this.key, JSON.stringify(this.data)); } catch (e) {} },
+  save() {
+    this.data._n = (this.data._n || 0) + 1;
+    let t; try { t = JSON.stringify(this.data); } catch (e) { return; }
+    try { localStorage.setItem(this.COPIA, t); } catch (e) {}   // primero la copia, luego el principal (ver arriba)
+    try { localStorage.setItem(this.key, t); } catch (e) {}
+    this.alIDB(t);
+  },
   borrarPartida() {
     Object.assign(this.data, { historias: {}, secretos: {}, hojas: {}, remendadas: {}, galeriaVista: { rec: [], cri: [] }, completados: {}, misiones: {}, estrellas: {}, mejorTiempo: {}, rapidos: {}, monedas: 0, jugado: false, tiempo: 0, guardado: 0 });
     this.save();
@@ -13820,7 +13860,7 @@ class Boot extends Phaser.Scene {
         this.tweens.add({ targets: c, scale: 1.3, duration: 380, yoyo: true, repeat: -1, repeatDelay: 500 + i * 230, delay: i * 180 }); }));
     } });
   }
-  create() { Arte.listo.then(() => this.crear()).catch(e => setTimeout(() => { throw e; })); }   // espera a que estén cargadas las imágenes (ver Arte); un error sale en la franja roja como siempre
+  create() { Promise.all([Arte.listo, Save.recuperar()]).then(() => this.crear()).catch(e => setTimeout(() => { throw e; })); }   // espera a que estén cargadas las imágenes (ver Arte); un error sale en la franja roja como siempre
   crear() {
     Save.load(); Sfx.on = Save.data.sonido; makeTextures(this);
     anclajesYesli(this); monedasYesli(this);
@@ -14033,7 +14073,7 @@ class Opciones extends Phaser.Scene {
       const g = this.add.graphics().setDepth(5);
       this.toggles[k] = g; this.drawToggle(k);
       hotspot(this, OPT.toggleX, y, 54, 28, () => {
-        if (k === 'nube') { aviso(this, 'Guardar en la nube llegará pronto. Necesitará una cuenta creada por un adulto.'); return; }
+        if (k === 'nube') { aviso(this, 'Tu avance ya se guarda con copia de respaldo en este celular. Guardar en una cuenta llegará más adelante y necesitará una cuenta creada por un adulto.'); return; }
         A[k] = !A[k]; Save.save(); this.drawToggle(k);
         if (k === 'vibracion' && A.vibracion) vibrar(40);
       }, 30, 12);

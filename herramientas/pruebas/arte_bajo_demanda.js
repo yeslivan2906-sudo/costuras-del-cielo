@@ -69,7 +69,7 @@ const anims = { lista: [], anims: { each(fn) { anims.lista.forEach(a => fn(a.key
 
   // el juego: Boot usa Arte y ya no sube el paquete con this.load.image, y Phaser lleva el arte bajo demanda
   ok(!/for \(const k in A\)[^\n]*this\.load\.image\('a\/' \+ k/.test(html), 'Boot todavía sube todo el paquete con this.load.image');
-  ok(/Arte\.cargar\(lista/.test(html) && /create\(\) \{ Arte\.listo\.then\(\(\) => this\.crear\(\)\)/.test(html), 'Boot no espera al arte');
+  ok(/Arte\.cargar\(lista/.test(html) && /create\(\) \{ (Arte\.listo|Promise\.all\(\[Arte\.listo, Save\.recuperar\(\)\]\))\.then\(\(\) => this\.crear\(\)\)/.test(html), 'Boot no espera al arte');
   ok(/Arte\.instalar\(__g\.textures\)/.test(html) && /Arte\.vigilar\(__g\)/.test(html), 'falta instalar o vigilar el arte bajo demanda');
   ok(!/getTextureKeys\(\)\)[\s\S]{0,40}a\/personajes/.test(html), 'las copias de personajes no deben depender de getTextureKeys');
 

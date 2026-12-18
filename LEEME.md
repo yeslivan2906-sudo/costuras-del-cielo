@@ -319,3 +319,21 @@ index.html, junto a `Sfx`): sin archivos de audio, gratis, y no pesa en la desca
   Cap. III «Engranajes de colores» (xilófono y marimba), Cap. VII «Río de cintas» (flauta dulce y arpa, en 6/8),
   Cap. VIII «Nieve de algodón» (vibráfono y celesta, en 3/4). Las otras 5 siguen igual (Caps. I y V comparten
   «Hilo de estrellas»). Son 8 archivos, ~7,2 MB en total.
+
+## Guardado seguro (18 dic 2026, rama capitulo-5)
+Yesli dijo «Dale» al guardado seguro (para no perder el avance). Antes el avance estaba en un solo lugar
+(`localStorage`, clave `costuras_save_v1`). Ahora (`Save` en index.html):
+- Cada guardado se escribe dos veces: primero `costuras_save_v1_copia` y luego el principal. Cada guardado lleva un
+  número (`_n`); al abrir se usa el más nuevo de los dos que esté entero. Si el celular se apaga o se queda sin espacio
+  a mitad de un guardado, el avance no se pierde.
+- Una tercera copia va a IndexedDB (`costuras_respaldo`), ~1 s después de cada guardado. Si en `localStorage` no
+  queda nada, al abrir se recupera de ahí (Boot espera como mucho 0,8 s) y se vuelve a guardar en los dos lugares.
+- Se pide al navegador guardado persistente (`navigator.storage.persist`), para que no lo borre por falta de espacio.
+- App Android: la copia de seguridad de Google del celular ahora guarda solo el avance (vista web: Local Storage e
+  IndexedDB) y las preferencias, no las cachés, para no pasar el límite de 25 MB. Así, al pasar a un celular nuevo con la
+  misma cuenta de Google, el avance debería llegar. Reglas: `app_android/android/app/src/main/res/xml/respaldo_reglas.xml`
+  (Android 12+) y `respaldo_viejo.xml` (7 a 11), puestas en AndroidManifest.xml.
+- Ajustes › «Guardar en la nube» sigue sin cuenta; su aviso ahora dice que el avance ya se guarda con copia.
+- Prueba: herramientas/pruebas/guardado.js. Sin probar en teléfono; la copia de Google solo se puede probar con un
+  celular de verdad (o `adb shell bmgr backupnow com.estrellaerrante.costurasdelcielo`).
+- No se hizo un «código para pasar el avance» a mano: sin servidor, cualquiera podría copiarlo y regalar diamantes.

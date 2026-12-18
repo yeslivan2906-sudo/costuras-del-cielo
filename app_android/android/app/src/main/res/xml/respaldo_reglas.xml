@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copia de seguridad de Google (Android 12 o más nuevo): solo el avance del juego, que la app guarda en el
+     almacenamiento de la vista web (localStorage e IndexedDB), y las preferencias. Nada de cachés ni dibujos, para no
+     pasar el límite de 25 MB de la copia. Así, al pasar a un celular nuevo con la misma cuenta de Google, el avance llega.
+     (18 dic 2026, guardado seguro; ver Save en index.html.) -->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="root" path="app_webview/Default/Local Storage/" />
+        <include domain="root" path="app_webview/Default/IndexedDB/" />
+        <include domain="root" path="app_webview/Local Storage/" />
+        <include domain="root" path="app_webview/IndexedDB/" />
+        <include domain="sharedpref" path="." />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="root" path="app_webview/Default/Local Storage/" />
+        <include domain="root" path="app_webview/Default/IndexedDB/" />
+        <include domain="root" path="app_webview/Local Storage/" />
+        <include domain="root" path="app_webview/IndexedDB/" />
+        <include domain="sharedpref" path="." />
+    </device-transfer>
+</data-extraction-rules>
