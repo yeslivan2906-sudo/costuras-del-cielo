@@ -292,3 +292,5 @@ Script: `herramientas/niveles_variados/obstaculos_capitulos.js`.
   `hilo_de_estrellas.mp3`: melodías originales compuestas por código (herramientas/musica/componer.mjs) y grabadas con
   el banco de sonidos libre GeneralUser GS v1.471 de S. Christian Collins (su licencia deja usarlo sin restricción en
   música propia, también comercial). Escogidas por Yesli el 17 dic. Bucle sin corte; MP3 112 kbps, 44,1 kHz estéreo.
+- 18 dic: `engranajes_de_colores.mp3` (Cap. III), `rio_de_cintas.mp3` (Cap. VII), `nieve_de_algodon.mp3` (Cap. VIII),
+  hechas igual que las 5 anteriores (GeneralUser GS v1.471).

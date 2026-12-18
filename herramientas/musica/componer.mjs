@@ -1,12 +1,13 @@
 // Compone las melodías dulces de Costuras del Cielo y las graba con instrumentos de verdad
 // (banco de sonidos GeneralUser GS, libre para crear música, también comercial) usando spessasynth_core.
-// Uso: node componer.mjs <ruta GeneralUser.sf2> <carpeta de salida>
+// Uso: node componer.mjs <ruta GeneralUser.sf2> <carpeta de salida> [ids separados por coma, p. ej. dulce6,dulce7]
 // Cada pieza: 16 compases (pasada A, ligera) + los mismos 16 (pasada B, más llena), con la cola del eco
 // sumada al principio para que se repita sin corte.
 import fs from 'fs';
 import { BasicMIDI, SoundBankLoader, SpessaSynthProcessor, SpessaSynthSequencer, audioToWav } from 'spessasynth_core';
 
-const [, , SF2, SALIDA] = process.argv;
+const [, , SF2, SALIDA, SOLO] = process.argv;
+const solo = SOLO ? SOLO.split(',') : null;
 fs.mkdirSync(SALIDA, { recursive: true });
 
 // ---------- notación ----------
@@ -55,7 +56,23 @@ const PIEZAS = [
     mel: 'F5:.5 F5:.5 D5:.5 F5:.5 Bb5 F5 | G5:.5 G5:.5 Eb5:.5 G5:.5 Bb5 G5 | F5 D5:.5 Eb5:.5 F5 Bb4 | C5:3 -:1 | F5:.5 F5:.5 D5:.5 F5:.5 Bb5 D6 | C6:.5 Bb5:.5 G5 Eb5 G5 | F5 A5 C6 A5 | Bb5:3 -:1 |' +
          'G5 Bb5 Eb6 Bb5 | A5 C6 A5 F5 | D5 F5 A5 F5 | G5:2 Bb5:2 | Eb5 G5 Bb5 Eb6 | D6 C6 A5 C6 | Bb5:4 | -:4',
     ac: 'Bb Eb Bb F Bb Eb F Bb Eb F Dm Gm Eb F Bb Bb',
-    mano: [79, 112, 64, 50], a: { pat: 'pizz', inst: [45, 90, 50, 40] }, b: [{ pat: 'brillo', inst: [9, 58, 90, 60] }, { pat: 'bajo', inst: [32, 78, 64, 30] }], eco: [8, 50, 80, 60], shaker: true }
+    mano: [79, 112, 64, 50], a: { pat: 'pizz', inst: [45, 90, 50, 40] }, b: [{ pat: 'brillo', inst: [9, 58, 90, 60] }, { pat: 'bajo', inst: [32, 78, 64, 30] }], eco: [8, 50, 80, 60], shaker: true },
+  // 17 dic, 5 PM: Yesli pidió 3 más para que cada capítulo tenga la suya (III máquina de coser, VII ríos de cinta, VIII nieve de algodón)
+  { id: 'dulce6', nombre: 'Engranajes de colores', bpm: 120, compas: 4,
+    mel: 'C#5:.5 E5:.5 A5 E5:.5 C#5:.5 A4 | B4:.5 E5:.5 G#5 B5 G#5 | A5:.5 G#5:.5 F#5 C#5 F#5 | F#5:3 -:1 | C#5:.5 E5:.5 A5 C#6 A5 | B5:.5 A5:.5 G#5 E5 B5 | A5 F#5:.5 E5:.5 D5 F#5 | E5:3 -:1 |' +
+         'F#5 A5 D6 A5 | G#5 B5 E6:2 | E5:.5 G#5:.5 C#6 B5 G#5 | A5:3 F#5 | D5:.5 F#5:.5 A5 D6 C#6 | B5 G#5 E5 B5 | A5:4 | -:4',
+    ac: 'A E F#m D A E D E D E C#m F#m D E A A',
+    mano: [13, 110, 64, 45], a: { pat: 'arpegio', inst: [12, 80, 44, 40] }, b: [{ pat: 'bajo', inst: [32, 80, 64, 30] }, { pat: 'brillo', inst: [9, 56, 88, 60] }], eco: [9, 50, 84, 60], shaker: true },
+  { id: 'dulce7', nombre: 'Río de cintas', bpm: 180, compas: 6,   // 6/8
+    mel: 'G5:2 Bb5 Eb6:2 Bb5 | C6:2 Ab5 Eb5:3 | G5:2 F5 Eb5:2 G5 | F5:3 D5:3 | Eb5:2 G5 C6:2 Bb5 | Ab5:2 G5 F5:2 Eb5 | D5:2 F5 Bb5:2 Ab5 | G5:6 |' +
+         'C6:2 Eb6 C6:2 Ab5 | Bb5:2 D6 F6:3 | D6:2 Bb5 G5:2 Bb5 | C6:3 G5:3 | Ab5:2 C6 Eb6:2 C6 | Ab5:2 F5 C6:2 Ab5 | G5:2 F5 D5:2 F5 | Eb5:6',
+    ac: 'Eb Ab Eb Bb Cm Ab Bb Eb Ab Bb Gm Cm Ab Fm Bb Eb',
+    mano: [74, 108, 64, 60], a: { pat: 'arpegio6', inst: [46, 80, 44, 60] }, b: [{ pat: 'bajo', inst: [32, 76, 64, 30] }, { pat: 'pad', inst: [48, 58, 84, 80] }], eco: [8, 50, 90, 70] },
+  { id: 'dulce8', nombre: 'Nieve de algodón', bpm: 84, compas: 3,
+    mel: 'G#5 B5 E6 | C#6:2 A5 | B5:1.5 A5:.5 G#5 | F#5:3 | E5 G#5 C#6 | B5:2 A5 | A5:1.5 G#5:.5 F#5 | D#5:3 |' +
+         'E5 A5 C#6 | D#6:2 B5 | B5:1.5 C#6:.5 B5 | G#5:2 E5 | C#6 B5 A5 | F#5 A5 D#6 | E6:3 | -:3',
+    ac: 'E A E B C#m A F#m B A B G#m C#m A B E E',
+    mano: [11, 112, 64, 70], a: { pat: 'arpegio', inst: [8, 70, 44, 70] }, b: [{ pat: 'pad', inst: [48, 62, 84, 80] }, { pat: 'bajo', inst: [32, 70, 64, 30] }], eco: [9, 50, 90, 70] }
 ];
 
 // ---------- escritor de MIDI (formato 1) ----------
@@ -107,6 +124,7 @@ function construir(P) {
 const RATE = 44100;
 const sf = SoundBankLoader.fromArrayBuffer(fs.readFileSync(SF2).buffer);
 for (const P of PIEZAS) {
+  if (solo && !solo.includes(P.id)) continue;
   const { bytes, segLoop } = construir(P);
   fs.writeFileSync(`${SALIDA}/${P.id}.mid`, bytes);
   const synth = new SpessaSynthProcessor(RATE, { effectsEnabled: true, eventsEnabled: false });

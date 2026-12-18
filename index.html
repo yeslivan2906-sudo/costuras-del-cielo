@@ -12633,8 +12633,9 @@ const Musica = {
   // escogió las 5). Hechas con herramientas/musica (banco GeneralUser GS, libre también para juegos que se venden).
   // Si un archivo no carga, suena el tema hecho con código del mismo nombre (TEMAS) para que nunca quede mudo.
   RUTA: 'assets/musica/',
-  GRABADAS: { portada: 'cajita_del_taller', cap1: 'hilo_de_estrellas', cap2: 'paseo_de_lumi', cap3: 'cajita_del_taller',
-    cap4: 'nubes_de_algodon', cap5: 'hilo_de_estrellas', cap6: 'jardin_de_botones', cap7: 'jardin_de_botones', cap8: 'jardin_de_botones' },
+  // 18 dic: «sí hágalas» las 3 más, para los capítulos que repetían (III máquina de coser, VII ríos de cinta, VIII nieve).
+  GRABADAS: { portada: 'cajita_del_taller', cap1: 'hilo_de_estrellas', cap2: 'paseo_de_lumi', cap3: 'engranajes_de_colores',
+    cap4: 'nubes_de_algodon', cap5: 'hilo_de_estrellas', cap6: 'jardin_de_botones', cap7: 'rio_de_cintas', cap8: 'nieve_de_algodon' },
   sinArchivo: {}, saliendo: [],
   volGrabada() { if (!Sfx.on || this.callada || this.oculta) return 0; const aj = Save.data ? Save.aj() : { musica: 80 }; return .7 * (aj.musica ?? 80) / 100; },
   // Un solo reloj sube y baja el volumen de los <audio> (fundidos de 0,9 s) y pausa los que se callan.

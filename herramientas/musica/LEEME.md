@@ -13,3 +13,6 @@ Yesli: «mejor no piano, otras melodías y que sean dulces y no tristes». El pi
 Yesli escogió las 5 (17 dic, 3:19 PM). Están en el juego como `assets/musica/*.mp3` (dulce1 = cajita_del_taller,
 dulce2 = paseo_de_lumi, dulce3 = jardin_de_botones, dulce4 = nubes_de_algodon, dulce5 = hilo_de_estrellas).
 Para pasar el WAV a MP3: `ffmpeg -i dulceN.wav -codec:a libmp3lame -b:a 112k nombre.mp3`.
+
+18 dic: 3 más a pedido de Yesli: dulce6 = engranajes_de_colores (Cap. III), dulce7 = rio_de_cintas (Cap. VII),
+dulce8 = nieve_de_algodon (Cap. VIII). Para grabar solo algunas: `node componer.mjs <sf2> <salida> dulce6,dulce7`.

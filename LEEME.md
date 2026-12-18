@@ -315,3 +315,7 @@ index.html, junto a `Sfx`): sin archivos de audio, gratis, y no pesa en la desca
   al cambiar, siguen Ajustes › Música y «Sonido», se pausan en historias y en segundo plano, y si un archivo no carga
   suena la música hecha con código. Las 5 pesan ~4,5 MB en total (MP3 a 112 kbps) y van al APK (preparar_www.js).
   Prueba: herramientas/pruebas/musica.js. Sin probar en teléfono.
+- 18 dic: Yesli pidió 3 melodías más («sí hágalas») para los capítulos que repetían. Desde entonces:
+  Cap. III «Engranajes de colores» (xilófono y marimba), Cap. VII «Río de cintas» (flauta dulce y arpa, en 6/8),
+  Cap. VIII «Nieve de algodón» (vibráfono y celesta, en 3/4). Las otras 5 siguen igual (Caps. I y V comparten
+  «Hilo de estrellas»). Son 8 archivos, ~7,2 MB en total.
