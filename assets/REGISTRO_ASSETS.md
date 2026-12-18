@@ -294,3 +294,6 @@ Script: `herramientas/niveles_variados/obstaculos_capitulos.js`.
   música propia, también comercial). Escogidas por Yesli el 17 dic. Bucle sin corte; MP3 112 kbps, 44,1 kHz estéreo.
 - 18 dic: `engranajes_de_colores.mp3` (Cap. III), `rio_de_cintas.mp3` (Cap. VII), `nieve_de_algodon.mp3` (Cap. VIII),
   hechas igual que las 5 anteriores (GeneralUser GS v1.471).
+- 18 dic, 4 PM: `lazos_de_colores.mp3` (Caps. I y V) reemplaza a `hilo_de_estrellas.mp3` (quitado, no le gustó a Yesli).
+  Melodía original compuesta por código (herramientas/musica/componer_fluidsynth.mjs, dulce14) y grabada con FluidSynth
+  y el banco FluidR3_GM de Frank Wen (licencia MIT, se puede usar en juegos que se venden). Bucle sin corte; MP3 112 kbps.

@@ -16,3 +16,8 @@ Para pasar el WAV a MP3: `ffmpeg -i dulceN.wav -codec:a libmp3lame -b:a 112k nom
 
 18 dic: 3 más a pedido de Yesli: dulce6 = engranajes_de_colores (Cap. III), dulce7 = rio_de_cintas (Cap. VII),
 dulce8 = nieve_de_algodon (Cap. VIII). Para grabar solo algunas: `node componer.mjs <sf2> <salida> dulce6,dulce7`.
+
+18 dic, 4 PM: «Hilo de estrellas» no les gustó. `componer_fluidsynth.mjs` (dulce9–14) graba con FluidSynth y el banco
+FluidR3_GM (paquetes `fluidsynth` y `fluid-soundfont-gm` de Ubuntu): `node componer_fluidsynth.mjs salida/ dulce14` y luego
+`bash grabar_fluidsynth.sh salida/` (`bucle_wav.mjs` suma la cola al principio; volumen igualado a ~-11 dB).
+No le gustaron dulce9–11 ni dulce12–13; escogió dulce14 = lazos_de_colores (Caps. I y V).

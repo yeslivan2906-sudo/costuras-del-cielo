@@ -12674,8 +12674,9 @@ const Musica = {
   // Si un archivo no carga, suena el tema hecho con código del mismo nombre (TEMAS) para que nunca quede mudo.
   RUTA: 'assets/musica/',
   // 18 dic: «sí hágalas» las 3 más, para los capítulos que repetían (III máquina de coser, VII ríos de cinta, VIII nieve).
-  GRABADAS: { portada: 'cajita_del_taller', cap1: 'hilo_de_estrellas', cap2: 'paseo_de_lumi', cap3: 'engranajes_de_colores',
-    cap4: 'nubes_de_algodon', cap5: 'hilo_de_estrellas', cap6: 'jardin_de_botones', cap7: 'rio_de_cintas', cap8: 'nieve_de_algodon' },
+  // 18 dic, 4 PM: «Hilo de estrellas» no les gustó; Yesli escogió «Lazos de colores» (cajita de música y marimba) para I y V.
+  GRABADAS: { portada: 'cajita_del_taller', cap1: 'lazos_de_colores', cap2: 'paseo_de_lumi', cap3: 'engranajes_de_colores',
+    cap4: 'nubes_de_algodon', cap5: 'lazos_de_colores', cap6: 'jardin_de_botones', cap7: 'rio_de_cintas', cap8: 'nieve_de_algodon' },
   sinArchivo: {}, saliendo: [],
   volGrabada() { if (!Sfx.on || this.callada || this.oculta) return 0; const aj = Save.data ? Save.aj() : { musica: 80 }; return .7 * (aj.musica ?? 80) / 100; },
   // Un solo reloj sube y baja el volumen de los <audio> (fundidos de 0,9 s) y pausa los que se callan.

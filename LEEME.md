@@ -319,6 +319,10 @@ index.html, junto a `Sfx`): sin archivos de audio, gratis, y no pesa en la desca
   Cap. III «Engranajes de colores» (xilófono y marimba), Cap. VII «Río de cintas» (flauta dulce y arpa, en 6/8),
   Cap. VIII «Nieve de algodón» (vibráfono y celesta, en 3/4). Las otras 5 siguen igual (Caps. I y V comparten
   «Hilo de estrellas»). Son 8 archivos, ~7,2 MB en total.
+- 18 dic, 4 PM: «Hilo de estrellas» no les gustó a Yesli ni a gente cercana. Tras dos tandas de 3 melodías nuevas
+  escogió «Lazos de colores» (cajita de música y marimba, en 6/8), que ahora suena en los Caps. I y V. Se quitó
+  `hilo_de_estrellas.mp3`. Hecha con `herramientas/musica/componer_fluidsynth.mjs` (FluidSynth + banco FluidR3_GM).
+  Sin probar en teléfono.
 
 ## Guardado seguro (18 dic 2026, rama capitulo-5)
 Yesli dijo «Dale» al guardado seguro (para no perder el avance). Antes el avance estaba en un solo lugar
