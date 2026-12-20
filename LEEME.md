@@ -341,3 +341,18 @@ Yesli dijo «Dale» al guardado seguro (para no perder el avance). Antes el avan
 - Prueba: herramientas/pruebas/guardado.js. Sin probar en teléfono; la copia de Google solo se puede probar con un
   celular de verdad (o `adb shell bmgr backupnow com.estrellaerrante.costurasdelcielo`).
 - No se hizo un «código para pasar el avance» a mano: sin servidor, cualquiera podría copiarlo y regalar diamantes.
+
+## El Cubo de Hilos (20 dic 2026, rama capitulo-5)
+
+Yesli mandó la captura de un juego de flechas sobre un cubo («Este juego también lo quiero que lo pongas») y eligió
+«Minijuego en Costuras». Es la misma idea con nuestro dibujo, sin copiar el aspecto de ese juego: un cubo de fieltro rosado,
+turquesa y crema con costuras doradas, visto de esquina. Cada hilo termina en una aguja; al tocarlo sale de la tela hacia donde
+apunta si nada le cierra el paso (otro hilo o su propio cuerpo). Si está trabado, tiembla y avisa. ◀ ▶ o deslizar el dedo de lado
+giran el cubo para ver los otros lados (5 caras: 4 lados y la tapa). Pista de Nube: saca un hilo libre y gira el cubo si hace
+falta. No se puede saltar. Todo dibujado por código (no necesita imágenes nuevas).
+
+- Dónde: 6-3 (4×4), 6-6 (4×4), 6-9 (5×5) y 6-12 (5×5, el más difícil), con su tarea en la misión de cada nivel.
+- Código: funciones puras en `// CUBO-INICIO … // CUBO-FIN`, el minijuego en `miniCubo(M)`, tipo `cubo` en `MINI_TAPIZ`.
+- Prueba: `node herramientas/pruebas/minijuego_cubo_cap6.js`. Sin probar en teléfono.
+- Traducciones: 9 frases nuevas en `herramientas/idiomas/traducciones.tsv`. También se pasaron a la tabla 21 frases del
+  Cap. VI que estaban en el juego pero faltaban en la tabla (si no, volver a correr `aplicar_idiomas.py` las borraba).

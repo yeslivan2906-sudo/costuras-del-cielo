@@ -1424,3 +1424,34 @@ Coser flores no detiene nada. Esta tierra tiene más hilos que la tuya, y me los
 ¡Se va río abajo, por los ríos de cinta!	He's going downstream, along the ribbon rivers!	Ele está indo rio abaixo, pelos rios de fita!
 Entonces lo seguimos. Lo que él corte, lo volvemos a coser.	Then we follow him. Whatever he cuts, we'll sew back together.	Então vamos atrás dele. O que ele cortar, a gente costura de novo.
 Capítulo VI	Chapter VI	Capítulo VI
+El Cubo de Hilos	The Thread Cube	O Cubo de Fios
+Toca un hilo y sale de la tela hacia donde apunta su aguja, si nada le cierra el paso. Gira el cubo con ◀ ▶ para ver los otros lados. ¡Saca todos los hilos!	Tap a thread and it slides out of the cloth the way its needle points, if nothing blocks its way. Turn the cube with ◀ ▶ to see the other sides. Pull out every thread!	Toque num fio e ele sai do tecido para onde a agulha aponta, se nada bloquear o caminho. Gire o cubo com ◀ ▶ para ver os outros lados. Tire todos os fios!
+Saca los hilos del cubo de tela	Pull the threads out of the cloth cube	Tire os fios do cubo de tecido
+Ese hilo choca con otro: saca primero el que le cierra el paso	That thread bumps into another one: first pull out the one in its way	Esse fio bate em outro: tire primeiro o que bloqueia o caminho
+Estas caras ya están limpias: gira el cubo con ◀ ▶	These sides are already clear: turn the cube with ◀ ▶	Estes lados já estão limpos: gire o cubo com ◀ ▶
+Queda 1 hilo	1 thread left	Falta 1 fio
+Quedan {0} hilos	{0} threads left	Faltam {0} fios
+Nube sacó un hilo	Nube pulled out a thread	A Nube tirou um fio
+Nube giró el cubo y sacó un hilo	Nube turned the cube and pulled out a thread	A Nube girou o cubo e tirou um fio
+# Filas que ya estaban en el juego (TRAD) y faltaban aquí (Cap. VI); se agregan para que volver a correr aplicar_idiomas.py no las borre (20 dic 2026)
+Remienda a las 2 orugas grises	Mend the 2 gray caterpillars	Remende as 2 lagartas cinzentas
+Remienda a las 3 orugas grises	Mend the 3 gray caterpillars	Remende as 3 lagartas cinzentas
+Remienda a las 4 orugas grises	Mend the 4 gray caterpillars	Remende as 4 lagartas cinzentas
+Remienda a las 5 orugas grises	Mend the 5 gray caterpillars	Remende as 5 lagartas cinzentas
+Remienda a las 6 orugas grises	Mend the 6 gray caterpillars	Remende as 6 lagartas cinzentas
+Remienda a las 7 orugas grises	Mend the 7 gray caterpillars	Remende as 7 lagartas cinzentas
+Cose las 2 flores dormidas	Sew the 2 sleeping flowers	Costure as 2 flores adormecidas
+Trepa las 2 enredaderas	Climb the 2 vines	Suba as 2 trepadeiras
+Vuela en 2 abejas de botón	Fly on 2 button bees	Voe em 2 abelhas de botão
+Cose las 3 flores dormidas	Sew the 3 sleeping flowers	Costure as 3 flores adormecidas
+Trepa las 3 enredaderas	Climb the 3 vines	Suba as 3 trepadeiras
+Vuela en 3 abejas de botón	Fly on 3 button bees	Voe em 3 abelhas de botão
+Cose las 4 flores dormidas	Sew the 4 sleeping flowers	Costure as 4 flores adormecidas
+Trepa las 4 enredaderas	Climb the 4 vines	Suba as 4 trepadeiras
+Vuela en 4 abejas de botón	Fly on 4 button bees	Voe em 4 abelhas de botão
+Cose las 5 flores dormidas	Sew the 5 sleeping flowers	Costure as 5 flores adormecidas
+Trepa las 5 enredaderas	Climb the 5 vines	Suba as 5 trepadeiras
+Vuela en 5 abejas de botón	Fly on 5 button bees	Voe em 5 abelhas de botão
+Cose las 6 flores dormidas	Sew the 6 sleeping flowers	Costure as 6 flores adormecidas
+Trepa las 6 enredaderas	Climb the 6 vines	Suba as 6 trepadeiras
+Vuela en 6 abejas de botón	Fly on 6 button bees	Voe em 6 abelhas de botão
