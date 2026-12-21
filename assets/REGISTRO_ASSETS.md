@@ -298,6 +298,18 @@ Script: `herramientas/niveles_variados/obstaculos_capitulos.js`.
   Melodía original compuesta por código (herramientas/musica/componer_fluidsynth.mjs, dulce14) y grabada con FluidSynth
   y el banco FluidR3_GM de Frank Wen (licencia MIT, se puede usar en juegos que se venden). Bucle sin corte; MP3 112 kbps.
 
+- 21 dic 2026: la música hecha con código se quitó («son estresantes»). Nuevas canciones de Pixabay Music escogidas por
+  Yesli (licencia de contenido de Pixabay: uso gratis, también comercial, sin créditos; prohibido vender o regalar el
+  audio suelto). Varias están en Content ID de YouTube: un video del juego puede recibir aviso; se evita con el crédito
+  del autor en la descripción (p. ej. «Geoff Harvey - Pixabay»).
+  - `magia_en_que_creer.mp3` (portada): «Magic You Can Believe In», geoffharvey, pixabay.com/music/…-154506
+  - `viaje_magico.mp3` (Cap. I; también Cap. III hasta que llegue «Pixie Makeover»): «Magical Journey», geoffharvey, …-150608
+  - `arbol_magico.mp3` (Cap. II): «The Magic Tree», geoffharvey, …-150606
+  - `que_camino_tomar.mp3` (Cap. IV): «Which Path to Take?», geoffharvey, …-122117
+  - `valle_encantado.mp3` (Cap. V): «Enchanted Valley», ondrosik, …-471466
+  Proceso: sin silencios al inicio y final, -16 LUFS, fundido de 2 s al final para el bucle, MP3 112 kbps 44,1 kHz
+  estéreo (herramientas/musica/preparar_pixabay.sh). Las 5 melodías viejas de portada y Caps. I-V quedan en la carpeta
+  pero ya no se usan ni van en la app.
 
 ## assets/sonidos (21 dic 2026)
 20 efectos MP3 grabados con herramientas/sonidos/hacer_sonidos.mjs (banco GeneralUser GS, libre también comercial, y ruidos hechos por código). Los eligió Yesli el 21 dic de 49 opciones. Ver LEEME.md, «Sonidos grabados».

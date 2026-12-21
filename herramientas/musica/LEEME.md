@@ -21,3 +21,9 @@ dulce8 = nieve_de_algodon (Cap. VIII). Para grabar solo algunas: `node componer.
 FluidR3_GM (paquetes `fluidsynth` y `fluid-soundfont-gm` de Ubuntu): `node componer_fluidsynth.mjs salida/ dulce14` y luego
 `bash grabar_fluidsynth.sh salida/` (`bucle_wav.mjs` suma la cola al principio; volumen igualado a ~-11 dB).
 No le gustaron dulce9–11 ni dulce12–13; escogió dulce14 = lazos_de_colores (Caps. I y V).
+
+## Canciones de Pixabay (21 dic 2026)
+`preparar_pixabay.sh entrada.mp3 assets/musica/nombre.mp3`: quita silencios al inicio y al final, deja la canción en
+-16 LUFS (pico -1,5 dB), le pone un fundido de 2 s al final para que el bucle no corte en seco y la guarda en MP3
+112 kbps. Necesita ffmpeg y python3. Después: poner el nombre en `GRABADAS` (index.html), en `app_android/preparar_www.js`
+y en herramientas/pruebas/musica.js.

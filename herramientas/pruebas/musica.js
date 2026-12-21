@@ -44,7 +44,7 @@ ok(Musica.TEMAS.portada.mano === 'piano', 'la portada no es de piano');
 Musica.tocar('portada'); ok(Musica.tema === 'portada' && !Musica.sonando, 'sonó sin que el audio despertara');
 // 3) con audio: suena, volumen según Ajustes
 // 21 dic 2026: la música de fondo está apagada (ENCENDIDA: false, Yesli: «Quitarla»): con audio despierto no suena nada
-Sfx.ctx = ctx; ok(Musica.ENCENDIDA === false, 'la música de fondo debería estar apagada'); Musica.tocar('portada'); ok(!Musica.sonando, 'sonó música de fondo estando apagada');
+Sfx.ctx = ctx; ok(Musica.ENCENDIDA === true, 'la música de fondo debería estar encendida (canciones de Pixabay)'); Musica.ENCENDIDA = false; Musica.tocar('portada'); ok(!Musica.sonando, 'sonó música de fondo estando apagada');
 // el resto prueba la máquina de música por si se vuelve a encender
 Musica.ENCENDIDA = true; Musica.tocar('portada'); ok(Musica.sonando && Musica.sonando.nombre === 'portada', 'no arrancó la portada');
 ok(osc > 0, 'no programó notas'); ok(Math.abs(Musica.maestro.gain.value - .55 * .8) < 1e-9, 'volumen no sigue Ajustes 80');
@@ -78,10 +78,13 @@ ok(Musica.temaDe('Boot', {}) === null, 'suena en la carga');
   const M = eval('(' + html.slice(ini + 'const Musica = '.length, fin + 2).replace(/;\s*$/, '') + ')');
   M.ENCENDIDA = true;   // prueba de las grabaciones por si se vuelve a encender la música
   for (const [k, a] of Object.entries(M.GRABADAS)) ok(fs.existsSync(path.join(path.dirname(archivo), M.RUTA, a + '.mp3')), `falta el archivo de ${k}: ${a}.mp3`);
-  ok(new Set(Object.values(M.GRABADAS)).size === 8, 'no se usan las 8 melodías');
+  const ESCOGIDAS = { portada: 'magia_en_que_creer', cap1: 'viaje_magico', cap2: 'arbol_magico', cap4: 'que_camino_tomar', cap5: 'valle_encantado' };   // 21 dic, Pixabay
+  for (const [k, a] of Object.entries(ESCOGIDAS)) ok(M.GRABADAS[k] === a, `${k} no es la canción que Yesli escogió (${a})`);
+  ok(M.GRABADAS.cap3, 'cap. III sin canción');
+  ok(Object.values(M.GRABADAS).every(a => !['cajita_del_taller', 'lazos_de_colores', 'paseo_de_lumi', 'engranajes_de_colores', 'nubes_de_algodon'].includes(a)), 'quedó una melodía vieja en la portada o caps. I-V');
   ['portada', 'cap1', 'cap2', 'cap3', 'cap4', 'cap5', 'cap6', 'cap7', 'cap8'].forEach(k => ok(M.GRABADAS[k], `${k} sin melodía grabada`));
   Audio.bloquear = true; M.tocar('portada'); const a1 = creados[0]; await null;
-  ok(a1 && a1.src.endsWith('cajita_del_taller.mp3') && a1.loop, 'la portada no es Cajita del taller en bucle');
+  ok(a1 && a1.src.endsWith('magia_en_que_creer.mp3') && a1.loop, 'la portada no es Magic You Can Believe In en bucle');
   ok(M.sonando.bloqueado, 'sin toque debería esperar'); Audio.bloquear = false;
   M.sonando.bloqueado = false; correr(20); ok(!a1.paused && Math.abs(a1.volume - .7 * .8) < 1e-9, 'no sube al volumen de Ajustes 80: ' + a1.volume);
   M.tocar('portada'); ok(creados.length === 1, 'reinició la misma melodía');
@@ -89,12 +92,12 @@ ok(Musica.temaDe('Boot', {}) === null, 'suena en la carga');
   M.oculta = true; M.volumen(true); ok(a1.paused, 'suena en segundo plano'); M.oculta = false; M.volumen(true); ok(!a1.paused, 'no volvió del segundo plano');
   Sfx.on = false; M.volumen(true); ok(a1.paused, '«Sonido: no» y suena'); Sfx.on = true; M.volumen(true);
   Save.data.ajustes.musica = 0; M.volumen(true); ok(a1.volume === 0, 'Música en 0 y suena'); Save.data.ajustes.musica = 80; M.volumen(true);
-  M.tocar('cap2'); const a2 = creados[1]; ok(a2.src.endsWith('paseo_de_lumi.mp3'), 'el cap. II no es Paseo de Lumi');
+  M.tocar('cap2'); const a2 = creados[1]; ok(a2.src.endsWith('arbol_magico.mp3'), 'el cap. II no es The Magic Tree');
   correr(3); ok(!a1.paused && a1.volume > 0 && a2.volume > 0, 'no hay fundido entre melodías');
   correr(30); ok(a1.paused && a1.src === '' && M.saliendo.length === 0, 'la melodía vieja no se soltó');
   correr(5); ok(tic.filter(Boolean).length === 1, 'quedaron relojes de más');
   M.tocar('cap8'); const a3 = creados[2]; ok(a3.src.endsWith('nieve_de_algodon.mp3'), 'el cap. VIII no es Nieve de algodón');
-  Sfx.ctx = ctx; a3.oy.error(); ok(M.sinArchivo.cap8 && M.sonando && !M.sonando.el && M.sonando.nombre === 'cap6', 'si falta el archivo no cae a la música de código');
+  Sfx.ctx = ctx; a3.oy.error(); ok(M.sinArchivo.cap8 && !M.sonando, 'si falta el archivo debe quedar en silencio, no con música de código');
 console.log(fallas ? fallas + ' fallas' : 'música: todo bien (' + Object.keys(Musica.TEMAS).length + ' temas)');
 process.exit(fallas ? 1 : 0);
 })();

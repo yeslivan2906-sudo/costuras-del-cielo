@@ -12893,9 +12893,9 @@ const Sfx = {
 // · Desde el 17 dic suenan las 5 grabaciones dulces que Yesli escogió (GRABADAS, en assets/musica/, con <audio> para
 //   no gastar memoria en Android); lo hecho con código queda solo de respaldo si un archivo no carga.
 const Musica = {
-  // SIN MÚSICA DE FONDO (21 dic 2026, Yesli: «esos sonidos no me gustan osea la de fondo», «son estresantes» → «Quitarla»).
-  // Los efectos de sonido (Sfx) siguen. Para volver a poner música (por ejemplo canciones que ella escoja): ENCENDIDA en true.
-  ENCENDIDA: false,
+  // 21 dic 2026: la música hecha con código se quitó («son estresantes»). Vuelve con canciones de Pixabay Music que Yesli
+  // escogió (ver GRABADAS). Con ENCENDIDA en false no suena música de fondo (los efectos Sfx siguen).
+  ENCENDIDA: true,
   tema: null, sonando: null, callada: false, oculta: false, maestro: null, eco: null,
   TEMPO: 1,   // reservado por si un día se quiere acelerar todo
   // Notación: «nota:duración» separadas por espacio, compases con «|»; «-» = silencio; duración en tiempos (1 por defecto).
@@ -12935,8 +12935,18 @@ const Musica = {
   RUTA: 'assets/musica/',
   // 18 dic: «sí hágalas» las 3 más, para los capítulos que repetían (III máquina de coser, VII ríos de cinta, VIII nieve).
   // 18 dic, 4 PM: «Hilo de estrellas» no les gustó; Yesli escogió «Lazos de colores» (cajita de música y marimba) para I y V.
-  GRABADAS: { portada: 'cajita_del_taller', cap1: 'lazos_de_colores', cap2: 'paseo_de_lumi', cap3: 'engranajes_de_colores',
-    cap4: 'nubes_de_algodon', cap5: 'lazos_de_colores', cap6: 'jardin_de_botones', cap7: 'rio_de_cintas', cap8: 'nieve_de_algodon' },
+  // 21 dic 2026: canciones de Pixabay Music escogidas por Yesli («pasame algunas puede que alla alguna que me guste»).
+  // Licencia de Pixabay: uso gratis en el juego sin créditos; no se puede vender ni regalar el audio suelto.
+  // Recortadas, a -16 LUFS y con fundido de 2 s al final para el bucle (herramientas/musica/LEEME.md).
+  //   portada  «Magic You Can Believe In»  geoffharvey (celesta, arpa)
+  //   cap1     «Magical Journey»           geoffharvey (arpa, celesta)
+  //   cap2     «The Magic Tree»            geoffharvey (flauta, arpa)
+  //   cap3     «Pixie Makeover»            geoffharvey   ← PENDIENTE: hasta que llegue el archivo suena «Magical Journey»
+  //   cap4     «Which Path to Take?»       geoffharvey (flauta)
+  //   cap5     «Enchanted Valley»          ondrosik (flauta, orquesta)
+  // Caps. VI-VIII (Tierra del Tapiz, aún en prueba) siguen con sus melodías viejas.
+  GRABADAS: { portada: 'magia_en_que_creer', cap1: 'viaje_magico', cap2: 'arbol_magico', cap3: 'viaje_magico',
+    cap4: 'que_camino_tomar', cap5: 'valle_encantado', cap6: 'jardin_de_botones', cap7: 'rio_de_cintas', cap8: 'nieve_de_algodon' },
   sinArchivo: {}, saliendo: [],
   volGrabada() { if (!Sfx.on || this.callada || this.oculta) return 0; const aj = Save.data ? Save.aj() : { musica: 80 }; return .7 * (aj.musica ?? 80) / 100; },
   // Un solo reloj sube y baja el volumen de los <audio> (fundidos de 0,9 s) y pausa los que se callan.
@@ -13056,7 +13066,11 @@ const Musica = {
   // Pide un tema; si ya suena, sigue sin cortar. Si el audio aún no despierta (sin toque), queda pendiente.
   tocar(nombre) {
     if (!this.ENCENDIDA) { this.tema = nombre; return; }   // sin música de fondo (ver ENCENDIDA)
-    if (this.GRABADAS[nombre] && !this.sinArchivo[nombre] && typeof Audio !== 'undefined') { this.tema = nombre; return this.tocarGrabada(nombre); }
+    if (this.GRABADAS[nombre] && typeof Audio !== 'undefined') {
+      this.tema = nombre;
+      if (this.sinArchivo[nombre]) { this.parar(.9); return; }   // 21 dic: si la canción no carga, silencio (no la música de código, «son estresantes»)
+      return this.tocarGrabada(nombre);
+    }
     if (!this.TEMAS[nombre]) nombre = /^cap\d/.test(nombre) ? 'cap6' : 'portada';   // cap. VII/VIII sin tema de código: el del VI
     this.tema = nombre;
     if (!Sfx.ctx || Sfx.ctx.state !== 'running' || !this.preparar()) return;
