@@ -14294,6 +14294,18 @@ const OPT = {
 
 const PISTAS = ['Desactivadas', 'Normal', 'Muchas'];
 
+// Letras de las historias (Nunito «HCuento» y Fredoka «HTitulo», ver herramientas/historia/LEEME.md) fuera de la historia:
+// sus @font-face van dentro de verHistoria (bloque generado por aplicar_historia.py, que no se edita aquí), así que se copian
+// de ese mismo texto una sola vez. Si algún día no están, el panel usa las letras de siempre.
+function letrasCuento() {
+  if (document.getElementById('hist_css') || document.getElementById('letras_cuento')) return;
+  try {
+    const caras = String(verHistoria).match(/@font-face\{font-family:H(?:Cuento|Titulo);[^}]*\}/g);
+    if (!caras || !caras.length) return;
+    const st = document.createElement('style'); st.id = 'letras_cuento'; st.textContent = caras.join('\n'); document.head.appendChild(st);
+  } catch (e) {}
+}
+
 class Opciones extends Phaser.Scene {
   constructor() { super('Opciones'); }
   create(data) {
@@ -14402,38 +14414,52 @@ class Opciones extends Phaser.Scene {
   }
 
   // Panel de la nube (21 dic 2026): estado, código de rescate y «Usar un código» en un celular nuevo.
+  // Panel de la nube (21 dic 2026): estado, código de rescate y «Usar un código» en un celular nuevo.
+  // Diseño (Yesli: «coloquémosle otro diseño, ya tiene imágenes»): el marco morado de fieltro con borde dorado
+  // (a/menus/mp_marco, el del mapa principal) y las letras de las historias (HTitulo y HCuento).
   panelNube() {
     if (this._panelNube) return;
-    const D = 460, parts = [], A = Save.aj();
-    const close = () => { parts.forEach(o => o.destroy()); this._panelNube = null; };
-    this._panelNube = parts;
+    const parts = []; this._panelNube = parts;
+    letrasCuento();
+    const letras = document.fonts && document.fonts.load ? Promise.all([document.fonts.load('600 20px HTitulo'), document.fonts.load('700 14px HCuento')]) : Promise.resolve();
+    Promise.race([letras, new Promise(ok => setTimeout(ok, 700))]).catch(() => {}).then(() => { if (this._panelNube !== parts) return; if (this.sys.isActive()) this.armarPanelNube(parts); else this._panelNube = null; });
+  }
+
+  armarPanelNube(parts) {
+    const D = 460, A = Save.aj(), TIT = 'HTitulo,' + TITLE_FONT, CUE = 'HCuento,' + FONT;
+    const close = () => { parts.forEach(o => o.destroy()); parts.length = 0; this._panelNube = null; };
     parts.push(this.add.rectangle(0, 0, s(W), s(H), 0x1b1430, 0.75).setOrigin(0).setDepth(D).setInteractive());
-    parts.push(panel(this, 25, 150, 310, 330, D + 1));
-    parts.push(txt(this, 180, 182, 'Guardar en la nube', 20, '#3d2a20', D + 2, true, TITLE_FONT));
+    if (this.textures.exists('a/menus/mp_marco')) parts.push(this.add.image(s(180), s(300), 'a/menus/mp_marco').setDisplaySize(s(330), s(276)).setDepth(D + 1));
+    else parts.push(panel(this, 15, 162, 330, 276, D + 1, 0x6a2a7a));
+    const t = (x, y, str, tam, color, fuente, ancho, borde) => { const o = txt(this, x, y, str, tam, color, D + 2, false, fuente, ancho);
+      if (borde) o.setStroke(borde, s(3)); parts.push(o); return o; };
+    t(180, 208, 'Guardar en la nube', 21, '#ffd76a', TIT, 0, '#4a1660');
     const estado = !A.nube ? 'Está apagado: tu avance se guarda solo en este celular.'
       : Nube.estado === 'sin conexión' ? 'Sin internet ahora. Tu avance se subirá cuando haya conexión.'
       : 'Tu avance también se guarda en la nube.';
-    parts.push(txt(this, 180, 222, estado, 12.5, '#5e4330', D + 2, false, FONT, 270));
-    parts.push(txt(this, 180, 262, 'Tu código de rescate', 14, '#3d2a20', D + 2, true, FONT));
-    const cod = txt(this, 180, 290, Nube.codigoGuardado() || '…', 22, '#6a3150', D + 2, true, TITLE_FONT); parts.push(cod);
-    parts.push(txt(this, 180, 328, 'Anótalo en un papel. En un celular nuevo, toca «Usar un código» y escríbelo para traer tu avance.', 11.5, '#5e4330', D + 2, false, FONT, 270));
+    t(180, 236, estado, 12.5, '#fff3cf', CUE, 268);
+    t(180, 263, 'Tu código de rescate', 14, '#ffe9a8', TIT);
+    const cod = t(180, 290, Nube.codigoGuardado() || '…', 24, '#ffffff', TIT, 0, '#6b2f8c');
+    t(180, 323, 'Anótalo en un papel. En un celular nuevo, toca «Usar un código» y escríbelo para traer tu avance.', 11, '#f3e3ff', CUE, 272);
     if (!Nube.codigoGuardado()) {
       if (!A.nube) cod.setText('—');
-      else Nube.miCodigo().then(c => { if (cod.active) cod.setText(c); }, () => { if (cod.active) cod.setText('Sin conexión').setFontSize(s(15)); });
+      else Nube.miCodigo().then(c => { if (cod.active) cod.setText(c); }, () => { if (cod.active) cod.setText('Sin conexión').setFontSize(s(16)); });
     }
-    parts.push(uiButton(this, 108, 420, 136, 40, 'Usar un código', () => this.usarCodigoNube(close), D + 3, 13));
-    parts.push(uiButton(this, 252, 420, 120, 40, 'Cerrar', close, D + 3, 14));
+    parts.push(uiButton(this, 114, 372, 130, 34, 'Usar un código', () => this.usarCodigoNube(close), D + 3, 13));
+    parts.push(uiButton(this, 246, 372, 108, 34, 'Cerrar', close, D + 3, 14));
   }
 
-  // casilla para escribir el código: un <input> de la página encima del juego (window.prompt no sirve en todos lados)
+  // casilla para escribir el código: un <input> de la página encima del juego (window.prompt no sirve en todos lados),
+  // con el mismo marco morado del panel y las mismas letras
   pedirCodigoNube(listo) {
-    const caja = document.createElement('div');
-    caja.style.cssText = 'position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#1b1430b3;font-family:Nunito,Fredoka,sans-serif';
-    caja.innerHTML = '<form style="box-sizing:border-box;width:min(86vw,320px);background:#f6e7c8;border:3px dashed #c9973a;border-radius:16px;padding:18px;text-align:center;color:#3d2a20">'
-      + '<div style="font-weight:700;font-size:17px;margin-bottom:10px"></div>'
-      + '<input maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" style="box-sizing:border-box;width:100%;font-size:22px;letter-spacing:2px;text-align:center;text-transform:uppercase;padding:10px;border:2px solid #b98a66;border-radius:10px;background:#fffaf0;color:#3d2a20">'
-      + '<div style="display:flex;gap:10px;margin-top:14px"><button type="submit" style="flex:1;font-weight:700;font-size:16px;font-family:inherit;padding:10px;border:0;border-radius:12px;background:#6a3150;color:#fff1d8"></button>'
-      + '<button type="button" style="flex:1;font-weight:700;font-size:16px;font-family:inherit;padding:10px;border:0;border-radius:12px;background:#b98a66;color:#fff"></button></div></form>';
+    const caja = document.createElement('div'), marco = (Arte.img.get('a/menus/mp_marco') || {}).src || '';
+    caja.style.cssText = 'position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#1b1430b3;font-family:HCuento,Nunito,sans-serif';
+    caja.innerHTML = '<form style="box-sizing:border-box;display:block;width:min(88vw,340px);min-height:250px;padding:40px 40px 46px;text-align:center;color:#fff3cf;'
+      + (marco ? 'background:url(' + marco + ') center/100% 100% no-repeat' : 'background:#6a2a7a;border:3px solid #d9a520;border-radius:16px') + '">'
+      + '<div style="font:600 17px/1.25 HTitulo,Georgia,serif;color:#ffd76a;text-shadow:0 2px 0 #4a1660;margin-bottom:10px"></div>'
+      + '<input maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" style="box-sizing:border-box;width:100%;font:600 22px HTitulo,Georgia,serif;letter-spacing:2px;text-align:center;text-transform:uppercase;padding:8px;border:2px dashed #d9a520;border-radius:10px;background:#fff6e2;color:#4a1660">'
+      + '<div style="display:flex;gap:10px;margin-top:12px"><button type="submit" style="flex:1;white-space:nowrap;font:700 14px HCuento,Nunito,sans-serif;padding:9px 4px;border:2px solid #d9a520;border-radius:12px;background:#ffd76a;color:#4a1660"></button>'
+      + '<button type="button" style="flex:1;white-space:nowrap;font:700 14px HCuento,Nunito,sans-serif;padding:9px 4px;border:2px solid #d9a520;border-radius:12px;background:#4a1660;color:#fff3cf"></button></div></form>';
     const [t, b1, b2] = [caja.querySelector('div'), ...caja.querySelectorAll('button')], inp = caja.querySelector('input');
     t.textContent = T('Escribe el código de rescate (12 letras y números):'); b1.textContent = T('Usar un código'); b2.textContent = T('Cancelar');
     const fin = v => { caja.remove(); listo(v); };
