@@ -372,3 +372,16 @@ siguen con su tono de antes. De menús, solo el 2 (abrir): suena al abrir un min
 - Dónde suena cada uno: misión completa y regalos = cofre; compras con diamantes = diamante; ráfagas y corrientes = viento;
   subir a una abeja = zumbido; manchar en Los Charcos de Tinta = gota.
 - Prueba: `node herramientas/pruebas/sonidos.js`. Sin probar en teléfono.
+
+### Sonidos, tanda 2 (21 dic 2026)
+Yesli pidió sonidos para lo que todavía pitaba y, al ver la tanda 2, dijo «escoge cualquier sonido» (11:32 AM). Escogí yo uno
+por momento: aguja (Silbido de aguja), golpear criaturas (Golpe en la tela), criatura enojada (Gruñido de fagot), tijeras
+(Clic de tijeras y Corte con brillo), proyectiles (Bolita que sale y Silbido que pasa, también el rayo de la estatua), jefe
+(Timbales y metales, Trompetita de aviso, Campanada al golpearlo, Cristal en el escudo, Orquesta al vencerlo), plataformas
+(Crujido al temblar, Hilo que se rompe al caer), bloques (Polvo y Golpe sordo al aplastar), reloj (Tic, Campanita de aviso,
+Cucú al acabarse), el cielo se descose (Tambores de alerta), compuertas y palancas (Cremallera corta y Madera), cremallera
+(Bajar por la cremallera), telar (Cuerda de arpa que sube de tono), estrellas al ganar (Campanita), cubo (Hilo que sube con
+arpa, Girar con clic de madera), fuelle (Ráfaga de viento), botón rebotador (Resorte), lianas (Fichita de madera).
+Dentro de los minijuegos, todos los toques de pieza suenan a «Botón de tela» afinado según el tono de antes, y los errores a
+«Cuerda apagada» (Sfx.enMini). En total 50 archivos en assets/sonidos (unos 660 KB). Prueba: herramientas/pruebas/sonidos.js.
+Sin probar en teléfono.

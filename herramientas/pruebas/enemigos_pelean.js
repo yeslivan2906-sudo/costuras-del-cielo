@@ -7,7 +7,7 @@ function metodo(nombre) { const a = src.indexOf('\n  ' + nombre + '('); if (a < 
   for (; j < src.length; j++) { if (src[j] === '{') d++; else if (src[j] === '}' && --d === 0) break; }
   const args = src.slice(src.indexOf('(', a) + 1, src.indexOf(')', a)); return new Function('s', ...args.split(',').map(x => x.trim()).filter(Boolean), src.slice(i + 1, j)); }
 const s = v => v * 2;
-global.agujaActual = () => ({ dmg: 1, alc: 0 }); global.Sfx = { tone() {} }; global.vibrar = () => {}; global.C = { goldDark: 0 };
+global.agujaActual = () => ({ dmg: 1, alc: 0 }); global.Sfx = { tone() {}, play() { return false; } }; global.vibrar = () => {}; global.C = { goldDark: 0 };
 global.Phaser = { Math: { Clamp: (v, a, b) => Math.max(a, Math.min(b, v)) } };
 const M = {}; for (const n of ['updateCriaturas', 'golpearCriaturas', 'updateMurcielago', 'updateTijeras', 'updateArana', 'furia', 'cuadro', 'cuadroLobo']) M[n] = metodo(n);
 const nada = () => {};

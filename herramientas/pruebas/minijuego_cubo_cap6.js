@@ -8,7 +8,7 @@ const nuevos = src.slice(src.indexOf('// NUEVOS-INICIO'), src.indexOf('// NUEVOS
 const puro = src.slice(src.indexOf('// CUBO-INICIO'), src.indexOf('// CUBO-FIN'));
 const metodo = src.slice(src.indexOf('  // EL CUBO DE HILOS (nuevo'), src.indexOf('  miniSecuencia(M) {'));
 const proxy = () => { const st = {}; const f = function () { return proxy(); }; return new Proxy(f, { get: (t, k) => k in st ? st[k] : k === Symbol.toPrimitive ? () => 1 : k === 'then' ? undefined : proxy(), set: (t, k, v) => { st[k] = v; return true; }, apply: () => proxy() }); };
-const N = new Function(`const s = v => v, TITLE_FONT = 'y', vibrar = () => {}, Sfx = { tone(){}, click(){}, error(){}, init(){}, trabado(){} };
+const N = new Function(`const s = v => v, TITLE_FONT = 'y', vibrar = () => {}, Sfx = { tone(){}, click(){}, error(){}, init(){}, trabado(){}, play(){ return false; } };
 ${nuevos}
 ${puro}
 const obj = { ${metodo.trim()} };

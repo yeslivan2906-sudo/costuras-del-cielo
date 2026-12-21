@@ -12662,6 +12662,10 @@ const Sfx = {
   },
   tone(f, d, type = 'sine', v = 0.15, f2 = null, delay = 0) {
     if (!this.ctx || !this.on) return;
+    // dentro de un minijuego (tanda 2, 21 dic 2026): cada toque de pieza suena a «Botón de tela», afinado según el tono de antes;
+    // los tonos de error (diente de sierra o cuadrado grave) suenan a «Cuerda apagada». Si los grabados no han llegado, pita.
+    if (this.enMini && !delay) { const malo = type === 'sawtooth' || (type === 'square' && f < 300);
+      if (malo ? this.play('error_cuerda', 0.8, 150) : this.play('pieza_boton', 0.75, 45, Math.max(0.6, Math.min(1.8, f / 800)))) return; }
     const vol = Save.data ? Save.aj().efectos / 100 : 1;
     if (vol <= 0) return;
     v *= vol;
@@ -12692,17 +12696,20 @@ const Sfx = {
   RUTA: 'assets/sonidos/',
   ELEGIDOS: ['saltar_kalimba', 'boton_cajita', 'error_cuerda', 'coser_celesta', 'moneda_vibra', 'hoja_brillo', 'diamante_brillo', 'pocion_burbujas',
     'golpe_tambor', 'remendar_xilofono', 'cofre_cajita', 'mini_pizz', 'nivel_cajita', 'caer_silbato', 'rebote_resorte', 'abeja_zumbido', 'viento_sopla',
-    'agua_gota', 'cubo_trabado', 'menu_abrir'],
+    'agua_gota', 'cubo_trabado', 'menu_abrir',
+    // TANDA 2 (21 dic 2026, 11:32 AM, Yesli: «escoge cualquier sonido»): los momentos que todavía pitaban; los escogí yo,
+    // uno por grupo de herramientas/sonidos (tanda 2). Cada llamada queda como (Sfx.play('x') || Sfx.tone(...)): si no ha llegado, pita.
+    'aguja_silbido', 'aviso_trompeta', 'bloque_golpe', 'bloque_polvo', 'compuerta_cremallera', 'compuerta_madera', 'cremallera_baja', 'criatura_golpe_tela', 'cubo_girar_madera', 'cubo_sale_arpa', 'descose_tambores', 'enojo_fagot', 'escudo_cristal', 'estrella_campana', 'jefe_golpe_campana', 'jefe_timbales', 'jefe_vencido_orquesta', 'pieza_madera', 'pieza_pop', 'pieza_boton', 'reloj_campanita', 'reloj_tic', 'rompe_crujido', 'rompe_hilo', 'telar_arpa', 'tiempo_fin_cuco', 'tijeras_clic', 'tijeras_corte', 'tiro_pop', 'tiro_silbido'],
   buf: {}, cargando: false, ultimo: {},
   cargar() { if (this.cargando || !this.ctx || typeof fetch !== 'function') return; this.cargando = true;
     this.ELEGIDOS.forEach(n => fetch(this.RUTA + n + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
       .then(a => new Promise((ok, no) => { const p = this.ctx.decodeAudioData(a, ok, no); if (p && p.then) p.then(ok, no); })).then(b => { this.buf[n] = b; }).catch(() => {})); },
   // toca un sonido grabado; devuelve false si todavía no está (y entonces quien llama toca su pitido de respaldo).
   // gap: no repetir el mismo sonido antes de tantos ms (los toques rápidos no se amontonan)
-  play(n, v = 1, gap = 40) { if (!this.ctx || !this.on) return true; const b = this.buf[n]; if (!b) { this.cargar(); return false; }
+  play(n, v = 1, gap = 40, rate = 1) { if (!this.ctx || !this.on) return true; const b = this.buf[n]; if (!b) { this.cargar(); return false; }
     const vol = (Save.data ? Save.aj().efectos / 100 : 1) * v * 0.9; if (vol <= 0) return true;
     const ahora = this.ctx.currentTime * 1000; if (ahora - (this.ultimo[n] || -1e9) < gap) return true; this.ultimo[n] = ahora;
-    try { const s0 = this.ctx.createBufferSource(), g = this.ctx.createGain(); s0.buffer = b; g.gain.value = vol; s0.connect(g); g.connect(this.ctx.destination); s0.start(); } catch (e) {}
+    try { const s0 = this.ctx.createBufferSource(), g = this.ctx.createGain(); s0.buffer = b; if (rate !== 1 && s0.playbackRate) s0.playbackRate.value = rate; g.gain.value = vol; s0.connect(g); g.connect(this.ctx.destination); s0.start(); } catch (e) {}
     return true; },
   moneda()   { this.play('moneda_vibra', 0.8, 60) || (this.tone(1320, 0.08, 'square', 0.03), this.tone(1760, 0.1, 'square', 0.03, null, 0.05)); },
   hoja()     { this.play('hoja_brillo') || this.collect(); },
@@ -16009,6 +16016,7 @@ class Game extends Phaser.Scene {
   constructor() { super('Game'); }
 
   create(data) {
+    Sfx.enMini = false;   // si un minijuego quedó abierto al cambiar de escena, sus sonidos de pieza no siguen en el nivel
     anclajesYesli(this); monedasYesli(this);   // por si los recursos llegaron después del arranque
     const L = this.L = LEVELS[(data && data.level) || 'aldea'];
     L.links.forEach(l => { l.done = false; });
@@ -17111,7 +17119,7 @@ class Game extends Phaser.Scene {
     this.hint(`Nube: ¡rápido! Este hilo solo aguanta ${seg} segundos.`, 2500, true);
     const cuenta = this.add.text((A.x + B.x) / 2, Math.min(A.y, B.y) - s(26), String(seg), { fontFamily: TITLE_FONT, fontSize: s(18) + 'px', color: '#fff1b0', fontStyle: 'bold', stroke: '#3a1e14', strokeThickness: s(3.5) }).setOrigin(0.5).setDepth(30);
     let n = seg;
-    const tic = this.time.addEvent({ delay: 1000, repeat: seg - 1, callback: () => { n--; cuenta.setText(String(n)); Sfx.tone(n <= 2 ? 880 : 660, 0.06, 'square', 0.03);
+    const tic = this.time.addEvent({ delay: 1000, repeat: seg - 1, callback: () => { n--; cuenta.setText(String(n)); (Sfx.play('reloj_tic') || Sfx.tone(n <= 2 ? 880 : 660, 0.06, 'square', 0.03));
       if (n === 2) this.tweens.add({ targets: g, alpha: 0.25, duration: 160, yoyo: true, repeat: 5 }); } });
     this.time.delayedCall(link.dura, () => {
       tic.remove(); cuenta.destroy();
@@ -17120,7 +17128,7 @@ class Game extends Phaser.Scene {
       this.threadLayer = this.threadLayer.filter(o => o !== g);
       link.done = false;
       [A, B].forEach(o => { o.data_.done = false; o.setTexture('anc_off'); this.tweens.add({ targets: o, scale: 1.12, duration: 650, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' }); });
-      this.sparks.explode(10, (A.x + B.x) / 2, (A.y + B.y) / 2); Sfx.tone(260, 0.2, 'sawtooth', 0.04, 120);
+      this.sparks.explode(10, (A.x + B.x) / 2, (A.y + B.y) / 2); (Sfx.play('tiempo_fin_cuco') || Sfx.tone(260, 0.2, 'sawtooth', 0.04, 120));
     });
   }
 
@@ -17147,7 +17155,7 @@ class Game extends Phaser.Scene {
     sl.setPosition(p.x + this.facing * s(16 + AG.alc / 2), p.y - s(2)).setFlipX(this.facing < 0).setAlpha(1).setScale(0.6 * big).setTint(AG.tinte);
     this.tweens.killTweensOf(sl);
     this.tweens.add({ targets: sl, scale: 1.1 * big, alpha: 0, x: sl.x + this.facing * s(10), duration: 260, ease: 'Quad.easeOut' });
-    Sfx.tone(900, 0.12, 'triangle', 0.06, 300);
+    (Sfx.play('aguja_silbido') || Sfx.tone(900, 0.12, 'triangle', 0.06, 300));
     this.efectoAguja(AG, 'tajo', p.x + this.facing * s(16 + AG.alc / 2), p.y - s(2));
     if (this.golpearCriaturas()) return;
     if (this.golpearJefe()) return;
@@ -17320,7 +17328,7 @@ class Game extends Phaser.Scene {
       const kv = uiK(this, 'estrella_vacia'), kl = uiK(this, 'estrella_llena');
       this.relojEst.forEach((o, i) => { const apagada = i >= 3 - perdidas; this.tweens.killTweensOf(o);
         if (kv && kl) o.setTexture(apagada ? kv : kl); else if (apagada) o.setTint(0x8b819a); else o.clearTint(); o.setScale(s(12) / o.height); });
-      if (sube && perdidas > 0) { const o = this.relojEst[3 - perdidas]; this.tweens.add({ targets: o, scale: o.scale * 1.6, duration: 120, yoyo: true }); Sfx.tone(330, 0.18, 'triangle', 0.05, 220); }
+      if (sube && perdidas > 0) { const o = this.relojEst[3 - perdidas]; this.tweens.add({ targets: o, scale: o.scale * 1.6, duration: 120, yoyo: true }); (Sfx.play('tiempo_fin_cuco') || Sfx.tone(330, 0.18, 'triangle', 0.05, 220)); }
     }
   }
 
@@ -17338,7 +17346,7 @@ class Game extends Phaser.Scene {
     if (!M.avisoMitad && mitad <= 0 && queda > 0) { M.avisoMitad = true; this.avisoReloj(M, '¡Ya va la mitad del tiempo!', '#fff1b0'); }
     if (!M.aviso15 && queda <= 15 && queda > 0 && M.seg > 20) { M.aviso15 = true; this.avisoReloj(M, '¡Quedan 15 segundos! Si se acaba, pierdes 1 ★', '#ffb057'); }
     const seg = Math.ceil(queda);
-    if (queda > 0 && queda <= 10 && seg !== M.ultimoTic) { M.ultimoTic = seg; Sfx.tone(seg <= 3 ? 880 : 660, 0.05, 'square', 0.035);
+    if (queda > 0 && queda <= 10 && seg !== M.ultimoTic) { M.ultimoTic = seg; (Sfx.play('reloj_tic') || Sfx.tone(seg <= 3 ? 880 : 660, 0.05, 'square', 0.035));
       if (M.relojIm) this.tweens.add({ targets: M.relojIm, angle: { from: -12, to: 12 }, duration: 90, yoyo: true, onComplete: () => M.relojIm && M.relojIm.setAngle(0) }); }
     if (queda > 0) {
       M.relojTxt.setText(mmss(queda)).setColor(queda < 10 ? (Math.floor(queda * 2) % 2 === 0 ? '#ff6a5a' : '#ffd0c8') : queda < 15 ? '#ffb057' : '#fff1b0');
@@ -17349,7 +17357,7 @@ class Game extends Phaser.Scene {
     M.relojTxt.setText('+' + mmss(-queda)).setColor('#ff6a5a').setFontSize(s(13) + 'px'); M.relojSub.setText('−1 ★'); if (M.relojIm) M.relojIm.setAlpha(0.6);
     if (!this.acertVencidos[M.A.id]) {
       this.acertVencidos[M.A.id] = true; this.updateReloj && this.updateReloj(0); this.tropiezos++;
-      vibrar([60, 40, 60]); Sfx.tone(220, 0.22, 'triangle', 0.06, 140);
+      vibrar([60, 40, 60]); (Sfx.play('tiempo_fin_cuco') || Sfx.tone(220, 0.22, 'triangle', 0.06, 140));
       this.avisoReloj(M, '¡Se acabó el tiempo! Este nivel pierde 1 ★. Sigue, aún puedes resolverlo.', '#ff8a7a');
     }
   }
@@ -17417,7 +17425,7 @@ class Game extends Phaser.Scene {
       .setOrigin(0.5).setScrollFactor(0).setDepth(D + 40).setScale(0.6).setAlpha(0);
     this.tweens.add({ targets: o, scale: 1, alpha: 1, duration: 180, ease: 'Back.easeOut' });
     this.tweens.add({ targets: o, alpha: 0, delay: 2200, duration: 400, onComplete: () => o.destroy() });
-    Sfx.tone(520, 0.08, 'triangle', 0.04);
+    (Sfx.play('reloj_campanita') || Sfx.tone(520, 0.08, 'triangle', 0.04));
   }
 
   // premio por resolver rápido (una vez por acertijo; si mejoras, recibes la diferencia): en tiempo +10 monedas;
@@ -17525,7 +17533,7 @@ class Game extends Phaser.Scene {
   }
 
   avisoDescose() {
-    this.cameras.main.shake(260, 0.006); vibrar([40, 60, 40]); Sfx.tone(180, 0.5, 'sawtooth', 0.05, 90);
+    this.cameras.main.shake(260, 0.006); vibrar([40, 60, 40]); (Sfx.play('descose_tambores') || Sfx.tone(180, 0.5, 'sawtooth', 0.05, 90));
     const parts = [], D = 250;
     // la tarjeta rectangular quedó apagada: a Yesli no le encajaba (espera su rasgadura del cielo)
     if (window.__cartelDescose && this.textures.exists('a/backgrounds/cielo_descosido')) { const im = this.add.image(s(180), s(170), 'a/backgrounds/cielo_descosido').setScrollFactor(0).setDepth(D); im.setScale(s(250) / im.width); parts.push(im); }
@@ -17611,7 +17619,7 @@ class Game extends Phaser.Scene {
     if (cumplidos.length) this.time.delayedCall(1600, () => {
       const m = txt(this, 180, 96, (cumplidos.length > 1 ? '¡Retos del día cumplidos!' : '¡Reto del día cumplido!') + '\nCóbralo en el mapa, en Retos.', 13, '#ffffff', D + 40, true, FONT, 290)
         .setBackgroundColor('#5a2f4ee6').setPadding(s(12), s(8), s(12), s(8));
-      Sfx.tone(988, 0.1, 'triangle', 0.05); Sfx.tone(1318, 0.14, 'triangle', 0.05, null, 0.09);
+      (Sfx.play('estrella_campana') || Sfx.tone(988, 0.1, 'triangle', 0.05)); (Sfx.play('estrella_campana') || Sfx.tone(1318, 0.14, 'triangle', 0.05, null, 0.09));
       this.tweens.add({ targets: m, alpha: 0, delay: 3800, duration: 500, onComplete: () => m.destroy() });
     });
     Save.data.monedas = (Save.data.monedas || 0) + this.coinsGot;
@@ -18532,7 +18540,7 @@ class Game extends Phaser.Scene {
 
   tocarTelar(k) {
     const T = this.telar; if (!T || T.bloqueado || T.orden.includes(k)) return;
-    T.orden.push(k); Sfx.tone(700 + T.orden.length * 140, 0.14, 'triangle', 0.08); vibrar(15);
+    T.orden.push(k); (Sfx.play('telar_arpa', 1, 30, Math.pow(2, (T.orden.length - 1) * 2 / 12)) || Sfx.tone(700 + T.orden.length * 140, 0.14, 'triangle', 0.08)); vibrar(15);
     T.nodos[k].dib(true); T.nodos[k].num.setText(String(T.orden.length)).setVisible(true);
     this.dibujarHilosTelar();
     const q = T.pos[k]; this.sparks.explode(6, this.cameras.main.scrollX + s(q.x), this.cameras.main.scrollY + s(q.y));
@@ -18661,8 +18669,8 @@ class Game extends Phaser.Scene {
     const D = 340, parts = [], sf = o => { o.setScrollFactor(0); parts.push(o); if (M.caja && M.enCont && o !== M.caja) { M.caja.add(o); M.caja.sort('depth'); } return o; };
     this.talking = true; this.player.body.setVelocity(0, 0); this.hideHint();
     this.controls.forEach(o => o.setVisible(false)); this.actBtn.setVisible(false);
-    const M = this.mini = { A, parts, sf, D, resuelto: false }; Sfx.menu();
-    const cerrar = () => { if (M.limpiar) M.limpiar(); parts.forEach(o => o.destroy()); this.mini = null; this.talking = false; this.talkNext = null; this.controls.forEach(o => o.setVisible(true)); if (alCerrar && !M.resuelto) alCerrar(); };
+    const M = this.mini = { A, parts, sf, D, resuelto: false }; Sfx.menu(); Sfx.enMini = true;
+    const cerrar = () => { Sfx.enMini = false; if (M.limpiar) M.limpiar(); parts.forEach(o => o.destroy()); this.mini = null; this.talking = false; this.talkNext = null; this.controls.forEach(o => o.setVisible(true)); if (alCerrar && !M.resuelto) alCerrar(); };
     M.cerrar = cerrar; this.talkNext = cerrar;
     sf(this.add.rectangle(0, 0, s(W), s(H), 0x140b1e, 0.82).setOrigin(0).setDepth(D).setInteractive());
     // fondo propio del minijuego si existe; si no, el fondo común de Yesli (marco cuadrado vacío: centro 180,330 · interior 216)
@@ -22070,7 +22078,7 @@ class Game extends Phaser.Scene {
     const cuenta = () => { tCuenta.setText(quedan.size === 1 ? 'Queda 1 hilo' : `Quedan ${quedan.size} hilos`);
       const vis = ranuras().map(r => r[1]); if (quedan.size && ![...quedan].some(k => vis.includes(G.H[k].cara))) M.msg.setColor('#fff1b0').setText('Estas caras ya están limpias: gira el cubo con ◀ ▶'); };
     // girar el cubo: se achica de lado, cambia de vista y vuelve a abrirse
-    const girar = d => { if (M.resuelto || giro) return; giro = { t0: ahora(), d, cambio: false }; Sfx.tone(300, 0.05, 'triangle', 0.03); };
+    const girar = d => { if (M.resuelto || giro) return; giro = { t0: ahora(), d, cambio: false }; (Sfx.play('cubo_girar_madera') || Sfx.tone(300, 0.05, 'triangle', 0.03)); };
     M.girar = girar;
     const tic = () => { if (giro) { const p = (ahora() - giro.t0) / 260;
         if (p >= 0.5 && !giro.cambio) { giro.cambio = true; vista = (vista + giro.d + 4) % 4; M.msg.setText(''); cuenta(); }
@@ -22080,7 +22088,7 @@ class Game extends Phaser.Scene {
     M.tocar = k => { if (M.resuelto || M.ocupado || !quedan.has(k)) return false;
       if (!cubLibre(G, quedan, k)) { trabado.set(k, ahora()); M.trabados = (M.trabados || 0) + 1; dibuja(); Sfx.trabado(); vibrar(40);   // sonido «Hilo trabado» que eligió Yesli
         M.msg.setColor('#ffd6d6').setText('Ese hilo choca con otro: saca primero el que le cierra el paso'); return false; }
-      quedan.delete(k); fuera.set(k, ahora()); Sfx.tone(480 + (G.H.length - quedan.size) * 14, 0.06, 'triangle', 0.05); M.msg.setText(''); cuenta(); dibuja();
+      quedan.delete(k); fuera.set(k, ahora()); (Sfx.play('cubo_sale_arpa') || Sfx.tone(480 + (G.H.length - quedan.size) * 14, 0.06, 'triangle', 0.05)); M.msg.setText(''); cuenta(); dibuja();
       if (!quedan.size) { M.ocupado = true; this.time.delayedCall(450, () => M.exito()); } return true; };
     // ¿qué hilo hay en ese punto de la pantalla? (si la casilla está vacía, uno de una casilla vecina, para dedos grandes)
     const dentro = (Q, x, y) => { let sg = 0; for (let j = 0; j < 4; j++) { const a = Q[j], b = Q[(j + 1) % 4], cr = (b.x - a.x) * (y - a.y) - (b.y - a.y) * (x - a.x);
@@ -22993,7 +23001,7 @@ class Game extends Phaser.Scene {
         f.fin = true; f.o.y = s(f.suelo - r * 0.6); if (f.o.setAngle) f.o.setAngle(0);
         if (F.bloque && f.o.setTexture) { f.o.setTexture(piezaR(this, 'bloque_grieta')); this.polvoBloque(f.o.x, f.o.y + s(r * 0.4)); vibrar(25); }
         else if (this.textures.exists(f.base + '3') && f.o.setTexture) f.o.setTexture(f.base + '3');
-        this.sparks.explode(5, f.o.x, f.o.y); Sfx.tone(140, 0.12, 'sine', 0.05, 70);
+        this.sparks.explode(5, f.o.x, f.o.y); (Sfx.play('pieza_pop') || Sfx.tone(140, 0.12, 'sine', 0.05, 70));
         this.tweens.add({ targets: [f.o, f.sombra], alpha: 0, delay: 500, duration: 500, onComplete: () => { f.o.destroy(); f.sombra.destroy(); f.borrar = true; } });
       } else if (f.y > arriba + H + 60) { f.o.destroy(); f.sombra.destroy(); f.borrar = true; }
     }
@@ -23005,11 +23013,11 @@ class Game extends Phaser.Scene {
   // nube de polvo de Yesli cuando un bloque de piedra se estrella
   polvoBloque(x, y) { if (!this.textures.exists(piezaR(this, 'polvo'))) { this.sparks.explode(8, x, y); return; }
     const o = this.add.image(x, y, piezaR(this, 'polvo')).setDepth(21).setAlpha(0.95); o.setScale(s(30) / o.width);
-    this.tweens.add({ targets: o, scale: o.scale * 1.7, alpha: 0, y: y - s(8), duration: 650, ease: 'Quad.easeOut', onComplete: () => o.destroy() }); Sfx.tone(120, 0.14, 'sine', 0.05, 60); }
+    this.tweens.add({ targets: o, scale: o.scale * 1.7, alpha: 0, y: y - s(8), duration: 650, ease: 'Quad.easeOut', onComplete: () => o.destroy() }); (Sfx.play('bloque_polvo') || Sfx.tone(120, 0.14, 'sine', 0.05, 60)); }
 
   // una fruta le cayó encima: el nivel vuelve a empezar, guardando lo ya reclamado
   aplastarLumi(f) {
-    this.aplastada = true; this.talking = true; vibrar(120); Sfx.tone(110, 0.3, 'sawtooth', 0.05, 60);
+    this.aplastada = true; this.talking = true; vibrar(120); (Sfx.play('bloque_golpe') || Sfx.tone(110, 0.3, 'sawtooth', 0.05, 60));
     const p = this.player, sx = p.scaleX, sy = p.scaleY, y0 = p.y; p.body.setVelocity(0, 0); p.body.allowGravity = false;
     // «¡plaf!»: se aplasta un momento, rebota y se queda mareada con estrellitas girando; luego se funde y vuelve a empezar
     this.tweens.add({ targets: p, scaleY: sy * 0.5, scaleX: sx * 1.25, y: y0 + s(9), duration: 110, ease: 'Quad.easeOut',
@@ -23093,7 +23101,7 @@ class Game extends Phaser.Scene {
       else cuadro = 4;
       if (im.setTexture && this.textures.exists(base + cuadro) && im.frame.texture.key !== base + cuadro) im.setTexture(base + cuadro);
       im.setAlpha(abierta ? 1 : 0.45);
-      if (abierta !== P.abierta) { P.abierta = abierta; P.z.body.enable = abierta; if (!abierta) { this.sparks.explode(3, P.x0, im.y + s(4)); Sfx.tone(260, 0.06, 'triangle', 0.025); } }
+      if (abierta !== P.abierta) { P.abierta = abierta; P.z.body.enable = abierta; if (!abierta) { this.sparks.explode(3, P.x0, im.y + s(4)); (Sfx.play('compuerta_cremallera') || Sfx.tone(260, 0.06, 'triangle', 0.025)); } }
       if (!this.hintFlags.plegable && Math.abs(p.x - P.x0) < s(120) && Math.abs(p.y - s(d.top)) < s(140)) { this.hintFlags.plegable = true;
         this.hint('Nube: ¡estas hojas se pliegan y se abren solas! Cuando tiemblan, ya se van a cerrar: salta a tiempo.', 4500, true); }
     }
@@ -23107,7 +23115,7 @@ class Game extends Phaser.Scene {
         else if (D.desde && !pisando(d.x, d.top, d.w) && suelo) D.desde = 0;   // volvió a pisar tierra del mismo lado
       }
       if (D.estado === 'firme' && !d.jefe && pisando(d.x, d.top, d.w)) {
-        D.estado = 'temblando'; D.t = time; Sfx.tone(300, 0.08, 'triangle', 0.04);
+        D.estado = 'temblando'; D.t = time; (Sfx.play('rompe_crujido') || Sfx.tone(300, 0.08, 'triangle', 0.04));
         if (!this.hintFlags.descose) { this.hintFlags.descose = true; this.hint(D.puente ? 'Nube: ¡los puentes de cuerda se rompen al pisarlos! Crúzalos sin pararte.' : d.img ? 'Nube: ¡estas piedras se desmoronan al pisarlas! Salta enseguida.' : d.arte ? 'Nube: ¡las hojas de papel se caen al pisarlas! Salta enseguida.' : 'Nube: ¡estos tablones se descosen al pisarlos! No te quedes quieta.', 4000, true); }
       }
       if (D.estado === 'temblando') {
@@ -23121,7 +23129,7 @@ class Game extends Phaser.Scene {
           else if (D.puente) this.tweens.add({ targets: im, y: D.y0 + s(70), angle: 6, alpha: 0, duration: 800, ease: 'Quad.easeIn' });   // las tablas caen al vacío
           else { if (!d.img && im.setTexture && this.textures.exists('a/retos/tablon_descose3')) im.setTexture('a/retos/tablon_descose3');
           this.tweens.add({ targets: im, y: D.y0 + s(40), alpha: 0, duration: 650, ease: 'Quad.easeIn' }); }
-          this.sparks.explode(5, D.z.x, D.z.y); Sfx.tone(180, 0.15, 'sawtooth', 0.03, 90);
+          this.sparks.explode(5, D.z.x, D.z.y); (Sfx.play('rompe_hilo') || Sfx.tone(180, 0.15, 'sawtooth', 0.03, 90));
         }
       } else if (D.estado === 'roto' && time - D.t > (d.jefe ? 3500 : 3000)) {
         D.estado = 'firme'; D.z.body.enable = true; this.tweens.killTweensOf(im);
@@ -23183,7 +23191,7 @@ class Game extends Phaser.Scene {
       E.brillo.setFillStyle(0xffe08a, st === 'aviso' ? 0.35 + 0.35 * Math.sin(time / 50) : st === 'rayo' ? 0.8 : 0);
       if (E.fr) { const k = carreteRayoCuadro(st, time), kc = piezaR(this, k.carrete), kr = piezaR(this, k.rayo);
         if (E.im.texture.key !== kc) E.im.setTexture(kc); if (st === 'rayo' && E.rayo.texture.key !== kr && this.textures.exists(kr)) E.rayo.setTexture(kr); }
-      if (st === 'rayo' && !E.sonando) { E.sonando = true; Sfx.tone(880, 0.25, 'sawtooth', 0.025, 1320); } if (st !== 'rayo') E.sonando = false;
+      if (st === 'rayo' && !E.sonando) { E.sonando = true; (Sfx.play('tiro_silbido') || Sfx.tone(880, 0.25, 'sawtooth', 0.025, 1320)); } if (st !== 'rayo') E.sonando = false;
       const x0 = c.dir > 0 ? c.x + E.bx : c.x - E.bx - c.largo, x1 = x0 + c.largo;
       if (st === 'rayo' && time >= this.invulHasta && !this.mini && b.right / U > x0 && b.left / U < x1 && b.top / U < E.ry + 6 && b.bottom / U > E.ry - 6) { E.falso.o.x = s(c.x); this.herirLumi(E.falso); }
       if (!this.hintFlags.estatua && Math.abs(p.x - s(c.x)) < s(160) && Math.abs(b.bottom / U - c.y) < s(60) / U) { this.hintFlags.estatua = true; this.hint(E.pista, 4500, true); }
@@ -23243,7 +23251,7 @@ class Game extends Phaser.Scene {
     for (const P of this.pinchos) {
       const c = P.c, T = c.on + c.off, f = (this.time.now + (c.fase || 0) * T) % T, est = f < c.off - 500 ? 0 : f < c.off ? 1 : 2;
       if (est !== P.estado) { P.estado = est; if (P.im.setTexture && this.textures.exists('a/agujas/pinchos' + est)) P.im.setTexture('a/agujas/pinchos' + est);
-        if (est === 2 && Math.abs(p.x - s(c.x)) < s(90) && Math.abs(b.bottom - s(c.y)) < s(60)) Sfx.tone(700, 0.05, 'square', 0.03); }
+        if (est === 2 && Math.abs(p.x - s(c.x)) < s(90) && Math.abs(b.bottom - s(c.y)) < s(60)) (Sfx.play('compuerta_madera') || Sfx.tone(700, 0.05, 'square', 0.03)); }
       if (est === 1) P.im.x = s(c.x) + Math.sin(time / 25) * s(0.8); else P.im.x = s(c.x);
       if (est === 2 && time >= this.invulHasta && b.right > s(c.x - 14) && b.left < s(c.x + 14) && b.bottom > s(c.y - 20) && b.bottom < s(c.y + 4)) {
         this.herirLumi(P.falso); b.setVelocityY(-s(260)); }
@@ -23267,7 +23275,7 @@ class Game extends Phaser.Scene {
       Z.tir.setPosition(s(px), s(py - 10));
       if (Z.estado === 'espera') {
         if (time > Z.espera && !this.mini && Math.abs(p.x - s(px)) < s(16) && Math.abs(p.body.top - s(py - 4)) < s(22)) {
-          Z.estado = 'baja'; this.enCremallera = Z; b.allowGravity = false; b.setVelocity(0, 0); Sfx.tone(520, 0.08, 'triangle', 0.04, 760); vibrar(15);
+          Z.estado = 'baja'; this.enCremallera = Z; b.allowGravity = false; b.setVelocity(0, 0); (Sfx.play('cremallera_baja') || Sfx.tone(520, 0.08, 'triangle', 0.04, 760)); vibrar(15);
           if (!this.hintFlags.cremallera) { this.hintFlags.cremallera = true; this.hint('Nube: ¡agárrate de la cremallera! Te lleva sola. Toca ↑ para soltarte.', 4000); }
         }
       } else if (Z.estado === 'baja') {
@@ -23315,7 +23323,7 @@ class Game extends Phaser.Scene {
         b.setVelocityY(-s(r.fuerza)); p.y = s(R.top) - (b.bottom - p.y) - 1; R.hasta = time + 250; this.reboteHasta = time + 900;
         if (R.im.setTexture && this.textures.exists('a/tendederos/boton_rebote_aplastado')) { R.im.setTexture('a/tendederos/boton_rebote_aplastado'); R.im.setScale(R.esc * 1.05); }
         this.time.delayedCall(170, () => { if (R.im.setTexture && this.textures.exists('a/tendederos/boton_rebote')) { R.im.setTexture('a/tendederos/boton_rebote'); R.im.setScale(R.esc); } });
-        this.sparks.explode(6, s(r.x), s(R.top)); Sfx.tone(260, 0.12, 'triangle', 0.05, 620); vibrar(20);
+        this.sparks.explode(6, s(r.x), s(R.top)); (Sfx.play('rebote_resorte') || Sfx.tone(260, 0.12, 'triangle', 0.05, 620)); vibrar(20);
         this.questEvent('rebote');
         if (!this.hintFlags.rebote) { this.hintFlags.rebote = true; this.hint('Nube: ¡boing! Los botones saltarines te lanzan muy alto.', 3500); }
       }
@@ -23386,13 +23394,13 @@ class Game extends Phaser.Scene {
       ['El aprendiz', 'Este cielo está roto desde el principio. Voy a deshacer cada hilo.'],
       ['Lumi', 'No voy a permitir que lo destruyas.'],
       ['Nube', '¡Cuidado con sus tijeras, Lumi! Cuando se canse y baje, golpéalo con la aguja.']
-    ], () => { J.activo = true; J.barra.forEach(b => b.setVisible(true)); this.jefeBarra(); Sfx.tone(200, 0.5, 'sawtooth', 0.04, 120); });
+    ], () => { J.activo = true; J.barra.forEach(b => b.setVisible(true)); this.jefeBarra(); (Sfx.play('jefe_timbales') || Sfx.tone(200, 0.5, 'sawtooth', 0.04, 120)); });
     this.talk([
       ['Eryndor', '¿Quién se atreve a entrar al Corazón del Telar? Yo descoso el cielo… ¡y nadie volverá a coserlo!'],
       ['Nube', '¡Es Eryndor, el búho del telar! Sus hilos se enredaron y ya no recuerda quién era.'],
       ['Lumi', 'Entonces lo remendaremos. ¡Puntada a puntada!'],
       ['Nube', 'Esquiva sus agujas y golpéalo con la aguja cuando baje cansado.']
-    ], () => { J.activo = true; J.barra.forEach(b => b.setVisible(true)); this.jefeBarra(); Sfx.tone(200, 0.5, 'sawtooth', 0.04, 120); });
+    ], () => { J.activo = true; J.barra.forEach(b => b.setVisible(true)); this.jefeBarra(); (Sfx.play('jefe_timbales') || Sfx.tone(200, 0.5, 'sawtooth', 0.04, 120)); });
   }
 
   jefeCola() {
@@ -23425,7 +23433,7 @@ class Game extends Phaser.Scene {
     let tex = null;
     const ahora = J.accion, t0 = ahora ? time - ahora.t : 0;
     if (J.activo === true && !J.vencido && !this.talking && !this.paused) {
-      if (!J.accion) { if (!J.cola.length) J.cola = this.jefeCola(); const [e, ms] = J.cola.shift(); J.accion = { e, ms, t: time, hecho: false }; if (e === 'aviso') Sfx.tone(660, 0.15, 'square', 0.04, 990); }
+      if (!J.accion) { if (!J.cola.length) J.cola = this.jefeCola(); const [e, ms] = J.cola.shift(); J.accion = { e, ms, t: time, hecho: false }; if (e === 'aviso') (Sfx.play('aviso_trompeta') || Sfx.tone(660, 0.15, 'square', 0.04, 990)); }
       const A = J.accion, tt = time - A.t;
       if (A.e === 'flotar') {
         J.x += Phaser.Math.Clamp(lx - J.x, -55 * dt, 55 * dt); J.x = Phaser.Math.Clamp(J.x, J0.desde, J0.hasta);
@@ -23535,7 +23543,7 @@ class Game extends Phaser.Scene {
       if (kt) o.setScale(s(30) / o.width); else if (this.textures.exists('a/criaturas/aguja1')) o.setScale(s(34) / o.width);
       this.proyectiles.push({ tipo: kt ? 'tijera' : 'aguja', o, x: ox, y: oy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: this.time.now });
     }
-    Sfx.tone(1100, 0.1, 'triangle', 0.05, 700);
+    (Sfx.play('tiro_silbido') || Sfx.tone(1100, 0.1, 'triangle', 0.05, 700));
   }
 
   jefeOvillo(lx) {
@@ -23553,7 +23561,7 @@ class Game extends Phaser.Scene {
     const D = libres.sort((a, b) => Math.abs(a.d.x + a.d.w / 2 - lx) - Math.abs(b.d.x + b.d.w / 2 - lx))[0];
     D.estado = 'temblando'; D.t = this.time.now; D.im.setTint(0xffa0d8);
     this.time.delayedCall(1000, () => D.im.clearTint && D.im.clearTint());
-    this.sparks.explode(10, D.im.x + s(D.d.w / 2), D.im.y); Sfx.tone(300, 0.2, 'sawtooth', 0.04, 150);
+    this.sparks.explode(10, D.im.x + s(D.d.w / 2), D.im.y); (Sfx.play('rompe_hilo') || Sfx.tone(300, 0.2, 'sawtooth', 0.04, 150));
     if (!this.hintFlags.descoserJefe) { this.hintFlags.descoserJefe = true; this.hint('Nube: ¡descose el suelo! Si el tablón tiembla, sal de ahí.', 3500, true); }
   }
 
@@ -23568,7 +23576,7 @@ class Game extends Phaser.Scene {
           if (q.x < 10 || q.x > 350) q.vx *= -1;
           const piso = this.L.jefe.sueloY - 13, encima = this.descosidos.find(D => D.d.jefe && q.x > D.d.x && q.x < D.d.x + D.d.w);
           const firme = !encima ? (q.x < 60 || q.x > 300) : encima.estado !== 'roto';
-          if (q.y > piso && q.y < piso + 14 && q.vy > 0 && firme) { q.y = piso; q.vy = -250; Sfx.tone(180, 0.06, 'triangle', 0.03); }
+          if (q.y > piso && q.y < piso + 14 && q.vy > 0 && firme) { q.y = piso; q.vy = -250; (Sfx.play('tiro_pop') || Sfx.tone(180, 0.06, 'triangle', 0.03)); }
           q.o.setTexture('a/criaturas/ovillo' + (Math.floor((time - q.t) / 110) % 4 + 1)).setFlipX(q.vx < 0);
         }
         q.o.setPosition(s(q.x), s(q.y));
@@ -23608,13 +23616,13 @@ class Game extends Phaser.Scene {
     const p = this.player, pb = p.body, delante = (s(J.x) - p.x) * this.facing;
     if (delante < -s(10) || delante > s(34 + 34 + agujaActual().alc)) return false;
     if (Math.abs(s(J.y) - pb.center.y) > s(46)) return false;
-    if (J.escudo) { this.numero(s(J.x), s(J.y - 50), '¡Escudo!', '#ffe28a'); Sfx.tone(1500, 0.08, 'square', 0.03, 900); this.sparks.explode(6, (p.x + s(J.x)) / 2, s(J.y)); return true; }
+    if (J.escudo) { this.numero(s(J.x), s(J.y - 50), '¡Escudo!', '#ffe28a'); (Sfx.play('escudo_cristal') || Sfx.tone(1500, 0.08, 'square', 0.03, 900)); this.sparks.explode(6, (p.x + s(J.x)) / 2, s(J.y)); return true; }
     const cansado = J.accion && J.accion.e === 'cansado', dmg = Math.round(((cansado ? 30 : 20) + Math.floor(Math.random() * 5)) * agujaActual().dmg);
     J.vida = Math.max(0, J.vida - dmg); J.golpeT = this.time.now;
     J.o.setTintFill(0xffffff); J.blancoHasta = this.time.now + 70;
     this.numero(s(J.x), s(J.y - 50), '-' + dmg, '#ffe08a'); this.sparks.explode(9, (p.x + s(J.x)) / 2, s(J.y));
     this.efectoAguja(agujaActual(), 'golpe', (p.x + s(J.x)) / 2, s(J.y));
-    Sfx.tone(520, 0.1, 'square', 0.05, 260); vibrar(25); this.cameras.main.shake(70, 0.003);
+    (Sfx.play('jefe_golpe_campana') || Sfx.tone(520, 0.1, 'square', 0.05, 260)); vibrar(25); this.cameras.main.shake(70, 0.003);
     if (J.vida <= 0) { this.jefeVencido(); return true; }
     const fase = J.vida > J.max * 2 / 3 ? 1 : J.vida > J.max / 3 ? 2 : 3;
     if (fase !== J.fase) {
@@ -23631,7 +23639,7 @@ class Game extends Phaser.Scene {
     this.criaturas.filter(e => e.vivo && e.c.fase3 && !e.dormida).forEach(e => { e.vida = 0; this.remendar(e); });
     this.descosidos.filter(D => D.d.jefe && D.estado !== 'firme').forEach(D => { D.t = this.time.now - 99999; });
     if (J.ap) {   // el aprendiz no se remienda (Yesli: no se vuelve bueno): cae de rodillas y no acepta la mano de Lumi
-      this.sparks.explode(30, J.o.x, J.o.y); Sfx.tone(240, 0.6, 'triangle', 0.05, 120); vibrar([40, 60, 40]); this.cameras.main.shake(160, 0.005);
+      this.sparks.explode(30, J.o.x, J.o.y); (Sfx.play('jefe_vencido_orquesta') || Sfx.tone(240, 0.6, 'triangle', 0.05, 120)); vibrar([40, 60, 40]); this.cameras.main.shake(160, 0.005);
       this.tweens.add({ targets: J.barra, alpha: 0, duration: 800 });
       this.time.delayedCall(1600, () => this.talk([
         ['El aprendiz', 'Todavía… no he terminado.'],
@@ -23763,7 +23771,7 @@ class Game extends Phaser.Scene {
       if (ciclo !== F.activo) {
         F.activo = ciclo; F.cambio = time;
         if (F.k0) { F.im.setTexture(ciclo ? 'a/retos/fuelle_soplando' : 'a/retos/fuelle_apagado'); F.im.setScale(F.esc); }
-        if (ciclo && Math.abs(cx - f.x) < 200 && Math.abs(cy - f.y) < 260) Sfx.tone(140, 0.25, 'triangle', 0.025, 220);
+        if (ciclo && Math.abs(cx - f.x) < 200 && Math.abs(cy - f.y) < 260) (Sfx.play('viento_sopla') || Sfx.tone(140, 0.25, 'triangle', 0.025, 220));
       }
       if (F.cab) F.cab.rotation += dt * (F.activo ? 9 : 0.6);
       const k = F.caja, dentro = cx > k.x0 && cx < k.x1 && cy > k.y0 && cy < k.y1;
@@ -23794,7 +23802,7 @@ class Game extends Phaser.Scene {
           C_.th = Math.atan2(cx - c.x, cy - c.y);
           C_.w = (b.velocity.x / U * Math.cos(C_.th) - b.velocity.y / U * Math.sin(C_.th)) / L_;
           this.offColgado = { x: p.x - b.center.x, y: p.y - b.center.y };
-          Sfx.tone(520, 0.08, 'triangle', 0.04); vibrar(15);
+          (Sfx.play('pieza_madera') || Sfx.tone(520, 0.08, 'triangle', 0.04)); vibrar(15);
           if (!this.hintFlags.columpio) { this.hintFlags.columpio = true; this.hint('Nube: ¡te agarraste al hilo! ◀ ▶ para balancearte y ↑ para soltarte.', 4500, true); }
         }
       }
@@ -23831,7 +23839,7 @@ class Game extends Phaser.Scene {
       if (Math.abs(cx - V.v.x) < 18 && Math.abs(b.bottom / U - V.v.y) < 20) {
         V.usada = true;
         if (V.im.setTexture && this.textures.exists('a/retos/palanca_abajo')) { const w = V.im.displayWidth; V.im.setTexture('a/retos/palanca_abajo'); V.im.setScale(w / V.im.width); }
-        Sfx.tone(300, 0.12, 'square', 0.05, 160); this.cameras.main.shake(120, 0.003);
+        (Sfx.play('compuerta_madera') || Sfx.tone(300, 0.12, 'square', 0.05, 160)); this.cameras.main.shake(120, 0.003);
         this.abrirCompuerta(V.v.abre); this.questEvent('palanca');
         this.hint('Nube: ¡clac! La compuerta de hilos se abrió.', 3500, true);
       }
@@ -23846,7 +23854,7 @@ class Game extends Phaser.Scene {
     if (link._g) { const g = link._g; this.threadLayer = this.threadLayer.filter(o => o !== g); this.tweens.killTweensOf(g); this.tweens.add({ targets: g, alpha: 0, duration: 250, onComplete: () => g.destroy() }); }
     link.done = false; link._br = null; link._g = null;
     [A, B].forEach(o => { o.data_.done = false; o.setTexture('anc_off'); this.tweens.add({ targets: o, scale: 1.12, duration: 650, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' }); });
-    this.sparks.explode(14, (A.x + B.x) / 2, (A.y + B.y) / 2); Sfx.tone(900, 0.08, 'sawtooth', 0.05, 400); vibrar(30);
+    this.sparks.explode(14, (A.x + B.x) / 2, (A.y + B.y) / 2); (Sfx.play('tijeras_corte') || Sfx.tone(900, 0.08, 'sawtooth', 0.05, 400)); vibrar(30);
     this.hint('Nube: ¡las tijeras cortaron el hilo! Vuelve a coserlo (o remiéndalas primero).', 4000, true);
   }
 
@@ -23909,7 +23917,7 @@ class Game extends Phaser.Scene {
   // FURIA: con la mitad de la vida o menos, la criatura se enfada (destello rojo, más rápida, avisa menos). Una vez.
   furia(e) {
     if (e.furia || e.vida > e.max / 2) return !!e.furia;
-    e.furia = true; Sfx.tone(180, 0.25, 'sawtooth', 0.05, 90);
+    e.furia = true; (Sfx.play('enojo_fagot') || Sfx.tone(180, 0.25, 'sawtooth', 0.05, 90));
     this.tweens.add({ targets: e.o, scaleX: e.o.scaleX * 1.15, scaleY: e.o.scaleY * 1.15, duration: 120, yoyo: true, repeat: 1 });
     this.numero(e.o.x, e.o.y - s(40), '¡Furia!', '#ff7a7a');
     if (!this.hintFlags.furia) { this.hintFlags.furia = true; this.hint('Nube: ¡se enfadó! Ahora ataca más rápido. Fíjate bien en su aviso.', 4500); }
@@ -23939,7 +23947,7 @@ class Game extends Phaser.Scene {
       if (time > (e.calmaHasta || 0) && Math.abs(dx) < 105 && Math.abs(dy) < 40 && lx > c.desde - 30 && lx < c.hasta + 30) { e.estado = 'aviso'; e.t = time; e.dir = Math.sign(dx) || 1; }
     } else if (e.estado === 'aviso') {
       k = this.cuadro(e, 'aviso', t0 < 210 ? 1 : 2);
-      if (t0 > (e.segundo ? 220 : F ? 300 : 420)) { e.estado = 'cortar'; e.t = time; e.meta = Phaser.Math.Clamp(lx + e.dir * 40, c.desde - 20, c.hasta + 20); Sfx.tone(1200, 0.06, 'square', 0.04, 600); }
+      if (t0 > (e.segundo ? 220 : F ? 300 : 420)) { e.estado = 'cortar'; e.t = time; e.meta = Phaser.Math.Clamp(lx + e.dir * 40, c.desde - 20, c.hasta + 20); (Sfx.play('tijeras_clic') || Sfx.tone(1200, 0.06, 'square', 0.04, 600)); }
     } else if (e.estado === 'cortar') {
       e.x += e.dir * 300 * rap * dt;
       k = this.cuadro(e, 'cortar', Math.min(4, Math.floor(t0 / 80) + 1));
@@ -24035,7 +24043,7 @@ class Game extends Phaser.Scene {
     const U = s(1), x0 = e.x, y0 = e.y + 18, d = Math.hypot(lx - x0, ly - y0) || 1, vx = (lx - x0) / d * 170, vy = (ly - y0) / d * 170;
     const g = this.add.graphics().setDepth(16); g.fillStyle(0xffffff, 0.9); g.fillCircle(0, 0, s(5)); g.lineStyle(s(1), 0xdde6ee, 1);
     for (let k = 0; k < 4; k++) { const a = k * Math.PI / 4; g.lineBetween(-Math.cos(a) * s(8), -Math.sin(a) * s(8), Math.cos(a) * s(8), Math.sin(a) * s(8)); }
-    g.setPosition(s(x0), s(y0)); Sfx.tone(700, 0.08, 'triangle', 0.04, 300);
+    g.setPosition(s(x0), s(y0)); (Sfx.play('tiro_pop') || Sfx.tone(700, 0.08, 'triangle', 0.04, 300));
     let t = 0; const ev = this.time.addEvent({ delay: 16, loop: true, callback: () => {
       t += 16; if (!g.active) return ev.remove();
       g.x += vx * U * 0.016; g.y += vy * U * 0.016; g.rotation += 0.15;
@@ -24220,7 +24228,7 @@ class Game extends Phaser.Scene {
       this.sparks.explode(9, (p.x + e.o.x) / 2, e.o.y - s(e.c.tipo === 'murcielago' ? 0 : arana ? -16 : 36));
       this.efectoAguja(agujaActual(), 'golpe', (p.x + e.o.x) / 2, e.o.y - s(e.c.tipo === 'murcielago' ? 0 : arana ? -16 : 36));
       this.habilidadAguja(agujaActual(), e, e.o.y - s(e.c.tipo === 'murcielago' ? 46 : arana ? 20 : 88));
-      Sfx.tone(520, 0.1, 'square', 0.05, 260); vibrar(20);
+      (Sfx.play('criatura_golpe_tela') || Sfx.tone(520, 0.1, 'square', 0.05, 260)); vibrar(20);
       this.cameras.main.shake(70, 0.004);
       if (e.vida <= 0) this.remendar(e);
     }
@@ -24274,13 +24282,13 @@ class Game extends Phaser.Scene {
     const d = D.d, im = D.im, k = 'a/arboles/' + (this.L.kit || 'kit_2_8') + '_rama_', espera = d.espera || 1000;
     const vista = key => { im.setTexture(k + key); im.setDisplaySize(D.ancho, D.alto); };
     if (D.estado === 'firme' && pisando(d.x, d.top, d.w)) {
-      D.estado = 'temblando'; D.t = time; Sfx.tone(240, 0.08, 'triangle', 0.04);
+      D.estado = 'temblando'; D.t = time; (Sfx.play('rompe_crujido') || Sfx.tone(240, 0.08, 'triangle', 0.04));
       if (!this.hintFlags.rama) { this.hintFlags.rama = true; this.hint('Nube: ¡cuidado! Estas ramas se quiebran al pisarlas. ¡No te quedes quieta!', 4000, true); }
     }
     if (D.estado === 'temblando') {
       const e = time - D.t;
       im.x = D.x0 + Math.sin(time / 20) * s(e > espera * 0.45 ? 1.6 : 0.7);
-      if (e > espera * 0.45 && !D.grieta) { D.grieta = true; vista('agrietada'); Sfx.tone(150, 0.1, 'sawtooth', 0.03); }
+      if (e > espera * 0.45 && !D.grieta) { D.grieta = true; vista('agrietada'); (Sfx.play('rompe_crujido') || Sfx.tone(150, 0.1, 'sawtooth', 0.03)); }
       if (e > espera) {
         D.estado = 'rota'; D.t = time; D.grieta = false; D.z.body.enable = false; im.x = D.x0; im.setVisible(false);
         // los dos trozos caen girando hacia lados distintos
@@ -24288,7 +24296,7 @@ class Game extends Phaser.Scene {
           const tz = this.add.image(D.x0 + lado * D.ancho * 0.25, D.y0 + D.alto * 0.45, k + p).setDepth(10); tz.setScale(D.ancho * 0.5 / tz.width);
           this.tweens.add({ targets: tz, y: tz.y + s(220), x: tz.x + lado * s(26), angle: lado * 70, alpha: 0, duration: 1200, ease: 'Quad.easeIn', onComplete: () => tz.destroy() });
         });
-        this.sparks.explode(7, D.x0, D.y0 + D.alto * 0.4); Sfx.tone(120, 0.18, 'sawtooth', 0.04, 70); vibrar(30);
+        this.sparks.explode(7, D.x0, D.y0 + D.alto * 0.4); (Sfx.play('rompe_hilo') || Sfx.tone(120, 0.18, 'sawtooth', 0.04, 70)); vibrar(30);
       }
     } else if (D.estado === 'rota') {
       const e = time - D.t, rebrote = d.rebrote || 3200;
