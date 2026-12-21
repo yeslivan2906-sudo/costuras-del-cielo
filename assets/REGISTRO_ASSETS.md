@@ -297,3 +297,7 @@ Script: `herramientas/niveles_variados/obstaculos_capitulos.js`.
 - 18 dic, 4 PM: `lazos_de_colores.mp3` (Caps. I y V) reemplaza a `hilo_de_estrellas.mp3` (quitado, no le gustó a Yesli).
   Melodía original compuesta por código (herramientas/musica/componer_fluidsynth.mjs, dulce14) y grabada con FluidSynth
   y el banco FluidR3_GM de Frank Wen (licencia MIT, se puede usar en juegos que se venden). Bucle sin corte; MP3 112 kbps.
+
+
+## assets/sonidos (21 dic 2026)
+20 efectos MP3 grabados con herramientas/sonidos/hacer_sonidos.mjs (banco GeneralUser GS, libre también comercial, y ruidos hechos por código). Los eligió Yesli el 21 dic de 49 opciones. Ver LEEME.md, «Sonidos grabados».

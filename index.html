@@ -2031,7 +2031,7 @@ function ventanaRegalos(scene, alCerrar) {
   if (pend) {
     parts.push(botonPremio(scene, 180, yb, 222, 'recibir', 'Recibir el regalo de hoy', () => {
       const R = Premios.reclamarCal(); if (!R) return;
-      Sfx.win(); vibrar([30, 40, 30]);
+      Sfx.cofre(); vibrar([30, 40, 30]);
       if (scene.refreshMoney) try { scene.refreshMoney(); } catch (e) {}
       V.cerrar(); ventanaRegalos(scene, alCerrar);
       if (R.medalla) ventanaMedalla(scene, R); else aviso(scene, '¡Regalo recibido! ' + premioTxt(R));
@@ -2071,7 +2071,7 @@ function ventanaMedalla(scene, R) {
     const l = txt(scene, x, 488, lbl, 11.5, '#ffffff', D + 6, true); l.setStroke('#4a2e20', s(3)); parts.push(l);
   });
   parts.push(botonPremio(scene, 180, 542, 176, 'genial', '¡Genial!', () => parts.forEach(o => o.destroy()), D + 6, 17));
-  try { Sfx.win(); vibrar([40, 60, 40, 60, 80]); } catch (e) {}
+  try { Sfx.cofre(); vibrar([40, 60, 40, 60, 80]); } catch (e) {}
 }
 
 // RETOS DEL DÍA: 3 retos nuevos cada día (los mismos para todos ese día) y un bono por cobrar los 3
@@ -2091,12 +2091,12 @@ function ventanaRetos(scene, alCerrar) {
     if (f > 0) { g.fillStyle(listo ? 0x5fae4e : 0xf2c14e); g.fillRoundedRect(s(48), s(y + 5), s(Math.max(10, bw * f)), s(10), s(5)); }
     parts.push(txt(scene, 48 + bw + 16, y + 10, `${r.v}/${r.n}`, 9.5, '#5e4330', D + 3, true));
     if (r.cobrado) parts.push(txt(scene, 272, y, '✓ Cobrado', 12, '#3f8a3a', D + 3, true));
-    else if (listo) parts.push(botonPremio(scene, 272, y, 92, 'genial', 'Cobrar', () => { if (Premios.cobrar(r)) { Sfx.win(); aviso(scene, premioTxt(r)); redibujar(); } }, D + 3, 13));
+    else if (listo) parts.push(botonPremio(scene, 272, y, 92, 'genial', 'Cobrar', () => { if (Premios.cobrar(r)) { Sfx.cofre(); aviso(scene, premioTxt(r)); redibujar(); } }, D + 3, 13));
     else iconoPremio(scene, 272, y, r, D + 3, parts);
   });
   const yb = T + 360;
   if (R.bono) parts.push(txt(scene, 180, yb, '✓ Bono del día cobrado', 13, '#3f8a3a', D + 2, true));
-  else if (Premios.bonoListo()) parts.push(botonPremio(scene, 180, yb, 222, 'genial', 'Cobrar el bono de los 3', () => { if (Premios.cobrarBono()) { Sfx.win(); vibrar([30, 40, 30]); aviso(scene, premioTxt(Premios.BONO)); redibujar(); } }, D + 3, 14));
+  else if (Premios.bonoListo()) parts.push(botonPremio(scene, 180, yb, 222, 'genial', 'Cobrar el bono de los 3', () => { if (Premios.cobrarBono()) { Sfx.cofre(); vibrar([30, 40, 30]); aviso(scene, premioTxt(Premios.BONO)); redibujar(); } }, D + 3, 14));
   else { parts.push(txt(scene, 140, yb, 'Bono por los 3:', 12, '#7a4a8a', D + 2, true)); iconoPremio(scene, 240, yb, Premios.BONO, D + 2, parts, 13); }
   return V;
 }
@@ -12658,6 +12658,7 @@ const Sfx = {
   init() {
     if (!this.ctx) { try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
     if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+    this.cargar();
   },
   tone(f, d, type = 'sine', v = 0.15, f2 = null, delay = 0) {
     if (!this.ctx || !this.on) return;
@@ -12681,8 +12682,47 @@ const Sfx = {
   collect() { this.tone(988, 0.12, 'sine', 0.12); this.tone(1480, 0.25, 'sine', 0.12, null, 0.08); },
   win()     { [523, 659, 784, 1047, 1319].forEach((f, i) => this.tone(f, 0.4, 'triangle', 0.1, null, i * 0.11)); },
   respawn() { this.tone(600, 0.22, 'sine', 0.08, 300); },
-  click()   { this.tone(660, 0.05, 'triangle', 0.08); }
+  click()   { this.tone(660, 0.05, 'triangle', 0.08); },
+  // SONIDOS GRABADOS (21 dic 2026). Yesli pidió sonidos nuevos (20 dic: «muchos y que no sean los que diste»), escuchó los 49 de
+  // herramientas/sonidos y eligió uno por grupo (21 dic, 8:48 AM): Saltar 2, Botones 3, Error 2, Coser 2, Monedas 2, Hojas y
+  // secretos 1, Diamantes 2, Corazones y pociones 2, Golpes 1, Remendar 2, Cofres 2, Minijuego resuelto 2, Nivel completo 2,
+  // Caerse 1, Rebotes 1, Abejas/viento/agua «las 3 están bien», Cubo de hilos 2, Historias y menús 2. Se bajan una vez al primer
+  // toque (assets/sonidos/*.mp3, unos 230 KB) y se tocan con WebAudio; mientras no han llegado (o si un archivo falla) suena el
+  // pitido de antes, así nunca queda en silencio. Volumen: Opciones › Efectos. Prueba: herramientas/pruebas/sonidos.js
+  RUTA: 'assets/sonidos/',
+  ELEGIDOS: ['saltar_kalimba', 'boton_cajita', 'error_cuerda', 'coser_celesta', 'moneda_vibra', 'hoja_brillo', 'diamante_brillo', 'pocion_burbujas',
+    'golpe_tambor', 'remendar_xilofono', 'cofre_cajita', 'mini_pizz', 'nivel_cajita', 'caer_silbato', 'rebote_resorte', 'abeja_zumbido', 'viento_sopla',
+    'agua_gota', 'cubo_trabado', 'menu_abrir'],
+  buf: {}, cargando: false, ultimo: {},
+  cargar() { if (this.cargando || !this.ctx || typeof fetch !== 'function') return; this.cargando = true;
+    this.ELEGIDOS.forEach(n => fetch(this.RUTA + n + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+      .then(a => new Promise((ok, no) => { const p = this.ctx.decodeAudioData(a, ok, no); if (p && p.then) p.then(ok, no); })).then(b => { this.buf[n] = b; }).catch(() => {})); },
+  // toca un sonido grabado; devuelve false si todavía no está (y entonces quien llama toca su pitido de respaldo).
+  // gap: no repetir el mismo sonido antes de tantos ms (los toques rápidos no se amontonan)
+  play(n, v = 1, gap = 40) { if (!this.ctx || !this.on) return true; const b = this.buf[n]; if (!b) { this.cargar(); return false; }
+    const vol = (Save.data ? Save.aj().efectos / 100 : 1) * v * 0.9; if (vol <= 0) return true;
+    const ahora = this.ctx.currentTime * 1000; if (ahora - (this.ultimo[n] || -1e9) < gap) return true; this.ultimo[n] = ahora;
+    try { const s0 = this.ctx.createBufferSource(), g = this.ctx.createGain(); s0.buffer = b; g.gain.value = vol; s0.connect(g); g.connect(this.ctx.destination); s0.start(); } catch (e) {}
+    return true; },
+  moneda()   { this.play('moneda_vibra', 0.8, 60) || (this.tone(1320, 0.08, 'square', 0.03), this.tone(1760, 0.1, 'square', 0.03, null, 0.05)); },
+  hoja()     { this.play('hoja_brillo') || this.collect(); },
+  diamante() { this.play('diamante_brillo') || this.win(); },
+  pocion()   { this.play('pocion_burbujas') || this.collect(); },
+  golpe()    { this.play('golpe_tambor', 1, 150) || this.tone(240, 0.2, 'sawtooth', 0.05, 120); },
+  remendar() { this.play('remendar_xilofono') || this.stitch(); },
+  cofre()    { this.play('cofre_cajita') || this.win(); },
+  minijuego() { this.play('mini_pizz') || (this.stitch(), this.bloom()); },
+  rebote()   { this.play('rebote_resorte', 0.9, 150) || this.tone(320, 0.12, 'sine', 0.05, 760); },
+  abeja()    { this.play('abeja_zumbido', 0.6, 800); },
+  viento()   { this.play('viento_sopla', 0.6, 1500); },
+  gota()     { this.play('agua_gota', 0.8, 30) || this.tone(360, 0.05, 'triangle', 0.04); },
+  trabado()  { this.play('cubo_trabado', 1, 80) || this.error(); },
+  menu()     { this.play('menu_abrir', 0.7, 200) || this.click(); }
 };
+// los efectos de siempre, ahora con el sonido grabado que eligió Yesli (el pitido queda de respaldo)
+['jump:saltar_kalimba', 'tap:boton_cajita:.55:70', 'click:boton_cajita:.8:60', 'error:error_cuerda', 'stitch:coser_celesta', 'bloom:hoja_brillo:.7:300',
+  'collect:moneda_vibra:.8:60', 'win:nivel_cajita:1:400', 'respawn:caer_silbato'].forEach(x => { const [m, n, v = 1, gap = 40] = x.split(':'), viejo = Sfx[m];
+  Sfx[m] = function () { if (!this.play(n, +v, +gap)) viejo.apply(this, arguments); }; });
 
 // ---------- Música del juego (hecha con código, sin archivos, gratis) ----------
 // Pedido de Yesli (17 dic 2026): «hagamos la música, quiero una melodía de piano en el principio».
@@ -13751,7 +13791,7 @@ function puertaPadres(scene, onOk) {
 function comprarFlujo(scene, productId, onDone) {
   puertaPadres(scene, async () => {
     const ok = await Tienda.comprar(productId);
-    if (ok) { Sfx.win(); aviso(scene, '¡Compra completada!'); scene.time.delayedCall(900, () => onDone && onDone()); }
+    if (ok) { Sfx.diamante(); aviso(scene, '¡Compra completada!'); scene.time.delayedCall(900, () => onDone && onDone()); }
     else aviso(scene, 'La compra no se completó');
   });
 }
@@ -15708,7 +15748,7 @@ class Tienda_ extends Phaser.Scene {
       return;
     }
     Save.data[tipo] = tengo - n; alHacer(); Save.save();
-    Sfx.win(); aviso(this, `¡${nombre} es tuyo!`);
+    Sfx.diamante(); aviso(this, `¡${nombre} es tuyo!`);
     this.time.delayedCall(900, () => this.scene.restart(this.args));
   }
 
@@ -15948,7 +15988,7 @@ class Tienda_ extends Phaser.Scene {
         const tipo = sk.cost ? 'cristales' : 'monedas', n = sk.cost || sk.monedas, tengo = Save.data[tipo] || 0;
         if (tengo < n) { if (sk.cost) this.paquetes(`Necesitas ${n} diamantes (tienes ${tengo}).`); else aviso(this, `Necesitas ${n} monedas (tienes ${tengo}). Las ganas jugando los niveles.`); return; }
         Save.data[tipo] = tengo - n; Save.data.owned[sk.id] = true; Save.data.skin = sk.id; Save.save();
-        Sfx.win(); aviso(this, `¡Capucha ${sk.name} desbloqueada!`);
+        Sfx.diamante(); aviso(this, `¡Capucha ${sk.name} desbloqueada!`);
         this.time.delayedCall(900, () => this.scene.restart(this.args));
       }
       else aviso(this, sk.earn);
@@ -16410,7 +16450,7 @@ class Game extends Phaser.Scene {
     if (k === 'potion' && (Save.data.pociones || 0) > 0) {
       if (this.hearts >= this.maxHearts) { this.hint('Tus corazones ya están llenos.', 2000, true); return; }
       Save.data.pociones--; Save.save(); this.hearts++; this.refreshHearts(); this.refreshSlots();
-      Sfx.collect(); this.sparks.explode(10, this.player.x, this.player.y - s(10));
+      Sfx.pocion(); this.sparks.explode(10, this.player.x, this.player.y - s(10));
       this.numero(this.player.x, this.player.y - s(34), '+1 ♥', '#ff8a8a'); return;
     }
     const msg = {
@@ -16531,7 +16571,7 @@ class Game extends Phaser.Scene {
       Save.save(); this.refreshMoney(); this.refreshSlots();
     }
     if (this.won) return;
-    Sfx.win(); vibrar([30, 40, 30]);
+    Sfx.cofre(); vibrar([30, 40, 30]);
     const parts = [];
     const pg = panel(this, 60, 150, 240, 96, 260);
     parts.push(pg);
@@ -17189,8 +17229,9 @@ class Game extends Phaser.Scene {
     this.tweens.add({ targets: it, y: it.y - s(30), alpha: 0, scale: 1.8, duration: 450, onComplete: () => it.destroy() });
     const small = it.type_ === 'leaf' || it.type_ === 'coin';
     this.sparks.explode(small ? 4 : 12, it.x, it.y);
-    if (it.type_ === 'coin') { Sfx.tone(1320, 0.08, 'square', 0.03); Sfx.tone(1760, 0.1, 'square', 0.03, null, 0.05); }
-    else if (it.type_ === 'leaf') Sfx.tap(); else Sfx.collect();
+    // sonidos grabados (21 dic 2026): moneda, hoja o secreto, poción o corazón; lo demás (carrete) el de recoger
+    if (it.type_ === 'coin') Sfx.moneda(); else if (['leaf', 'secreto', 'crystal'].includes(it.type_)) Sfx.hoja();
+    else if (it.type_ === 'potion' || it.type_ === 'heart') Sfx.pocion(); else Sfx.collect();
     if (it.type_ === 'coin') {
       this.coinsGot++; this.refreshMoney();
     } else if (it.type_ === 'leaf') {
@@ -17206,7 +17247,7 @@ class Game extends Phaser.Scene {
     } else if (it.type_ === 'secreto' || it.type_ === 'crystal') {   // el secreto del nivel (collected.crystal sigue siendo su marca)
       const nuevo = !this.collected.crystal; this.collected.crystal = true;
       this.coinsGot += nuevo ? 5 : 2;
-      this.refreshMoney(); Sfx.collect();
+      this.refreshMoney();
       this.hint(nuevo ? '¡Un secreto! Moneda grande: +5 monedas.' : '¡Otro tesoro escondido! +2 monedas', 3000);
     } else if (it.type_ === 'potion') {
       Save.data.pociones = (Save.data.pociones || 0) + 1; Save.save(); this.tutPocion = true;
@@ -17495,7 +17536,7 @@ class Game extends Phaser.Scene {
   alcanzaDescose() {
     const Dz = this.descose; Dz.estado = 'espera';
     this.hearts = Math.max(0, this.hearts - 1); this.refreshHearts(); this.golpes++;
-    this.cameras.main.shake(160, 0.008); vibrar(90); Sfx.tone(200, 0.3, 'sawtooth', 0.06, 80);
+    this.cameras.main.shake(160, 0.008); vibrar(90); Sfx.golpe();
     this.numero(this.player.x, this.player.y - s(34), '-1 ♥', '#ff8a8a');
     if (this.hearts <= 0) { this.lumiRemendada({ c: {} }); return; }
     // vuelve a donde empezó el tramo (o al carrete de control si está más arriba): nunca al principio del nivel
@@ -18620,7 +18661,7 @@ class Game extends Phaser.Scene {
     const D = 340, parts = [], sf = o => { o.setScrollFactor(0); parts.push(o); if (M.caja && M.enCont && o !== M.caja) { M.caja.add(o); M.caja.sort('depth'); } return o; };
     this.talking = true; this.player.body.setVelocity(0, 0); this.hideHint();
     this.controls.forEach(o => o.setVisible(false)); this.actBtn.setVisible(false);
-    const M = this.mini = { A, parts, sf, D, resuelto: false };
+    const M = this.mini = { A, parts, sf, D, resuelto: false }; Sfx.menu();
     const cerrar = () => { if (M.limpiar) M.limpiar(); parts.forEach(o => o.destroy()); this.mini = null; this.talking = false; this.talkNext = null; this.controls.forEach(o => o.setVisible(true)); if (alCerrar && !M.resuelto) alCerrar(); };
     M.cerrar = cerrar; this.talkNext = cerrar;
     sf(this.add.rectangle(0, 0, s(W), s(H), 0x140b1e, 0.82).setOrigin(0).setDepth(D).setInteractive());
@@ -18703,7 +18744,7 @@ class Game extends Phaser.Scene {
       if (!M.usado) this.time.delayedCall(350, () => this.mini === M && this.avisoReloj(M, `Tienes ${mmss(seg)}. Si el tiempo se acaba, el nivel pierde 1 ★`, '#fff1b0'));
     }
     M.listo = v => { if (M.bOk) M.bOk.im.setTexture(v ? 'a/menus/boton_resolver' : 'a/menus/boton_resolver_apagado'); };
-    M.exito = () => { if (M.resuelto) return; M.resuelto = true; M.msg.setColor('#fff1b0').setText(M.saltado ? 'Nube lo cosió por ti' : '¡Resuelto!'); if (M.seg && !M.saltado) this.premioRapido(M); Sfx.stitch(); Sfx.bloom(); vibrar([30, 40, 30]);
+    M.exito = () => { if (M.resuelto) return; M.resuelto = true; M.msg.setColor('#fff1b0').setText(M.saltado ? 'Nube lo cosió por ti' : '¡Resuelto!'); if (M.seg && !M.saltado) this.premioRapido(M); Sfx.minijuego(); vibrar([30, 40, 30]);
       this.time.delayedCall(900, () => { cerrar(); alResolver && alResolver(); }); };
     M.fallo = t => { Sfx.error(); vibrar(60); M.msg.setColor('#ffd6d6').setText(t); this.tweens.add({ targets: M.msg, x: M.msg.x + s(4), duration: 50, yoyo: true, repeat: 3 }); };
     const juego = { laberinto: () => this.miniLaberinto(M), rompecabezas: () => this.miniRompecabezas(M), reloj: () => this.miniReloj(M),
@@ -20584,7 +20625,7 @@ class Game extends Phaser.Scene {
     M.tocar = (i, a) => { if (M.resuelto || M.ocupado || i < 0 || i >= n * n || clave.has(i)) return;
       const que = a || (M.T.has(i) ? 'punto' : M.P.has(i) ? 'nada' : 'tinta');
       M.T.delete(i); M.P.delete(i); if (que === 'tinta') M.T.add(i); if (que === 'punto') M.P.add(i);
-      Sfx.tone(que === 'tinta' ? 360 : que === 'punto' ? 560 : 460, 0.05, 'triangle', 0.04);
+      if (que === 'tinta') Sfx.gota(); else Sfx.tone(que === 'punto' ? 560 : 460, 0.05, 'triangle', 0.04);   // la tinta suena a gota (21 dic 2026)
       const e = dibuja();
       M.msg.setText(e.cuadro.size ? 'La tinta no puede formar un cuadrado de 2×2' : e.dos.size ? 'Cada isla de fieltro lleva un solo número' : e.grande.size ? 'Esa isla de fieltro tiene más casillas que su número' : e.lleno && !e.unida ? 'Toda la tinta debe quedar unida en un solo charco' : '');
       if (tinValido(G, M.T)) { M.ocupado = true; this.time.delayedCall(300, () => M.exito()); } };
@@ -22037,7 +22078,8 @@ class Game extends Phaser.Scene {
       if (giro || fuera.size || trabado.size) dibuja(); };
     const ev = this.time.addEvent ? this.time.addEvent({ delay: 30, loop: true, callback: tic }) : null;
     M.tocar = k => { if (M.resuelto || M.ocupado || !quedan.has(k)) return false;
-      if (!cubLibre(G, quedan, k)) { trabado.set(k, ahora()); M.trabados = (M.trabados || 0) + 1; dibuja(); M.fallo('Ese hilo choca con otro: saca primero el que le cierra el paso'); return false; }
+      if (!cubLibre(G, quedan, k)) { trabado.set(k, ahora()); M.trabados = (M.trabados || 0) + 1; dibuja(); Sfx.trabado(); vibrar(40);   // sonido «Hilo trabado» que eligió Yesli
+        M.msg.setColor('#ffd6d6').setText('Ese hilo choca con otro: saca primero el que le cierra el paso'); return false; }
       quedan.delete(k); fuera.set(k, ahora()); Sfx.tone(480 + (G.H.length - quedan.size) * 14, 0.06, 'triangle', 0.05); M.msg.setText(''); cuenta(); dibuja();
       if (!quedan.size) { M.ocupado = true; this.time.delayedCall(450, () => M.exito()); } return true; };
     // ¿qué hilo hay en ese punto de la pantalla? (si la casilla está vacía, uno de una casilla vecina, para dedos grandes)
@@ -22943,7 +22985,7 @@ class Game extends Phaser.Scene {
         if (f.tipo === 'normal') { this.aplastarLumi(f); continue; }
         // fruta dorada o de cristal: ¡atrapada!
         f.fin = true; f.borrar = true; this.sparks.explode(18, f.o.x, f.o.y); f.o.destroy(); f.sombra.destroy();
-        if (f.tipo === 'dorada') { this.coinsGot += 5; Sfx.tone(1320, 0.08, 'square', 0.03); Sfx.tone(1760, 0.12, 'square', 0.03, null, 0.06); this.hint('¡Fruta dorada! +5 monedas', 1800); }
+        if (f.tipo === 'dorada') { this.coinsGot += 5; Sfx.moneda(); this.hint('¡Fruta dorada! +5 monedas', 1800); }
         else { this.coinsGot += 10; this.refreshMoney(); Sfx.collect(); this.hint('¡Fruta de cristal! +10 monedas', 1800); }   // 16 dic 2026: ya no da diamante
         this.refreshMoney(); continue;
       }
@@ -23037,7 +23079,7 @@ class Game extends Phaser.Scene {
         b.maxVelocity.y = Math.max(s(PHYS.maxFall), vH); b.setVelocityY(-vH); this.saltoHongo = time; this.reboteHasta = time + 1400;   // el hongo lanza por encima del tope de caída solo mientras sube
         this.tweens.killTweensOf(H.im); H.im.setScale(H.esc * 1.25, H.esc * 0.7);
         this.tweens.add({ targets: H.im, scaleX: H.esc, scaleY: H.esc, duration: 420, ease: 'Elastic.easeOut' });
-        Sfx.tone(320, 0.12, 'sine', 0.05, 760); this.sparks.explode(5, s(H.h.x), s(H.h.top));
+        Sfx.rebote(); this.sparks.explode(5, s(H.h.x), s(H.h.top));
         if (!this.hongoUsado) { this.hongoUsado = true; this.questEvent('hongo'); }
         if (!this.hintFlags.hongo) { this.hintFlags.hongo = true; this.hint('Nube: ¡un hongo saltarín! Al caer encima te lanza muy alto. Muévete hacia donde quieras llegar.', 4500, true); }
       }
@@ -23099,6 +23141,9 @@ class Game extends Phaser.Scene {
         const f = M.m.arte + (1 + Math.floor(M.t / 110) % 6); if (M.o.texture.key !== f && this.textures.exists(f)) M.o.setTexture(f);
         if (Math.abs(q2.x - q.x) > 0.01) M.o.setFlipX(q2.x < q.x);
         if (!M.subida && (b.blocked.down || b.touching.down) && Math.abs(b.bottom - M.o.body.top) < s(4) && b.right > M.o.body.left && b.left < M.o.body.right) { M.subida = true; this.questEvent(M.m.arte.includes('abeja') ? 'abeja' : 'grulla'); }
+        // zumbido cada vez que Lumi se sube a una abeja de botón (sonido grabado, 21 dic 2026)
+        { const encima = (b.blocked.down || b.touching.down) && Math.abs(b.bottom - M.o.body.top) < s(4) && b.right > M.o.body.left && b.left < M.o.body.right;
+          if (encima && !M.encima && M.m.arte.includes('abeja')) Sfx.abeja(); M.encima = encima; }
         if (M.m.arte.includes('abeja')) { if (!this.hintFlags.abeja && Math.abs(p.x - M.o.x) < s(150) && Math.abs(p.y - M.o.y) < s(100)) { this.hintFlags.abeja = true; this.hint('Nube: ¡una abeja de botón! Súbete a su lomo y te cruza el jardín.', 4500); } }
         else if (!this.hintFlags.grulla && Math.abs(p.x - M.o.x) < s(130) && Math.abs(p.y - M.o.y) < s(100)) { this.hintFlags.grulla = true; this.hint('Nube: ¡una grulla de origami! Súbete a su lomo y te llevará volando.', 4500); }
       }
@@ -23168,7 +23213,7 @@ class Game extends Phaser.Scene {
     // corrientes de aire que suben: dentro de la columna empujan hacia arriba hasta su tope (ahí Lumi flota)
     for (const C of this.corrientes) { const c = C.c;
       if (!this.mini && !this.enEscalera && b.right > s(c.x) && b.left < s(c.x + c.w) && b.bottom < s(c.desde) && b.bottom > s(c.hasta)) {
-        b.setVelocityY(Math.max(b.velocity.y - s(c.empuje || 2700) * dt / 1000, -s(c.max || 250)));
+        b.setVelocityY(Math.max(b.velocity.y - s(c.empuje || 2700) * dt / 1000, -s(c.max || 250))); Sfx.viento();
         if (!this.corrienteUsada) { this.corrienteUsada = true; this.questEvent('corriente'); }
         if (!this.hintFlags.corriente) { this.hintFlags.corriente = true; this.hint(c.particula ? 'Nube: ¡una corriente de nubes! Métete y te sube hasta el piso de arriba. Muévete a un lado para bajarte.' : 'Nube: ¡una corriente de aire! Te sube hasta arriba. Muévete a un lado para bajarte.', 4500, true); }
       }
@@ -23177,7 +23222,8 @@ class Game extends Phaser.Scene {
     // cada vez). Solo entre desde y hasta (alturas del nivel). En el aire empuja más que en el suelo.
     if (this.L.viento) {
       const V = this.L.viento, Wv = this.vientoE = this.vientoE || { t: time, fase: 'calma', dir: 1 }, dur = { calma: V.calma || 2600, aviso: 700, rafaga: V.rafaga || 1800 };
-      if (time - Wv.t > dur[Wv.fase]) { Wv.t = time; Wv.fase = Wv.fase === 'calma' ? 'aviso' : Wv.fase === 'aviso' ? 'rafaga' : 'calma'; if (Wv.fase === 'aviso') Wv.dir = -Wv.dir; }
+      if (time - Wv.t > dur[Wv.fase]) { Wv.t = time; Wv.fase = Wv.fase === 'calma' ? 'aviso' : Wv.fase === 'aviso' ? 'rafaga' : 'calma'; if (Wv.fase === 'aviso') Wv.dir = -Wv.dir;
+        if (Wv.fase === 'rafaga' && b.bottom < s(V.desde) && b.bottom > s(V.hasta) && !this.mini) Sfx.viento(); }
       const dentro = b.bottom < s(V.desde) && b.bottom > s(V.hasta);
       if (Wv.fase === 'rafaga' && dentro && !this.mini && !this.enEscalera) {
         const f = ((b.blocked.down || b.touching.down) ? (V.suelo || 22) : (V.fuerza || 55)) * (this.ayuda ? 0.4 : 1); p.x += s(f) * Wv.dir * dt / 1000;
@@ -24192,7 +24238,7 @@ class Game extends Phaser.Scene {
     this.tweens.add({ targets: p, alpha: 0.25, duration: 100, yoyo: true, repeat: 5, onComplete: () => p.setAlpha(1) });
     p.setTint(0xff9a9a); this.time.delayedCall(160, () => p.clearTint());
     this.cameras.main.shake(120, 0.006); vibrar(70);
-    Sfx.tone(240, 0.2, 'sawtooth', 0.05, 120);
+    Sfx.golpe();
     this.numero(p.x, p.y - s(34), '-1 ♥', '#ff8a8a');
     if (e.c.tipo === 'murcielago') { e.estado = 'regreso'; e.t = now; } else if (e.c.tipo === 'arana') { e.estado = 'subir'; e.t = now; } else if (e.c.tipo === 'tijeras') { e.estado = 'calma'; e.t = now; } else if (e.c.tipo !== 'alfiler') { e.estado = 'descanso'; e.t = now + 700; }   // tras morder descansa más (1,35 s) para dar tiempo a contraatacar
     if (this.hearts <= 0) this.time.delayedCall(380, () => this.lumiRemendada(e));
@@ -24294,7 +24340,7 @@ class Game extends Phaser.Scene {
       this.questEvent('arena');
       this.time.delayedCall(1500, () => this.hint('Nube: ¡los guardianes están remendados! La puerta dorada ya nos deja pasar.', 4000, true));
     }
-    Sfx.stitch(); vibrar(40);
+    Sfx.remendar(); vibrar(40);
     // «Remendarse» (4 cuadros de la hoja): los hilos dorados lo cosen y queda tranquilo; luego se desvanece
     [1, 2, 3, 4].forEach((n, i) => this.time.delayedCall(i * 210, () => { if (o.active) o.setTexture(this.cuadro(e, 'remendarse', n)); }));
     this.tweens.add({ targets: [o, e.sombra], alpha: 0, delay: 1350, duration: 700, onComplete: () => { o.destroy(); e.sombra.destroy(); } });

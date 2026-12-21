@@ -36,7 +36,7 @@ ok(/const arte4 = sc => !!\(sc && sc\.L && sc\.L\.piezas === 'fisura'/.test(src)
   const todos = niveles.flatMap(k => acert(k).map(a => ({ k, a }))).filter(({ a }) => IV.some(n => n.toLowerCase() === a.tipo));
   const proxy = () => { const st = {}; const f = function () { return proxy(); }; const p = new Proxy(f, { get: (t, k) => k in st ? st[k] : k === 'scale' ? 1 : k === 'width' || k === 'height' ? 100 : k === 'x' || k === 'y' ? 0 : k === 'length' ? 0 : typeof k === 'symbol' ? undefined : p, set: (t, k, v) => { st[k] = v; return true; } }); return p; };
   const usadosM = [...new Set(todos.map(({ a }) => mapa[a.tipo]))];
-  const N = new Function(`const s = v => v, piezaR = (sc, n) => 'a/fisura/' + n, FONT = 'x', TITLE_FONT = 'y', Sfx = { tone(){}, click(){}, error(){}, init(){}, win(){}, ok(){} };
+  const N = new Function(`const s = v => v, piezaR = (sc, n) => 'a/fisura/' + n, FONT = 'x', TITLE_FONT = 'y', Sfx = { tone(){}, click(){}, error(){}, init(){}, win(){}, ok(){}, gota(){} };
 ${puros}
 return { ${usadosM.map(met).join(',\n')}, ${met('animarMini')} };`)();
   ok(new Set(todos.map(({ a }) => a.tipo)).size === 12, 'los 12 minijuegos del Cap. IV están en sus niveles');

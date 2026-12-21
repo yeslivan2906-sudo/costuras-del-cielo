@@ -356,3 +356,19 @@ falta. No se puede saltar. Todo dibujado por código (no necesita imágenes nuev
 - Prueba: `node herramientas/pruebas/minijuego_cubo_cap6.js`. Sin probar en teléfono.
 - Traducciones: 9 frases nuevas en `herramientas/idiomas/traducciones.tsv`. También se pasaron a la tabla 21 frases del
   Cap. VI que estaban en el juego pero faltaban en la tabla (si no, volver a correr `aplicar_idiomas.py` las borraba).
+
+## Sonidos grabados (21 dic 2026, rama capitulo-5)
+
+Yesli escuchó los 49 sonidos de `herramientas/sonidos` y eligió (21 dic, 8:48 AM): Saltar 2, Botones 3, Error 2, Coser 2,
+Monedas 2, Hojas y secretos 1, Diamantes 2, Corazones y pociones 2, Golpes 1, Remendar 2, Cofres 2, Minijuego resuelto 2,
+Nivel completo 2, Caerse 1, Rebotes 1, Abejas/viento/agua (las 3), Cubo de hilos 2, Historias y menús 2. No eligió de
+«Puerta dorada»: al cruzar la puerta suena «Nivel completo». Del cubo eligió solo el 2 (hilo trabado); sacar un hilo y girar
+siguen con su tono de antes. De menús, solo el 2 (abrir): suena al abrir un minijuego.
+
+- Archivos: `assets/sonidos/*.mp3` (20, unos 380 KB), copiados al APK por `app_android/preparar_www.js`.
+- Código: `Sfx.play()` en index.html (WebAudio, se bajan al primer toque); los métodos de siempre (jump, click, error, stitch,
+  collect, win, respawn, bloom, tap) ahora tocan el grabado y, si no ha llegado, el pitido de antes. Nuevos: moneda, hoja,
+  diamante, pocion, golpe, remendar, cofre, minijuego, rebote, abeja, viento, gota, trabado, menu.
+- Dónde suena cada uno: misión completa y regalos = cofre; compras con diamantes = diamante; ráfagas y corrientes = viento;
+  subir a una abeja = zumbido; manchar en Los Charcos de Tinta = gota.
+- Prueba: `node herramientas/pruebas/sonidos.js`. Sin probar en teléfono.
