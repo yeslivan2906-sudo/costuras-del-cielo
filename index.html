@@ -12893,6 +12893,9 @@ const Sfx = {
 // · Desde el 17 dic suenan las 5 grabaciones dulces que Yesli escogió (GRABADAS, en assets/musica/, con <audio> para
 //   no gastar memoria en Android); lo hecho con código queda solo de respaldo si un archivo no carga.
 const Musica = {
+  // SIN MÚSICA DE FONDO (21 dic 2026, Yesli: «esos sonidos no me gustan osea la de fondo», «son estresantes» → «Quitarla»).
+  // Los efectos de sonido (Sfx) siguen. Para volver a poner música (por ejemplo canciones que ella escoja): ENCENDIDA en true.
+  ENCENDIDA: false,
   tema: null, sonando: null, callada: false, oculta: false, maestro: null, eco: null,
   TEMPO: 1,   // reservado por si un día se quiere acelerar todo
   // Notación: «nota:duración» separadas por espacio, compases con «|»; «-» = silencio; duración en tiempos (1 por defecto).
@@ -13052,6 +13055,7 @@ const Musica = {
   },
   // Pide un tema; si ya suena, sigue sin cortar. Si el audio aún no despierta (sin toque), queda pendiente.
   tocar(nombre) {
+    if (!this.ENCENDIDA) { this.tema = nombre; return; }   // sin música de fondo (ver ENCENDIDA)
     if (this.GRABADAS[nombre] && !this.sinArchivo[nombre] && typeof Audio !== 'undefined') { this.tema = nombre; return this.tocarGrabada(nombre); }
     if (!this.TEMAS[nombre]) nombre = /^cap\d/.test(nombre) ? 'cap6' : 'portada';   // cap. VII/VIII sin tema de código: el del VI
     this.tema = nombre;

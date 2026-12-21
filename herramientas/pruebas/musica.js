@@ -43,7 +43,10 @@ ok(Musica.TEMAS.portada.mano === 'piano', 'la portada no es de piano');
 // 2) sin audio despierto no suena, pero queda pendiente
 Musica.tocar('portada'); ok(Musica.tema === 'portada' && !Musica.sonando, 'sonó sin que el audio despertara');
 // 3) con audio: suena, volumen según Ajustes
-Sfx.ctx = ctx; Musica.tocar('portada'); ok(Musica.sonando && Musica.sonando.nombre === 'portada', 'no arrancó la portada');
+// 21 dic 2026: la música de fondo está apagada (ENCENDIDA: false, Yesli: «Quitarla»): con audio despierto no suena nada
+Sfx.ctx = ctx; ok(Musica.ENCENDIDA === false, 'la música de fondo debería estar apagada'); Musica.tocar('portada'); ok(!Musica.sonando, 'sonó música de fondo estando apagada');
+// el resto prueba la máquina de música por si se vuelve a encender
+Musica.ENCENDIDA = true; Musica.tocar('portada'); ok(Musica.sonando && Musica.sonando.nombre === 'portada', 'no arrancó la portada');
 ok(osc > 0, 'no programó notas'); ok(Math.abs(Musica.maestro.gain.value - .55 * .8) < 1e-9, 'volumen no sigue Ajustes 80');
 Save.data.ajustes.musica = 0; Musica.volumen(); ok(Musica.maestro.gain.value === 0, 'Música en 0 y sigue sonando');
 Save.data.ajustes.musica = 100; Musica.volumen(); ok(Math.abs(Musica.maestro.gain.value - .55) < 1e-9, 'Música 100');
@@ -73,6 +76,7 @@ ok(Musica.temaDe('Boot', {}) === null, 'suena en la carga');
   const correr = n => { for (let i = 0; i < n; i++) tic.forEach(f => f && f()); };
   Sfx.on = true; Save.data.ajustes.musica = 80;
   const M = eval('(' + html.slice(ini + 'const Musica = '.length, fin + 2).replace(/;\s*$/, '') + ')');
+  M.ENCENDIDA = true;   // prueba de las grabaciones por si se vuelve a encender la música
   for (const [k, a] of Object.entries(M.GRABADAS)) ok(fs.existsSync(path.join(path.dirname(archivo), M.RUTA, a + '.mp3')), `falta el archivo de ${k}: ${a}.mp3`);
   ok(new Set(Object.values(M.GRABADAS)).size === 8, 'no se usan las 8 melodías');
   ['portada', 'cap1', 'cap2', 'cap3', 'cap4', 'cap5', 'cap6', 'cap7', 'cap8'].forEach(k => ok(M.GRABADAS[k], `${k} sin melodía grabada`));

@@ -412,3 +412,8 @@ mapas de carpas del Cap. I y de costura del Cap. III), pero la Tierra del Tapiz 
 La página de prueba la prende con `window.TAPIZ_PRUEBA = true` antes del juego (o `?tapiz=1`). Para publicar el segundo mundo:
 poner `TAPIZ_PUBLICADO` en true. El guardado usa la misma clave de siempre (`costuras_save_v1`): el avance de los probadores sigue.
 App Android: versionCode 11, versionName 1.1.0. GitHub Pages ahora copia también la música, los sonidos y el video del mapa.
+
+## Sin música de fondo (21 dic 2026)
+A Yesli no le gustó la música de fondo («son estresantes») y eligió «Quitarla». `Musica.ENCENDIDA` está en false: no suena
+música en la portada, los mapas ni los niveles; los efectos de sonido siguen. Los mp3 se quedan en `assets/musica/` por si se
+vuelve a encender (true) con canciones que ella escoja.
