@@ -6,7 +6,7 @@
 // (necesita spessasynth_core; luego `ffmpeg` pasa cada WAV a MP3, ver hacer_sonidos.sh)
 import fs from 'fs';
 import { BasicMIDI, SoundBankLoader, SpessaSynthProcessor, SpessaSynthSequencer, audioToWav } from 'spessasynth_core';
-const [, , SF2, SALIDA] = process.argv; fs.mkdirSync(SALIDA, { recursive: true });
+const [, , SF2, SALIDA, TANDA = '1'] = process.argv; fs.mkdirSync(SALIDA, { recursive: true });   // TANDA 2 (21 dic): los momentos que aún pitaban
 const RATE = 44100, TPQ = 480, BPM = 120, seg2tk = s => Math.round(s * BPM / 60 * TPQ);
 const NOTAS = { C: 0, 'C#': 1, Db: 1, D: 2, 'D#': 3, Eb: 3, E: 4, F: 5, 'F#': 6, Gb: 6, G: 7, 'G#': 8, Ab: 8, A: 9, 'A#': 10, Bb: 10, B: 11 };
 const m = n => typeof n === 'number' ? n : (([, a, o]) => 12 * (+o + 1) + NOTAS[a])(/^([A-G](?:#|b)?)(-?\d)$/.exec(n));
@@ -134,6 +134,78 @@ add('Cubo de hilos', 'cubo_girar', 'Girar el cubo', [], [['viento', 0, .3, { f0:
 add('Historias y menús', 'pagina', 'Pasar la página', [], [['papel', 0, .25, { golpes: 5, vol: .45 }], ['viento', .02, .25, { f0: 900, f1: 2200, vol: .2 }]], .4);
 add('Historias y menús', 'menu_abrir', 'Abrir un menú', [{ p: 11, v: 100, eco: 50, n: [[0, 'C6', .2, 85], [.06, 'G6', .3, 85]] }], [['pop', 0, .1, { f: 900, vol: .4 }]], .6);
 add('Historias y menús', 'menu_cerrar', 'Cerrar un menú', [{ p: 11, v: 100, eco: 50, n: [[0, 'G6', .2, 85], [.06, 'C6', .3, 80]] }], [], .6);
+// ---------- TANDA 2 (21 dic 2026). Yesli: «no, los otros sonidos»: los momentos que todavía sonaban con pitidos ----------
+const S2 = [];
+const add2 = (grupo, id, nombre, voces = [], ruidos = [], dur = 1.2) => S2.push({ grupo, id, nombre, voces, ruidos, dur });
+// Atacar con la aguja
+add2('Atacar con la aguja', 'aguja_silbido', 'Silbido de aguja', [{ p: 45, v: 100, eco: 20, n: [[.05, 'E6', .1, 95]] }], [['viento', 0, .16, { f0: 1800, f1: 4000, vol: .5 }]], .35);
+add2('Atacar con la aguja', 'aguja_campana', 'Aguja con campanita', [{ p: 9, v: 105, eco: 30, n: [[0, 'A6', .15, 100]] }], [['viento', 0, .12, { f0: 2200, f1: 3800, vol: .35 }]], .4);
+add2('Atacar con la aguja', 'aguja_cuerda', 'Cuerda que vibra', [{ p: 45, v: 115, eco: 25, rango: 12, bend: [[0, .3], [.12, -.1]], n: [[0, 'D6', .12, 105]] }], [], .35);
+// Golpear a una criatura
+add2('Golpear criaturas', 'criatura_golpe_tela', 'Golpe en la tela', [{ p: 'perc', v: 110, n: [[0, 45, .15, 100]] }], [['papel', 0, .07, { golpes: 2, vol: .7 }]], .35);
+add2('Golpear criaturas', 'criatura_golpe_madera', 'Golpe de madera', [{ p: 115, v: 115, eco: 15, n: [[0, 'C5', .08, 110], [.05, 'G4', .08, 90]] }], [], .3);
+// Criatura enojada
+add2('Criatura enojada', 'enojo_fagot', 'Gruñido de fagot', [{ p: 70, v: 110, eco: 20, rango: 2, bend: [[0, 0], [.3, -.5]], n: [[0, 'A2', .4, 105], [0, 'E3', .4, 80]] }], [], .6);
+add2('Criatura enojada', 'enojo_tambor', 'Tambores rápidos', [{ p: 'perc', v: 105, n: [[0, 45, .1, 90], [.08, 47, .1, 95], [.16, 50, .15, 110]] }], [], .5);
+// Tijeras que cortan
+add2('Tijeras que cortan', 'tijeras_clic', 'Clic de tijeras', [], [['papel', 0, .05, { golpes: 1, vol: .9 }], ['papel', .09, .05, { golpes: 1, vol: .9 }]], .3);
+add2('Tijeras que cortan', 'tijeras_corte', 'Corte con brillo', [{ p: 9, v: 95, eco: 30, n: [[.08, 'E7', .1, 90]] }], [['cremallera', 0, .12, { pulsos: 90, vol: .5 }]], .35);
+// Proyectiles (bolas de tela, agujas del jefe)
+add2('Proyectiles', 'tiro_pop', 'Bolita que sale', [{ p: 115, v: 100, eco: 20, n: [[0, 'G5', .05, 90]] }], [['pop', 0, .1, { f: 700, vol: .6 }]], .3);
+add2('Proyectiles', 'tiro_silbido', 'Silbido que pasa', [], [['silbato', 0, .25, { f0: 1600, f1: 900, vol: .3 }]], .35);
+// Jefe aparece
+add2('Aparece el jefe', 'jefe_timbales', 'Timbales y metales', [{ p: 47, v: 120, eco: 40, n: [[0, 'D2', .3, 100], [.2, 'D2', .3, 110], [.4, 'A2', .6, 120]] }, { p: 61, v: 100, eco: 50, n: [[.4, 'D3', .8, 95], [.4, 'A3', .8, 90], [.4, 'F3', .8, 90]] }], [], 1.6);
+add2('Aparece el jefe', 'jefe_cuerdas', 'Cuerdas misteriosas', [{ p: 48, v: 105, eco: 70, n: [[0, 'C3', 1.2, 85], [0, 'Gb3', 1.2, 80], [.3, 'Eb4', .9, 80]] }, { p: 'perc', v: 90, n: [[0, 49, 1, 80]] }], [], 1.6);
+// Golpear al jefe
+add2('Golpear al jefe', 'jefe_golpe_campana', 'Campanada', [{ p: 14, v: 115, eco: 50, n: [[0, 'C5', .5, 110]] }], [['papel', 0, .05, { golpes: 1, vol: .6 }]], .8);
+add2('Golpear al jefe', 'jefe_golpe_bombo', 'Bombo fuerte', [{ p: 'perc', v: 120, n: [[0, 36, .2, 120], [0, 49, .5, 70]] }], [], .7);
+// Escudo del jefe
+add2('Escudo del jefe', 'escudo_cristal', 'Cristal que rebota', [{ p: 98, v: 105, eco: 40, n: [[0, 'B6', .2, 95], [.05, 'F7', .2, 85]] }], [], .5);
+add2('Escudo del jefe', 'escudo_metal', 'Metal que suena', [{ p: 'perc', v: 105, n: [[0, 80, .3, 110], [0, 53, .3, 100]] }], [], .5);
+// Aviso del jefe (va a atacar)
+add2('Aviso del jefe', 'aviso_trompeta', 'Trompetita', [{ p: 56, v: 100, eco: 30, n: [[0, 'E5', .12, 100], [.13, 'E5', .2, 105]] }], [], .5);
+add2('Aviso del jefe', 'aviso_campanas', 'Campanas de alarma', [{ p: 14, v: 100, eco: 40, n: [[0, 'A5', .2, 100], [.15, 'A5', .3, 100]] }], [], .6);
+// Jefe vencido
+add2('Jefe vencido', 'jefe_vencido_orquesta', 'Orquesta que celebra', [{ p: 56, v: 105, eco: 50, n: [[0, 'C5', .15, 100], [.15, 'E5', .15, 100], [.3, 'G5', .15, 105], [.45, 'C6', .8, 115]] }, { p: 48, v: 95, eco: 70, n: [[.45, 'C4', 1, 85], [.45, 'E4', 1, 85], [.45, 'G4', 1, 85]] }, { p: 47, v: 110, n: [[.45, 'C2', .6, 110]] }, { p: 'perc', v: 100, n: [[.45, 57, 1.2, 90]] }], [], 2);
+add2('Jefe vencido', 'jefe_vencido_arpa', 'Arpa y coro', [{ p: 46, v: 110, eco: 70, n: ['C4', 'G4', 'C5', 'E5', 'G5', 'C6'].map((x, i) => [i * .07, x, 1, 85]) }, { p: 52, v: 95, eco: 90, n: [[.3, 'C5', 1.3, 75], [.3, 'E5', 1.3, 70], [.3, 'G5', 1.3, 70]] }], [], 2);
+// Plataforma que tiembla y se rompe
+add2('Plataformas que se rompen', 'rompe_crujido', 'Crujido de rama', [], [['papel', 0, .35, { golpes: 7, vol: .6 }]], .45);
+add2('Plataformas que se rompen', 'rompe_hilo', 'Hilo que se rompe', [{ p: 45, v: 110, eco: 20, rango: 12, bend: [[0, 0], [.1, -.8]], n: [[0, 'B5', .15, 110]] }], [['cremallera', 0, .1, { pulsos: 80, vol: .35 }]], .35);
+add2('Plataformas que se rompen', 'rompe_tiembla', 'Tiembla y cae', [{ p: 'perc', v: 100, n: [[0, 69, .1, 80], [.07, 69, .1, 80], [.14, 69, .1, 90], [.28, 41, .2, 110]] }], [], .6);
+// Bloque que cae y Lumi aplastada
+add2('Bloques que caen', 'bloque_golpe', 'Golpe sordo', [{ p: 'perc', v: 120, n: [[0, 35, .3, 120]] }], [['papel', .01, .1, { golpes: 3, vol: .5 }]], .5);
+add2('Bloques que caen', 'bloque_polvo', 'Polvo que se levanta', [{ p: 'perc', v: 100, n: [[0, 41, .2, 100]] }], [['viento', 0, .4, { f0: 300, f1: 900, vol: .4 }]], .5);
+// Reloj contra tiempo
+add2('Reloj', 'reloj_tic', 'Tic de reloj', [{ p: 115, v: 110, eco: 10, n: [[0, 'E6', .05, 100]] }], [], .2);
+add2('Reloj', 'reloj_campanita', 'Campanita de reloj', [{ p: 10, v: 105, eco: 25, n: [[0, 'A6', .1, 95]] }], [], .3);
+// Se acabó el tiempo
+add2('Se acabó el tiempo', 'tiempo_fin_cuco', 'Cucú', [{ p: 73, v: 105, eco: 30, n: [[0, 'E5', .18, 100], [.25, 'C5', .3, 100]] }], [], .7);
+add2('Se acabó el tiempo', 'tiempo_fin_campana', 'Campana grave', [{ p: 14, v: 110, eco: 60, n: [[0, 'G3', .9, 105]] }], [], 1.1);
+// El cielo se descose (alarma)
+add2('El cielo se descose', 'descose_cuerdas', 'Cuerdas que se tensan', [{ p: 48, v: 110, eco: 40, rango: 2, bend: [[0, 0], [.5, .8]], n: [[0, 'E3', .7, 100], [0, 'Bb3', .7, 95]] }], [['cremallera', .1, .5, { pulsos: 30, vol: .3 }]], .9);
+add2('El cielo se descose', 'descose_tambores', 'Tambores de alerta', [{ p: 'perc', v: 110, n: [[0, 41, .15, 100], [.15, 41, .15, 100], [.3, 43, .2, 115]] }, { p: 58, v: 95, n: [[.3, 'D2', .5, 95]] }], [], .8);
+// Compuertas y palancas
+add2('Compuertas y palancas', 'compuerta_madera', 'Madera que se cierra', [{ p: 'perc', v: 110, n: [[0, 76, .1, 100], [.06, 77, .1, 110]] }], [], .3);
+add2('Compuertas y palancas', 'compuerta_cremallera', 'Cremallera corta', [], [['cremallera', 0, .2, { pulsos: 50, vol: .5 }]], .3);
+// Bajar por la cremallera / subir corrientes del telar
+add2('Cremalleras', 'cremallera_baja', 'Bajar por la cremallera', [], [['cremallera', 0, .45, { pulsos: 35, vol: .45 }]], .5);
+add2('Cremalleras', 'cremallera_tobogan', 'Tobogán que silba', [], [['silbato', 0, .4, { f0: 1200, f1: 500, vol: .25 }], ['cremallera', 0, .4, { pulsos: 45, vol: .25 }]], .5);
+// El telar (cada hilo al tocarlo, sube de tono)
+add2('El telar', 'telar_arpa', 'Cuerda de arpa', [{ p: 46, v: 115, eco: 45, n: [[0, 'G5', .4, 100]] }], [], .6);
+add2('El telar', 'telar_celesta', 'Nota de celesta', [{ p: 8, v: 115, eco: 50, n: [[0, 'G6', .4, 100]] }], [], .6);
+// Estrellas al ganar el nivel
+add2('Estrellas al ganar', 'estrella_campana', 'Campanita por estrella', [{ p: 9, v: 115, eco: 50, n: [[0, 'E6', .2, 100], [.06, 'B6', .4, 105]] }], [], .7);
+add2('Estrellas al ganar', 'estrella_brillo', 'Brillo de estrella', [{ p: 98, v: 110, eco: 60, n: [[0, 'C7', .5, 100]] }, { p: 'perc', v: 80, n: [[0, 81, .6, 70]] }], [], .8);
+// Minijuegos: tocar una pieza o casilla
+add2('Piezas de minijuegos', 'pieza_madera', 'Fichita de madera', [{ p: 115, v: 105, eco: 15, n: [[0, 'A5', .06, 95]] }], [], .25);
+add2('Piezas de minijuegos', 'pieza_boton', 'Botón de tela', [{ p: 12, v: 105, eco: 20, n: [[0, 'C6', .1, 90]] }], [], .3);
+add2('Piezas de minijuegos', 'pieza_pop', 'Pop suave', [], [['pop', 0, .08, { f: 1300, vol: .5 }]], .2);
+// Cubo de hilos (los otros dos)
+add2('Cubo de hilos: sacar un hilo', 'cubo_sale', 'Hilo que se suelta (el de antes)', [{ p: 45, v: 110, eco: 30, n: [[0, 'A5', .15, 100]] }], [['cremallera', .02, .18, { pulsos: 70, vol: .3 }]], .4);
+add2('Cubo de hilos: sacar un hilo', 'cubo_sale_arpa', 'Hilo que sube con arpa', [{ p: 46, v: 110, eco: 40, n: [[0, 'E5', .2, 95], [.05, 'A5', .3, 100]] }], [['viento', 0, .2, { f0: 1500, f1: 3000, vol: .25 }]], .45);
+add2('Cubo de hilos: girar', 'cubo_girar', 'Girar con viento (el de antes)', [], [['viento', 0, .3, { f0: 600, f1: 1800, vol: .4 }]], .4);
+add2('Cubo de hilos: girar', 'cubo_girar_madera', 'Girar con clic de madera', [{ p: 115, v: 100, eco: 15, n: [[0, 'D5', .05, 90], [.1, 'G5', .05, 95]] }], [['viento', 0, .2, { f0: 500, f1: 1200, vol: .25 }]], .35);
+if (TANDA === '2') { S.length = 0; S.push(...S2); }
 // ---------- grabar ----------
 const sf = SoundBankLoader.fromArrayBuffer(fs.readFileSync(SF2).buffer);
 for (const X of S) {
@@ -149,5 +221,5 @@ for (const X of S) {
   const g = .85 / (pico || 1); for (let i = 0; i < total; i++) { L[i] *= g; R[i] *= g; }
   fs.writeFileSync(`${SALIDA}/${X.id}.wav`, Buffer.from(audioToWav([L, R], RATE)));
 }
-fs.writeFileSync(`${SALIDA}/sonidos.json`, JSON.stringify(S.map(({ grupo, id, nombre }) => ({ grupo, id, nombre })), null, 1));
+fs.writeFileSync(`${SALIDA}/sonidos${TANDA === '2' ? '2' : ''}.json`, JSON.stringify(S.map(({ grupo, id, nombre }) => ({ grupo, id, nombre })), null, 1));
 console.log(S.length + ' sonidos en ' + SALIDA);
