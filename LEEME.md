@@ -342,6 +342,21 @@ Yesli dijo «Dale» al guardado seguro (para no perder el avance). Antes el avan
   celular de verdad (o `adb shell bmgr backupnow com.estrellaerrante.costurasdelcielo`).
 - No se hizo un «código para pasar el avance» a mano: sin servidor, cualquiera podría copiarlo y regalar diamantes.
 
+## Guardado en la nube con Supabase (21 dic 2026, rama guardado-nube)
+Yesli pidió «conectemos el subase» y eligió «Código y proyecto nuevo».
+- Proyecto de Supabase **costuras-del-cielo** (organización nexavacio, plan gratis), aparte del de Nexavacío.
+  Dirección y clave pública en `NUBE_CONFIG` (index.html). La clave «publishable» es pública a propósito; la «secret» NUNCA va en el juego.
+- Cada jugador entra con una cuenta **anónima** (sin correo ni datos personales). Tablas, reglas (RLS) y funciones en
+  `herramientas/nube/tablas.sql` (ya corrido en el proyecto; se puede volver a correr en el SQL Editor sin romper nada).
+- El celular sigue siendo lo principal (Save). `Nube` (index.html, después de Save) trae la copia de la nube al abrir (espera
+  como mucho 2 s), la mezcla con la del celular (`Nube.fusionar`: junta niveles, estrellas, secretos y compras; monedas y
+  diamantes salen de la copia más nueva; una partida eliminada no revive) y sube ~15 s después de cada guardado y al salir.
+- Opciones → «Guardar en la nube» (prendido por defecto; el jugador lo puede apagar). Tocar el texto o el «?» abre el panel
+  con el **código de rescate** (12 letras, ej. ABCD-EFGH-JKMN) y «Usar un código» para traer el avance en un celular nuevo.
+  El código se guarda cifrado en la nube; máximo 8 intentos por hora.
+- Los diamantes viven en el celular como siempre: la nube no los hace más seguros que el guardado del celular.
+- Prueba: `node herramientas/pruebas/nube.js`. El proyecto gratis se pausa tras una semana sin uso; se prende en el panel de Supabase.
+
 ## El Cubo de Hilos (20 dic 2026, rama capitulo-5)
 
 Yesli mandó la captura de un juego de flechas sobre un cubo («Este juego también lo quiero que lo pongas») y eligió
