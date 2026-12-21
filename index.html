@@ -1661,15 +1661,139 @@ const AGUJAS = [
 ];
 const VIEJAS = ['clasica', 'estrella', 'aurora', 'hoja', 'noche'];
 // quien tenía puesta una capucha vieja vuelve a la Clásica (esas ya no se venden)
-const sinCapuchaVieja = () => { if (Save.data && ['estrella', 'aurora', 'hoja', 'noche'].includes(Save.data.skin)) { Save.data.skin = 'clasica'; Save.data.capucha = 'clasica'; } };
-// CAPUCHAS DE CADA PERSONAJE: una capucha con «de: '<personaje>'» es de ese personaje (sin «de», es de Lumi).
-// personajeDe(skin) dice quién es el que se ve ahora; capuchaPuesta(personaje) la última capucha que eligió.
-const personajeDe = id => { const k = SKINS.find(q => q.id === id); return !k ? 'lumi' : k.personaje ? k.id : (k.de || 'lumi'); };
-const capuchaPuesta = pj => pj === 'lumi' ? (Save.data.capucha && !VIEJAS.includes(Save.data.capucha) ? Save.data.capucha : 'clasica')
-  : ((Save.data.capuchaDe || {})[pj] || pj);
-const CAPUCHAS_PRONTO = [['invernal', 'Invernal'], ['lunar', 'Lunar'], ['solar', 'Solar'], ['estelar', 'Estelar']];   // falta la hoja de Lumi con cada una
+const sinCapuchaVieja = () => { if (Save.data && ['estrella', 'aurora', 'hoja', 'noche'].includes(Save.data.skin)) { Save.data.skin = 'clasica'; Save.data.capucha = 'clasica'; }
+  capuchasNuevas(); };
+// ---------- CAPUCHAS (21 dic, pedido de Yesli) ----------
+// En la tienda se ve SOLO la capucha (assets/taller/capucha_<id>.png) y, al comprarla, se le pone encima al personaje
+// que se está usando: Lumi sigue siendo Lumi (su cara, su pelo, su cuerpo y sus animaciones) y cualquier otro personaje
+// también puede ponérsela. Las hojas viejas de «Lumi con capucha» (lumi_dragon_*, …) mostraban otra cara: ya no se usan.
+// Save.data.skin = el personaje ('clasica' es Lumi, o el id de un personaje); Save.data.capuchas[personaje] = la capucha
+// que lleva puesta (o nada). Una capucha comprada sirve para todos los personajes (Save.data.owned[id], como antes).
+const CAPUCHAS = SKINS.filter(k => !k.personaje && !VIEJAS.includes(k.id));
+// hueco de la cara en cada imagen de capucha [x0, y0, x1, y1] (0..1 del ancho y del alto), medido a ojo sobre la imagen
+const HUECO_CAPUCHA = { silvestre: [0.5, 0.32, 0.93, 1.12], marina: [0.38, 0.45, 0.9, 1.12], ignea: [0.45, 0.24, 0.93, 1.1],
+  zorro: [0.42, 0.45, 0.92, 1.12], alada: [0.47, 0.33, 0.95, 1.12], dragon: [0.48, 0.42, 0.94, 1.12] };
+// la cara de cada personaje en su cuadro quieto (idle1, 148 × 100): centro x, centro y, ancho (con el flequillo)
+const CARA_PJ = { clasica: [89.5, 28.5, 34], noct: [83, 33, 30], rexy: [85, 40, 32], ambar: [83, 40, 30], lia: [79, 40, 32], coral: [76, 40, 32],
+  bruma: [81, 40, 32], mimo: [76, 43, 32], nieve: [79, 42, 32], kiro: [79, 40, 32], astro: [78, 44, 34], brasa: [76, 43, 32], dino: [78, 41, 34] };
+// y en su retrato (88 × 88)
+const CARA_RETRATO = { clasica: [52, 50, 56] };
+const personajeBase = () => { const k = Save.data && SKINS.find(q => q.id === Save.data.skin); return k && k.personaje ? k.id : 'clasica'; };
+const capuchaDe = pj => { const c = Save.data && (Save.data.capuchas || {})[pj]; return c && HUECO_CAPUCHA[c] && Tienda.owns(c) ? c : null; };
+const VESTIR_FALLO = new Set();   // combinaciones que no se pudieron armar (se usa el personaje sin capucha)
+// elegir por id: una capucha se le pone al personaje de ahora; cualquier otro id es el personaje
+const elegirSkin = id => { if (HUECO_CAPUCHA[id]) (Save.data.capuchas = Save.data.capuchas || {})[personajeBase()] = id; else Save.data.skin = id; };
+const skinTex = () => { const b = personajeBase(), c = capuchaDe(b), k = c ? b + '+' + c : b; return VESTIR_FALLO.has(k) ? b : k; };
+// partidas de antes: quien llevaba «Lumi Dragón» (las hojas viejas) pasa a ser Lumi con la capucha Dragón puesta
+function capuchasNuevas() {
+  const d = Save.data; if (!d) return;
+  d.capuchas = d.capuchas || {};
+  if (HUECO_CAPUCHA[d.skin]) { if (!d.capuchas.clasica) d.capuchas.clasica = d.skin; d.skin = 'clasica'; }
+  if (!d.capuchasV2) { if (HUECO_CAPUCHA[d.capucha] && !d.capuchas.clasica) d.capuchas.clasica = d.capucha; d.capuchasV2 = true; }
+  if (!SKINS.find(q => q.id === d.skin)) d.skin = 'clasica';
+}
+// CAPUCHAS PUESTAS: la capucha de la tienda (solo la capucha, assets/taller/capucha_<id>.png) se le pone encima al
+// personaje que se está usando. El personaje sigue siendo el mismo (su cara, su cuerpo, sus animaciones): se busca su
+// cara en cada cuadro, se acomoda el hueco de la capucha sobre la cara, y lo que se veía de su capucha de siempre se
+// borra (si queda afuera) o se tiñe del color de adentro de la nueva (si se ve por el hueco).
+// quita el borde morado que dejó el recorte (fondo magenta) y la orilla de abajo
+function limpiarCapucha(capu) {
+  if (capu.limpia) return capu;
+  const d = new Uint8ClampedArray(capu.data);
+  for (let j = 0; j < d.length; j += 4) { const r = d[j], g = d[j + 1], b = d[j + 2], a = d[j + 3];
+    if (j / 4 >= (capu.h - 5) * capu.w || (b >= g + 40 && r >= g + 40) || (a < 235 && b > g + 18 && r > g + 18) || a < 60) d[j + 3] = 0; }
+  return { w: capu.w, h: capu.h, data: d, limpia: true };
+}
+const esPiel = (r, g, b) => r > 200 && g > 150 && b > 110 && r > g + 8 && g > b + 8 && r - b < 110;
+// centro de la piel (cara) en la mitad de arriba del cuadro: sirve para seguir la cabeza de un cuadro a otro
+function pielDe(base) {
+  const W = base.w, H = base.h, d = base.data; let top = H, bot = -1;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 100) { if (y < top) top = y; bot = y; break; }
+  if (bot < 0) return null;
+  const lim = top + Math.round((bot - top) * 0.55); let sx = 0, sy = 0, n = 0;
+  for (let y = top; y <= lim; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; if (d[i + 3] > 150 && esPiel(d[i], d[i + 1], d[i + 2])) { sx += x; sy += y; n++; } }
+  return n < 12 ? null : { x: sx / n, y: sy / n, top, bot };
+}
+// base, capu: { w, h, data } (RGBA). ropa: colores de la capucha de siempre del personaje [[r,g,b], ...].
+// abre: hueco de la cara en la imagen de la capucha [x0, y0, x1, y1] (0..1). escala: px de capucha chica por px grande
+// (sale del cuadro quieto, para que no cambie de tamaño entre cuadros). aj: { ancho, dx, dy, alto, tol } ajustes.
+// cara: { cx, cy, w } la cara del personaje en su cuadro quieto (medida a mano, ver CARAS); piel0: pielDe(cuadro quieto)
+function vestirCapuchaPix(base, capu, ropa, abre, aj, cara0, piel0) {
+  aj = aj || {}; capu = limpiarCapucha(capu);
+  const W = base.w, H = base.h, src = base.data, out = new Uint8ClampedArray(src);
+  const pl = pielDe(base); if (!pl || !piel0) return out;
+  const cara = { cx: cara0.cx + pl.x - piel0.x, cy: cara0.cy + pl.y - piel0.y, top: pl.top, bot: pl.bot };
+  cara.y1 = cara.cy + cara0.w * 0.45;
+  // tamaño: el hueco mide (ancho) veces la cara del cuadro quieto; posición: el hueco centrado en la cara de este cuadro
+  const huecoW = cara0.w * (aj.ancho || 1.15), ancho = huecoW / (abre[2] - abre[0]), alto = ancho * capu.h / capu.w, paso = capu.w / ancho;
+  const hx = (abre[0] + abre[2]) / 2 * ancho, hy = (abre[1] + abre[3]) / 2 * alto;
+  const ox = cara.cx + (aj.dx || 0) * cara0.w - hx, oy = Math.max(-1, cara.cy + (aj.dy || 0) * cara0.w - hy);
+  const ex = (abre[0] + abre[2]) / 2 * capu.w, ey = (abre[1] + abre[3]) / 2 * capu.h, rx = (abre[2] - abre[0]) / 2 * capu.w, ry = (abre[3] - abre[1]) / 2 * capu.h;
+  const enHueco = (u, v) => { const a = (u - ex) / rx, b = (v - ey) / ry; return a * a + b * b; };
+  // color de adentro de la capucha (la parte oscura del hueco)
+  let ic = [60, 30, 30]; const tons = [];
+  for (let v = abre[1] * capu.h; v < Math.min(capu.h, abre[3] * capu.h); v += 3) for (let u = abre[0] * capu.w; u < abre[2] * capu.w; u += 3) {
+    if (enHueco(u, v) > 0.6) continue; const j = (Math.floor(v) * capu.w + Math.floor(u)) * 4; if (capu.data[j + 3] > 200) tons.push([capu.data[j], capu.data[j + 1], capu.data[j + 2]]); }
+  if (tons.length) { tons.sort((a, b) => a[0] + a[1] + a[2] - b[0] - b[1] - b[2]); ic = tons[Math.floor(tons.length * 0.4)]; }
+  // color de afuera (la tela de la capucha): para lo viejo que asoma por debajo de la cara (los lados de la capucha)
+  let fc = ic; const fuera = [];
+  for (let v = 0; v < capu.h; v += 4) for (let u = 0; u < capu.w; u += 4) { const j = (v * capu.w + u) * 4;
+    if (capu.data[j + 3] > 240 && enHueco(u, v) > 1.3) fuera.push([capu.data[j], capu.data[j + 1], capu.data[j + 2]]); }
+  if (fuera.length) { const m = c => fuera.map(f => f[c]).sort((a, b) => a - b)[Math.floor(fuera.length / 2)]; fc = [m(0), m(1), m(2)]; }
+  // su capucha de siempre: pixeles del color de su ropa en la parte de arriba
+  const tol = (aj.tol || 55) ** 2, lim = cara.top + Math.round((cara.bot - cara.top) * (aj.alto || 0.5));
+  const vieja = (i, y) => y <= lim && src[i + 3] > 60 && !esPiel(src[i], src[i + 1], src[i + 2]) && ropa.some(([R, G, B]) => (src[i] - R) ** 2 + (src[i + 1] - G) ** 2 + (src[i + 2] - B) ** 2 < tol);
+  const sub = Math.max(1, Math.min(4, Math.round(paso))), d = capu.data;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = (y * W + x) * 4; let r = 0, g = 0, b = 0, a = 0, hueco = 0, n = 0;
+    for (let sy = 0; sy < sub; sy++) for (let sx = 0; sx < sub; sx++) {
+      const u = (x + (sx + 0.5) / sub - ox) * paso, v = (y + (sy + 0.5) / sub - oy) * paso; n++;
+      if (u < 0 || v < 0 || u >= capu.w || v >= capu.h) continue;
+      const j = (Math.floor(v) * capu.w + Math.floor(u)) * 4; let al = d[j + 3];
+      const e = enHueco(u, v); if (e < 1) { hueco++; al *= Math.min(1, Math.max(0, (e - 0.8) / 0.2)); }
+      r += d[j] * al; g += d[j + 1] * al; b += d[j + 2] * al; a += al;
+    }
+    const fx = (x - cara.cx) / (cara0.w * 0.5), fy = (y - cara.cy) / (cara0.w * 0.55), nucleo = fx * fx + fy * fy < 1;   // la cara misma no se toca
+    if (!nucleo && vieja(i, y)) {
+      if (hueco * 2 > n) { const k = Math.min(1.25, (src[i] + src[i + 1] + src[i + 2]) / 300), c = y > cara.cy ? fc : ic; out[i] = c[0] * k; out[i + 1] = c[1] * k; out[i + 2] = c[2] * k; }
+      else if (a / n < 140 && y < cara.y1 - 2) out[i + 3] = 0;
+    }
+    if (nucleo && src[i + 3] > 150 && esPiel(src[i], src[i + 1], src[i + 2])) a = 0;   // la piel de la cara siempre queda delante
+    if (a > 0) { const al = a / n / 255, cr = r / a, cg = g / a, cb = b / a;
+      out[i] = cr * al + out[i] * (1 - al); out[i + 1] = cg * al + out[i + 1] * (1 - al); out[i + 2] = cb * al + out[i + 2] * (1 - al);
+      out[i + 3] = Math.max(out[i + 3], Math.round(al * 255)); }
+  }
+  return out;
+}
+
+// colores de la capucha de siempre de cada personaje (lo que se borra o se tiñe al ponerle la nueva)
+const ropaDe = b => { const k = SKINS.find(q => q.id === b) || SKINS[0], hex = h => [h >> 16, (h >> 8) & 255, h & 255];
+  return b === 'clasica' ? [[178, 59, 59], [122, 35, 48], [200, 60, 50], [150, 40, 40]] : [hex(k.hood), hex(k.hoodDark)]; };
+const pixDe = src => { const c = document.createElement('canvas'); c.width = src.naturalWidth || src.width; c.height = src.naturalHeight || src.height;
+  const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(src, 0, 0); return { w: c.width, h: c.height, data: g.getImageData(0, 0, c.width, c.height).data }; };
+const canvasDe = (w, h, data) => { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').putImageData(new ImageData(data, w, h), 0, 0); return c; };
+// arma (una sola vez) las texturas del personaje con su capucha: 'lumi_<personaje>+<capucha>_<pose>' y su retrato
+function vestirPersonaje(scene) {
+  const tm = scene.textures, b = personajeBase(), c = capuchaDe(b), key = b + '+' + c;
+  if (!c || VESTIR_FALLO.has(key) || tm.exists('lumi_' + key + '_idle')) return;
+  try {
+    const capu = limpiarCapucha(pixDe(tm.get('a/taller/capucha_' + c).getSourceImage())), hueco = HUECO_CAPUCHA[c], ropa = ropaDe(b);
+    const quieto = tm.exists('lumi_' + b + '_idle1') ? 'lumi_' + b + '_idle1' : 'lumi_' + b + '_idle';
+    const q = pixDe(tm.get(quieto).getSourceImage()), piel0 = pielDe(q), cf = CARA_PJ[b] || CARA_PJ.clasica;
+    const cara0 = { cx: cf[0], cy: cf[1], w: cf[2] };
+    const pre = 'lumi_' + b + '_', poses = tm.getTextureKeys().filter(k => k.startsWith(pre));
+    if (!poses.length || !piel0) throw new Error('sin cuadros');
+    poses.forEach(k => { const f = pixDe(tm.get(k).getSourceImage());
+      tm.addCanvas('lumi_' + key + '_' + k.slice(pre.length), canvasDe(f.w, f.h, vestirCapuchaPix(f, capu, ropa, hueco, {}, cara0, piel0))); });
+    // retrato: la misma capucha sobre su cara, recortada a la forma del retrato
+    if (tm.exists('portrait_' + b)) { const r = pixDe(tm.get('portrait_' + b).getSourceImage()), cr = CARA_RETRATO[b] || [r.w * 0.57, r.h * 0.6, r.w * 0.58];
+      const o = vestirCapuchaPix(r, capu, ropa, hueco, { alto: 1, ancho: 1.05 }, { cx: cr[0], cy: cr[1], w: cr[2] }, pielDe(r));
+      for (let j = 3; j < o.length; j += 4) o[j] = Math.min(o[j], r.data[j]);
+      tm.addCanvas('portrait_' + key, canvasDe(r.w, r.h, o)); }
+  } catch (e) { VESTIR_FALLO.add(key); console.warn('No se pudo poner la capucha', key, e); }
+}
 const agujaActual = () => AGUJAS.find(a => !a.pronto && a.id === (Save.data && Save.data.aguja) && (a.id === 'madera' || Save.data.owned['aguja_' + a.id])) || AGUJAS[0];
-const lk = pose => 'lumi_' + (Save.data ? Save.data.skin : 'clasica') + '_' + pose;
+const lk = pose => 'lumi_' + skinTex() + '_' + pose;
 
 // ECONOMÍA (ver el plan de negocio). Monedas: se ganan jugando; sirven para pistas y capuchas sencillas.
 // Diamantes (en el código «cristales»): pocos se ganan jugando (misiones, jefes, días grandes del calendario; desde el 16 dic 2026 ni los
@@ -16021,18 +16145,17 @@ class Tienda_ extends Phaser.Scene {
   figura(id) { if (this.textures.exists('a/taller/carta_' + id)) return 'a/taller/carta_' + id; return this.textures.exists('a/menus/capucha_' + id) ? 'a/menus/capucha_' + id : 'lumi_' + id + '_idle'; }
 
   verPersonajes(pos) {
-    const capu = Save.data.capucha || (SKINS.find(k => k.id === Save.data.skin && !k.personaje) ? Save.data.skin : 'clasica');
+    const yo = personajeBase();
     const lista = [{ id: 'lumi', name: 'Lumi', desc: 'Viste la capucha que elijas.' },
       ...SKINS.filter(k => k.personaje).map(k => Object.assign({}, k, { desc: k.lema || k.personaje })),
       { id: 'pronto', name: '¿Quién será?', desc: 'Un nuevo amigo llegará pronto.', pronto: true }];
     lista.forEach((P, i) => { const [x, y] = pos(i);
-      const using = personajeDe(Save.data.skin) === P.id;
+      const id = P.id === 'lumi' ? 'clasica' : P.id, using = yo === id;
       const owned = P.id === 'lumi' || Tienda.skinOwned(P);
-      const fig = P.pronto ? null : this.figura(P.id === 'lumi' ? capu : P.id);
+      const fig = P.pronto ? null : this.figura(id);
       const t = this.tarjeta2(x, y, 'estrella', fig, P.name, P.desc, P.pronto ? { tipo: 'gris', label: 'Pronto' } : this.estadoDe(owned, using, P), () => {
         if (P.pronto) return aviso(this, 'Un nuevo amigo llegará pronto.');
-        if (P.id === 'lumi') { Save.data.skin = capuchaPuesta('lumi'); Save.save(); return this.scene.restart(this.args); }
-        if (owned) { Save.data.skin = capuchaPuesta(P.id); Save.save(); return this.scene.restart(this.args); }
+        if (owned) { Save.data.skin = id; Save.save(); return this.scene.restart(this.args); }
         this.comprarCon(P, P.name, () => { Save.data.owned[P.id] = true; Save.data.skin = P.id; });
       });
       if (P.pronto) txt(this, x, y - 22, '?', 34, '#c9a0d6', 11, true, TITLE_FONT);
@@ -16041,30 +16164,23 @@ class Tienda_ extends Phaser.Scene {
   }
 
   verCapuchas(pos) {
-    // capuchas del personaje que se está usando: la primera tarjeta es él sin capucha especial; después las suyas.
-    // (Las 5 capuchas pintadas del principio de Lumi ya no se venden; Clásica es la Lumi de siempre.)
-    const yo = personajeDe(Save.data.skin), PJ = yo === 'lumi' ? { id: 'lumi', name: 'Lumi' } : SKINS.find(k => k.id === yo);
-    const base = yo === 'lumi' ? 'clasica' : yo;
-    const poner = id => { Save.data.skin = id; if (yo === 'lumi') Save.data.capucha = id; else (Save.data.capuchaDe = Save.data.capuchaDe || {})[yo] = id; Save.save(); };
+    // en cada tarjeta se ve solo la capucha; la que elijas se le pone encima al personaje que estás usando (ver CAPUCHAS).
+    // La primera tarjeta es el personaje con su capucha de siempre.
+    const yo = personajeBase(), PJ = yo === 'clasica' ? { name: 'Lumi' } : SKINS.find(k => k.id === yo), puesta = capuchaDe(yo);
+    const poner = id => { (Save.data.capuchas = Save.data.capuchas || {})[yo] = id; Save.save(); };
     let i = 0;
     { const [x, y] = pos(i++);
-      this.tarjeta2(x, y, 'luna', this.figura(base), PJ.name, 'Sin capucha especial', Save.data.skin === base ? { tipo: 'usando', label: '✓ Usando' } : { tipo: 'usar', label: 'Usar' },
-        () => { poner(base); this.scene.restart(this.args); }); }
-    const lista = SKINS.filter(k => !k.personaje && !VIEJAS.includes(k.id) && (k.de || 'lumi') === yo);
-    lista.forEach(sk => { const [x, y] = pos(i++);
-      const owned = Tienda.skinOwned(sk), using = Save.data.skin === sk.id;
-      const t = this.tarjeta2(x, y, 'luna', this.figura(sk.id), sk.name, sk.desc || 'Capucha especial', this.estadoDe(owned, using, sk), () => {
+      this.tarjeta2(x, y, 'luna', this.figura(yo), PJ.name, 'Su capucha de siempre', !puesta ? { tipo: 'usando', label: '✓ Usando' } : { tipo: 'usar', label: 'Usar' },
+        () => { poner(null); this.scene.restart(this.args); }); }
+    CAPUCHAS.forEach(sk => { const [x, y] = pos(i++);
+      const owned = Tienda.skinOwned(sk), using = puesta === sk.id;
+      const t = this.tarjeta2(x, y, 'luna', 'a/taller/capucha_' + sk.id, sk.name, sk.desc || 'Capucha especial', this.estadoDe(owned, using, sk), () => {
         if (owned) { poner(sk.id); return this.scene.restart(this.args); }
         if (sk.cost || sk.monedas) this.comprarCon(sk, 'La capucha ' + sk.name, () => { Save.data.owned[sk.id] = true; poner(sk.id); });
         else aviso(this, sk.earn);
       });
       if (t.im && !owned) t.im.setTint(0xd9cfd6);
     });
-    if (yo === 'lumi') CAPUCHAS_PRONTO.forEach(([id, nombre]) => { const [x, y] = pos(i++);
-      this.tarjeta2(x, y, 'luna', 'a/taller/capucha_' + id, nombre, 'Llegará pronto', { tipo: 'gris', label: 'Pronto' }, () => aviso(this, 'Esta capucha llegará en una actualización.')); });
-    else if (!lista.length) { const [x, y] = pos(i++);
-      this.tarjeta2(x, y, 'luna', null, '¿Cuál será?', `Las capuchas de ${PJ.name} llegarán pronto`, { tipo: 'gris', label: 'Pronto' }, () => aviso(this, `Las capuchas de ${PJ.name} llegarán en una actualización.`));
-      txt(this, x, y - 22, '?', 34, '#c9a0d6', 11, true, TITLE_FONT); }
   }
 
   verAgujas(pos) {
@@ -16225,9 +16341,9 @@ class Tienda_ extends Phaser.Scene {
   }
 
   tarjeta(sk, cx, cy) {
-    const owned = Tienda.skinOwned(sk), using = Save.data.skin === sk.id;
+    const owned = Tienda.skinOwned(sk), using = HUECO_CAPUCHA[sk.id] ? capuchaDe(personajeBase()) === sk.id : Save.data.skin === sk.id;
     this.marco(cx, cy, sk.hood, using);
-    const fig = this.textures.exists('a/menus/capucha_' + sk.id) ? 'a/menus/capucha_' + sk.id : 'lumi_' + sk.id + '_idle';
+    const fig = this.textures.exists('a/menus/capucha_' + sk.id) ? 'a/menus/capucha_' + sk.id : this.textures.exists('a/taller/capucha_' + sk.id) ? 'a/taller/capucha_' + sk.id : 'lumi_' + sk.id + '_idle';
     const im = this.add.image(s(cx), s(cy + 24), fig).setOrigin(0.5, 1).setDepth(11);
     im.setScale(s(84) / im.height);
     if (!owned) im.setTint(0xd9cfd6);
@@ -16249,11 +16365,11 @@ class Tienda_ extends Phaser.Scene {
     const z = this.add.zone(s(cx), s(cy), s(100), s(132)).setInteractive().setDepth(14);
     z.on('pointerdown', () => {
       Sfx.init(); Sfx.click();
-      if (owned) { Save.data.skin = sk.id; Save.save(); this.scene.restart(this.args); }
+      if (owned) { elegirSkin(sk.id); Save.save(); this.scene.restart(this.args); }
       else if (sk.cost || sk.monedas) {
         const tipo = sk.cost ? 'cristales' : 'monedas', n = sk.cost || sk.monedas, tengo = Save.data[tipo] || 0;
         if (tengo < n) { if (sk.cost) this.paquetes(`Necesitas ${n} diamantes (tienes ${tengo}).`); else aviso(this, `Necesitas ${n} monedas (tienes ${tengo}). Las ganas jugando los niveles.`); return; }
-        Save.data[tipo] = tengo - n; Save.data.owned[sk.id] = true; Save.data.skin = sk.id; Save.save();
+        Save.data[tipo] = tengo - n; Save.data.owned[sk.id] = true; elegirSkin(sk.id); Save.save();
         Sfx.diamante(); aviso(this, `¡Capucha ${sk.name} desbloqueada!`);
         this.time.delayedCall(900, () => this.scene.restart(this.args));
       }
@@ -16277,6 +16393,7 @@ class Game extends Phaser.Scene {
   create(data) {
     Sfx.enMini = false;   // si un minijuego quedó abierto al cambiar de escena, sus sonidos de pieza no siguen en el nivel
     anclajesYesli(this); monedasYesli(this);   // por si los recursos llegaron después del arranque
+    vestirPersonaje(this);   // su capucha de la tienda encima (ver CAPUCHAS)
     const L = this.L = LEVELS[(data && data.level) || 'aldea'];
     L.links.forEach(l => { l.done = false; });
     if (!Save.data.jugado) { Save.data.jugado = true; Save.save(); }
@@ -16563,7 +16680,7 @@ class Game extends Phaser.Scene {
     hud.fillStyle(C.goldDark); hud.fillCircle(s(32), s(29), s(25));
     hud.fillStyle(0x2a1a14); hud.fillCircle(s(32), s(29), s(22));
     hud.lineStyle(s(1), C.goldLight, 0.6); hud.strokeCircle(s(32), s(29), s(23.5));
-    sf(this.add.image(s(32), s(29), 'portrait_' + Save.data.skin).setScale(0.98));
+    sf(this.add.image(s(32), s(29), 'portrait_' + skinTex()).setScale(0.98));
     // nivel
     hud.fillStyle(C.goldDark); hud.fillRoundedRect(s(16), s(50), s(34), s(14), s(7));
     hud.fillStyle(0x3a2419); hud.fillRoundedRect(s(17), s(51), s(32), s(12), s(6));
@@ -16928,7 +17045,7 @@ class Game extends Phaser.Scene {
     const arrow = this.add.text(s(330), s(570), '▼', { fontFamily: FONT, fontSize: s(12) + 'px', color: '#5e4330' }).setOrigin(0.5).setScrollFactor(0).setDepth(D + 3); parts.push(arrow);
     this.tweens.add({ targets: arrow, y: s(574), duration: 400, yoyo: true, repeat: -1 });
     const who = {
-      Lumi: { tex: 'portrait_' + Save.data.skin, sc: 0.9 },
+      Lumi: { tex: 'portrait_' + skinTex(), sc: 0.9 },
       Nube: { tex: 'nube', sc: 1.1 },
       Tilo: this.textures.exists('a/historia/cap1_tilo_cara') ? { tex: 'a/historia/cap1_tilo_cara', sc: 0.24 } : { tex: 'tilo_face', sc: 0.95 },   // cara recortada del arte de Yesli
       Eryndor: { tex: this.textures.exists('a/personajes/eryndor_cara') ? 'a/personajes/eryndor_cara' : 'nube', sc: 0.24 },

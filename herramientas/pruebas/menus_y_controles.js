@@ -124,7 +124,7 @@ const ok = (c, m, d) => { log.push({ ok: !!c, msg: m, ...(d !== undefined ? { da
   await toca(180, 246, 1200); ok(await E(() => __g.scene.getScene('Tienda').tab === 'tienda') && await textoVisible('Necesitas 15 diamantes'), 'capucha Silvestre sin diamantes: lleva a la Tienda y dice cuántos faltan');
   await pg.waitForTimeout(2300);
   await E(() => { Save.data.cristales = 15; Save.save(); }); await toca(136, 604, 900); await toca(180, 246, 1500);
-  ok(await E(() => Save.data.owned.silvestre && Save.data.skin === 'silvestre' && Save.data.cristales === 0), 'comprar la capucha Silvestre con 15 diamantes y ponérsela');
+  ok(await E(() => Save.data.owned.silvestre && Save.data.skin === 'clasica' && Save.data.capuchas.clasica === 'silvestre' && lk('idle') === 'lumi_clasica+silvestre_idle' && Save.data.cristales === 0), 'comprar la capucha Silvestre con 15 diamantes y ponérsela a Lumi (sigue siendo Lumi)');
   await pg.waitForTimeout(2300);
   await toca(225, 604, 900); await toca(180, 246, 1500);
   ok(await E(() => Save.data.owned.aguja_plata && agujaActual().id === 'plata' && Save.data.monedas === 400), 'Agujas: la de plata se compra con 250 monedas y se equipa');
