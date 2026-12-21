@@ -78,7 +78,7 @@ ok(Musica.temaDe('Boot', {}) === null, 'suena en la carga');
   const M = eval('(' + html.slice(ini + 'const Musica = '.length, fin + 2).replace(/;\s*$/, '') + ')');
   M.ENCENDIDA = true;   // prueba de las grabaciones por si se vuelve a encender la música
   for (const [k, a] of Object.entries(M.GRABADAS)) ok(fs.existsSync(path.join(path.dirname(archivo), M.RUTA, a + '.mp3')), `falta el archivo de ${k}: ${a}.mp3`);
-  const ESCOGIDAS = { portada: 'magia_en_que_creer', cap1: 'viaje_magico', cap2: 'arbol_magico', cap4: 'que_camino_tomar', cap5: 'valle_encantado' };   // 21 dic, Pixabay
+  const ESCOGIDAS = { portada: 'magia_en_que_creer', cap1: 'viaje_magico', cap2: 'arbol_magico', cap3: 'pixie_makeover', cap4: 'que_camino_tomar', cap5: 'valle_encantado' };   // 21 dic, Pixabay
   for (const [k, a] of Object.entries(ESCOGIDAS)) ok(M.GRABADAS[k] === a, `${k} no es la canción que Yesli escogió (${a})`);
   ok(M.GRABADAS.cap3, 'cap. III sin canción');
   ok(Object.values(M.GRABADAS).every(a => !['cajita_del_taller', 'lazos_de_colores', 'paseo_de_lumi', 'engranajes_de_colores', 'nubes_de_algodon'].includes(a)), 'quedó una melodía vieja en la portada o caps. I-V');

@@ -303,7 +303,8 @@ Script: `herramientas/niveles_variados/obstaculos_capitulos.js`.
   audio suelto). Varias están en Content ID de YouTube: un video del juego puede recibir aviso; se evita con el crédito
   del autor en la descripción (p. ej. «Geoff Harvey - Pixabay»).
   - `magia_en_que_creer.mp3` (portada): «Magic You Can Believe In», geoffharvey, pixabay.com/music/…-154506
-  - `viaje_magico.mp3` (Cap. I; también Cap. III hasta que llegue «Pixie Makeover»): «Magical Journey», geoffharvey, …-150608
+  - `viaje_magico.mp3` (Cap. I): «Magical Journey», geoffharvey, …-150608
+  - `pixie_makeover.mp3` (Cap. III): «Pixie Makeover», geoffharvey, …-125559
   - `arbol_magico.mp3` (Cap. II): «The Magic Tree», geoffharvey, …-150606
   - `que_camino_tomar.mp3` (Cap. IV): «Which Path to Take?», geoffharvey, …-122117
   - `valle_encantado.mp3` (Cap. V): «Enchanted Valley», ondrosik, …-471466

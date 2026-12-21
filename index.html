@@ -12941,11 +12941,11 @@ const Musica = {
   //   portada  «Magic You Can Believe In»  geoffharvey (celesta, arpa)
   //   cap1     «Magical Journey»           geoffharvey (arpa, celesta)
   //   cap2     «The Magic Tree»            geoffharvey (flauta, arpa)
-  //   cap3     «Pixie Makeover»            geoffharvey   ← PENDIENTE: hasta que llegue el archivo suena «Magical Journey»
+  //   cap3     «Pixie Makeover»            geoffharvey (orquesta ligera)
   //   cap4     «Which Path to Take?»       geoffharvey (flauta)
   //   cap5     «Enchanted Valley»          ondrosik (flauta, orquesta)
   // Caps. VI-VIII (Tierra del Tapiz, aún en prueba) siguen con sus melodías viejas.
-  GRABADAS: { portada: 'magia_en_que_creer', cap1: 'viaje_magico', cap2: 'arbol_magico', cap3: 'viaje_magico',
+  GRABADAS: { portada: 'magia_en_que_creer', cap1: 'viaje_magico', cap2: 'arbol_magico', cap3: 'pixie_makeover',
     cap4: 'que_camino_tomar', cap5: 'valle_encantado', cap6: 'jardin_de_botones', cap7: 'rio_de_cintas', cap8: 'nieve_de_algodon' },
   sinArchivo: {}, saliendo: [],
   volGrabada() { if (!Sfx.on || this.callada || this.oculta) return 0; const aj = Save.data ? Save.aj() : { musica: 80 }; return .7 * (aj.musica ?? 80) / 100; },
