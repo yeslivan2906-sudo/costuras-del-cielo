@@ -1754,6 +1754,7 @@ const Save = {
     let d = this.leer(this.key); const c = this.leer(this.COPIA);
     if (c && (!d || (c._n || 0) > (d._n || 0))) { d = c; this.recuperado = 'copia'; }   // _n: cuántas veces se guardó
     if (!d && this.deIDB) { d = this.deIDB; this.recuperado = 'idb'; }
+    if (typeof Nube !== 'undefined' && Nube.traida) { const m = Nube.fusionar(d, Nube.traida); if (m !== d) { d = m; this.recuperado = this.recuperado || 'nube'; } Nube.traida = null; }
     this.data = Object.assign({ owned: {}, skin: 'clasica', secretos: {}, hojas: {}, completados: {}, misiones: {}, monedas: 0, cristales: 0, nivel: 1, ads: { fecha: '', n: 0 }, sonido: true, tiempo: 0, guardado: 0 }, d || {});
     try { Idioma.elegir(this.data); } catch (e) {}
     try { sinCapuchaVieja(); } catch (e) {}
@@ -1763,6 +1764,10 @@ const Save = {
   // antes de load(): si en localStorage no queda nada, trae la copia de IndexedDB (espera como mucho 0,8 s)
   recuperar() {
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
+    const nube = typeof Nube !== 'undefined' ? Nube.alAbrir() : Promise.resolve();   // trae la copia de la nube (como mucho 2 s)
+    return Promise.all([this.recuperarIDB(), nube]);
+  },
+  recuperarIDB() {
     if (typeof indexedDB === 'undefined' || this.leer(this.key) || this.leer(this.COPIA)) return Promise.resolve();
     const leer = this.abrirIDB().then(db => new Promise(ok => { const q = db.transaction('p').objectStore('p').get('partida'); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null); }))
       .then(t => { try { const d = JSON.parse(t); if (d && typeof d === 'object' && !Array.isArray(d)) this.deIDB = d; } catch (e) {} }).catch(() => {});
@@ -1777,18 +1782,140 @@ const Save = {
     this._tIDB = setTimeout(() => { this._tIDB = null; const v = this._pend;
       this.abrirIDB().then(db => db.transaction('p', 'readwrite').objectStore('p').put(v, 'partida')).catch(() => {}); }, 1200);
   },
-  AJUSTES: { musica: 80, efectos: 100, voces: 75, vibracion: true, tutoriales: true, pistas: 1, nube: false },
-  aj() { const a = this.data.ajustes || (this.data.ajustes = {}); for (const k in this.AJUSTES) if (!(k in a)) a[k] = this.AJUSTES[k]; return a; },
+  AJUSTES: { musica: 80, efectos: 100, voces: 75, vibracion: true, tutoriales: true, pistas: 1, nube: true },
+  aj() { const a = this.data.ajustes || (this.data.ajustes = {}); for (const k in this.AJUSTES) if (!(k in a)) a[k] = this.AJUSTES[k];
+    if (a.nube === false && !a.nubeElegida) a.nube = true;   // antes del 21 dic el interruptor no hacía nada y quedaba en «no»: solo cuenta si el jugador lo apagó
+    return a; },
   save() {
-    this.data._n = (this.data._n || 0) + 1;
+    this.data._n = (this.data._n || 0) + 1; this.data._t = Date.now();   // _t: hora del guardado (para la nube, ver Nube)
     let t; try { t = JSON.stringify(this.data); } catch (e) { return; }
     try { localStorage.setItem(this.COPIA, t); } catch (e) {}   // primero la copia, luego el principal (ver arriba)
     try { localStorage.setItem(this.key, t); } catch (e) {}
     this.alIDB(t);
+    if (typeof Nube !== 'undefined') Nube.pronto();
   },
   borrarPartida() {
     Object.assign(this.data, { historias: {}, secretos: {}, hojas: {}, remendadas: {}, galeriaVista: { rec: [], cri: [] }, completados: {}, misiones: {}, estrellas: {}, mejorTiempo: {}, rapidos: {}, monedas: 0, jugado: false, tiempo: 0, guardado: 0 });
+    this.data._reinicio = Date.now();   // la nube no debe devolver lo borrado (ver Nube.fusionar)
     this.save();
+  }
+};
+
+// ---------- Guardado en la NUBE (Supabase) ----------
+// (21 dic 2026; Yesli pidió «conectemos el subase».) El celular sigue siendo lo principal: el juego guarda y juega sin
+// internet igual que antes (Save). La nube es una copia más, para no perder el avance al borrar la app o cambiar de celular.
+// · Cada jugador entra con una cuenta ANÓNIMA de Supabase (sin correo ni datos personales); la sesión queda en el celular.
+// · Solo se sube la partida (Save.data) a la tabla costuras_partidas; cada quien solo ve y cambia SU fila (reglas RLS).
+//   Las tablas y reglas están en herramientas/nube/tablas.sql.
+// · Al abrir el juego se trae la copia de la nube (espera como mucho 2 s; sin internet sigue de una) y se mezcla con la del
+//   celular (fusionar): se juntan los niveles, estrellas, secretos y compras; monedas y diamantes salen de la copia más nueva.
+// · Después de cada guardado se sube ~15 s más tarde (o al salir del juego), sin frenar el juego.
+// · Si NUBE_CONFIG.url está vacío, o el jugador apaga «Guardar en la nube» en Opciones, no hace nada.
+// Prueba: herramientas/pruebas/nube.js
+const NUBE_CONFIG = { url: '', clave: '' };   // proyecto de Supabase del juego (la clave es la «publishable»/anon, es pública)
+const Nube = {
+  SESION: 'costuras_nube_sesion', traida: null, estado: 'apagada', _t: null, _subiendo: null,
+  lista() { return !!(NUBE_CONFIG.url && NUBE_CONFIG.clave && typeof fetch === 'function'); },
+  apagadaEn(d) { const a = d && d.ajustes; return !!(a && a.nube === false && a.nubeElegida); },   // solo si el jugador la apagó (ver Save.aj)
+  prendida() { try { return this.lista() && !this.apagadaEn(Save.data); } catch (e) { return false; } },
+  // ¿la partida tiene avance de verdad? (una partida recién creada no cuenta)
+  conAvance(d) {
+    if (!d) return false;
+    const n = o => Object.keys(o || {}).length;
+    return n(d.completados) + n(d.owned) + n(d.misiones) + n(d.historias) > 0 || (d.monedas || 0) > 0 || (d.cristales || 0) > 0 || !!d.jugado;
+  },
+  // Mezcla la partida del celular (a) con la de la nube (b). Devuelve a misma si no cambia nada.
+  fusionar(a, b) {
+    if (!b || typeof b !== 'object' || Array.isArray(b)) return a;
+    if (!a || !this.conAvance(a) && !(a._reinicio)) return this.conAvance(b) ? JSON.parse(JSON.stringify(b)) : a;
+    if (!this.conAvance(b) && !b._reinicio) return a;
+    const ta = a._t || 0, tb = b._t || 0;
+    if (ta === tb && (a._n || 0) === (b._n || 0)) return a;                       // es la misma partida
+    const [nueva, vieja] = tb > ta ? [b, a] : [a, b];
+    if ((nueva._reinicio || 0) > (vieja._t || 0)) return nueva === a ? a : JSON.parse(JSON.stringify(b));   // la borraron: no revivir lo viejo
+    const r = JSON.parse(JSON.stringify(nueva)), v = vieja;
+    const unir = (x, y, menor) => {                                               // junta dos mapas de avance
+      const o = Object.assign({}, x || {});
+      for (const k in (y || {})) {
+        const p = o[k], q = y[k];
+        if (p === undefined || p === null || p === false) o[k] = q;
+        else if (typeof p === 'number' && typeof q === 'number') o[k] = menor ? Math.min(p, q) : Math.max(p, q);
+        else if (p && q && typeof p === 'object' && typeof q === 'object' && !Array.isArray(p)) o[k] = unir(p, q, menor);
+      }
+      return o;
+    };
+    ['completados', 'estrellas', 'remendadas', 'hojas', 'secretos', 'rapidos', 'historias', 'misiones', 'owned', 'capAbiertos', 'capAnuncios']
+      .forEach(k => { if (v[k] && typeof v[k] === 'object') r[k] = unir(r[k], v[k]); });
+    if (v.mejorTiempo) r.mejorTiempo = unir(r.mejorTiempo, v.mejorTiempo, true);
+    if (v.galeriaVista) { const g = r.galeriaVista || (r.galeriaVista = { rec: [], cri: [] });
+      ['rec', 'cri'].forEach(k => { g[k] = [...new Set([...(g[k] || []), ...((v.galeriaVista || {})[k] || [])])]; }); }
+    ['tiempo', 'nivel', 'guardado'].forEach(k => { if (typeof v[k] === 'number') r[k] = Math.max(r[k] || 0, v[k]); });
+    Object.keys(v).forEach(k => { if ((k === 'jugado' || /^duelo\d+$/.test(k)) && v[k] === true) r[k] = true; });
+    r._n = Math.max(a._n || 0, b._n || 0);
+    return r;
+  },
+  // ---- sesión anónima (Supabase Auth, sin librería: fetch directo) ----
+  leerSesion() { try { const s = JSON.parse(localStorage.getItem(this.SESION)); return s && s.access_token ? s : null; } catch (e) { return null; } },
+  guardarSesion(r) {
+    const s = { access_token: r.access_token, refresh_token: r.refresh_token, vence: Date.now() + (r.expires_in || 3600) * 1000, id: (r.user || {}).id };
+    try { localStorage.setItem(this.SESION, JSON.stringify(s)); } catch (e) {}
+    return s;
+  },
+  async pedir(ruta, op = {}, ms = 8000) {
+    const c = typeof AbortController === 'function' ? new AbortController() : null, t = c && setTimeout(() => c.abort(), ms);
+    try {
+      const r = await fetch(NUBE_CONFIG.url.replace(/\/$/, '') + ruta, Object.assign({ signal: c && c.signal }, op,
+        { headers: Object.assign({ apikey: NUBE_CONFIG.clave, 'Content-Type': 'application/json' }, op.headers || {}) }));
+      const txt = await r.text(); let j = null; try { j = txt ? JSON.parse(txt) : null; } catch (e) {}
+      if (!r.ok) { const e = new Error((j && (j.message || j.msg || j.error_description)) || ('HTTP ' + r.status)); e.status = r.status; throw e; }
+      return j;
+    } finally { if (t) clearTimeout(t); }
+  },
+  async sesion() {
+    let s = this.leerSesion();
+    if (s && s.vence - Date.now() > 60000) return s;
+    if (s && s.refresh_token) {
+      try { return this.guardarSesion(await this.pedir('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: JSON.stringify({ refresh_token: s.refresh_token }) })); }
+      catch (e) { if (!e.status || e.status >= 500) throw e; }   // sin internet: probar después; sesión vencida de verdad: cuenta nueva
+    }
+    return this.guardarSesion(await this.pedir('/auth/v1/signup', { method: 'POST', body: JSON.stringify({ data: {} }) }));
+  },
+  async conSesion(ruta, op = {}, ms) {
+    const s = await this.sesion();
+    return this.pedir(ruta, Object.assign({}, op, { headers: Object.assign({ Authorization: 'Bearer ' + s.access_token }, op.headers || {}) }), ms);
+  },
+  // ---- traer / subir ----
+  async traer(ms = 8000) {
+    const s = await this.sesion();
+    const f = await this.conSesion('/rest/v1/costuras_partidas?select=datos&user_id=eq.' + encodeURIComponent(s.id), {}, ms);
+    return f && f[0] ? f[0].datos : null;
+  },
+  async subir() {
+    if (!this.prendida() || !Save.data) return;
+    if (this._subiendo) { this._otra = true; return this._subiendo; }
+    const d = Save.data;
+    this._subiendo = this.conSesion('/rest/v1/costuras_partidas', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify({ datos: d, n: d._n || 0, t: d._t || 0 }) })
+      .then(() => { this.estado = 'al día'; this.ultima = Date.now(); }, e => { this.estado = 'sin conexión'; this.error = String(e && e.message || e); })
+      .finally(() => { this._subiendo = null; if (this._otra) { this._otra = false; this.pronto(); } });
+    return this._subiendo;
+  },
+  pronto(ms = 15000) {   // sube un rato después del último guardado (no en cada moneda)
+    if (!this.prendida() || this._t) return;
+    this._t = setTimeout(() => { this._t = null; this.subir(); }, ms);
+  },
+  ahora() { if (this._t) { clearTimeout(this._t); this._t = null; } return this.subir(); },
+  // al abrir el juego, antes de Save.load(): trae la copia de la nube, como mucho 2 s
+  alAbrir() {
+    if (!this.lista()) return Promise.resolve();
+    try { if (this.apagadaEn(Save.leer(Save.key) || Save.leer(Save.COPIA))) return Promise.resolve(); } catch (e) {}
+    const p = this.traer(2000).then(d => { this.traida = d; this.estado = 'al día'; }, e => { this.estado = 'sin conexión'; this.error = String(e && e.message || e); });
+    return Promise.race([p, new Promise(ok => setTimeout(ok, 2000))]);
+  },
+  iniciar() {
+    if (!this.lista() || this._iniciada) return; this._iniciada = true;
+    document.addEventListener('visibilitychange', () => { if (document.hidden && this.prendida() && this._t) this.ahora(); });
+    this.pronto(3000);   // sube lo que haya (también lo mezclado al abrir)
   }
 };
 
@@ -13970,7 +14097,7 @@ class Boot extends Phaser.Scene {
   }
   create() { Promise.all([Arte.listo, Save.recuperar()]).then(() => this.crear()).catch(e => setTimeout(() => { throw e; })); }   // espera a que estén cargadas las imágenes (ver Arte); un error sale en la franja roja como siempre
   crear() {
-    Save.load(); Sfx.on = Save.data.sonido; makeTextures(this);
+    Save.load(); Nube.iniciar(); Sfx.on = Save.data.sonido; makeTextures(this);
     anclajesYesli(this); monedasYesli(this);
     // PERSONAJES por imagen (assets/personajes: Lumi con sus 5 capuchas, Nube, Tilo y sus retratos, de las láminas de
     // personajes): sustituyen a los dibujados por código con la MISMA clave y el MISMO tamaño (física y posiciones iguales).
@@ -14181,8 +14308,9 @@ class Opciones extends Phaser.Scene {
       const g = this.add.graphics().setDepth(5);
       this.toggles[k] = g; this.drawToggle(k);
       hotspot(this, OPT.toggleX, y, 54, 28, () => {
-        if (k === 'nube') { aviso(this, 'Tu avance ya se guarda con copia de respaldo en este celular. Guardar en una cuenta llegará más adelante y necesitará una cuenta creada por un adulto.'); return; }
-        A[k] = !A[k]; Save.save(); this.drawToggle(k);
+        if (k === 'nube' && !Nube.lista()) { aviso(this, 'Tu avance ya se guarda con copia de respaldo en este celular. El guardado en la nube llegará pronto.'); return; }
+        A[k] = !A[k]; if (k === 'nube') A.nubeElegida = true; Save.save(); this.drawToggle(k);
+        if (k === 'nube') { if (A.nube) { Nube.ahora(); aviso(this, 'Tu avance se guardará también en la nube.'); } else aviso(this, 'Tu avance se guarda solo en este celular.'); }
         if (k === 'vibracion' && A.vibracion) vibrar(40);
       }, 30, 12);
     });
