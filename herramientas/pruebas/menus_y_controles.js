@@ -119,14 +119,8 @@ const ok = (c, m, d) => { log.push({ ok: !!c, msg: m, ...(d !== undefined ? { da
   await foto('06_taller');
   await E(() => { Save.data.monedas = 650; Save.data.cristales = 0; Save.save(); }); await toca(24, 21, 900); await toca(277, 425, 900);
   ok(await textoVisible('Personajes') && await textoVisible('Lumi') && await textoVisible('Noct'), 'el Taller abre en Personajes (Lumi y Noct)');
-  await toca(136, 604, 900); ok(await E(() => __g.scene.getScene('Tienda').tab === 'capuchas'), 'pestaña Capuchas');
-  ok(!(await textoVisible('Aurora')) && await textoVisible('Silvestre'), 'las capuchas viejas ya no salen; están las especiales');
-  await toca(180, 246, 1200); ok(await E(() => __g.scene.getScene('Tienda').tab === 'tienda') && await textoVisible('Necesitas 15 diamantes'), 'capucha Silvestre sin diamantes: lleva a la Tienda y dice cuántos faltan');
-  await pg.waitForTimeout(2300);
-  await E(() => { Save.data.cristales = 15; Save.save(); }); await toca(136, 604, 900); await toca(180, 246, 1500);
-  ok(await E(() => Save.data.owned.silvestre && Save.data.skin === 'silvestre' && Save.data.cristales === 0), 'comprar la capucha Silvestre con 15 diamantes y ponérsela');
-  await pg.waitForTimeout(2300);
-  await toca(225, 604, 900); await toca(180, 246, 1500);
+  ok(!(await textoVisible('Capuchas')), 'ya no hay pestaña de Capuchas (21 dic: solo personajes)');
+  await toca(180, 604, 900); await toca(180, 246, 1500);
   ok(await E(() => Save.data.owned.aguja_plata && agujaActual().id === 'plata' && Save.data.monedas === 400), 'Agujas: la de plata se compra con 250 monedas y se equipa');
   await toca(82, 246, 900); ok(await E(() => agujaActual().id === 'madera'), 'volver a la aguja de madera');
   await toca(24, 21, 900); ok((await act()) === 'Mundos', '«Volver» regresa al mapa');
