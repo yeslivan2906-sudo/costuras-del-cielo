@@ -1812,7 +1812,7 @@ const Save = {
 // · Después de cada guardado se sube ~15 s más tarde (o al salir del juego), sin frenar el juego.
 // · Si NUBE_CONFIG.url está vacío, o el jugador apaga «Guardar en la nube» en Opciones, no hace nada.
 // Prueba: herramientas/pruebas/nube.js
-const NUBE_CONFIG = { url: 'https://gwgblzstiehgwthwyzls.supabase.co', clave: 'sb_publishable_Uu9BK9d6qWFq8K0XrivIUw_3uIpQMYj' };   // proyecto «costuras-del-cielo» (org nexavacio, plan gratis)   // proyecto de Supabase del juego (la clave es la «publishable»/anon, es pública)
+const NUBE_CONFIG = { url: 'https://gwgblzstiehgwthwyzls.supabase.co', clave: 'sb_publishable_Uu9BK9d6qWFq8K0XrivIUw_3uIpQMYj' };   // proyecto de Supabase «costuras-del-cielo» (org nexavacio, plan gratis); la clave «publishable» es pública
 const Nube = {
   SESION: 'costuras_nube_sesion', traida: null, estado: 'apagada', _t: null, _subiendo: null,
   lista() { return !!(NUBE_CONFIG.url && NUBE_CONFIG.clave && typeof fetch === 'function'); },
@@ -14421,8 +14421,26 @@ class Opciones extends Phaser.Scene {
     parts.push(uiButton(this, 252, 420, 120, 40, 'Cerrar', close, D + 3, 14));
   }
 
-  usarCodigoNube(close) {
-    let c = null; try { c = window.prompt(T('Escribe el código de rescate (12 letras y números):'), ''); } catch (e) {}
+  // casilla para escribir el código: un <input> de la página encima del juego (window.prompt no sirve en todos lados)
+  pedirCodigoNube(listo) {
+    const caja = document.createElement('div');
+    caja.style.cssText = 'position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#1b1430b3;font-family:Nunito,Fredoka,sans-serif';
+    caja.innerHTML = '<form style="width:min(86vw,320px);background:#f6e7c8;border:3px dashed #c9973a;border-radius:16px;padding:18px;text-align:center;color:#3d2a20">'
+      + '<div style="font-weight:700;font-size:17px;margin-bottom:10px"></div>'
+      + '<input maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" style="width:100%;font-size:22px;letter-spacing:2px;text-align:center;text-transform:uppercase;padding:10px;border:2px solid #b98a66;border-radius:10px;background:#fffaf0;color:#3d2a20">'
+      + '<div style="display:flex;gap:10px;margin-top:14px"><button type="submit" style="flex:1;font-weight:700;font-size:16px;font-family:inherit;padding:10px;border:0;border-radius:12px;background:#6a3150;color:#fff1d8"></button>'
+      + '<button type="button" style="flex:1;font-weight:700;font-size:16px;font-family:inherit;padding:10px;border:0;border-radius:12px;background:#b98a66;color:#fff"></button></div></form>';
+    const [t, b1, b2] = [caja.querySelector('div'), ...caja.querySelectorAll('button')], inp = caja.querySelector('input');
+    t.textContent = T('Escribe el código de rescate (12 letras y números):'); b1.textContent = T('Usar un código'); b2.textContent = T('Cancelar');
+    const fin = v => { caja.remove(); listo(v); };
+    caja.querySelector('form').addEventListener('submit', e => { e.preventDefault(); fin(inp.value); });
+    b2.addEventListener('click', () => fin(null));
+    document.body.appendChild(caja); setTimeout(() => inp.focus(), 50);
+  }
+
+  usarCodigoNube(close) { this.pedirCodigoNube(c => this.buscarCodigoNube(c, close)); }
+
+  buscarCodigoNube(c, close) {
     if (!c || !c.trim()) return;
     aviso(this, 'Buscando tu avance…');
     Nube.usarCodigo(c.trim()).then(r => {
