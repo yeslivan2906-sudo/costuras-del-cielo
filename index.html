@@ -1812,7 +1812,7 @@ const Save = {
 // · Después de cada guardado se sube ~15 s más tarde (o al salir del juego), sin frenar el juego.
 // · Si NUBE_CONFIG.url está vacío, o el jugador apaga «Guardar en la nube» en Opciones, no hace nada.
 // Prueba: herramientas/pruebas/nube.js
-const NUBE_CONFIG = { url: '', clave: '' };   // proyecto de Supabase del juego (la clave es la «publishable»/anon, es pública)
+const NUBE_CONFIG = { url: 'https://gwgblzstiehgwthwyzls.supabase.co', clave: 'sb_publishable_Uu9BK9d6qWFq8K0XrivIUw_3uIpQMYj' };   // proyecto «costuras-del-cielo» (org nexavacio, plan gratis)   // proyecto de Supabase del juego (la clave es la «publishable»/anon, es pública)
 const Nube = {
   SESION: 'costuras_nube_sesion', traida: null, estado: 'apagada', _t: null, _subiendo: null,
   lista() { return !!(NUBE_CONFIG.url && NUBE_CONFIG.clave && typeof fetch === 'function'); },

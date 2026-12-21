@@ -28,7 +28,7 @@ create policy "cambiar mi partida" on public.costuras_partidas for update to aut
   using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
 -- (no hay política de borrar: el jugador no borra su fila desde el juego)
 
-create or replace function public.costuras_hora() returns trigger language plpgsql as $$
+create or replace function public.costuras_hora() returns trigger language plpgsql set search_path = '' as $$
 begin new.actualizado := now(); return new; end $$;
 drop trigger if exists costuras_partidas_hora on public.costuras_partidas;
 create trigger costuras_partidas_hora before insert or update on public.costuras_partidas
@@ -97,6 +97,10 @@ begin
   end if;
   return coalesce(p.datos, '{}'::jsonb);
 end $$;
+
+-- El proyecto se creó SIN «dar acceso automático a las tablas nuevas»: se da aquí solo lo que hace falta.
+revoke all on public.costuras_partidas, public.costuras_codigos, public.costuras_intentos from anon, authenticated;
+grant select, insert, update on public.costuras_partidas to authenticated;
 
 revoke all on function public.costuras_mi_codigo() from public, anon;
 revoke all on function public.costuras_usar_codigo(text) from public, anon;
