@@ -1555,9 +1555,9 @@ function verHistoria(cap, alTerminar) {
 </script>
 <!-- /HISTORIA -->
 <!-- Recursos de assets/ empaquetados (herramientas/empaquetar_assets.py). Si falta, el juego usa el arte dibujado por código. -->
-<script src="assets/paquete_assets.js?v=83a82bb55f"></script>
-<script src="assets/paquete_assets2.js?v=402fdf82b6"></script>
-<script src="assets/paquete_assets3.js?v=4172ba8154"></script>
+<script src="assets/paquete_assets.js?v=5e2193c471"></script>
+<script src="assets/paquete_assets2.js?v=ac2bf75c62"></script>
+<script src="assets/paquete_assets3.js?v=495f024ef9"></script>
 </head>
 <body>
 <div id="game"></div>
@@ -14507,7 +14507,8 @@ class Opciones extends Phaser.Scene {
 // del mundo de costura de siempre), no hay letrero ni llegada después del duelo del Cap. V y el Cap. VI no se puede abrir.
 // La página de prueba la prende con window.TAPIZ_PRUEBA = true (o ?tapiz=1). Para publicarla: poner true aquí.
 const TAPIZ_PUBLICADO = (() => { try { return window.TAPIZ_PRUEBA === true || /[?&]tapiz=1(&|$)/.test(location.search); } catch (e) { return false; } })();
-const ARTE_TAPIZ = k => k === 'menus/mapa_mundo8' || k === 'menus/mapa_tierra_vecina' || k.startsWith('tapiz/') || k.startsWith('arboles/kit_6_') || /^menus\/mapa_capitulo6/.test(k) || /^historia\/(tv_|cap6_)/.test(k);
+// 21 dic 2026, Yesli: el mapa de carpas «es del otro paiz vecino»: mientras el Tapiz está en prueba, el Lienzo Inicial usa su mapa de antes.
+const ARTE_TAPIZ = k => k === 'menus/mapa_mundo8' || k === 'menus/mapa_tierra_vecina' || k === 'menus/mapa_capitulo1_carpas' || k.startsWith('tapiz/') || k.startsWith('arboles/kit_6_') || /^menus\/mapa_capitulo6/.test(k) || /^historia\/(tv_|cap6_)/.test(k);
 function tierraVecinaAbierta() { return !!(TAPIZ_PUBLICADO && Save.data && (Save.data.duelo5 || historiaVista('5fin2'))); }
 function irTierraVecina(sc) {
   if (!TAPIZ_PUBLICADO) return;   // segundo mundo en prueba (ver TAPIZ_PUBLICADO)
