@@ -35,6 +35,8 @@ jobs:
           cp lib/phaser.min.js sitio/lib/
           cp assets/paquete_assets*.js sitio/assets/   # el paquete va en 3 partes
           cp assets/menus/titulo_video.mp4 sitio/assets/menus/
+          cp assets/menus/mapa_video.mp4 sitio/assets/menus/   # video del mapa del mundo
+          cp -r assets/musica assets/sonidos sitio/assets/   # melodías y sonidos grabados (suenan con <audio> desde estas carpetas)
           touch sitio/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

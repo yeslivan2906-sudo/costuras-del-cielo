@@ -13928,7 +13928,7 @@ class Boot extends Phaser.Scene {
     const EN_JUEGO = /^historia\/(cap1_tilo_|tilo_corre$|tilo_senala$|cap5_aprendiz_|cap5_grulla$|cap5_telar$|cap5_tijera$)/;
     // ARTE BAJO DEMANDA: aquí solo se cargan (sin subir a la memoria de video); cada una se sube la primera vez que se
     // usa (ver Arte, arriba). La barrita avanza con esta carga.
-    const lista = []; for (const k in A) if (k !== LOGO && !PZ.includes(k) && (!k.startsWith('historia/') || EN_JUEGO.test(k))) lista.push(['a/' + k, A[k]]);
+    const lista = []; for (const k in A) if (k !== LOGO && !PZ.includes(k) && (!k.startsWith('historia/') || EN_JUEGO.test(k)) && (TAPIZ_PUBLICADO || !ARTE_TAPIZ(k))) lista.push(['a/' + k, A[k]]);   // sin el arte del segundo mundo mientras está en prueba
     let pLoader = 0, pArte = 0; const avance = () => { barra.width = s(140) * Math.min(pLoader, pArte); };
     this.load.off('progress'); this.load.on('progress', p => { pLoader = p; avance(); });
     if (!Arte.listo) Arte.cargar(lista, p => { pArte = p; avance(); });
@@ -13993,8 +13993,8 @@ class Boot extends Phaser.Scene {
 }
 
 const PRUEBA_NIVEL = () => { try { const q = new URLSearchParams(location.search).get('nivel'); if (!q) return null;
-  if (LEVELS[q]) return q; const L = Object.values(LEVELS).find(l => l.key === q || ('1-' + l.key) === q); if (L) return L.id;
-  const m = /^(\d)-(\d+)$/.exec(q); const caps = { 1: CAP1, 2: CAP2, 3: CAP3, 4: CAP4, 5: CAP5, 6: CAP6 }; return m && caps[m[1]] && caps[m[1]][m[2] - 1] ? caps[m[1]][m[2] - 1].id : null; } catch (e) { return null; } };
+  if (LEVELS[q] && (TAPIZ_PUBLICADO || LEVELS[q].cap !== 6)) return q; const L = Object.values(LEVELS).find(l => (l.key === q || ('1-' + l.key) === q) && (TAPIZ_PUBLICADO || l.cap !== 6)); if (L) return L.id;
+  const m = /^(\d)-(\d+)$/.exec(q); const caps = { 1: CAP1, 2: CAP2, 3: CAP3, 4: CAP4, 5: CAP5, 6: TAPIZ_PUBLICADO ? CAP6 : null }; return m && caps[m[1]] && caps[m[1]][m[2] - 1] ? caps[m[1]][m[2] - 1].id : null; } catch (e) { return null; } };
 // PORTADA-INICIO  dónde están los botones pintados en la portada cosida (720 × 1280 → 360 × 640); medidos sobre la imagen
 // de Yesli (941 × 1672): x, y = centro de la zona que se toca; w, h = su tamaño; tx = centro del nombre (a la derecha del ícono)
 const PORTADA_BOTONES = {
@@ -14266,8 +14266,15 @@ class Opciones extends Phaser.Scene {
 
 // TIERRA VECINA (14 dic 2026): se abre al ganar el duelo del Cap. V. La primera vez se ve la llegada (historia 'vecina'); después,
 // directo a su mapa. El Cap. VI ya se juega; el VII y el VIII todavía dicen «Muy pronto».
-function tierraVecinaAbierta() { return !!(Save.data && (Save.data.duelo5 || historiaVista('5fin2'))); }
+// SEGUNDO MUNDO EN PRUEBA (21 dic 2026, Yesli al subir el primer mundo a main: «No el segundo mundo no eso está en fase de
+// prueba»). Con TAPIZ_PUBLICADO en false la Tierra del Tapiz queda escondida: no se carga el mapa de 8 capítulos (sale el mapa
+// del mundo de costura de siempre), no hay letrero ni llegada después del duelo del Cap. V y el Cap. VI no se puede abrir.
+// La página de prueba la prende con window.TAPIZ_PRUEBA = true (o ?tapiz=1). Para publicarla: poner true aquí.
+const TAPIZ_PUBLICADO = (() => { try { return window.TAPIZ_PRUEBA === true || /[?&]tapiz=1(&|$)/.test(location.search); } catch (e) { return false; } })();
+const ARTE_TAPIZ = k => k === 'menus/mapa_mundo8' || k === 'menus/mapa_tierra_vecina' || k.startsWith('tapiz/') || k.startsWith('arboles/kit_6_') || /^menus\/mapa_capitulo6/.test(k) || /^historia\/(tv_|cap6_)/.test(k);
+function tierraVecinaAbierta() { return !!(TAPIZ_PUBLICADO && Save.data && (Save.data.duelo5 || historiaVista('5fin2'))); }
 function irTierraVecina(sc) {
+  if (!TAPIZ_PUBLICADO) return;   // segundo mundo en prueba (ver TAPIZ_PUBLICADO)
   // con el mapa del mundo de 8 capítulos (14 dic 2026) la Tierra del Tapiz ya está en ese mapa: después del duelo se ve la llegada
   // y se vuelve al mapa del mundo. El mapa viejo de 3 círculos (menus/mapa_tierra_vecina) se quitó el 15 dic 2026 porque Yesli
   // vio imágenes viejas antes de las nuevas.
@@ -15122,6 +15129,7 @@ class Capitulo extends Phaser.Scene {
     if (data && data.cap === 5) return this.capitulo5(volver);
     // Cap. VI: con el mapa del mundo de 8 capítulos se entra directo desde el invernadero («Directo al VI»), así que volver lleva
     // a ese mapa; sin él, al mapa de la Tierra del Tapiz como antes
+    if (data && data.cap === 6 && !TAPIZ_PUBLICADO) return volver();   // segundo mundo en prueba
     if (data && data.cap === 6) return this.capitulo6(this.textures.exists('a/menus/mapa_mundo8') ? volver : () => this.scene.start('TierraVecina'));
     // MAPA DE CARPAS de Yesli (15 dic 2026: «el primer mundo es de carpas»): igual que la isla de la carpa de su mapa del
     // mundo. Si no está, el mapa de antes (cascadas y nubes que se mueven).

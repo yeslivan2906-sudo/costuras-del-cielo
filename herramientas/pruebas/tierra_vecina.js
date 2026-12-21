@@ -50,7 +50,7 @@ H.escenas.forEach((e, i) => {
 });
 // cómo se llega
 ok(/L\.key === 'tejido5_jefe'[^\n]*verHistoria\('5fin2', \(\) => irTierraVecina\(this\)\)/.test(html), 'ganar el duelo del Cap. V no lleva a la tierra vecina');
-ok(/function tierraVecinaAbierta\(\) \{ return !!\(Save\.data && \(Save\.data\.duelo5 \|\| historiaVista\('5fin2'\)\)\); \}/.test(html), 'falta tierraVecinaAbierta');
+ok(/function tierraVecinaAbierta\(\) \{ return !!\(TAPIZ_PUBLICADO && Save\.data && \(Save\.data\.duelo5 \|\| historiaVista\('5fin2'\)\)\); \}/.test(html), 'falta tierraVecinaAbierta');   // 21 dic: escondida en main mientras está en prueba (TAPIZ_PUBLICADO)
 ok(/if \(tierraVecinaAbierta\(\) && this\.textures\.exists\('a\/menus\/mapa_tierra_vecina'\)\)/.test(html), 'el mapa del mundo no trae el letrero de la tierra vecina');
 ok(/scene: \[[^\]]*TierraVecina[^\]]*\]/.test(html), 'la escena TierraVecina no está registrada');
 // círculos: medidos sobre el dibujo de Yesli (941 × 1671): rojo (471,1290) d 186 · azul (486,781) d 163 · morado (568,308) d 158

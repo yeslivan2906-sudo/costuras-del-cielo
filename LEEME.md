@@ -385,3 +385,15 @@ arpa, Girar con clic de madera), fuelle (Ráfaga de viento), botón rebotador (R
 Dentro de los minijuegos, todos los toques de pieza suenan a «Botón de tela» afinado según el tono de antes, y los errores a
 «Cuerda apagada» (Sfx.enMini). En total 50 archivos en assets/sonidos (unos 660 KB). Prueba: herramientas/pruebas/sonidos.js.
 Sin probar en teléfono.
+
+## Primer mundo publicado en main, segundo mundo escondido (21 dic 2026)
+Yesli pidió montar el juego sin el segundo mundo («No el segundo mundo no eso está en fase de prueba»). Main trae todo lo de
+`capitulo-5` (Caps. I-V decorados, obstáculos de III-V, 8 melodías con «Lazos de colores», sonidos grabados, guardado seguro,
+mapas de carpas del Cap. I y de costura del Cap. III), pero la Tierra del Tapiz queda apagada con `TAPIZ_PUBLICADO` en index.html:
+- no se carga el arte del Tapiz (`ARTE_TAPIZ`: mapa de 8 capítulos, `tapiz/`, kit del 6-1, mapa del Cap. VI), así que sale el
+  mapa del mundo de costura de siempre;
+- después del duelo del Cap. V se ve «5fin2» y nada más (sin llegada ni letrero «Tierra del Tapiz»);
+- el Cap. VI no se abre ni con `?nivel=6-x`.
+La página de prueba la prende con `window.TAPIZ_PRUEBA = true` antes del juego (o `?tapiz=1`). Para publicar el segundo mundo:
+poner `TAPIZ_PUBLICADO` en true. El guardado usa la misma clave de siempre (`costuras_save_v1`): el avance de los probadores sigue.
+App Android: versionCode 11, versionName 1.1.0. GitHub Pages ahora copia también la música, los sonidos y el video del mapa.
