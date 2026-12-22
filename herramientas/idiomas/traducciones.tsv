@@ -119,8 +119,6 @@ Cruza el laberinto en la niebla	Cross the foggy maze	Atravesse o labirinto na ne
 Rompe el escudo de hilos	Break the thread shield	Quebre o escudo de fios
 Remienda a Eryndor	Mend Eryndor	Remende o Eryndor
 Un dibujo más grande: borda los cuadritos que piden los números.	A bigger picture: stitch the squares the numbers ask for.	Um desenho maior: borde os quadradinhos que os números pedem.
-Solo para adultos	Grown-ups only	Só para adultos
-Pide ayuda a un adulto para continuar.	Ask a grown-up for help to continue.	Peça ajuda a um adulto para continuar.
 ¿Cuánto es {0} × {1}?	What is {0} × {1}?	Quanto é {0} × {1}?
 Respuesta incorrecta	Wrong answer	Resposta errada
 Cancelar	Cancel	Cancelar
@@ -158,7 +156,6 @@ Normal	Normal	Normal
 Muchas	Lots	Muitas
 Controles: ◀ ▶ mover, ↑ saltar, aguja dorada para coser. Más opciones pronto.	Controls: ◀ ▶ move, ↑ jump, golden needle to sew. More options soon.	Controles: ◀ ▶ mover, ↑ pular, agulha dourada para costurar. Mais opções em breve.
 La calidad gráfica se ajusta sola para que el juego vaya fluido en tu celular.	Graphics quality adjusts itself so the game runs smoothly on your phone.	A qualidade gráfica se ajusta sozinha para o jogo rodar liso no seu celular.
-Guardar en la nube llegará pronto. Necesitará una cuenta creada por un adulto.	Cloud saving is coming soon. It will need an account created by a grown-up.	Salvar na nuvem chega em breve. Vai precisar de uma conta criada por um adulto.
 Guarda tu progreso en internet para no perderlo si cambias de celular.	Save your progress online so you don't lose it if you change phones.	Salve seu progresso na internet para não perdê-lo se trocar de celular.
 Ajustes restablecidos	Settings reset	Ajustes restaurados
 Este capítulo llegará en una actualización	This chapter is coming in an update	Este capítulo chega numa atualização
@@ -515,7 +512,7 @@ Medalla	Medal	Medalha
 ★ Tienes la Medalla de Fundador ★	★ You have the Founder's Medal ★	★ Você tem a Medalha de Fundador ★
 Recibir el regalo de hoy	Get today's gift	Receber o presente de hoje
 Vuelve mañana por otro regalo.	Come back tomorrow for another gift.	Volte amanhã para outro presente.
-Enviar opinión (adultos)	Send feedback (adults)	Enviar opinião (adultos)
+Enviar opinión	Send feedback	Enviar opinião
 ¡Regalo recibido! {0}	Gift received! {0}	Presente recebido! {0}
 ¡Medalla de Fundador! {0}	Founder's Medal! {0}	Medalha de Fundador! {0}
 +{0} cristales	+{0} crystals	+{0} cristais
@@ -737,7 +734,6 @@ Esta aguja llegará en una actualización.	This needle is coming in an update.	E
 ¡{0} es tuyo!	{0} is yours!	{0} é seu!
 Los 5 capítulos para siempre. Pago único.	All 5 chapters forever. One-time payment.	Os 5 capítulos para sempre. Pagamento único.
 ✓ Tuyo	✓ Yours	✓ Seu
-Los diamantes también se ganan jugando: secretos, jefes y regalos de Nube.\nCompras solo con un adulto.	You also earn diamonds by playing: secrets, bosses and Nube's gifts.\nPurchases only with a grown-up.	Os diamantes também se ganham jogando: segredos, chefes e presentes da Nube.\nCompras só com um adulto.
 ↻ Restaurar compras\n(modo prueba)	↻ Restore purchases\n(test mode)	↻ Restaurar compras\n(modo de teste)
 Abrir el Capítulo {0}	Unlock Chapter {0}	Abrir o Capítulo {0}
 ✓ Capítulos abiertos	✓ Chapters unlocked	✓ Capítulos abertos

@@ -443,6 +443,8 @@ tiene habilidad extra. Prueba: `node herramientas/pruebas/habilidades.js`. App A
   La nube detrás de las ruinas y las del fondo de abajo quedan quietas (están metidas detrás de las islas). Prueba:
   `node herramientas/pruebas/mapas_animados.js`.
 - **Compras sin multiplicación** (Yesli: «quítale eso porque sale esa multiplicación»): `comprarFlujo` abre directo la compra
-  de Google Play, que ya pide confirmar con la cuenta. Un doble toque no abre dos compras. La multiplicación queda solo antes de
-  «Enviar opinión (adultos)» y ya no se abren dos montadas. Prueba: `node herramientas/pruebas/compras_sin_multiplicacion.js`.
+  de Google Play, que ya pide confirmar con la cuenta. Un doble toque no abre dos compras. Después Yesli pidió «quita si hay en
+  algún lado que debe de hacerlo un adulto»: «Enviar opinión» abre el correo directo (sin «(adultos)» ni multiplicación), la
+  función `puertaPadres` ya no existe y se sacaron de traducciones.tsv las frases de adultos que no se usaban.
+  Prueba: `node herramientas/pruebas/compras_sin_multiplicacion.js`.
 - App Android: versionCode 13, versionName 1.3.0 (lleva también los pagos de Google Play y los anuncios de AdMob).
