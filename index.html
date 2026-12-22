@@ -1971,7 +1971,7 @@ const Nube = {
 //     (tratamiento infantil, menores de la edad de consentimiento, clasificación General, sin personalizar).
 //     Mientras falte, la app muestra el anuncio simulado de siempre.
 // Prueba: herramientas/pruebas/pagos.js
-const ADMOB = { recompensa: '' };   // código del bloque «Recompensado» de AdMob: ca-app-pub-…/… (lo crea Yesli en AdMob)
+const ADMOB = { recompensa: 'ca-app-pub-2956978916003752/4488819899' };   // bloque «Premio» (Recompensado) de la app Costuras del Cielo en AdMob
 const appNativa = () => { try { return !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()); } catch (e) { return false; } };
 const pluginNativo = n => { try { return appNativa() && Capacitor.Plugins && Capacitor.Plugins[n] || null; } catch (e) { return null; } };
 const Tienda = {

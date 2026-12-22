@@ -41,7 +41,7 @@ npm run abrir       # abre Android Studio para compilar / firmar
 - **Compras** con Google Play Billing (plugin `@capgo/native-purchases`, el mismo de Nexavacío). Productos consumibles en Play Console:
   `cristales_25`, `cristales_70`, `cristales_160`, `monedas_800`, `monedas_2500`. Cada compra se suma una sola vez y una compra
   pagada que no se terminó se recupera sola al abrir el juego o con «Restaurar compras». En el navegador sigue el modo prueba.
-- **Anuncios recompensados** de AdMob: falta el ID de la app y el del bloque «Recompensado». Mientras falten, la app muestra el
+- **Anuncios recompensados** de AdMob: app «Costuras del Cielo» y bloque «Premio» creados el 22 dic 2026 (IDs en AndroidManifest.xml y en `ADMOB.recompensa`). Sin ID de publicidad (permiso AD_ID quitado, política de Familias). Si se vacía `ADMOB.recompensa`, la app muestra el
   anuncio simulado. Con los IDs: instalar `@capacitor-community/admob`, poner el ID de la app en `AndroidManifest.xml`
   (`com.google.android.gms.ads.APPLICATION_ID`) y el del bloque en `ADMOB.recompensa` (index.html).
 - Prueba: `node herramientas/pruebas/pagos.js`
