@@ -16,8 +16,21 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // FIRMA (22 dic 2026): en GitHub (.github/workflows/compilar_android.yml) la llave de subida llega por secretos de GitHub.
+    // En el computador de Yesli no hay variables y Android Studio firma como siempre (Generate Signed Bundle).
+    signingConfigs {
+        if (System.getenv('COSTURAS_KEYSTORE')) {
+            release {
+                storeFile file(System.getenv('COSTURAS_KEYSTORE'))
+                storePassword System.getenv('COSTURAS_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('COSTURAS_KEY_ALIAS')
+                keyPassword System.getenv('COSTURAS_KEY_PASSWORD')
+            }
+        }
+    }
     buildTypes {
         release {
+            if (System.getenv('COSTURAS_KEYSTORE')) signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
