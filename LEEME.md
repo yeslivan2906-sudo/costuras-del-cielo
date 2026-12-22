@@ -37,6 +37,15 @@ npm install
 npm run sync        # copia el juego a la app
 npm run abrir       # abre Android Studio para compilar / firmar
 ```
+### Pagos y anuncios (22 dic 2026)
+- **Compras** con Google Play Billing (plugin `@capgo/native-purchases`, el mismo de Nexavacío). Productos consumibles en Play Console:
+  `cristales_25`, `cristales_70`, `cristales_160`, `monedas_800`, `monedas_2500`. Cada compra se suma una sola vez y una compra
+  pagada que no se terminó se recupera sola al abrir el juego o con «Restaurar compras». En el navegador sigue el modo prueba.
+- **Anuncios recompensados** de AdMob: falta el ID de la app y el del bloque «Recompensado». Mientras falten, la app muestra el
+  anuncio simulado. Con los IDs: instalar `@capacitor-community/admob`, poner el ID de la app en `AndroidManifest.xml`
+  (`com.google.android.gms.ads.APPLICATION_ID`) y el del bloque en `ADMOB.recompensa` (index.html).
+- Prueba: `node herramientas/pruebas/pagos.js`
+
 Versión en `app_android/android/app/build.gradle`: `versionName` (la que ven los jugadores) y `versionCode`
 (número interno: **subirlo en cada envío a la Play Store**).
 
