@@ -86,7 +86,7 @@ Resultado: **100 comprobaciones, 100 correctas, 0 errores de consola.**
 | ✅ | «Seguir» continúa |
 | ✅ | «Reiniciar» vuelve a empezar el nivel |
 | ✅ | «Salir al mapa» abre el mapa |
-| ✅ | capítulo bloqueado → puerta para adultos antes de comprar |
+| ✅ | capítulo bloqueado → compra directa con la ventana de Google Play (sin multiplicación desde el 22 dic 2026) |
 | ✅ | respuesta correcta → compra de prueba «Cielo completo» (modo prueba, sin cobro) |
 | ✅ | capítulo II comprado pero sin niveles: «llegará en una actualización» (no programado) |
 | ✅ | Taller de Nube abre la tienda |

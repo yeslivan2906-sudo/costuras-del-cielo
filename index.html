@@ -1555,9 +1555,9 @@ function verHistoria(cap, alTerminar) {
 </script>
 <!-- /HISTORIA -->
 <!-- Recursos de assets/ empaquetados (herramientas/empaquetar_assets.py). Si falta, el juego usa el arte dibujado por código. -->
-<script src="assets/paquete_assets.js?v=5e2193c471"></script>
-<script src="assets/paquete_assets2.js?v=ac2bf75c62"></script>
-<script src="assets/paquete_assets3.js?v=495f024ef9"></script>
+<script src="assets/paquete_assets.js?v=86c37bd8e9"></script>
+<script src="assets/paquete_assets2.js?v=090661e294"></script>
+<script src="assets/paquete_assets3.js?v=b441744774"></script>
 </head>
 <body>
 <div id="game"></div>
@@ -14083,13 +14083,17 @@ function aviso(scene, msg) {
   scene.tweens.add({ targets: t, alpha: 0, delay: 1800, duration: 400, onComplete: () => t.destroy() });
 }
 
-// Puerta para adultos: protege compras dentro de un juego que juegan niños
+// Puerta para adultos (multiplicación). 22 dic 2026, Yesli: «quítale eso porque sale esa multiplicación» → ya no sale
+// al comprar (la ventana de Google Play pide confirmar con la cuenta); queda solo en «Enviar opinión (adultos)», que abre
+// el correo fuera del juego. Solo una a la vez: un doble toque abría dos montadas y los números salían uno encima de otro.
 function puertaPadres(scene, onOk) {
+  if (scene.puertaAbierta && scene.puertaAbierta.active) return;
   const D = 450, parts = [];
   const a = Phaser.Math.Between(6, 9), b = Phaser.Math.Between(6, 9), ok = a * b;
   const opts = Phaser.Utils.Array.Shuffle([ok, ok + a, ok - b]);
-  const close = () => parts.forEach(o => o.destroy());
+  const close = () => { parts.forEach(o => o.destroy()); scene.puertaAbierta = null; };
   parts.push(scene.add.rectangle(0, 0, s(W), s(H), 0x1b2440, 0.8).setOrigin(0).setScrollFactor(0).setDepth(D).setInteractive());
+  scene.puertaAbierta = parts[0];
   parts.push(panel(scene, 30, 175, 300, 290, D + 1));
   parts.push(txt(scene, 180, 210, 'Solo para adultos', 22, '#3d3048', D + 2, true, TITLE_FONT));
   parts.push(txt(scene, 180, 245, 'Pide ayuda a un adulto para continuar.', 13, '#6a5a78', D + 2));
@@ -14100,14 +14104,19 @@ function puertaPadres(scene, onOk) {
   parts.push(uiButton(scene, 180, 420, 140, 38, 'Cancelar', close, D + 3, 15));
 }
 
+// compra sin multiplicación (22 dic 2026). Mientras una compra está abierta, otro toque no abre una segunda.
+let compraEnCurso = false;
 function comprarFlujo(scene, productId, onDone) {
-  puertaPadres(scene, async () => {
-    const ok = await Tienda.comprar(productId);
+  if (compraEnCurso) return;
+  compraEnCurso = true;
+  (async () => {
+    let ok = false;
+    try { ok = await Tienda.comprar(productId); } finally { compraEnCurso = false; }
     if (ok === true) { Sfx.diamante(); aviso(scene, '¡Compra completada!'); scene.time.delayedCall(900, () => onDone && onDone()); }
     else if (ok === 'pendiente') aviso(scene, 'Tu pago está pendiente. El premio llega solo cuando Google Play lo confirme.');
     else if (ok === 'no_disponible') aviso(scene, 'Este paquete todavía no está disponible.');
     else aviso(scene, 'La compra no se completó');
-  });
+  })();
 }
 
 // Anuncio recompensado simulado (en la app: AdMob, anuncio apto para niños, sin personalización)
@@ -15049,12 +15058,25 @@ class Mundos extends Phaser.Scene {
     const pieza = (n, x, y, px, py) => { const k = 'a/menus/mapa_p_' + n; if (!this.textures.exists(k)) return null;
       if (this.textures.exists(k + '_fondo')) this.add.image(s(x), s(y), k + '_fondo').setOrigin(0).setScale(ESC).setDepth(0.5);
       const o = this.add.image(s(x + px * K), s(y + py * K), k).setScale(ESC).setDepth(0.6); o.setOrigin(px / o.width, py / o.height); return o; };
+    const colgadas = {};   // estrella → lo que se corre junto con la nube de la que cuelga (la estrella y su brillo)
     [['estrella1', 41.7, 0, 43, 11, 5, 2600], ['estrella2', 301.6, 0, 48, 7, 4.5, 3000], ['estrella3', 17.6, 86.6, 44, 18, 6, 2300], ['estrella4', 308, 64.2, 54, 31, 5.5, 2800]]
-      .forEach(([n, x, y, px, py, ang, dur], i) => { const o = pieza(n, x, y, px, py); if (!o) return; o.angle = -ang;
+      .forEach(([n, x, y, px, py, ang, dur], i) => { const o = pieza(n, x, y, px, py); if (!o) return; o.angle = -ang; colgadas[n] = [o];
         tw({ targets: o, angle: ang, duration: dur, yoyo: true, repeat: -1, ease: 'Sine.easeInOut', delay: i * 350 }); });
     [['grulla1', 190.9, 234.2, 56, 51, 0], ['grulla2', 296.8, 224.6, 44, 37, 1]].forEach(([n, x, y, px, py, f]) => { const o = pieza(n, x, y, px, py); if (!o) return;
       tw({ targets: o, y: o.y - s(3), duration: 1700 + f * 300, yoyo: true, repeat: -1, ease: 'Sine.easeInOut', delay: f * 600 });
       tw({ targets: o, angle: { from: -4, to: 4 }, duration: 2300 + f * 400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' }); });
+    // NUBES (22 dic 2026, Yesli: «quiero que las nubes se muevan del mapa»): las 5 nubes sueltas del cielo, recortadas de su
+    // dibujo (herramientas/menus/preparar_nubes_mapa.py), se corren despacio y vuelven. Todas tocan el borde del dibujo, así que
+    // solo se corren hacia afuera (lado = -1 izquierda, 1 derecha) y el corte nunca se ve. La estrella que cuelga de una nube
+    // (y su brillo) se corre con ella, para que el hilo no se suelte. Detrás queda el cielo rellenado.
+    // [n, pieza x, y, fondo x, y, lado, cuánto se corre (unidades), duración de la ida (ms), estrella que cuelga]
+    const nubesMapa = [];
+    [[1, 0, 46.5, 0, 38.8, -1, 9, 6200, 'estrella3'], [2, 266.3, 37.2, 258.6, 29.5, 1, 9, 7000, 'estrella4'], [3, 0, 246.7, 0, 239, -1, 8, 5600],
+     [4, 285.6, 193.2, 277.9, 185.5, 1, 8, 6600], [5, 229.1, 311.2, 221.4, 303.5, 1, 10, 7600]]
+      .forEach(([n, x, y, fx, fy, lado, d, dur, e], i) => { const k = 'a/menus/mapa_p_nube' + n; if (!this.textures.exists(k)) return;
+        if (this.textures.exists(k + '_fondo')) this.add.image(s(fx), s(fy), k + '_fondo').setOrigin(0).setScale(ESC).setDepth(0.45);   // debajo de los fondos de estrellas y grullas
+        const o = this.add.image(s(x), s(y), k).setOrigin(0).setScale(ESC).setDepth(0.55);
+        nubesMapa.push([o, lado * d, dur, i, e]); });
     // molino: una vuelta entera y descansa (empieza y termina igual que en el dibujo)
     if (this.textures.exists('a/menus/mapa_molino_aspas')) {
       if (this.textures.exists('a/menus/mapa_molino_fondo')) this.add.image(s(238 * K), s(797 * K), 'a/menus/mapa_molino_fondo').setOrigin(0).setScale(ESC).setDepth(0.5);
@@ -15063,7 +15085,8 @@ class Mundos extends Phaser.Scene {
     }
     // brillo de las estrellas y del telar
     [[56, 35, 30], [316, 31, 24], [32, 123, 30], [325, 95, 30], [179, 98, 30], [236.6, 332, 26]].forEach(([x, y, t], i) => {
-      const g = luz(x, y + 2, t, 0xffd86a, 0.25); tw({ targets: g, alpha: 0.6, scale: g.scale * 1.25, duration: 1100 + i * 170, yoyo: true, repeat: -1, ease: 'Sine.easeInOut', delay: i * 260 }); });
+      const g = luz(x, y + 2, t, 0xffd86a, 0.25); tw({ targets: g, alpha: 0.6, scale: g.scale * 1.25, duration: 1100 + i * 170, yoyo: true, repeat: -1, ease: 'Sine.easeInOut', delay: i * 260 });
+      const e = ['estrella1', 'estrella2', 'estrella3', 'estrella4'][i]; if (e && colgadas[e]) colgadas[e].push(g); });
     { const g = luz(180, 82, 90, 0xffc94a, 0.08); g.scaleY *= 0.55; tw({ targets: g, alpha: 0.26, duration: 2200, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' }); }
     // luces que corren por el hilo dorado, de isla en isla
     const HILO = [[[177, 124], [176, 134], [179, 143], [187, 151], [198, 157], [207, 163], [213, 170]],
@@ -15089,6 +15112,9 @@ class Mundos extends Phaser.Scene {
       const otra = () => { if (!c.active) return; c.setPosition(s(RF(10, 350)), s(RF(8, 380))).setScale(RF(0.35, 0.75));
         tw({ targets: c, alpha: { from: 0, to: 0.9 }, angle: '+=90', duration: 700, yoyo: true, onComplete: () => this.time.delayedCall(R(300, 2400), otra) }); };
       this.time.delayedCall(R(0, 3000), otra); }
+    // las nubes se corren (con su estrella colgada, si tiene) y vuelven, sin fin
+    nubesMapa.forEach(([o, dx, dur, i, e]) => tw({ targets: [o, ...((e && colgadas[e]) || [])], x: (dx > 0 ? '+=' : '-=') + s(Math.abs(dx)),
+      duration: dur, yoyo: true, repeat: -1, ease: 'Sine.easeInOut', delay: i * 700 }));
   }
 
   // MAPA DEL MUNDO DE COSTURA (dibujo de Yesli, herramientas/menus/preparar_mapa_costura.py): el dibujo arriba

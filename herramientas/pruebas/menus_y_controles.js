@@ -1,5 +1,5 @@
 // PRUEBA DE MENÚS, CONTROLES TÁCTILES Y GUARDADO (tiempo real, con toques/clics de verdad sobre la pantalla).
-// Título · Opciones · Mapa · capítulos bloqueados y compra de prueba con puerta para adultos · Taller de Nube (capuchas)
+// Título · Opciones · Mapa · capítulos bloqueados y compra de prueba (sin multiplicación desde el 22 dic 2026) · Taller de Nube (capuchas)
 // · controles en pantalla (joystick, salto, carrete, aguja, Hablar, barra rápida) · teclado · pausa y sus botones ·
 // anuncio de prueba con premio · salir al mapa · recarga de la página (guardado) · borrar partida.
 // Nota: en el navegador de pruebas (sin GPU) el juego va a pocos cuadros por segundo, así que las distancias que

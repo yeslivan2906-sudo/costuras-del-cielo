@@ -435,3 +435,14 @@ Nube la primera vez que juegas con él: Noct alumbra más de noche, Rexy pega m�
 cada nivel con una poción, Coral salta más alto, Bruma cae despacio, Mimo hace que las criaturas tarden más en atacar, Nieve tiene
 un corazón extra, Kiro da doble salto, Astro ve brillar los secretos, Brasa quema con la aguja y Dino corre más rápido. Lumi no
 tiene habilidad extra. Prueba: `node herramientas/pruebas/habilidades.js`. App Android: versionCode 12, versionName 1.2.0.
+
+## Nubes que se mueven y compras sin multiplicación (22 dic 2026) · versión 1.3.0
+- **Nubes del mapa principal** (Yesli: «quiero que las nubes se muevan del mapa»): las 5 nubes sueltas del cielo se recortan de
+  su dibujo con `herramientas/menus/preparar_nubes_mapa.py` (`assets/menus/mapa_p_nube1..5` y su `_fondo`) y en
+  `animarMapaPrincipal()` se corren despacio hacia el borde que tocan y vuelven; las estrellas 3 y 4 se corren con su nube.
+  La nube detrás de las ruinas y las del fondo de abajo quedan quietas (están metidas detrás de las islas). Prueba:
+  `node herramientas/pruebas/mapas_animados.js`.
+- **Compras sin multiplicación** (Yesli: «quítale eso porque sale esa multiplicación»): `comprarFlujo` abre directo la compra
+  de Google Play, que ya pide confirmar con la cuenta. Un doble toque no abre dos compras. La multiplicación queda solo antes de
+  «Enviar opinión (adultos)» y ya no se abren dos montadas. Prueba: `node herramientas/pruebas/compras_sin_multiplicacion.js`.
+- App Android: versionCode 13, versionName 1.3.0 (lleva también los pagos de Google Play y los anuncios de AdMob).
