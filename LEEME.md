@@ -417,3 +417,12 @@ App Android: versionCode 11, versionName 1.1.0. GitHub Pages ahora copia tambié
 A Yesli no le gustó la música de fondo («son estresantes») y eligió «Quitarla». `Musica.ENCENDIDA` está en false: no suena
 música en la portada, los mapas ni los niveles; los efectos de sonido siguen. Los mp3 se quedan en `assets/musica/` por si se
 vuelve a encender (true) con canciones que ella escoja.
+
+## Taller sin capuchas y personajes con habilidad (21-22 dic 2026)
+Yesli no quiso capuchas («mejor capuchas no y colocamos los personajes … con su abilidaddes»). El Taller de Nube tiene
+Personajes, Agujas y Tienda; quien llevaba una capucha vuelve a la Lumi Clásica (`sinCapuchaVieja`). Cada personaje tiene una
+habilidad (`HABILIDADES` junto a `PERSONAJES` en index.html; lista aprobada por ella el 21 dic), escrita en su tarjeta y dicha por
+Nube la primera vez que juegas con él: Noct alumbra más de noche, Rexy pega más fuerte, Ámbar atrae monedas y hojas, Lía empieza
+cada nivel con una poción, Coral salta más alto, Bruma cae despacio, Mimo hace que las criaturas tarden más en atacar, Nieve tiene
+un corazón extra, Kiro da doble salto, Astro ve brillar los secretos, Brasa quema con la aguja y Dino corre más rápido. Lumi no
+tiene habilidad extra. Prueba: `node herramientas/pruebas/habilidades.js`. App Android: versionCode 12, versionName 1.2.0.
