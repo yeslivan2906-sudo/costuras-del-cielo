@@ -4,12 +4,16 @@
 // · el mapa principal es el nuevo (sin marco) y Mundos lo anima; el de 8 capítulos también
 // · los dos métodos se arman sin errores, todo lo que se mueve queda dentro del dibujo y repite sin fin
 // · el molino da una vuelta entera (360°), así termina igual que en el dibujo
+// · 22 dic 2026 (Yesli: «quiero que las nubes se muevan del mapa»): las 5 nubes sueltas se corren hacia afuera y vuelven,
+//   y las estrellas 3 y 4 (con su brillo) se corren con la nube de la que cuelgan
 const fs = require('fs'), path = require('path'), R = path.join(__dirname, '..', '..');
 const html = fs.readFileSync(path.join(R, 'index.html'), 'utf8');
 let mal = 0; const ok = (c, m) => { if (!c) mal++; console.log((c ? '  ✓ ' : '  ✗ ') + m); };
 const claves = new Set(); ['paquete_assets.js', 'paquete_assets2.js', 'paquete_assets3.js'].forEach(f => { const t = fs.readFileSync(path.join(R, 'assets', f), 'utf8'); for (const m of t.matchAll(/"([a-z0-9_]+\/[a-z0-9_]+)"\s*:/gi)) claves.add(m[1]); });
 const piezas = ['mapa_molino_aspas', 'mapa_molino_fondo', ...[1, 2, 3, 4].flatMap(i => ['mapa_p_estrella' + i, 'mapa_p_estrella' + i + '_fondo']), ...[1, 2].flatMap(i => ['mapa_p_grulla' + i, 'mapa_p_grulla' + i + '_fondo'])];
 ok(piezas.every(k => claves.has('menus/' + k)), 'las 14 imágenes recortadas de su dibujo están en los paquetes');
+const nubes = [1, 2, 3, 4, 5].flatMap(i => ['mapa_p_nube' + i, 'mapa_p_nube' + i + '_fondo']);
+ok(nubes.every(k => claves.has('menus/' + k)), 'las 5 nubes recortadas y el cielo de detrás están en los paquetes');
 ok(claves.has('menus/mapa_costura'), 'el mapa principal está en los paquetes');
 { const { execFileSync } = require('child_process');
   const sz = execFileSync('python3', ['-I', '-c', 'import sys;from PIL import Image;im=Image.open(sys.argv[1]).convert("RGB");print(im.size, im.getpixel((8,8)))', path.join(R, 'herramientas/menus/fuentes/mapa_costura.png')]).toString();
@@ -48,6 +52,15 @@ console.log('— Mapa principal —');
   ok(im.every(o => o.x >= -2 && o.x <= 722 && o.y >= -2 && o.y <= 902), 'todo queda dentro del dibujo (arriba del parche)');
   ok(A.llamadas.length >= 10, 'rayo de La Fisura y chispas programados');
   A.llamadas.forEach(f => f()); ok(true, 'el rayo y las chispas se repiten sin errores');
+  const nb = [1, 2, 3, 4, 5].map(i => cl('a/menus/mapa_p_nube' + i)[0]);
+  ok(nb.every(Boolean) && [1, 2, 3, 4, 5].every(i => cl('a/menus/mapa_p_nube' + i + '_fondo').length === 1), 'pone las 5 nubes y el cielo de detrás de cada una');
+  const tN = nb.map(o => A.tws.find(t => Array.isArray(t.targets) && t.targets[0] === o));
+  ok(tN.every(t => t && t.yoyo && t.repeat === -1 && /^[+-]=\d/.test(t.x)), 'cada nube se corre y vuelve, sin fin');
+  ok(['-', '+', '-', '+', '+'].every((d, i) => tN[i].x[0] === d), 'las nubes del borde izquierdo se corren a la izquierda y las del derecho a la derecha (nunca se ve el corte)');
+  ok(tN.every(t => parseFloat(t.x.slice(2)) <= 2 * 12), 'se corren poquito (12 unidades como mucho)');
+  ok(tN[0].targets.some(o => o.clave === 'a/menus/mapa_p_estrella3') && tN[0].targets.length === 3, 'la estrella 3 y su brillo se corren con la nube de arriba a la izquierda');
+  ok(tN[1].targets.some(o => o.clave === 'a/menus/mapa_p_estrella4') && tN[1].targets.length === 3, 'la estrella 4 y su brillo se corren con la nube de arriba a la derecha');
+  ok(tN.slice(2).every(t => t.targets.length === 1), 'las otras 3 nubes se corren solas');
   const B = armar(mP, ['a/menus/mapa_molino_aspas', 'a/menus/mapa_p_estrella1']); ok(!B.objs.some(o => o.clave === 'a/menus/mapa_molino_aspas'), 'si falta una imagen, esa parte no se mueve y nada se rompe'); }
 if (hay8) { console.log('— Mapa del mundo de 8 capítulos —'); const A = armar(m8);
   ok(A.cont.length === 8 && A.cont.every(c => c.repeat === -1), '8 luces corren por el camino dorado');
