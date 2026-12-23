@@ -1,0 +1,103 @@
+<!-- PANTALLA-CARGA  (23 dic 2026, Yesli: quitar el logo al cargar y poner un paisaje con frases de la historia de Lumi)
+     GENERADO por herramientas/carga/preparar_carga.py desde herramientas/carga/pantalla_carga.html: editar allá y volver a correrlo.
+     · Sale apenas abre la app, ANTES de que carguen los paquetes de imágenes (por eso las 4 imágenes van aquí mismo, livianas).
+     · Las frases cambian solas con animación de CSS: siguen andando aunque el teléfono esté ocupado leyendo los paquetes.
+     · MARCA_ESTUDIO: true = el logo de Estrella Errante sale ~1 s antes del paisaje; false = sin logo. Lo decide Yesli.
+     · Boot (Phaser) mueve la barra con cargaAvance(p) y al final llama cargaListo(), que la desvanece y abre la portada. -->
+<style>
+#carga{position:fixed;inset:0;z-index:45;overflow:hidden;background:#2b1d4f;transition:opacity .55s;font-family:Georgia,"Times New Roman",serif;color:#fff6e6}
+#carga.fuera{opacity:0;pointer-events:none}
+#carga .esc{--u:max(calc(100vw / 360),calc(100vh / 640));position:absolute;left:50%;top:50%;width:calc(360 * var(--u));height:calc(640 * var(--u));transform:translate(-50%,-50%)}
+#carga .fondo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#carga .pj{position:absolute;will-change:transform}
+#carga .lumi{left:calc(48 * var(--u));top:calc(292 * var(--u));height:calc(118 * var(--u));animation:cg_resp 2.6s ease-in-out infinite;transform-origin:50% 100%}
+#carga .nube{left:calc(132 * var(--u));top:calc(300 * var(--u));height:calc(74 * var(--u));animation:cg_flota 3.2s ease-in-out infinite}
+@keyframes cg_resp{0%,100%{transform:scale(1,1)}50%{transform:scale(1.015,.985)}}
+@keyframes cg_flota{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(calc(-7 * var(--u))) rotate(3deg)}}
+#carga .frases{position:absolute;left:calc(46 * var(--u));width:calc(268 * var(--u));top:calc(430 * var(--u));height:calc(108 * var(--u))}
+#carga .frase{position:absolute;inset:0;opacity:0;text-align:center;will-change:opacity}
+#carga .frase b{display:block;font-weight:normal;font-size:calc(11.5 * var(--u));letter-spacing:.06em;color:#f6c96a;margin-bottom:calc(7 * var(--u));text-transform:uppercase}
+#carga .frase span{display:block;font-size:calc(15.5 * var(--u));line-height:1.36;text-shadow:0 1px 2px #1a0d2e}
+#carga .hilo{position:absolute;left:calc(64 * var(--u));width:calc(232 * var(--u));top:calc(546 * var(--u));height:calc(10 * var(--u))}
+#carga .hilo i{position:absolute;left:0;right:0;top:50%;border-top:calc(2 * var(--u)) dashed #e9d6ff66;transform:translateY(-50%)}
+#carga .hilo .lleno{position:absolute;left:0;top:calc(3.5 * var(--u));height:calc(3 * var(--u));width:100%;border-radius:9px;background:linear-gradient(90deg,#c9902a,#f2c14e,#fff1b0);box-shadow:0 0 calc(6 * var(--u)) #f2c14eaa;transform-origin:0 50%;transform:scaleX(.03);transition:transform .7s ease-out}
+#carga .hilo .brillo{position:absolute;top:calc(1 * var(--u));width:calc(26 * var(--u));height:calc(8 * var(--u));border-radius:50%;background:radial-gradient(#fff8d8,#fff8d800 70%);animation:cg_brillo 2.4s linear infinite}
+@keyframes cg_brillo{from{transform:translateX(calc(-30 * var(--u)))}to{transform:translateX(calc(236 * var(--u)))}}
+#carga .marca{position:absolute;inset:0;background:#120a1c;display:none;align-items:center;justify-content:center;animation:cg_marca 1.7s ease forwards;pointer-events:none}
+#carga .marca img{width:min(78vw,44vh);animation:cg_logo 1.7s ease forwards}
+#carga.con-marca .marca{display:flex}
+@keyframes cg_marca{0%,70%{opacity:1}100%{opacity:0;visibility:hidden}}
+@keyframes cg_logo{0%{opacity:0;transform:scale(.92)}25%{opacity:1;transform:scale(1)}100%{opacity:1;transform:scale(1.03)}}
+</style>
+<div id="carga">
+  <div class="esc">
+    <img class="fondo" alt="" src="{{FONDO}}">
+    <img class="pj lumi" alt="" src="{{LUMI}}">
+    <img class="pj nube" alt="" src="{{NUBE}}">
+    <div class="frases"></div>
+    <div class="hilo"><i></i><div class="lleno"></div><div class="brillo"></div></div>
+  </div>
+  <div class="marca"><img alt="Estrella Errante Games" src="{{LOGO}}"></div>
+</div>
+<script>
+// ---------- PANTALLA DE CARGA ----------
+const MARCA_ESTUDIO = false;   // ← true: el logo de Estrella Errante sale un segundito antes del paisaje
+// HISTORIA: en orden; cada vez que se abre el juego empieza un pedacito más adelante. Sin el final del Cap. V ni la Tierra del Tapiz.
+const CARGA_HISTORIA = [
+  'Hace mucho tiempo, el cielo fue cosido a mano. Cada isla estaba unida a las demás con hilo dorado.',
+  'Una noche, alguien con unas tijeras enormes cortó las costuras del cielo y escondió los carretes dorados.',
+  'En la Aldea Inicial vive Lumi, una pequeña costurera. Nube la acompaña a todas partes.',
+  'Cada carrete de hilo dorado que encuentra Lumi le devuelve el color a una isla.',
+  'En el Bosque de Papel, cuatro árboles guardianes esconden un carrete en lo alto de su copa.',
+  'Las Ruinas del Cielo fueron las torres de los tejedores, los que cosieron las primeras costuras.',
+  'En La Fisura, una rasgadura enorme se traga pedazos del cielo. Hay que coserla antes de que crezca.',
+  '¿Quién es el encapuchado de la estrella bordada? Cada isla cosida acerca a Lumi a la respuesta.'
+];
+// CONSEJOS: salen al azar, intercalados con la historia.
+const CARGA_CONSEJOS = [
+  'Cada nivel esconde hojas doradas. Júntalas para abrir recuerdos en la Galería.',
+  'Acércate a un anclaje ✦ y toca el botón del carrete para coser con hilo dorado.',
+  'Las criaturas de papel no son malas: remiéndalas con tu aguja y conócelas en la Galería.',
+  'Revisa los rincones raros: muchos esconden secretos y monedas.',
+  'Las pociones curan un corazón. Guárdalas para los jefes.',
+  'En el Taller de Nube, cada personaje trae su propia habilidad.',
+  '¿Un acertijo difícil? Pide la Pista de Nube.',
+  'Activa «Guardar en la nube» en Opciones para no perder tu avance si cambias de celular.'
+];
+// NOVEDADES de esta versión (lo nuevo que trae la actualización). Dejar [] si no hay.
+const CARGA_NOVEDADES = [
+  'El mapa ahora es de islas bordadas: cada isla toma color cuando la abres.',
+  'Nuevas criaturas de papel en los capítulos II al V.'
+];
+(function () {
+  const raiz = document.getElementById('carga'); if (!raiz) return;
+  const T0 = Date.now(), PASO = 4.6, MARCA_S = MARCA_ESTUDIO ? 1.7 : 0;
+  if (MARCA_ESTUDIO) raiz.classList.add('con-marca');
+  // idioma: el guardado (si ya jugó) o el del teléfono; los textos se traducen con la tabla de IDIOMAS
+  let L = 'es'; try { const d = JSON.parse(localStorage.getItem('costuras_save_v1') || localStorage.getItem('costuras_save_v1_copia') || '{}');
+    L = d.idioma || (navigator.language || 'es').slice(0, 2).toLowerCase(); } catch (e) {}
+  const tr = s => { try { if (typeof Idioma !== 'undefined' && L !== 'es' && Idioma.mapa[L]) return Idioma.mapa[L].get(s) || s; } catch (e) {} return s; };
+  let n = 0; try { n = +localStorage.getItem('costuras_carga_n') || 0; localStorage.setItem('costuras_carga_n', n + 1); } catch (e) {}
+  const H = CARGA_HISTORIA, C = CARGA_CONSEJOS.slice().sort(() => Math.random() - .5), lista = [];
+  CARGA_NOVEDADES.slice(0, 1).forEach(t => lista.push(['¡Nuevo!', t]));
+  for (let i = 0; i < 4; i++) { lista.push(['La historia de Lumi', H[(n * 2 + i) % H.length]]); if (C[i]) lista.push(['Consejo', C[i]]); }
+  CARGA_NOVEDADES.slice(1).forEach(t => lista.splice(3, 0, ['¡Nuevo!', t]));
+  const caja = raiz.querySelector('.frases'), N = lista.length, ciclo = N * PASO, a = 0.5 / ciclo * 100, b = 100 / N;
+  const css = document.createElement('style');
+  css.textContent = `@keyframes cg_frase{0%{opacity:0}${a.toFixed(2)}%{opacity:1}${(b - a).toFixed(2)}%{opacity:1}${b.toFixed(2)}%{opacity:0}100%{opacity:0}}`;
+  document.head.appendChild(css);
+  lista.forEach(([tit, txt], i) => { const f = document.createElement('div'); f.className = 'frase';
+    f.innerHTML = '<b></b><span></span>'; f.firstChild.textContent = '✦ ' + tr(tit) + ' ✦'; f.lastChild.textContent = tr(txt);
+    f.style.animation = `cg_frase ${ciclo}s linear ${(MARCA_S + i * PASO).toFixed(2)}s infinite both`; caja.appendChild(f); });
+  const lleno = raiz.querySelector('.lleno'); let p = 0.03;
+  window.cargaAvance = v => { v = Math.max(p, Math.min(1, v)); if (v === p) return; p = v; lleno.style.transform = 'scaleX(' + p.toFixed(3) + ')'; };
+  // cargaListo(sigue): la pantalla se queda al menos ~2,6 s (más el logo) para alcanzar a leer la primera frase; tocar la salta
+  window.cargaListo = sigue => { window.cargaAvance(1); let ido = false;
+    const ir = () => { if (ido) return; ido = true; raiz.classList.add('fuera'); sigue && sigue(); setTimeout(() => raiz.remove(), 700); };
+    raiz.addEventListener('pointerdown', ir, { once: true });
+    setTimeout(ir, Math.max(250, (MARCA_S + 2.6) * 1000 - (Date.now() - T0))); };
+  window.cargaQuitar = () => raiz.remove();   // pruebas: sin pantalla de carga
+  window.cargaAvance(0.06);
+})();
+</script>
+<!-- /PANTALLA-CARGA -->
