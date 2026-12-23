@@ -7,10 +7,11 @@
      · MARCA_ESTUDIO: true = el logo de Estrella Errante sale ~1 s antes del dibujo; false = sin logo. Lo decide Yesli.
      · Boot (Phaser) mueve la barra con cargaAvance(p) y al final llama cargaListo(), que la desvanece y abre la portada. -->
 <style>
-#carga{position:fixed;inset:0;z-index:45;overflow:hidden;background:#3a1f78;transition:opacity .55s;font-family:Georgia,"Times New Roman",serif}
+#carga{position:fixed;inset:0;z-index:45;overflow:hidden;background:radial-gradient(ellipse at center,#7d48a6 0%,#5b2f8e 55%,#341760 100%);transition:opacity .55s;font-family:Georgia,"Times New Roman",serif}
 #carga.fuera{opacity:0;pointer-events:none}
-/* escenario de 360 × 640 (como el juego) que CUBRE la pantalla: en celulares más altos se recorta un poquito a los lados */
-#carga .esc{--u:max(calc(100vw / 360),calc(100vh / 640));position:absolute;left:50%;top:50%;width:calc(360 * var(--u));height:calc(640 * var(--u));transform:translate(-50%,-50%)}
+/* escenario de 360 × 640 (como el juego) que CABE ENTERO en la pantalla (23 dic, Yesli: «debe de verse todo el video»);
+   lo que sobra a los lados (computador) o arriba y abajo (celulares largos) queda morado como el fieltro */
+#carga .esc{--u:min(calc(100vw / 360),calc(100vh / 640));position:absolute;left:50%;top:50%;width:calc(360 * var(--u));height:calc(640 * var(--u));transform:translate(-50%,-50%)}
 #carga .fondo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:transparent}
 /* los dos carteles de fieltro del dibujo de Yesli (medidos sobre su imagen de 941 × 1672) */
 #carga .cartel{position:absolute;color:#4a2560}
@@ -21,6 +22,7 @@
 /* hilo dorado sobre la costura punteada del dibujo (de botón a botón) */
 #carga .hilo{position:absolute;left:calc(54 * var(--u));width:calc(251 * var(--u));top:calc(454.8 * var(--u));height:calc(4 * var(--u))}
 #carga .lleno{position:absolute;inset:0;border-radius:9px;background:repeating-linear-gradient(115deg,#c9902a 0 calc(2 * var(--u)),#f2c14e calc(2 * var(--u)) calc(4.5 * var(--u)),#fff1b0 calc(4.5 * var(--u)) calc(6 * var(--u)));box-shadow:0 0 calc(5 * var(--u)) #ffd36b;transform-origin:0 50%;transform:scaleX(.03);transition:transform .7s ease-out}
+#carga .pct{position:absolute;left:0;right:0;top:calc(8 * var(--u));text-align:center;font-size:calc(11 * var(--u));font-weight:bold;color:#fff3d6;text-shadow:0 1px 3px #2a0f45,0 0 6px #2a0f45}
 #carga .punta{position:absolute;left:calc(-7 * var(--u));top:calc(-5 * var(--u));width:calc(14 * var(--u));height:calc(14 * var(--u));border-radius:50%;background:radial-gradient(#fffbe8 15%,#ffd36b88 45%,#ffd36b00 70%);transform:translateX(calc(8 * var(--u)));transition:transform .7s ease-out}
 #carga .punta i{position:absolute;inset:0;border-radius:50%;background:inherit;animation:cg_titila 1.1s ease-in-out infinite}
 @keyframes cg_titila{0%,100%{transform:scale(.7);opacity:.6}50%{transform:scale(1.25);opacity:1}}
@@ -36,7 +38,7 @@
     <video class="fondo" src="assets/menus/carga_video.mp4" autoplay muted loop playsinline disablepictureinpicture preload="auto" poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw=="></video>
     <div class="cartel c1"></div>
     <div class="cartel c2"></div>
-    <div class="hilo"><div class="lleno"></div><div class="punta"><i></i></div></div>
+    <div class="hilo"><div class="lleno"></div><div class="punta"><i></i></div><div class="pct"></div></div>
   </div>
   <div class="marca"><img alt="Estrella Errante Games" src="{{LOGO}}"></div>
 </div>
@@ -99,9 +101,9 @@ const CARGA_NOVEDADES = [
   llenar(raiz.querySelector('.c1'), arriba, 0, 'f1');
   llenar(raiz.querySelector('.c2'), abajo, PASO / 2, 'f2');
   css.textContent = reglas; document.head.appendChild(css);
-  const lleno = raiz.querySelector('.lleno'), punta = raiz.querySelector('.punta'); let p = 0.03;
+  const lleno = raiz.querySelector('.lleno'), punta = raiz.querySelector('.punta'), pct = raiz.querySelector('.pct'); let p = 0.03;
   window.cargaAvance = v => { v = Math.max(p, Math.min(1, v)); if (v === p) return; p = v; lleno.style.transform = 'scaleX(' + p.toFixed(3) + ')';
-    punta.style.transform = 'translateX(calc(' + (251 * p).toFixed(1) + ' * var(--u)))'; };
+    punta.style.transform = 'translateX(calc(' + (251 * p).toFixed(1) + ' * var(--u)))'; pct.textContent = tr('Cargando…') + ' ' + Math.round(p * 100) + ' %'; };
   // cargaListo(sigue): la pantalla se queda al menos ~2,6 s (más el logo) para alcanzar a leer la primera frase; tocar la salta
   window.cargaListo = sigue => { window.cargaAvance(1); let ido = false;
     const ir = () => { if (ido) return; ido = true; raiz.classList.add('fuera'); sigue && sigue(); setTimeout(() => raiz.remove(), 700); };
