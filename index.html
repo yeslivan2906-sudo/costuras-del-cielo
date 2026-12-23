@@ -1556,8 +1556,8 @@ function verHistoria(cap, alTerminar) {
 <!-- /HISTORIA -->
 <!-- Recursos de assets/ empaquetados (herramientas/empaquetar_assets.py). Si falta, el juego usa el arte dibujado por código. -->
 <script src="assets/paquete_assets.js?v=86c37bd8e9"></script>
-<script src="assets/paquete_assets2.js?v=090661e294"></script>
-<script src="assets/paquete_assets3.js?v=b441744774"></script>
+<script src="assets/paquete_assets2.js?v=bcc133774f"></script>
+<script src="assets/paquete_assets3.js?v=0c58506c5d"></script>
 </head>
 <body>
 <div id="game"></div>
@@ -1745,6 +1745,14 @@ const MUNDOS = [
   { n: 4, roman: 'IV',  name: 'La Fisura',         x: 258, y: 200, feat: 'fisura', ready: true },
   { n: 5, roman: 'V',   name: 'El Gran Tejido',    x: 175, y: 112, feat: 'arbol', ready: true }
 ];
+
+// MAPA PRINCIPAL «Islas Flotantes Bordadas» (23 dic 2026): dónde va cada pieza recortada de su dibujo, en unidades del juego.
+// Lo escribe herramientas/menus/preparar_mapa_islas.py (también en herramientas/menus/mapa_islas_piezas.json); no editar a mano.
+const MAPA_ISLAS = {
+  piezas: {nube1:{x:0.0,y:57.4,fx:0.0,fy:49.0},nube2:{x:264.7,y:44.8,fx:256.3,fy:36.3},nube3:{x:2.7,y:152.3,fx:0.0,fy:143.8},nube4:{x:296.5,y:230.3,fx:288.1,fy:221.9},nube5:{x:0.0,y:296.9,fx:0.0,fy:288.5},nube6:{x:234.5,y:398.6,fx:226.1,fy:390.2},estrella1:{x:46.7,y:0.0,fx:38.3,fy:0.0,px:21,py:0},estrella2:{x:308.4,y:0.0,fx:299.9,fy:0.0,px:21,py:0},estrella3:{x:19.9,y:102.9,fx:11.5,fy:94.5,px:25,py:0},estrella4:{x:322.1,y:82.3,fx:313.7,fy:73.8,px:23,py:0},grulla1:{x:189.8,y:297.3,fx:181.3,fy:288.8},grulla2:{x:302.2,y:281.6,fx:293.8,fy:273.2},molino:{x:85.3,y:349.7,fx:76.9,fy:341.3,px:68,py:67}},
+  islas: {5:{x:105.2,y:18.0,x1:246.8,y1:188.6,boton:[154.2,101.4]},4:{x:145.0,y:99.9,x1:355.4,y1:239.5,boton:[265.9,205.8]},3:{x:8.4,y:177.5,x1:226.9,y1:333.2,boton:[73.8,263.2]},2:{x:111.7,y:254.0,x1:352.3,y1:416.6,boton:[259.4,356.9]},1:{x:11.5,y:348.1,x1:211.6,y1:478.6,boton:[101.4,447.6]}},
+  hilos: {5:{x:151.5,y:97.9,camino:[[179.8,109.0],[174.1,119.4],[166.4,126.2],[160.7,134.7],[158.8,144.6],[162.6,152.3],[174.1,158.4],[183.6,162.6],[195.1,165.7],[204.7,169.1],[211.2,172.9],[217.3,179.0]]},4:{x:143.8,y:197.4,camino:[[217.3,206.6],[212.3,211.2],[202.8,215.0],[186.3,218.1],[177.9,220.0],[168.3,222.7],[160.7,226.5],[154.2,229.9]]},3:{x:102.9,y:252.5,camino:[[120.9,263.2],[114.0,269.7],[110.9,276.2],[111.7,285.0],[116.7,291.5],[126.2,295.3],[142.3,299.2],[153.0,302.2],[164.5,306.1],[174.1,311.8],[179.8,318.3],[182.9,323.7]]},2:{x:136.6,y:347.0,camino:[[202.0,357.3],[206.6,363.4],[208.9,370.3],[207.7,378.7],[203.5,384.5],[195.1,388.3],[176.7,390.2],[164.5,393.3],[153.0,398.6],[145.4,403.6],[141.6,407.1]]}}
+};
 
 // ---------- Guardado local ----------
 const Save = {
@@ -15018,84 +15026,101 @@ class Mundos extends Phaser.Scene {
     }
   }
 
-  // MAPA PRINCIPAL EN MOVIMIENTO (16 dic 2026, Yesli: «el mapa principal lo vas a animar», sin video, «lo más que puedas»).
-  // Todo sale de su mismo dibujo (fuentes/mapa_costura.png, ya sin marco): no se redibuja nada.
-  //  · molino: sus aspas recortadas dan una vuelta completa cada pocos segundos, como con una ráfaga de viento
-  //    (herramientas/menus/preparar_molino_mapa.py; al terminar la vuelta quedan igual que en el dibujo)
-  //  · las 4 estrellas colgadas se mecen desde su hilo y las 2 grullas de papel flotan
-  //    (herramientas/menus/preparar_piezas_mapa.py; detrás va lo que tapaban, rellenado)
-  //  · luces que corren por el hilo dorado entre las islas, brillo de las estrellas y del telar, destellos del rayo
-  //    de La Fisura, luciérnagas en el bosque y chispas que aparecen y se apagan
-  // Unidades del juego = píxel del dibujo × 360/1122. Si una imagen falta, esa parte simplemente no se mueve.
+  // MAPA PRINCIPAL NUEVO: «Islas Flotantes Bordadas» (23 dic 2026). Yesli: «con este hacemos lo que en la otra imagen no se
+  // pudo, que todos los mundos se ven bien y no hay ninguno tapado», «colocarle el movimiento a todo» y «que los mundos estén
+  // en gris, luego que se haya desbloqueado coja color, y las cuerdas también».
+  // Todo sale de su mismo dibujo (herramientas/menus/fuentes/mapa_islas_bordadas.png → herramientas/menus/preparar_mapa_islas.py),
+  // sin redibujar nada. Las posiciones están en herramientas/menus/mapa_islas_piezas.json (unidades = px del dibujo × 360/941).
+  //  · 6 nubes sueltas se corren despacio y vuelven (las que tocan el borde, solo hacia afuera); las 2 estrellas que cuelgan de
+  //    una nube se corren con ella; las 4 estrellas se mecen desde su hilo; las 2 grullas flotan; el molino da vueltas
+  //  · luces que corren por el hilo dorado, brillo del telar y de las estrellas, rayo de La Fisura, luciérnagas del bosque,
+  //    ventanas de la aldea que titilan y chispas por el cielo
+  //  · ISLAS CERRADAS EN GRIS: cada isla de un capítulo que no está abierto lleva encima su versión gris (mapa_i_isla<N>_gris),
+  //    y el tramo del hilo que llega a ella va apagado (mapa_i_hilo<N>_gris). Lo que se mueve en una isla cerrada también
+  //    está quieto o gris (grullas grises, sin luciérnagas, sin rayo, sin luces por ese tramo). Cuando un capítulo se abre,
+  //    la próxima vez que se ve el mapa su gris se desvanece con brillitos: la isla «coge color» (Save.data.mapaColor).
+  // Si una imagen falta, esa parte simplemente no se mueve o no se pone gris.
   animarMapaPrincipal() {
-    const K = 360 / 1122, ESC = s(K), tw = o => this.tweens.add(o), R = Phaser.Math.Between, RF = Phaser.Math.FloatBetween;
-    if (!this.textures.exists('glow_suave')) {   // brillo redondo y suave (para luces y destellos)
+    const K = 360 / 941, ESC = s(K), tw = o => this.tweens.add(o), R = Phaser.Math.Between, RF = Phaser.Math.FloatBetween, T = k => this.textures.exists(k);
+    const abierto = n => capAbierto(n);
+    if (!T('glow_suave')) {   // brillo redondo y suave (para luces y destellos)
       const tx = this.textures.createCanvas('glow_suave', 64, 64), cx = tx.getContext(), gr = cx.createRadialGradient(32, 32, 0, 32, 32, 32);
       gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,255,255,0.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
       cx.fillStyle = gr; cx.fillRect(0, 0, 64, 64); tx.refresh();
     }
     const luz = (x, y, tam, color, a, d = 0.8) => this.add.image(s(x), s(y), 'glow_suave').setScale(s(tam) / 64).setTint(color).setAlpha(a).setBlendMode(Phaser.BlendModes.ADD).setDepth(d);
-    // piezas recortadas: lo de detrás (quieto) y la pieza encima, con su punto de giro
-    const pieza = (n, x, y, px, py) => { const k = 'a/menus/mapa_p_' + n; if (!this.textures.exists(k)) return null;
-      if (this.textures.exists(k + '_fondo')) this.add.image(s(x), s(y), k + '_fondo').setOrigin(0).setScale(ESC).setDepth(0.5);
-      const o = this.add.image(s(x + px * K), s(y + py * K), k).setScale(ESC).setDepth(0.6); o.setOrigin(px / o.width, py / o.height); return o; };
-    const colgadas = {};   // estrella → lo que se corre junto con la nube de la que cuelga (la estrella y su brillo)
-    [['estrella1', 41.7, 0, 43, 11, 5, 2600], ['estrella2', 301.6, 0, 48, 7, 4.5, 3000], ['estrella3', 17.6, 86.6, 44, 18, 6, 2300], ['estrella4', 308, 64.2, 54, 31, 5.5, 2800]]
-      .forEach(([n, x, y, px, py, ang, dur], i) => { const o = pieza(n, x, y, px, py); if (!o) return; o.angle = -ang; colgadas[n] = [o];
-        tw({ targets: o, angle: ang, duration: dur, yoyo: true, repeat: -1, ease: 'Sine.easeInOut', delay: i * 350 }); });
-    [['grulla1', 190.9, 234.2, 56, 51, 0], ['grulla2', 296.8, 224.6, 44, 37, 1]].forEach(([n, x, y, px, py, f]) => { const o = pieza(n, x, y, px, py); if (!o) return;
+    const P = MAPA_ISLAS.piezas;
+    // pieza recortada: lo de detrás (quieto) y la pieza encima, con su punto de giro (px, py en px del recorte)
+    const pieza = (n, kp = n, dF = 0.5, dP = 0.6) => { const p = P[n], k = 'a/menus/mapa_i_' + kp; if (!p || !T(k)) return null;
+      if (T('a/menus/mapa_i_' + n + '_fondo')) this.add.image(s(p.fx), s(p.fy), 'a/menus/mapa_i_' + n + '_fondo').setOrigin(0).setScale(ESC).setDepth(dF);
+      const o = this.add.image(s(p.x + (p.px || 0) * K), s(p.y + (p.py || 0) * K), k).setScale(ESC).setDepth(dP);
+      o.setOrigin(p.px != null ? p.px / o.width : 0, p.py != null ? p.py / o.height : 0); return o; };
+    // islas y tramos de hilo cerrados: en gris (encima del dibujo y de los fondos, debajo de lo que se mueve)
+    const visto = Save.data.mapaColor || { 1: true }, recienAbiertos = [];
+    for (let n = 2; n <= 5; n++) {
+      const cerrado = !abierto(n), nuevo = !cerrado && !visto[n];
+      if (!cerrado && !nuevo) continue;
+      const grises = [];
+      const I = MAPA_ISLAS.islas[n], H = MAPA_ISLAS.hilos[n];
+      if (I && T('a/menus/mapa_i_isla' + n + '_gris')) grises.push(this.add.image(s(I.x), s(I.y), 'a/menus/mapa_i_isla' + n + '_gris').setOrigin(0).setScale(ESC).setDepth(0.52));
+      if (H && T('a/menus/mapa_i_hilo' + n + '_gris')) grises.push(this.add.image(s(H.x), s(H.y), 'a/menus/mapa_i_hilo' + n + '_gris').setOrigin(0).setScale(ESC).setDepth(0.51));
+      if (nuevo) recienAbiertos.push([n, grises]);
+    }
+    // estrellas colgadas: se mecen desde su hilo
+    const colgadas = {};
+    [['estrella1', 5, 2600], ['estrella2', 4.5, 3000], ['estrella3', 6, 2300], ['estrella4', 5.5, 2800]].forEach(([n, ang, dur], i) => {
+      const o = pieza(n); if (!o) return; o.angle = -ang; colgadas[n] = [o];
+      tw({ targets: o, angle: ang, duration: dur, yoyo: true, repeat: -1, ease: 'Sine.easeInOut', delay: i * 350 }); });
+    // brillo de cada estrella (cuelga con ella)
+    [['estrella1', 25, 107], ['estrella2', 22, 90], ['estrella3', 26, 94], ['estrella4', 25, 78]].forEach(([n, ox, oy], i) => {
+      const p = P[n]; if (!p) return; const g = luz(p.x + ox * K, p.y + oy * K, 24, 0xffd86a, 0.25);
+      tw({ targets: g, alpha: 0.6, scale: g.scale * 1.25, duration: 1100 + i * 170, yoyo: true, repeat: -1, ease: 'Sine.easeInOut', delay: i * 260 });
+      if (colgadas[n]) colgadas[n].push(g); });
+    // grullas de papel: flotan (grises y quietas mientras el bosque del Cap. II está cerrado)
+    [['grulla1', 0], ['grulla2', 1]].forEach(([n, f]) => {
+      const gris = !abierto(2) && T('a/menus/mapa_i_' + n + '_gris'), o = pieza(n, gris ? n + '_gris' : n); if (!o) return;
+      if (gris) return;
       tw({ targets: o, y: o.y - s(3), duration: 1700 + f * 300, yoyo: true, repeat: -1, ease: 'Sine.easeInOut', delay: f * 600 });
       tw({ targets: o, angle: { from: -4, to: 4 }, duration: 2300 + f * 400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' }); });
-    // NUBES (22 dic 2026, Yesli: «quiero que las nubes se muevan del mapa»): las 5 nubes sueltas del cielo, recortadas de su
-    // dibujo (herramientas/menus/preparar_nubes_mapa.py), se corren despacio y vuelven. Todas tocan el borde del dibujo, así que
-    // solo se corren hacia afuera (lado = -1 izquierda, 1 derecha) y el corte nunca se ve. La estrella que cuelga de una nube
-    // (y su brillo) se corre con ella, para que el hilo no se suelte. Detrás queda el cielo rellenado.
-    // [n, pieza x, y, fondo x, y, lado, cuánto se corre (unidades), duración de la ida (ms), estrella que cuelga]
-    const nubesMapa = [];
-    [[1, 0, 46.5, 0, 38.8, -1, 9, 6200, 'estrella3'], [2, 266.3, 37.2, 258.6, 29.5, 1, 9, 7000, 'estrella4'], [3, 0, 246.7, 0, 239, -1, 8, 5600],
-     [4, 285.6, 193.2, 277.9, 185.5, 1, 8, 6600], [5, 229.1, 311.2, 221.4, 303.5, 1, 10, 7600]]
-      .forEach(([n, x, y, fx, fy, lado, d, dur, e], i) => { const k = 'a/menus/mapa_p_nube' + n; if (!this.textures.exists(k)) return;
-        if (this.textures.exists(k + '_fondo')) this.add.image(s(fx), s(fy), k + '_fondo').setOrigin(0).setScale(ESC).setDepth(0.45);   // debajo de los fondos de estrellas y grullas
-        const o = this.add.image(s(x), s(y), k).setOrigin(0).setScale(ESC).setDepth(0.55);
-        nubesMapa.push([o, lado * d, dur, i, e]); });
-    // molino: una vuelta entera y descansa (empieza y termina igual que en el dibujo)
-    if (this.textures.exists('a/menus/mapa_molino_aspas')) {
-      if (this.textures.exists('a/menus/mapa_molino_fondo')) this.add.image(s(238 * K), s(797 * K), 'a/menus/mapa_molino_fondo').setOrigin(0).setScale(ESC).setDepth(0.5);
-      const a = this.add.image(s(342 * K), s(901 * K), 'a/menus/mapa_molino_aspas').setScale(ESC).setDepth(0.6); a.setOrigin(104 / a.width, 104 / a.height);
-      tw({ targets: a, angle: { from: 0, to: 360 }, duration: 2800, ease: 'Sine.easeInOut', repeat: -1, repeatDelay: 3200, delay: 1200 });
-    }
-    // brillo de las estrellas y del telar
-    [[56, 35, 30], [316, 31, 24], [32, 123, 30], [325, 95, 30], [179, 98, 30], [236.6, 332, 26]].forEach(([x, y, t], i) => {
-      const g = luz(x, y + 2, t, 0xffd86a, 0.25); tw({ targets: g, alpha: 0.6, scale: g.scale * 1.25, duration: 1100 + i * 170, yoyo: true, repeat: -1, ease: 'Sine.easeInOut', delay: i * 260 });
-      const e = ['estrella1', 'estrella2', 'estrella3', 'estrella4'][i]; if (e && colgadas[e]) colgadas[e].push(g); });
-    { const g = luz(180, 82, 90, 0xffc94a, 0.08); g.scaleY *= 0.55; tw({ targets: g, alpha: 0.26, duration: 2200, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' }); }
-    // luces que corren por el hilo dorado, de isla en isla
-    const HILO = [[[177, 124], [176, 134], [179, 143], [187, 151], [198, 157], [207, 163], [213, 170]],
-      [[210, 180], [200, 184], [190, 185.5], [180, 186], [170, 188], [160, 191], [152, 196]],
-      [[126, 236], [130, 242], [140, 246], [152, 248], [163, 249], [174, 252], [183, 257], [188, 264]],
-      [[207, 294], [196, 301], [184, 304], [170, 305], [156, 305], [146, 308], [138, 314]]];
-    HILO.forEach((pts, i) => { const cur = new Phaser.Curves.Spline(pts.map(([x, y]) => new Phaser.Math.Vector2(s(x), s(y))));
-      [0, 1].forEach(j => { const g = luz(pts[0][0], pts[0][1], 16, 0xffe08a, 0), c = this.add.image(0, 0, 'spark').setTint(0xfff3c4).setScale(0.6).setAlpha(0).setBlendMode(Phaser.BlendModes.ADD).setDepth(0.85);
+    // molino de la aldea (Cap. I, siempre abierto): una vuelta entera con la ráfaga y descansa
+    { const a = pieza('molino'); if (a) tw({ targets: a, angle: { from: 0, to: 360 }, duration: 2800, ease: 'Sine.easeInOut', repeat: -1, repeatDelay: 3200, delay: 1200 }); }
+    // nubes: [n, cuánto se corre (unidades; - izquierda, + derecha), duración de la ida, estrella que cuelga de ella]
+    [[1, -9, 6200, 'estrella3'], [2, 9, 7000, 'estrella4'], [3, 7, 5600], [4, 8, 6600], [5, -8, 6000], [6, 10, 7600]].forEach(([n, dx, dur, e], i) => {
+      const o = pieza('nube' + n, 'nube' + n, 0.45, 0.55); if (!o) return;
+      tw({ targets: [o, ...((e && colgadas[e]) || [])], x: (dx > 0 ? '+=' : '-=') + s(Math.abs(dx)), duration: dur, yoyo: true, repeat: -1, ease: 'Sine.easeInOut', delay: i * 700 }); });
+    // brillo del telar (Cap. V) y ventanas de la aldea (Cap. I)
+    if (abierto(5)) { const g = luz(176, 80, 92, 0xffc94a, 0.08); g.scaleY *= 0.6; tw({ targets: g, alpha: 0.28, duration: 2200, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      const e = luz(181, 82, 22, 0xfff0a0, 0.2); tw({ targets: e, alpha: 0.65, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' }); }
+    [[58.5, 422], [82.5, 410], [111, 405], [134.5, 419]].forEach(([x, y], i) => { const g = luz(x, y, 11, 0xffd27a, 0.25);
+      tw({ targets: g, alpha: { from: 0.2, to: 0.7 }, duration: R(900, 1600), yoyo: true, repeat: -1, ease: 'Sine.easeInOut', delay: i * 400 }); });
+    // luces que corren por el hilo dorado, solo por los tramos que ya llegan a una isla abierta
+    Object.entries(MAPA_ISLAS.hilos).forEach(([n, H], i) => { if (!abierto(+n) || H.camino.length < 3) return;
+      const cur = new Phaser.Curves.Spline(H.camino.map(([x, y]) => new Phaser.Math.Vector2(s(x), s(y))));
+      [0, 1].forEach(j => { const g = luz(H.camino[0][0], H.camino[0][1], 16, 0xffe08a, 0), c = this.add.image(0, 0, 'spark').setTint(0xfff3c4).setScale(0.6).setAlpha(0).setBlendMode(Phaser.BlendModes.ADD).setDepth(0.85);
         this.tweens.addCounter({ from: 0, to: 1, duration: 2400, repeat: -1, repeatDelay: 1400, delay: i * 900 + j * 1900, ease: 'Sine.easeInOut',
           onUpdate: q => { const v = q.getValue(), p = cur.getPoint(v), a = Math.sin(Math.PI * v); g.setPosition(p.x, p.y).setAlpha(0.85 * a); c.setPosition(p.x, p.y).setAlpha(a).setAngle(v * 180); } }); }); });
-    // La Fisura: destellos del rayo de vez en cuando
-    { const g = luz(277, 150, 70, 0xe2b4ff, 0, 0.85), g2 = luz(277, 150, 26, 0xffffff, 0, 0.86);
-      const rayo = () => { if (!g.active) return; const p = [0.85, 0.15, 0.6, 0];
-        p.forEach((a, k) => this.time.delayedCall(k * 90, () => { if (g.active) { g.setAlpha(a); g2.setAlpha(a); } }));
+    // La Fisura (Cap. IV): destellos del rayo de vez en cuando
+    if (abierto(4)) { const g = luz(279, 172, 70, 0xe2b4ff, 0, 0.85), g2 = luz(279, 172, 26, 0xffffff, 0, 0.86);
+      const rayo = () => { if (!g.active) return; [0.85, 0.15, 0.6, 0].forEach((a, k) => this.time.delayedCall(k * 90, () => { if (g.active) { g.setAlpha(a); g2.setAlpha(a); } }));
         this.time.delayedCall(R(2200, 4200), rayo); };
       this.time.delayedCall(1500, rayo); }
-    // luciérnagas del bosque
-    for (let i = 0; i < 7; i++) { const x0 = 232 + RF(-30, 34), y0 = 262 + RF(-14, 12), g = luz(x0, y0, 9, 0xfff3a0, 0, 0.82);
+    // luciérnagas del Bosque de Papel (Cap. II)
+    if (abierto(2)) for (let i = 0; i < 8; i++) { const x0 = 255 + RF(-42, 40), y0 = 310 + RF(-22, 14), g = luz(x0, y0, 9, 0xfff3a0, 0, 0.82);
       tw({ targets: g, x: s(x0 + RF(-10, 10)), y: s(y0 + RF(-8, 8)), duration: R(2200, 3600), yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
       tw({ targets: g, alpha: { from: 0.1, to: 0.95 }, duration: R(500, 1000), yoyo: true, repeat: -1, delay: R(0, 1500) }); }
     // chispas que aparecen y se apagan por el cielo
     for (let i = 0; i < 9; i++) { const c = this.add.image(0, 0, 'spark').setTint(0xfff0b0).setAlpha(0).setBlendMode(Phaser.BlendModes.ADD).setDepth(0.85);
-      const otra = () => { if (!c.active) return; c.setPosition(s(RF(10, 350)), s(RF(8, 380))).setScale(RF(0.35, 0.75));
+      const otra = () => { if (!c.active) return; c.setPosition(s(RF(10, 350)), s(RF(8, 440))).setScale(RF(0.35, 0.75));
         tw({ targets: c, alpha: { from: 0, to: 0.9 }, angle: '+=90', duration: 700, yoyo: true, onComplete: () => this.time.delayedCall(R(300, 2400), otra) }); };
       this.time.delayedCall(R(0, 3000), otra); }
-    // las nubes se corren (con su estrella colgada, si tiene) y vuelven, sin fin
-    nubesMapa.forEach(([o, dx, dur, i, e]) => tw({ targets: [o, ...((e && colgadas[e]) || [])], x: (dx > 0 ? '+=' : '-=') + s(Math.abs(dx)),
-      duration: dur, yoyo: true, repeat: -1, ease: 'Sine.easeInOut', delay: i * 700 }));
+    // capítulo recién abierto: su isla y su hilo cogen color (el gris se desvanece con brillitos) y queda guardado
+    recienAbiertos.forEach(([n, grises], i) => { const I = MAPA_ISLAS.islas[n];
+      tw({ targets: grises, alpha: 0, duration: 1500, delay: 900 + i * 500, ease: 'Sine.easeInOut', onStart: () => { Sfx.bloom();
+        for (let j = 0; j < 14; j++) { const c = this.add.image(s(RF(I.x + 10, I.x1 - 10)), s(RF(I.y + 10, I.y1 - 10)), 'spark').setTint(0xfff0b0).setAlpha(0).setBlendMode(Phaser.BlendModes.ADD).setDepth(0.9);
+          tw({ targets: c, alpha: { from: 0, to: 1 }, scale: { from: 0.3, to: 0.9 }, angle: 180, duration: 500, yoyo: true, delay: j * 70, onComplete: () => c.destroy() }); } },
+        onComplete: () => grises.forEach(o => o.destroy()) });
+      visto[n] = true; });
+    if (recienAbiertos.length) { Save.data.mapaColor = visto; Save.save(); }
   }
 
   // MAPA DEL MUNDO DE COSTURA (dibujo de Yesli, herramientas/menus/preparar_mapa_costura.py): el dibujo arriba
@@ -15106,10 +15131,11 @@ class Mundos extends Phaser.Scene {
     this.add.image(0, 0, 'a/menus/mapa_costura').setOrigin(0).setDisplaySize(s(W), s(H)).setDepth(0);
     this.animarMapaPrincipal();
     const cont = this.args.cont && Save.data.jugado;
-    // centro de cada isla (zona para tocar) · dónde va su cartel · punta del pin
-    const ISLA = { 1: { c: [92, 322, 150, 95], cartel: [92, 374], pin: [130, 330] }, 2: { c: [262, 266, 150, 95], cartel: [262, 322], pin: [262, 276] },
-      3: { c: [98, 212, 150, 90], cartel: [98, 262], pin: [98, 222] }, 4: { c: [266, 170, 140, 90], cartel: [266, 214], pin: [262, 180] },
-      5: { c: [173, 82, 150, 100], cartel: [92, 136], pin: [173, 96] } };
+    // centro de cada isla (zona para tocar) · dónde va su cartel · punta del pin (el botón naranja de su dibujo)
+    // 23 dic 2026 (mapa de islas bordadas): cada cartel va debajo de su isla, en el cielo, sin tapar la isla ni el hilo
+    const ISLA = {};
+    MUNDOS.forEach(m => { const I = MAPA_ISLAS.islas[m.n]; ISLA[m.n] = { c: [(I.x + I.x1) / 2, (I.y + I.y1) / 2, I.x1 - I.x, I.y1 - I.y], pin: [I.boton[0], I.boton[1] - 3] }; });
+    [[5, 100, 130], [4, 247, 246], [3, 58, 292], [2, 298, 382], [1, 102, 474]].forEach(([n, x, y]) => { ISLA[n].cartel = [x, y]; });
     // pin de Lumi (vuela al capítulo nuevo cuando termina uno)
     const capAhora = capituloActual(), capAntes = Math.min(capAhora, Save.data.pinCap || 1);
     const halo = this.add.image(s(ISLA[capAntes].pin[0]), s(ISLA[capAntes].pin[1] + 4), 'spark').setScale(4).setTint(C.gold).setAlpha(0.35).setDepth(2);
@@ -15126,13 +15152,13 @@ class Mundos extends Phaser.Scene {
     }
     // carteles de fieltro con el nombre (y candado o ✓)
     MUNDOS.forEach(m => {
-      const I = ISLA[m.n], [cx, cy] = I.cartel, open = capAbierto(m.n), w = 122, hh = 36;
+      const I = ISLA[m.n], [cx, cy] = I.cartel, open = capAbierto(m.n), w = 106, hh = 31;   // 23 dic: algo más pequeños, para no tapar islas
       const kc = 'a/menus/mp_cartel' + (open ? '' : '_cerrado');
       if (this.textures.exists(kc)) { const c = this.add.image(s(cx), s(cy), kc).setDepth(6); c.setScale(s(w) / c.width); }
       else { const g = this.add.graphics().setDepth(6); g.fillStyle(0xc9963e); g.fillRoundedRect(s(cx - w / 2), s(cy - hh / 2), s(w), s(hh), s(9));
         g.fillStyle(open ? 0xfbecd0 : 0xd9cbbb); g.fillRoundedRect(s(cx - w / 2 + 2), s(cy - hh / 2 + 2), s(w - 4), s(hh - 4), s(7.5)); }
-      this.add.text(s(cx), s(cy - 5), `Capítulo ${m.roman}`, { fontFamily: FONT, fontSize: s(7) + 'px', color: '#7a4a3a', fontStyle: 'bold' }).setOrigin(0.5).setDepth(7);
-      const nm = this.add.text(s(cx), s(cy + 5), m.name, { fontFamily: TITLE_FONT, fontSize: s(10) + 'px', color: open ? '#3a1e14' : '#2e2622', fontStyle: 'bold' }).setOrigin(0.5).setDepth(7);
+      this.add.text(s(cx), s(cy - 4.5), `Capítulo ${m.roman}`, { fontFamily: FONT, fontSize: s(6.5) + 'px', color: '#7a4a3a', fontStyle: 'bold' }).setOrigin(0.5).setDepth(7);
+      const nm = this.add.text(s(cx), s(cy + 4.5), m.name, { fontFamily: TITLE_FONT, fontSize: s(9.5) + 'px', color: open ? '#3a1e14' : '#2e2622', fontStyle: 'bold' }).setOrigin(0.5).setDepth(7);
       if (nm.width > s(w * 0.62)) nm.setScale(s(w * 0.62) / nm.width);
       const bx = cx + w / 2 - 6, by = cy - hh / 2 + 2;
       if (!open) { const kk = this.textures.exists('a/menus/mp_candado') ? 'a/menus/mp_candado' : 'a/menus/mapa_candado';
@@ -15168,14 +15194,16 @@ class Mundos extends Phaser.Scene {
     // Exploración (abajo a la izquierda del dibujo) y Taller de Nube (abajo a la derecha)
     const capPct = progresoCap1(), pct = Math.round(capPct / MUNDOS.length);
     if (this.textures.exists('a/menus/mp_exploracion2')) {   // cuadro nuevo de Yesli (libro y brújula a la izquierda, zona lisa a la derecha)
-      const k = 120 / 1774, X0 = 6, Y0 = 386, P = (px, py) => [X0 + px * k, Y0 + py * k];
+      // 23 dic 2026: a la derecha de la aldea (en el mapa nuevo, abajo a la izquierda tapaba la isla del Cap. I), junto al Taller
+      const k = 76 / 1774, X0 = 176, Y0 = 450, P = (px, py) => [X0 + px * k, Y0 + py * k];
       const ex = this.add.image(s(X0), s(Y0), 'a/menus/mp_exploracion2').setOrigin(0).setDepth(6); ex.setScale(s(k));
-      let [x, y] = P(1275, 255); this.add.text(s(x), s(y), 'Exploración', { fontFamily: TITLE_FONT, fontSize: s(7.5) + 'px', color: '#6a3a2a', fontStyle: 'bold' }).setOrigin(0.5).setDepth(7);
-      [x, y] = P(1275, 420); this.add.text(s(x), s(y), pct + '%', { fontFamily: TITLE_FONT, fontSize: s(14) + 'px', color: '#4a1e1e', fontStyle: 'bold' }).setOrigin(0.5).setDepth(7);
+      let [x, y] = P(1275, 255); const et = this.add.text(s(x), s(y), 'Exploración', { fontFamily: TITLE_FONT, fontSize: s(5.6) + 'px', color: '#6a3a2a', fontStyle: 'bold' }).setOrigin(0.5).setDepth(7);
+      if (et.width > s(29)) et.setScale(s(29) / et.width);
+      [x, y] = P(1275, 420); this.add.text(s(x), s(y), pct + '%', { fontFamily: TITLE_FONT, fontSize: s(10) + 'px', color: '#4a1e1e', fontStyle: 'bold' }).setOrigin(0.5).setDepth(7);
       const [bx0, by] = P(990, 590), [bx1] = P(1570, 590), bw = bx1 - bx0, g = this.add.graphics().setDepth(7);
-      g.fillStyle(0x8a5a3a); g.fillRoundedRect(s(bx0 - 1), s(by - 4), s(bw + 2), s(8), s(4));
-      g.fillStyle(0x4b2a19); g.fillRoundedRect(s(bx0), s(by - 3), s(bw), s(6), s(3));
-      if (pct > 0) { g.fillStyle(0xf5b938); g.fillRoundedRect(s(bx0), s(by - 3), s(Math.max(6, bw * pct / 100)), s(6), s(3)); }
+      g.fillStyle(0x8a5a3a); g.fillRoundedRect(s(bx0 - 1), s(by - 3), s(bw + 2), s(6), s(3));
+      g.fillStyle(0x4b2a19); g.fillRoundedRect(s(bx0), s(by - 2), s(bw), s(4), s(2));
+      if (pct > 0) { g.fillStyle(0xf5b938); g.fillRoundedRect(s(bx0), s(by - 2), s(Math.max(4, bw * pct / 100)), s(4), s(2)); }
     } else {
     const nueva = this.textures.exists('a/menus/mp_exploracion'), EW = nueva ? 112 : 100;
     const ex = this.add.image(s(10), s(392), nueva ? 'a/menus/mp_exploracion' : 'a/interfaz2/mapa_exploracion_normal').setOrigin(0).setDepth(6); ex.setScale(s(EW) / ex.width);
@@ -15187,10 +15215,10 @@ class Mundos extends Phaser.Scene {
     bar.fillStyle(0x4b2a19); bar.fillRoundedRect(s(bx), s(by), s(bw), s(7), s(3.5));
     if (pct > 0) { bar.fillStyle(0xf5b938); bar.fillRoundedRect(s(bx), s(by), s(Math.max(7, bw * pct / 100)), s(7), s(3.5)); }
     }
-    if (this.textures.exists('a/menus/mp_taller')) { const x = 290, y = 416, t = this.add.image(s(x), s(y), 'a/menus/mp_taller').setDepth(6); t.setScale(s(124) / t.width);
-      const tt = this.add.text(s(x + 10), s(y + 2), 'Taller de Nube', { fontFamily: TITLE_FONT, fontSize: s(10.5) + 'px', color: '#fff4dc', fontStyle: 'bold', stroke: '#3a1450', strokeThickness: s(3) }).setOrigin(0.5).setDepth(7);
-      if (tt.width > s(56)) tt.setScale(s(56) / tt.width);
-      hotspot(this, x, y, 124, 38, () => this.scene.start('Tienda', { from: 'Mundos', back: this.args }), 30, 24); }
+    if (this.textures.exists('a/menus/mp_taller')) { const x = 305, y = 469, t = this.add.image(s(x), s(y), 'a/menus/mp_taller').setDepth(6); t.setScale(s(104) / t.width);   // 23 dic: junto a Exploración
+      const tt = this.add.text(s(x + 8), s(y + 2), 'Taller de Nube', { fontFamily: TITLE_FONT, fontSize: s(9.5) + 'px', color: '#fff4dc', fontStyle: 'bold', stroke: '#3a1450', strokeThickness: s(3) }).setOrigin(0.5).setDepth(7);
+      if (tt.width > s(48)) tt.setScale(s(48) / tt.width);
+      hotspot(this, x, y, 104, 34, () => this.scene.start('Tienda', { from: 'Mundos', back: this.args }), 30, 24); }
     else { const x = 296, y = 418, g = this.add.graphics().setDepth(6);
       g.fillStyle(0x1a0f0a, 0.4); g.fillRoundedRect(s(x - 54), s(y - 17), s(108), s(36), s(18));
       g.fillStyle(C.gold); g.fillRoundedRect(s(x - 54), s(y - 19), s(108), s(36), s(18)); g.fillStyle(0x6a2f86); g.fillRoundedRect(s(x - 51), s(y - 16), s(102), s(30), s(15));
@@ -15200,13 +15228,13 @@ class Mundos extends Phaser.Scene {
       hotspot(this, x, y, 108, 38, () => this.scene.start('Tienda', { from: 'Mundos', back: this.args }), 30, 24); }
     // parche de abajo
     const sig0 = capPorAbrir(), abrirSig = () => sig0 ? this.abrirCap(sig0) : aviso(this, 'Los próximos capítulos llegarán en una actualización');
-    if (cont && this.textures.exists('a/menus/mp_continuar')) return this.panelContinuarArte(capPct, sig0, abrirSig);
+    if (cont && this.textures.exists('a/menus/mp_continuar')) return this.panelContinuarArte(capPct, sig0, abrirSig, 0.17);
     if (cont) { this.panelContinuarEn(capPct, 449); }
     else {
       // 16 dic 2026: ya no hay parche debajo (Yesli: «sube solo lo fondo morado de continuar»); el botón dorado va encima del cielo de fieltro
       if (this.textures.exists('a/menus/mp_boton')) { const bb = this.add.image(s(180), s(588), 'a/menus/mp_boton').setDepth(6); bb.setScale(s(245) / bb.width); }
-      const t = txt(this, 180, 505, 'Mapa del Mundo', 19, '#fff4dc', 6, true, TITLE_FONT); t.setStroke('#3a1450', s(4));
-      txt(this, 180, 531, 'Toca una isla para entrar', 11, '#e8d8ff', 6, true);
+      const t = txt(this, 180, 518, 'Mapa del Mundo', 19, '#fff4dc', 6, true, TITLE_FONT); t.setStroke('#3a1450', s(4));
+      txt(this, 180, 543, 'Toca una isla para entrar', 11, '#e8d8ff', 6, true);
       const b = txt(this, 180, 588, sig0 ? `Abrir el Capítulo ${sig0.roman}` : '✓ Capítulos abiertos', 14.5, '#fbe9c6', 7, true, TITLE_FONT); b.setStroke('#2a0a3a', s(3));
       hotspot(this, 180, 588, 225, 40, abrirSig, 30, 20);
       return;
@@ -15227,8 +15255,8 @@ class Mundos extends Phaser.Scene {
 
   // PANEL «CONTINUAR» NUEVO de Yesli (assets/menus/mp_continuar.png, 1774 × 887): cinta del título, hueco de la foto del
   // nivel, zona de datos, botón amarillo (continuar), rojo (eliminar) y el morado grande de abajo (abrir capítulo).
-  panelContinuarArte(capPct, sig, abrirSig) {
-    const k = 0.2, X0 = 180 - 887 * k, Y0 = 634 - 868 * k, P = (px, py) => [X0 + px * k, Y0 + py * k], f = k / 0.238;   // más pequeño: cabe entero bajo el mapa
+  panelContinuarArte(capPct, sig, abrirSig, k = 0.2) {   // k = tamaño (el mapa principal de islas bordadas usa 0.17: cabe bajo la aldea)
+    const X0 = 180 - 887 * k, Y0 = 634 - 868 * k, P = (px, py) => [X0 + px * k, Y0 + py * k], f = k / 0.238;   // más pequeño: cabe entero bajo el mapa
     const pan = this.add.image(s(X0), s(Y0), 'a/menus/mp_continuar').setOrigin(0).setDepth(5); pan.setScale(s(k));
     const t = (px, py, str, tam, col, font = FONT, borde, origen = 0.5) => { const [x, y] = P(px, py); const q = this.add.text(s(x), s(y), str, { fontFamily: font, fontSize: s(tam * f) + 'px', color: col, fontStyle: 'bold' }).setOrigin(origen, 0.5).setDepth(7); if (borde) q.setStroke(borde, s(3 * f)); return q; };
     t(885, 77, 'Continuar', 14, '#3a1e14', TITLE_FONT);

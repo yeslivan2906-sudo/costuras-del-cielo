@@ -1,4 +1,6 @@
-"""MAPA DEL MUNDO de costura (dibujo de Yesli, fuentes/mapa_costura.png, 1122 × 1402) → assets/menus/mapa_costura.jpg (720 × 1280).
+"""(MAPA VIEJO: desde el 23 dic 2026 el mapa principal es el de islas bordadas, preparar_mapa_islas.py, que escribe
+el mismo assets/menus/mapa_costura.jpg. Correr este solo para volver al mapa viejo.)
+MAPA DEL MUNDO de costura (dibujo de Yesli, fuentes/mapa_costura.png, 1122 × 1402) → assets/menus/mapa_costura.jpg (720 × 1280).
 El dibujo va a lo ancho arriba (720 × 900). Debajo sigue su mismo cielo de fieltro: las nubes de abajo del dibujo, en espejo,
 detrás del panel «Continuar» y el botón para abrir capítulos.
 16 dic 2026: Yesli pidió quitar el fondo que había alrededor del cuadro «Continuar» (antes era un parche morado con borde de
