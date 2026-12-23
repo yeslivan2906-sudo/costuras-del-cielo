@@ -9,6 +9,7 @@ function metodo(nombre) { const a = src.indexOf('\n  ' + nombre + '('); if (a < 
 const s = v => v * 2;
 global.agujaActual = () => ({ dmg: 1, alc: 0 }); global.Sfx = { tone() {}, play() { return false; } }; global.vibrar = () => {}; global.C = { goldDark: 0 };
 global.Phaser = { Math: { Clamp: (v, a, b) => Math.max(a, Math.min(b, v)) } };
+global.NUEVOS = {};   // criaturas nuevas de II-V (23 dic 2026): aquí no se prueban (ver enemigos_nuevos.js)
 const M = {}; for (const n of ['updateCriaturas', 'golpearCriaturas', 'updateMurcielago', 'updateTijeras', 'updateArana', 'furia', 'cuadro', 'cuadroLobo']) M[n] = metodo(n);
 const nada = () => {};
 const img = (x, y) => ({ x, y, active: true, scaleX: 1, scaleY: 1, escBase: 1, setFlipX() { return this; }, setTexture() { return this; }, setTint() { return this; }, clearTint() { return this; },

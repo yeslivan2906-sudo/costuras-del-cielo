@@ -1,6 +1,7 @@
 // Prueba sin navegador (14 dic 2026): cuando Lumi pierde todos los corazones, las criaturas remendadas vuelven con vida llena,
 // menos las de arena, las del jefe (fase3) y el guardián; las que se están remendando todavía se quedan; las que vuelven no dan monedas.
 const src = require('fs').readFileSync(process.argv[2] || '../../index.html', 'utf8');
+global.NUEVOS = {};   // criaturas nuevas de II-V (23 dic 2026): ver enemigos_nuevos.js
 function metodo(nombre) { const a = src.indexOf('\n  ' + nombre + '('); let i = src.indexOf('{', a), d = 0, j = i;
   for (; j < src.length; j++) { if (src[j] === '{') d++; else if (src[j] === '}' && --d === 0) break; }
   const args = src.slice(src.indexOf('(', a) + 1, src.indexOf(')', a)); return new Function('s', ...args.split(',').map(x => x.trim()).filter(Boolean), src.slice(i + 1, j)); }
