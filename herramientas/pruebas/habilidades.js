@@ -12,7 +12,7 @@ function metodo(nombre) { const a = src.indexOf('\n  ' + nombre + '('); if (a < 
 const sk = src.indexOf('const SKINS = ['), skf = src.indexOf('\n];\n', sk) + 4, hi = src.indexOf('const PERSONAJES = '), hf = src.indexOf('const hab = ', hi);
 const { SKINS, PERSONAJES, HABILIDADES } = eval(src.slice(sk, skf) + src.slice(hi, hf) + '({ SKINS, PERSONAJES, HABILIDADES })');
 // 1) cada personaje tiene su habilidad, con texto en inglés y portugués
-ok(PERSONAJES.length === 12, 'personajes: ' + PERSONAJES.length);
+ok(PERSONAJES.length === 22, 'personajes: ' + PERSONAJES.length);   // 12 + 10 del Taller (23 dic 2026)
 PERSONAJES.forEach(k => { const H = HABILIDADES[k.id]; ok(H && H.txt, k.id + ' sin habilidad');
   if (H) ok(tsv.split('\n').some(l => l.startsWith(H.txt + '\t')), 'falta traducir: ' + H.txt); });
 ok(!HABILIDADES.clasica, 'Lumi no lleva habilidad extra');
