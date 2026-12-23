@@ -1745,14 +1745,14 @@ const SKINS = [
   { id: 'dino',     name: 'Dino',     hood: 0x3a8ac8, hoodDark: 0x22608a, patch: 0xf2c14e, cost: 26, personaje: 'El dino azul', lema: 'Primo de Rexy, igual de valiente.' },
   // PERSONAJES DEL TALLER (23 dic 2026, Yesli: «haz los 10 personajes»). Arte hecho en su ChatGPT (herramientas/personajes/
   // lote_personajes.py, hojas en herramientas/personajes/fuentes/<id>_hoja.png). Solo se compran en el Taller: NO entran a la historia.
-  { id: 'pipo',  name: 'Pipo',  hood: 0x2f4f9a, hoodDark: 0x1d3166, patch: 0xe8505b, monedas: 6000, personaje: 'El cartero de papel', lema: 'Reparte cartas por las islas.' },
+  { id: 'pipo',  name: 'Pipo',  hood: 0x2f4f9a, hoodDark: 0x1d3166, patch: 0xe8505b, monedas: 1500, personaje: 'El cartero de papel', lema: 'Reparte cartas por las islas.' },
   { id: 'tula',  name: 'Tula',  hood: 0x9a1e3a, hoodDark: 0x661226, patch: 0xf2c14e, cost: 24, personaje: 'La tejedora de escudos', lema: 'Teje escudos de lana.' },
-  { id: 'bodo',  name: 'Bodo',  hood: 0xb5835a, hoodDark: 0x7a5236, patch: 0xe8505b, monedas: 6500, personaje: 'El niño oso', lema: 'Abraza fuerte, como un osito.' },
+  { id: 'bodo',  name: 'Bodo',  hood: 0xb5835a, hoodDark: 0x7a5236, patch: 0xe8505b, monedas: 3000, personaje: 'El niño oso', lema: 'Abraza fuerte, como un osito.' },
   { id: 'lino',  name: 'Lino',  hood: 0x5a6e2a, hoodDark: 0x3a4a18, patch: 0xf2c14e, cost: 22, personaje: 'El pequeño relojero', lema: 'Arregla relojes con su lupa.' },
-  { id: 'nilo',  name: 'Nilo',  hood: 0x7ac043, hoodDark: 0x4f8a26, patch: 0xf2d23a, monedas: 8000, personaje: 'El niño rana', lema: 'Le encantan los días de lluvia.' },
+  { id: 'nilo',  name: 'Nilo',  hood: 0x7ac043, hoodDark: 0x4f8a26, patch: 0xf2d23a, monedas: 5000, personaje: 'El niño rana', lema: 'Le encantan los días de lluvia.' },
   { id: 'miel',  name: 'Miel',  hood: 0xf2c12e, hoodDark: 0xb08010, patch: 0x4a2e1a, cost: 22, personaje: 'La abejita', lema: 'Zumba de flor en flor.' },
   { id: 'clara', name: 'Clara', hood: 0xf2c12e, hoodDark: 0x6a4a1e, patch: 0x5fa83a, cost: 24, personaje: 'La niña girasol', lema: 'Siempre mira hacia el sol.' },
-  { id: 'tinta', name: 'Tinta', hood: 0x2e3a8a, hoodDark: 0x1a2258, patch: 0xb06ad8, monedas: 7500, personaje: 'La pequeña escritora', lema: 'Escribe cuentos con su pluma.' },
+  { id: 'tinta', name: 'Tinta', hood: 0x2e3a8a, hoodDark: 0x1a2258, patch: 0xb06ad8, monedas: 4000, personaje: 'La pequeña escritora', lema: 'Escribe cuentos con su pluma.' },
   { id: 'cardo', name: 'Cardo', hood: 0xf3ead8, hoodDark: 0xc8b89a, patch: 0xc07a2a, cost: 22, personaje: 'El niño carnero', lema: 'Esponjoso y muy terco.' },
   { id: 'misha', name: 'Misha', hood: 0xc8a0d8, hoodDark: 0x8a6aa0, patch: 0xffb3d1, cost: 26, personaje: 'La gatita de retazos', lema: 'Siempre cae de pie.' }
 ];
@@ -1884,7 +1884,7 @@ const ECONOMIA = { capAnuncios: 15, capCristales: 40, pistaMonedas: 30, pistaCri
   pocionMonedas: 150, pocionesMax: 5,
   // 23 dic 2026 (Yesli): corazón extra para el próximo nivel; pistas más caras en cada capítulo; mejorar el BRILLO de las
   // agujas de monedas (solo se ve distinto, no pega más: 2 mejoras, la 1.ª cuesta 60 % del precio de la aguja y la 2.ª el 100 %).
-  // Personajes: casi todos con diamantes; 4 (Pipo, Bodo, Tinta, Nilo) con muchas monedas (Yesli, 23 dic, 4:13 PM: «unos cuantos de monedas, caritos»).
+  // Personajes: casi todos con diamantes; 4 con monedas: Pipo 1500, Bodo 3000, Tinta 4000, Nilo 5000 (Yesli, 23 dic, 4:40 PM: «1500 3000 4000 así»).
   corazonMonedas: 250, pistaPorCap: [30, 50, 80, 110, 140, 170], brilloCosto: [0.6, 1] };
 const pistaMon = L => { const P = ECONOMIA.pistaPorCap, c = (typeof capDe === 'function' && L) ? capDe(L) || 1 : 1; return Math.max(1, Math.round(P[Math.min(P.length, Math.max(1, c)) - 1] * (hab().pistas || 1))); };   // TINTA: mitad
 const brilloAguja = id => ((Save.data && Save.data.agujaBrillo) || {})[id] || 0;
