@@ -1,7 +1,8 @@
 """Pantalla de carga (23 dic 2026): mete las 4 imágenes livianas en pantalla_carga.html y pone el bloque al principio
 del <body> de index.html (entre <!-- PANTALLA-CARGA --> y <!-- /PANTALLA-CARGA -->).
-Imágenes de Yesli: fondo = assets/historia/cap1_1.jpg (paisaje de islas del inicio de la historia), Lumi = lumi_asombro,
-Nube = nube_feliz, logo = assets/estudio/logo_estrella_errante.png. Pesan ~225 KB juntas.
+Imágenes de Yesli: fondo = herramientas/carga/fuentes/fondo_carga.png (su dibujo de Lumi mirando las islas, con los dos
+carteles vacíos y el hilo sin llenar; 941 × 1672), logo = assets/estudio/logo_estrella_errante.png. Pesan ~290 KB juntas.
+Si ella cambia el dibujo, hay que volver a medir los carteles y el hilo (.c1, .c2, .hilo en pantalla_carga.html).
 Uso: python3 -I herramientas/carga/preparar_carga.py [--vista salida.html]   (--vista arma una página suelta para mirarla)"""
 import base64, io, os, re, sys
 from PIL import Image
@@ -18,11 +19,9 @@ def alto(ruta, h):
     im = Image.open(os.path.join(A, ruta)); return im.resize((round(im.width * h / im.height), h), Image.LANCZOS)
 
 
-fondo = Image.open(os.path.join(A, 'historia/cap1_1.jpg')).convert('RGB').resize((540, 960), Image.LANCZOS)
+fondo = Image.open(os.path.join(AQUI, 'fuentes', 'fondo_carga.png')).convert('RGB').resize((720, 1280), Image.LANCZOS)
 IMG = {
     'FONDO': uri(fondo, 'JPEG', quality=72, optimize=True, progressive=True),
-    'LUMI': uri(alto('historia/lumi_asombro.webp', 330), 'WEBP', quality=82, method=6),
-    'NUBE': uri(alto('historia/nube_feliz.webp', 220), 'WEBP', quality=82, method=6),
     'LOGO': uri(Image.open(os.path.join(A, 'estudio/logo_estrella_errante.png')).resize((440, 437), Image.LANCZOS), 'WEBP', quality=85, method=6),
 }
 bloque = open(os.path.join(AQUI, 'pantalla_carga.html'), encoding='utf-8').read()
