@@ -4,21 +4,23 @@
      · Las frases cambian solas con animación de CSS: siguen andando aunque el teléfono esté ocupado leyendo los paquetes.
      · Encima del dibujo va el VIDEO de Yesli (assets/menus/carga_video.mp4, mismo encuadre: Lumi se mueve, caen pétalos). Si el
        teléfono no lo puede reproducir, queda el dibujo quieto. Se arma con herramientas/carga/preparar_video.sh.
+     · Letra de los carteles: Lora negrita cursiva (letras/lora-700-italica.woff2, licencia OFL), como la del dibujo de Yesli.
      · MARCA_ESTUDIO: true = el logo de Estrella Errante sale ~1 s antes del dibujo; false = sin logo. Lo decide Yesli.
      · Boot (Phaser) mueve la barra con cargaAvance(p) y al final llama cargaListo(), que la desvanece y abre la portada. -->
 <style>
-#carga{position:fixed;inset:0;z-index:45;overflow:hidden;background:radial-gradient(ellipse at center,#7d48a6 0%,#5b2f8e 55%,#341760 100%);transition:opacity .55s;font-family:Georgia,"Times New Roman",serif}
+@font-face{font-family:CargaLetra;src:url({{LETRA}}) format('woff2');font-weight:400 700;font-style:italic}
+#carga{position:fixed;inset:0;z-index:45;overflow:hidden;background:transparent;transition:opacity .55s;font-family:CargaLetra,Georgia,"Times New Roman",serif}
 #carga.fuera{opacity:0;pointer-events:none}
 /* escenario de 360 × 640 (como el juego) que CABE ENTERO en la pantalla (23 dic, Yesli: «debe de verse todo el video»);
-   lo que sobra a los lados (computador) o arriba y abajo (celulares largos) queda morado como el fieltro */
+   lo que sobra a los lados (computador) o arriba y abajo (celulares largos) muestra el fieltro de los lados (FIELTRO-LADOS, en el <head>) */
 #carga .esc{--u:min(calc(100vw / 360),calc(100vh / 640));position:absolute;left:50%;top:50%;width:calc(360 * var(--u));height:calc(640 * var(--u));transform:translate(-50%,-50%)}
 #carga .fondo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:transparent}
 /* los dos carteles de fieltro del dibujo de Yesli (medidos sobre su imagen de 941 × 1672) */
 #carga .cartel{position:absolute;color:#4a2560}
 #carga .c1{left:calc(178 * var(--u));width:calc(138 * var(--u));top:calc(319 * var(--u));height:calc(60 * var(--u))}
 #carga .c2{left:calc(80 * var(--u));width:calc(202 * var(--u));top:calc(490 * var(--u));height:calc(55 * var(--u))}
-#carga .frase{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;opacity:0;will-change:opacity;font-weight:bold;line-height:1.22;font-size:calc(var(--t,12.5) * var(--u))}
-#carga .frase b{color:#a23a6e}
+#carga .frase{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;opacity:0;will-change:opacity;font-weight:bold;font-style:italic;line-height:1.22;font-size:calc(var(--t,12.5) * var(--u))}
+#carga .frase b{color:inherit}
 /* hilo dorado sobre la costura punteada del dibujo (de botón a botón) */
 #carga .hilo{position:absolute;left:calc(54 * var(--u));width:calc(251 * var(--u));top:calc(454.8 * var(--u));height:calc(4 * var(--u))}
 #carga .lleno{position:absolute;inset:0;border-radius:9px;background:repeating-linear-gradient(115deg,#c9902a 0 calc(2 * var(--u)),#f2c14e calc(2 * var(--u)) calc(4.5 * var(--u)),#fff1b0 calc(4.5 * var(--u)) calc(6 * var(--u)));box-shadow:0 0 calc(5 * var(--u)) #ffd36b;transform-origin:0 50%;transform:scaleX(.03);transition:transform .7s ease-out}

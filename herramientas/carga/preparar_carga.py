@@ -24,6 +24,12 @@ IMG = {
     'FONDO': uri(fondo, 'JPEG', quality=72, optimize=True, progressive=True),
     'LOGO': uri(Image.open(os.path.join(A, 'estudio/logo_estrella_errante.png')).resize((440, 437), Image.LANCZOS), 'WEBP', quality=85, method=6),
 }
+IMG['LETRA'] = 'data:font/woff2;base64,' + base64.b64encode(open(os.path.join(AQUI, 'letras', 'lora-700-italica.woff2'), 'rb').read()).decode()
+# FIELTRO DE LOS LADOS (23 dic, Yesli: que a los lados del juego en el computador no quede azul liso sino bordado): un pedazo
+# de fieltro con estrellas de su dibujo, en espejo para que se repita sin costuras (fuentes/fieltro_lados.png).
+fl = io.BytesIO(); Image.open(os.path.join(AQUI, 'fuentes', 'fieltro_lados.png')).convert('RGB').save(fl, 'JPEG', quality=72, optimize=True)
+FIELTRO = ('<!-- FIELTRO-LADOS (generado por herramientas/carga/preparar_carga.py): fieltro bordado a los lados del juego -->\n<style>html,body{background:#4a2585 url(data:image/jpeg;base64,'
+           + base64.b64encode(fl.getvalue()).decode() + ') center/390px 195px repeat}#game canvas{box-shadow:0 0 28px #1a0830aa}</style>\n<!-- /FIELTRO-LADOS -->')
 bloque = open(os.path.join(AQUI, 'pantalla_carga.html'), encoding='utf-8').read()
 for k, v in IMG.items(): bloque = bloque.replace('{{' + k + '}}', v)
 bloque = bloque.strip()
@@ -32,6 +38,7 @@ print('bloque:', len(bloque) // 1024, 'KB')
 if '--vista' in sys.argv:
     sal = sys.argv[sys.argv.index('--vista') + 1]
     b = bloque.replace('const MARCA_ESTUDIO = false;', "const MARCA_ESTUDIO = sessionStorage.getItem('vista_marca') === '1';")
+    b = FIELTRO + '\n' + b
     vista = ('<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
              '<title>Pantalla de carga · Costuras del Cielo</title><meta name="claude:search" content="Vista previa de la pantalla de carga de un juego de plataformas con mundo de fieltro y papel. Muestra un paisaje de islas flotantes cosidas, una niña con capucha roja y un zorrito, frases de la historia y consejos que cambian solos, y una barra de carga en forma de hilo dorado."><style>html,body{margin:0;height:100%;background:#1b2440;overflow:hidden}'
              '#otra{position:fixed;inset:0;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;font:16px Georgia,serif;color:#fff6e6}'
@@ -50,4 +57,8 @@ else:
         t = re.sub(r'<!-- PANTALLA-CARGA.*?<!-- /PANTALLA-CARGA -->', lambda m: bloque, t, count=1, flags=re.S)
     else:
         t = t.replace('<body>\n', '<body>\n' + bloque + '\n', 1)
+    if '<!-- FIELTRO-LADOS' in t:
+        t = re.sub(r'<!-- FIELTRO-LADOS.*?<!-- /FIELTRO-LADOS -->', lambda m: FIELTRO, t, count=1, flags=re.S)
+    else:
+        t = t.replace('</head>\n', FIELTRO + '\n</head>\n', 1)
     open(ruta, 'w', encoding='utf-8').write(t); print('index.html al día')
