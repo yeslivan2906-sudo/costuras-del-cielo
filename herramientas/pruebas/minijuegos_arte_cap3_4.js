@@ -22,7 +22,7 @@ III.concat(IV).forEach(n => ok(/M\.pos = /.test(cuerpo(n)) && /M\.nCasillas = /.
 const blk = src.slice(src.indexOf('const MINI_ANIMADOS'), src.indexOf(']);', src.indexOf('const MINI_ANIMADOS')) + 3);
 const MA = new Function(blk + ' return MINI_ANIMADOS;')();
 III.concat(IV).forEach(n => ok(MA.has(n.toLowerCase()), n + ': está en MINI_ANIMADOS'));
-ok(/const arte4 = sc => !!\(sc && sc\.L && sc\.L\.piezas === 'fisura'/.test(src), 'el arte del Cap. IV depende de las piezas «fisura»');
+ok(/const arte4 = sc => !!\(sc && sc\.L && \(sc\.L\.piezas === 'fisura' \|\| \/Capítulo V\\b\//.test(src), 'el arte del Cap. IV sale en los niveles «fisura» y en el Cap. V (24 dic 2026)');
 
 // los minijuegos de los niveles del Cap. IV se abren CON el arte (Phaser de mentira), ponen imágenes de acertijos4 y aguantan pistas y Restablecer sin errores (las reglas las prueban minijuego_*_cap4.js)
 { console.log('— Cap. IV con su arte —');

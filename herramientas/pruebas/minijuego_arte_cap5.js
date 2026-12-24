@@ -44,7 +44,7 @@ const usados = new Set();
 for (const a of acertijos) { if (!V12.has(a.tipo)) continue; console.log(`— ${a.titulo} (${a.tipo}) —`);
   try {
     const { M, ims, tw, quitados, ganar } = abrir(a, true), n = M.G.n, arte = () => ims.filter(o => o.key.startsWith('a/acertijos5/'));
-    const cas = arte().filter(o => /casilla_/.test(o.key));
+    const paleta = M.palIm || [], cas = ims.filter(o => /^a\/acertijos[45]\/casilla_/.test(o.key) && !paleta.includes(o));   // las vacías de Los Retazos Contados usan el lino liso de acertijos4; los botones de abajo no cuentan
     bien(cas.length === n * n, `sale una casilla de fieltro por casilla (${n * n})`, cas.length);
     const rebote = () => tw.filter(c => c.ease === 'Back.easeOut' && c.scaleX != null).length;
     bien(rebote() === 0, 'al abrir el tablero ninguna pieza rebota');
