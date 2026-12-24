@@ -477,7 +477,7 @@ function verHistoria(cap, alTerminar) {
     (c, t, d) => {   // 4 · amanece en el cuarto de Lumi: bosteza, despierta y Nube entra por la ventana
       const despierta = 2900;
       if (t < despierta) { const est = Math.max(0, Math.sin(Math.min(1, t / despierta) * Math.PI)); pon('lumi_bostezo', 175, 650, 330 * (1 + .05 * est), { a: ease(t / 600), sy: 1 + .03 * est }); ocultar('lumi_sentada_feliz'); }
-      else { const r = rebote(t, despierta); pon('lumi_sentada_feliz', 175, 650, 330, { sx: 1 + r, sy: (1 - r) * resp(t) }); ocultar('lumi_bostezo'); if (!d.lv) { d.lv = 1; nota(81, 0, .05); nota(86, .08, .05); } }
+      else { const r = rebote(t, despierta); pon('lumi_sentada_feliz', 169, 650, 330, { sx: 1 + r, sy: (1 - r) * resp(t) }); ocultar('lumi_bostezo'); if (!d.lv) { d.lv = 1; nota(81, 0, .05); nota(86, .08, .05); } }
       const tn = 3600; if (t > tn) { const k = ease((t - tn) / 1300); pon('nube_feliz', 560 - 60 * (1 - k), 220 + 300 * k + 10 * Math.sin(t / 500), 90 + 150 * k, { flip: 1, a: k, rot: -8 * (1 - k) }); }
       const sol = ease(t / 2500);
       c.save(); c.globalCompositeOperation = 'lighter';
