@@ -1708,11 +1708,11 @@ const CARGA_SABIAS = [
 </script>
 <!-- /PANTALLA-CARGA -->
 <!-- Los paquetes de imágenes van DESPUÉS de la pantalla de carga, para que ella salga mientras el teléfono los lee -->
-<script src="assets/paquete_assets.js?v=f1b921189e"></script>
+<script src="assets/paquete_assets.js?v=a533a1a179"></script>
 <script>window.cargaAvance && cargaAvance(0.25);</script>
-<script src="assets/paquete_assets2.js?v=ea3e43b4b2"></script>
+<script src="assets/paquete_assets2.js?v=73d81b3813"></script>
 <script>window.cargaAvance && cargaAvance(0.42);</script>
-<script src="assets/paquete_assets3.js?v=25670824fc"></script>
+<script src="assets/paquete_assets3.js?v=a8e142bc8b"></script>
 <script>window.cargaAvance && cargaAvance(0.58);</script>
 <div id="game"></div>
 <script>
@@ -14810,17 +14810,17 @@ const BANNER_OPC = 0x6a3150;
 // medidas sobre el fondo de Opciones de Yesli SIN LETRAS (pestañas con icono ⚙ y 🌐), en unidades del juego (360 × 640).
 // Todos los textos los escribe el juego, así salen en el idioma elegido.
 const OPT = {
-  tabs: { general: [60, 140], idioma: [144.5, 140] },
-  sliders: { musica: 235, efectos: 260, voces: 285 }, track: [168, 296], pctX: 327,
-  toggles: { vibracion: 355, tutoriales: 380, nube: 481.5 }, toggleX: 298.5,
+  tabs: { general: [69, 139], idioma: [162, 139] },
+  sliders: { musica: 233, efectos: 259, voces: 285 }, track: [168, 296], pctX: 327,
+  toggles: { vibracion: 354, tutoriales: 381, nube: 481.5 }, toggleX: 298.5,
   pistas: { y: 409, left: 196, right: 316, mid: 256 },
-  reset: [266.5, 519, 131, 30], ayudaNube: [186, 481.5],
+  reset: [265, 517, 131, 30], ayudaNube: [186, 481.5],
   // [texto, x, y, tamaño, color, alineado a la izquierda, fuente de título]
-  textos: [['Opciones', 165.5, 35, 22, '#3a1e14', 0, 1],
-    ['Audio', 60, 201.5, 14, '#fff1d8', 1, 1], ['Juego', 60, 326.5, 14, '#fff1d8', 1, 1], ['Otros', 60, 449, 14, '#fff1d8', 1, 1],
-    ['Música', 70, 235, 12.5, '#3a1e14', 1, 0, 88], ['Efectos de sonido', 70, 260, 12.5, '#3a1e14', 1, 0, 88], ['Voces', 70, 285, 12.5, '#3a1e14', 1, 0, 88],
-    ['Vibración', 70, 355, 12.5, '#3a1e14', 1, 0, 200], ['Mostrar tutoriales', 70, 380, 12.5, '#3a1e14', 1, 0, 200], ['Pistas en acertijos', 70, 409, 12.5, '#3a1e14', 1, 0, 112],
-    ['Guardar en la nube', 70, 481.5, 12.5, '#3a1e14', 1, 0, 104], ['Restablecer ajustes', 70, 519, 12.5, '#3a1e14', 1, 0, 120], ['Restablecer', 266.5, 519, 13, '#fff1d8', 0, 1]]
+  textos: [['Opciones', 187, 41, 23, '#3a1e14', 0, 1],
+    ['Audio', 62, 200.5, 14, '#fff1d8', 1, 1], ['Juego', 62, 324.5, 14, '#fff1d8', 1, 1], ['Otros', 62, 446.5, 14, '#fff1d8', 1, 1],
+    ['Música', 70, 233, 12.5, '#3a1e14', 1, 0, 88], ['Efectos de sonido', 70, 259, 12.5, '#3a1e14', 1, 0, 88], ['Voces', 70, 285, 12.5, '#3a1e14', 1, 0, 88],
+    ['Vibración', 70, 354, 12.5, '#3a1e14', 1, 0, 200], ['Mostrar tutoriales', 70, 381, 12.5, '#3a1e14', 1, 0, 200], ['Pistas en acertijos', 70, 409, 12.5, '#3a1e14', 1, 0, 108],
+    ['Guardar en la nube', 70, 481.5, 12.5, '#3a1e14', 1, 0, 104], ['Restablecer ajustes', 70, 517, 12.5, '#3a1e14', 1, 0, 120], ['Restablecer', 265, 517, 13, '#fff1d8', 0, 1]]
 };
 
 const PISTAS = ['Desactivadas', 'Normal', 'Muchas'];
@@ -14841,14 +14841,15 @@ class Opciones extends Phaser.Scene {
   constructor() { super('Opciones'); }
   create(data) {
     this.args = data || {};
-    const kf = this.textures.exists('a/interfaz2/opciones_fondo_sin_letras') ? 'a/interfaz2/opciones_fondo_sin_letras' : 'opt_bg';
-    this.add.image(0, 0, kf).setOrigin(0).setDisplaySize(s(W), s(H)).setDepth(0);
     const A = Save.aj();
     this.pestana = this.args.pestana || 'general';
+    // pantalla cosida de Yesli (24 dic 2026), armada por herramientas/opciones/componer_opciones.py: una por pestaña
+    const kf = 'a/interfaz2/opciones_fondo_' + (this.pestana === 'idioma' ? 'idioma' : 'sin_letras');
+    this.add.image(0, 0, this.textures.exists(kf) ? kf : 'opt_bg').setOrigin(0).setDisplaySize(s(W), s(H)).setDepth(0);
 
-    hotspot(this, 28, 30, 42, 42, () => this.scene.start(this.args.from || 'Title', this.args.back || {}), 30, 10);
+    hotspot(this, 32, 35, 50, 50, () => this.scene.start(this.args.from || 'Title', this.args.back || {}), 30, 10);
     // pestañas General · Idioma
-    Object.entries(OPT.tabs).forEach(([k, [x, y]]) => hotspot(this, x, y, 80, 46, () => { if (k !== this.pestana) this.scene.restart({ ...this.args, pestana: k }); }, 30, 12));
+    Object.entries(OPT.tabs).forEach(([k, [x, y]]) => hotspot(this, x, y, 90, 52, () => { if (k !== this.pestana) this.scene.restart({ ...this.args, pestana: k }); }, 30, 12));
     // textos de la pantalla (el fondo no trae letras): en el idioma elegido
     for (const [str, x, y, tam, color, izq, tit, maxW] of OPT.textos) {
       if (this.pestana === 'idioma' && y > 150) continue;
@@ -14861,8 +14862,9 @@ class Opciones extends Phaser.Scene {
     // deslizadores de audio
     this.sliders = {};
     Object.entries(OPT.sliders).forEach(([k, y]) => {
-      softPatch(this, (OPT.track[0] + OPT.track[1]) / 2 - 3, y, OPT.track[1] - OPT.track[0] + 26, 18, 0xf5d1b2, 3);   // tapa el riel pintado
-      const g = this.add.graphics().setDepth(5);
+      const xm = (OPT.track[0] + OPT.track[1]) / 2, an = OPT.track[1] - OPT.track[0] + 4;   // barra de fieltro: riel, relleno (se recorta) y perilla
+      const im = n => this.add.image(s(xm), s(y), 'a/interfaz2/' + n).setDepth(5);
+      const g = { riel: im('opt_riel').setDisplaySize(s(an), s(13)), lleno: im('opt_lleno').setDisplaySize(s(an), s(13)), perilla: im('opt_perilla').setDisplaySize(s(21), s(21)) };
       const t = this.add.text(s(OPT.pctX), s(y), '', { fontFamily: TITLE_FONT, fontSize: s(13.5) + 'px', color: '#3a1e14', fontStyle: 'bold' }).setOrigin(0.5).setDepth(6);
       const sl = { g, t, y, key: k };
       this.sliders[k] = sl; this.drawSlider(sl);
@@ -14875,8 +14877,7 @@ class Opciones extends Phaser.Scene {
     // interruptores
     this.toggles = {};
     Object.entries(OPT.toggles).forEach(([k, y]) => {
-      const g = this.add.graphics().setDepth(5);
-      this.toggles[k] = g; this.drawToggle(k);
+      this.toggles[k] = this.add.image(s(OPT.toggleX), s(y), 'a/interfaz2/opt_on').setDepth(5); this.drawToggle(k);
       hotspot(this, OPT.toggleX, y, 54, 28, () => {
         if (k === 'nube' && !Nube.lista()) { aviso(this, 'Tu avance ya se guarda con copia de respaldo en este celular. El guardado en la nube llegará pronto.'); return; }
         A[k] = !A[k]; if (k === 'nube') A.nubeElegida = true; Save.save(); this.drawToggle(k);
@@ -14889,9 +14890,6 @@ class Opciones extends Phaser.Scene {
 
     // pistas en acertijos
     const P = OPT.pistas;
-    const pill = this.add.graphics().setDepth(5);
-    pill.fillStyle(0xb98a66); pill.fillRoundedRect(s(P.mid - 35), s(P.y - 9.5), s(70), s(19), s(9.5));
-    pill.fillStyle(0xf1d0b2); pill.fillRoundedRect(s(P.mid - 34), s(P.y - 8.5), s(68), s(17), s(8.5));
     this.pistaTxt = this.add.text(s(P.mid), s(P.y), PISTAS[A.pistas], { fontFamily: TITLE_FONT, fontSize: s(12.5) + 'px', color: '#3a1e14', fontStyle: 'bold' }).setOrigin(0.5).setDepth(6);
     const cambiar = d => { A.pistas = (A.pistas + d + PISTAS.length) % PISTAS.length; this.pistaTxt.setText(PISTAS[A.pistas]); Save.save(); };
     hotspot(this, P.left, P.y, 24, 24, () => cambiar(-1), 30, 12);
@@ -14906,10 +14904,7 @@ class Opciones extends Phaser.Scene {
   }
 
   // PESTAÑA IDIOMA: español · English · português. Cambia todo el juego al momento (y queda guardado).
-  // Página PROVISIONAL sobre el pergamino del fondo hasta que Yesli mande la versión con la pestaña Idioma activa.
   paginaIdioma() {
-    const g = this.add.graphics().setDepth(4);
-    g.fillStyle(0xf8d5ba, 1); g.fillRoundedRect(s(16), s(176), s(328), s(352), s(14));
     txt(this, 180, 214, 'Elige el idioma del juego', 17, '#4a2448', 6, true, TITLE_FONT);
     IDIOMAS.forEach((l, i) => {
       const y = 286 + i * 64, act = l === Idioma.actual;
@@ -14930,17 +14925,10 @@ class Opciones extends Phaser.Scene {
   }
 
   drawSlider(sl) {
-    const [a, b] = OPT.track, y = sl.y, v = Save.aj()[sl.key] / 100, g = sl.g, kx = a + (b - a) * v;
-    g.clear();
-    g.fillStyle(0x6b2f14); g.fillRoundedRect(s(a - 1), s(y - 5.5), s(b - a + 2), s(11), s(5.5));
-    g.fillStyle(0x7d5d4a); g.fillRoundedRect(s(a), s(y - 4.5), s(b - a), s(9), s(4.5));
-    if (v > 0) {
-      g.fillStyle(0xf5b10f); g.fillRoundedRect(s(a), s(y - 4.5), s(Math.max(9, kx - a)), s(9), s(4.5));
-      g.fillStyle(0xffe27a); g.fillRoundedRect(s(a + 2), s(y - 3.5), s(Math.max(5, kx - a - 4)), s(3), s(1.5));
-    }
-    g.fillStyle(0x6b2f14); g.fillEllipse(s(kx), s(y), s(15), s(17));
-    g.fillStyle(0xf5b938); g.fillEllipse(s(kx), s(y), s(12.6), s(14.6));
-    g.fillStyle(0xffe08a); g.fillEllipse(s(kx - 1.2), s(y - 2.6), s(7), s(5));
+    const [a, b] = OPT.track, v = Save.aj()[sl.key] / 100, g = sl.g, L = g.lleno;
+    const px = (b - a) / 2 + 2, x = a + 2 + (b - a - 4) * v;   // la perilla no se sale de la barra
+    L.setVisible(v > 0).setCrop(0, 0, L.width * (x - (a + b) / 2 + px) / (2 * px), L.height);
+    g.perilla.setX(s(x));
     sl.t.setText(Math.round(v * 100) + '%');
   }
 
@@ -15013,21 +15001,7 @@ class Opciones extends Phaser.Scene {
   }
 
   drawToggle(k) {
-    const on = !!Save.aj()[k], g = this.toggles[k], x = OPT.toggleX, y = OPT.toggles[k];
-    const w = 50, h = 24, L = x - w / 2, T = y - h / 2;
-    g.clear();
-    g.fillStyle(0x6b3a1c); g.fillRoundedRect(s(L - 1), s(T - 1), s(w + 2), s(h + 2), s(h / 2 + 1));
-    g.fillStyle(on ? 0xf5b10f : 0x5d4a62); g.fillRoundedRect(s(L), s(T), s(w), s(h), s(h / 2));
-    g.fillStyle(on ? 0xffd75a : 0x76627c); g.fillRoundedRect(s(L + 3), s(T + 2), s(w - 6), s(h * 0.35), s(4));
-    const kx = on ? x + w / 2 - h / 2 : x - w / 2 + h / 2;
-    g.fillStyle(0x6b3a1c); g.fillCircle(s(kx), s(y), s(h / 2 - 0.5));
-    g.fillStyle(on ? 0xf8e6b0 : 0xeae4ea); g.fillCircle(s(kx), s(y), s(h / 2 - 2));
-    if (on) {
-      g.lineStyle(s(2.4), 0xb06a14); g.lineBetween(s(kx - 4.5), s(y), s(kx - 1), s(y + 4)); g.lineBetween(s(kx - 1), s(y + 4), s(kx + 5), s(y - 4));
-    } else {
-      g.lineStyle(s(2.2), 0xeae4ea); const xx = x + w / 2 - h / 2;
-      g.lineBetween(s(xx - 3.5), s(y - 3.5), s(xx + 3.5), s(y + 3.5)); g.lineBetween(s(xx + 3.5), s(y - 3.5), s(xx - 3.5), s(y + 3.5));
-    }
+    const im = this.toggles[k]; im.setTexture('a/interfaz2/' + (Save.aj()[k] ? 'opt_on' : 'opt_off')).setDisplaySize(s(56), s(28));
   }
 }
 
