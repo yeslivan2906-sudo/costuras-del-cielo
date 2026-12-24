@@ -10,14 +10,14 @@ const s = v => v * 2;
 global.agujaActual = () => ({ dmg: 1, alc: 0 }); global.Sfx = { tone() {}, play() { return false; } }; global.vibrar = () => {}; global.C = { goldDark: 0 };
 global.Phaser = { Math: { Clamp: (v, a, b) => Math.max(a, Math.min(b, v)) } };
 global.NUEVOS = {};   // criaturas nuevas de II-V (23 dic 2026): aquí no se prueban (ver enemigos_nuevos.js)
-const M = {}; for (const n of ['updateCriaturas', 'golpearCriaturas', 'updateMurcielago', 'updateTijeras', 'updateArana', 'furia', 'cuadro', 'cuadroLobo']) M[n] = metodo(n);
+const M = {}; for (const n of ['updateCriaturas', 'golpearCriaturas', 'extraAguja', 'cajaCriatura', 'updateMurcielago', 'updateTijeras', 'updateArana', 'furia', 'cuadro', 'cuadroLobo']) M[n] = metodo(n);
 const nada = () => {};
 const img = (x, y) => ({ x, y, active: true, scaleX: 1, scaleY: 1, escBase: 1, setFlipX() { return this; }, setTexture() { return this; }, setTint() { return this; }, clearTint() { return this; },
   setTintFill() { return this; }, setPosition(a, b) { this.x = a; this.y = b; return this; }, setScale() { return this; } });
 const gfx = () => ({ clear() { return this; }, fillStyle() { return this; }, fillRoundedRect() { return this; }, fillRect() { return this; }, lineStyle() { return this; }, lineBetween() { return this; } });
 function probar(c, lumi) {
   const sc = { hintFlags: { lobo: 1, ardilla: 1, guardian: 1, murcielago: 1, arana: 1, tijeras: 1, furia: 1 }, time: { now: 0, delayedCall: nada }, invulHasta: 0, attackUntil: 0, facing: 1, heridas: 0, estados: new Set(),
-    numero: nada, sparks: { explode: nada }, efectoAguja: nada, habilidadAguja: nada, cameras: { main: { shake: nada } }, hint: nada, tweens: { add: nada }, textures: { exists: () => true },
+    numero: nada, sparks: { explode: nada }, efectoAguja: nada, habilidadAguja: nada, numeroGolpe: nada, barraQuieta: nada, colorDestello: () => 0xffffff, cameras: { main: { shake: nada } }, hint: nada, tweens: { add: nada }, textures: { exists: () => true },
     remendar: nada, escupirTela: nada, cortarHilo: nada, L: { links: [] }, bichoArdilla: () => ({ pre: 'a/ardilla_', nombre: 'ardilla', sombra: 40, barra: 50, hw: 22, top: 40, alto: 40 }) };
   for (const n in M) sc[n] = (...a) => M[n].call(sc, s, ...a);
   sc.herirLumi = e => { sc.heridas++; sc.invulHasta = sc.time.now + 1300; };   // en el juego también la empuja; aquí basta contar

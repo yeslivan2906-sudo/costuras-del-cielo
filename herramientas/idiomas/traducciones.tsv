@@ -673,7 +673,6 @@ Nube llevó el hilo un poquito	Nube carried the thread a little	A Nube levou o f
 Nube puso el primer carrete en su sitio	Nube put the first spool in place	A Nube colocou o primeiro carretel no lugar
 Nube puso los primeros {0} carretes en su sitio	Nube put the first {0} spools in place	A Nube colocou os primeiros {0} carretéis no lugar
 Nube hizo que la aguja vaya más despacio	Nube made the needle go slower	A Nube fez a agulha ir mais devagar
-
 +{0} diamante	+{0} diamond	+{0} diamante
 +{0} diamantes	+{0} diamonds	+{0} diamantes
 +1 diamante	+1 diamond	+1 diamante
@@ -727,7 +726,7 @@ Aguja de fuego	Fire needle	Agulha de fogo
 Aguja de hielo	Ice needle	Agulha de gelo
 La de siempre	The usual one	A de sempre
 Llega más lejos	Reaches farther	Alcança mais longe
-Pega más fuerte y lejos	Hits harder and farther	Bate mais forte e longe
+Fuerte y larga; cada tercer golpe pega el doble	Strong and long; every third hit does double	Forte e longa; cada terceiro golpe bate em dobro
 Golpe doble y mucho alcance	Double hit and long reach	Golpe duplo e grande alcance
 Llegará pronto	Coming soon	Chega em breve
 Esta aguja llegará en una actualización.	This needle is coming in an update.	Esta agulha chega numa atualização.
@@ -759,9 +758,9 @@ Destellos de sol	Sun sparkles	Brilhos de sol
 Aguja de luna	Moon needle	Agulha de lua
 Polvo de luna plateado	Silver moon dust	Pó de lua prateado
 Quema: la criatura pierde vida 2 veces más	Burns: the creature loses health 2 more times	Queima: a criatura perde vida mais 2 vezes
-Congela a la criatura un momento	Freezes the creature for a moment	Congela a criatura por um momento
+Congela a la criatura, y congelada le duele más	Freezes the creature, and frozen it hurts more	Congela a criatura, e congelada dói mais
 Aguja de cristal	Crystal needle	Agulha de cristal
-Llega lejísimos y pega fuerte	Reaches really far and hits hard	Alcança bem longe e bate forte
+Llega lejísimos, y con la punta pega más fuerte	Reaches very far, and the tip hits harder	Chega muito longe, e com a ponta bate mais forte
 Aguja de trueno	Thunder needle	Agulha de trovão
 Un rayo que llega muy lejos	A lightning bolt that reaches far	Um raio que alcança bem longe
 Aguja arcoíris	Rainbow needle	Agulha arco-íris
@@ -790,9 +789,9 @@ Lleva la luna en el gorro.	Wears the moon on his hat.	Leva a lua no gorro.
 Forja agujas con fuego de vela.	Forges needles with candle fire.	Forja agulhas com fogo de vela.
 Primo de Rexy, igual de valiente.	Rexy's cousin, just as brave.	Primo do Rexy, igualmente valente.
 Aguja de rayo	Lightning needle	Agulha de raio
-Un rayo que llega lejísimos	A bolt that reaches really far	Um raio que alcança bem longe
+Llega lejísimos y alcanza a las que vuelan	Reaches very far and hits flying ones	Chega muito longe e alcança as que voam
 Aguja de sombra	Shadow needle	Agulha de sombra
-Golpe muy fuerte desde la sombra	A very strong hit from the shadows	Golpe muito forte das sombras
+Muy fuerte, y por la espalda pega todavía más	Very strong, and even stronger from behind	Muito forte, e pelas costas bate ainda mais
 Aguja estelar	Starry needle	Agulha estelar
 Aguja de viento	Wind needle	Agulha de vento
 Remolino de nubecitas	Swirl of little clouds	Redemoinho de nuvenzinhas
@@ -1648,11 +1647,11 @@ Mariposas lilas	Lilac butterflies	Borboletas lilás
 Aguja de origami	Origami needle	Agulha de origami
 Grullitas de papel	Little paper cranes	Garcinhas de papel
 Aguja de rosal	Rosebush needle	Agulha de roseira
-Enreda: la criatura queda atrapada en ramas un momento	Tangle: the creature gets caught in branches for a moment	Enreda: a criatura fica presa em galhos por um momento
+Enreda a la criatura en ramas y la pincha con espinas	Tangles the creature in branches and pricks it with thorns	Enrosca a criatura em ramos e a espeta com espinhos
 Aguja de campana	Bell needle	Agulha de sino
 Onda: el golpe alcanza a las criaturas cercanas	Wave: the hit also reaches nearby creatures	Onda: o golpe alcança as criaturas próximas
 Aguja de luciérnaga	Firefly needle	Agulha de vaga-lume
-Cadena: el golpe salta a otra criatura	Chain: the hit jumps to another creature	Corrente: o golpe pula para outra criatura
+Cadena: sus luciérnagas saltan a otras 2 criaturas	Chain: its fireflies jump to 2 more creatures	Corrente: seus vaga-lumes saltam para outras 2 criaturas
 Aguja de dragón	Dragon needle	Agulha de dragão
 Quema y empuja lejos, golpe muy fuerte	Burns and pushes far, very strong hit	Queima e empurra para longe, golpe muito forte
 ¡Escudo!	Shield!	Escudo!
@@ -1668,3 +1667,7 @@ Clara	Clara	Clara
 Tinta	Tinta	Tinta
 Cardo	Cardo	Cardo
 Misha	Misha	Misha
+¡Puntada de oro!	Golden stitch!	Ponto de ouro!
+¡Crac!	Crack!	Crac!
+¡Con la punta!	With the tip!	Com a ponta!
+¡Por la espalda!	From behind!	Pelas costas!

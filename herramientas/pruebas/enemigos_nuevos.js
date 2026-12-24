@@ -15,7 +15,7 @@ const NUEVOS = new Function(src.slice(iN, fN) + '\nreturn NUEVOS;')(); global.NU
 const s = v => v * 2;
 global.agujaActual = () => ({ dmg: 1, alc: 0 }); global.Sfx = { tone() {}, play() { return false; } }; global.vibrar = () => {}; global.C = { goldDark: 0 };
 global.Phaser = { Math: { Clamp: (v, a, b) => Math.max(a, Math.min(b, v)) } };
-const M = {}; for (const n of ['updateCriaturas', 'golpearCriaturas', 'updateMurcielago', 'updateTijeras', 'updateArana', 'furia', 'cuadro', 'cuadroLobo',
+const M = {}; for (const n of ['updateCriaturas', 'golpearCriaturas', 'extraAguja', 'cajaCriatura', 'updateMurcielago', 'updateTijeras', 'updateArana', 'furia', 'cuadro', 'cuadroLobo',
   'nuevoCuadro', 'nuevoBlindado', 'nuevoTrasMorder', 'nuevoBarra', 'updateNuevo']) M[n] = metodo(n);
 const nada = () => {};
 const img = (x, y) => ({ x, y, active: true, scaleX: 1, scaleY: 1, escBase: 1, rotation: 0, alpha: 1, setFlipX() { return this; }, setTexture(k) { this.k = k; return this; }, setTint() { return this; }, clearTint() { return this; },
@@ -27,7 +27,7 @@ function probar(tipo, lumi) {
   const N = NUEVOS[tipo], suelo = 500;
   const c = { tipo, x: 200, y: N.vuela ? (tipo === 'gargola' ? suelo - 18 : suelo - 45) : undefined, suelo, desde: 130, hasta: 270, vida: 400 };
   const sc = { hintFlags: {}, time: { now: 0, delayedCall: nada }, invulHasta: 0, attackUntil: 0, facing: 1, heridas: 0, tiros: 0, rebotes: 0, estados: new Set(), thread: 100,
-    numero: (x, y, t) => { if (/^¡/.test(t) && !/Furia|Remendado/.test(t)) sc.rebotes++; }, sparks: { explode: nada }, efectoAguja: nada, habilidadAguja: nada, cameras: { main: { shake: nada } }, hint: nada, tweens: { add: nada },
+    numero: (x, y, t) => { if (/^¡/.test(t) && !/Furia|Remendado/.test(t)) sc.rebotes++; }, sparks: { explode: nada }, efectoAguja: nada, habilidadAguja: nada, numeroGolpe: nada, barraQuieta: nada, colorDestello: () => 0xffffff, cameras: { main: { shake: nada } }, hint: nada, tweens: { add: nada },
     textures: { exists: k => { if (k.startsWith('a/') && !assets.has(k)) faltan.add(k); return assets.has(k); } },
     remendado: false, remendar(e) { sc.remendado = true; e.vivo = false; }, L: { links: [] }, drawThreadBar: nada, resbalar: nada,
     gotaTinta: () => sc.tiros++, ondaHongo: () => sc.tiros++, polvoPolilla: () => sc.tiros++, bichoArdilla: () => ({}) };

@@ -68,8 +68,11 @@ for clave, lista in todos.items():
     Gf = G * (CAB0 / np.median([c for *_, c in lista]) if POR_CABEZA else 1)
     for i, (im, fondo, cab, _, _) in enumerate(lista, 1):
         w, h = round(im.width * Gf), round(im.height * Gf); r = im.resize((w, h), Image.LANCZOS)
-        o = Image.new('RGBA', (W, H), (0, 0, 0, 0)); None
-        o.paste(r, (int(round(CX - cab * Gf)), int(round(PIE - fondo * Gf))), r)
+        # ATACAR va en un cuadro MÁS ANCHO (240 × 112, mismo eje y mismo pie): en 148 px el arco del golpe salía cortado recto
+        # a la derecha (24 dic 2026). El juego lo dibuja con un marco recortado, así la caja de colisión no cambia (Boot).
+        WA, HA = (240, 112) if clave == 'attack' else (W, H)
+        o = Image.new('RGBA', (WA, HA), (0, 0, 0, 0))
+        o.paste(r, (int(round(CX - cab * Gf)) + (WA - W) // 2, int(round(PIE - fondo * Gf))), r)
         o.save(os.path.join(OUT, f'lumi_{ID}_{clave}{i}.png'))
 # carta del Taller: el primer cuadro de «quieto» a su tamaño original, recortado justo (se ve grande y nítido en la tarjeta)
 im0 = todos['idle'][0][0]; bb = im0.getbbox(); c = im0.crop(bb); c.thumbnail((220, 220), Image.LANCZOS)

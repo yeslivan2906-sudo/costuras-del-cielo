@@ -8,7 +8,7 @@ const res = [], ok = (c, m, d) => { res.push({ ok: !!c, msg: m, d }); console.lo
   const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 720, height: 1280 } });
   const errs = []; pg.on('pageerror', e => errs.push(e.message));
   await pg.goto('file://' + J + '/index.html'); await pg.evaluate(() => localStorage.clear()); await pg.reload(); await pg.waitForFunction(() => window.__g && __g.scene.isActive('Title'), null, { timeout: 20000 });
-  await pg.evaluate(() => { Save.load(); Save.aj().tutoriales = true; __g.scene.getScenes(true).forEach(s => __g.scene.stop(s.sys.settings.key)); __g.scene.start('Game', { level: 'aldea' }); });
+  await pg.evaluate(() => { Save.load(); Save.aj().tutoriales = true; Save.data.tutoTilo = true; __g.scene.getScenes(true).forEach(s => __g.scene.stop(s.sys.settings.key)); __g.scene.start('Game', { level: 'aldea' }); });
   await pg.waitForTimeout(2500);
   const E = (f, a) => pg.evaluate(f, a);
   await E(() => { const g = __g, s = g.scene.getScene('Game'); g.loop.sleep(); window.T = performance.now(); s.tweens.getDelta = () => 16.667;
