@@ -36,12 +36,12 @@ const HISTORIAS = {
   ] },
   // ---------- CAPÍTULO II: imágenes de Yesli (11 dic 2026) en herramientas/historia/fuentes/cap2 → recortar_verde.py / preparar_fondos_cap2.py ----------
   2: { titulo: 'Bosque de Papel', romano: 'II', escenas: [
-    { img: 'cap2_viaje', tam: [853, 1280], pan: [-40, -4], t: 'Con el primer carrete, la aldea volvió a brillar, pero el cielo seguía roto. Sobre una grulla de papel, Lumi y Nube volaron hacia la isla más cercana: el Bosque de Papel.' },
+    { img: 'cap2_isla', tam: [960, 1280], base: [-60, 0], zoom: 1.22, origen: '62% 12%', pan: [-14, -4], actores: ['cap2_lumi_grulla', 'nube_feliz'], t: 'Con el primer carrete, la aldea volvió a brillar, pero el cielo seguía roto. Sobre una grulla de papel, Lumi y Nube volaron hacia la isla más cercana: el Bosque de Papel.' },
     { img: 'cap2_isla', tam: [960, 1280], base: [-60, 0], pan: [0, -8], triste: 1, filtro: 'saturate(.55) brightness(.9)', actores: ['cap2_lumi_grulla', 'nube_feliz'], t: 'Pero el bosque estaba apagado. Sin sus hilos dorados, las hojas caían sin parar, el viento cambiaba a cada rato y las luciérnagas ya no brillaban.' },
     { img: 'cap2_gris', tam: [720, 1599], base: [0, -50], pan: [0, -10], triste: 1, q: 'Eryndor', fijos: ['cap2_eryndor'], t: 'Este bosque tenía cuatro árboles guardianes: el Manzano de los Susurros, el Cerezo de los Vientos, el Cocotero de las Alturas y el Árbol del Fruto Celestial. Cada copa guardaba un carrete.' },
     { img: 'arboles/kit_2_2_fondo', tam: [720, 1403], pan: [0, -10], triste: 1, filtro: 'saturate(.3) brightness(.8)', q: 'Nube', actores: ['cap2_charco'], fijos: ['nube_preocupado'], t: '¡Mira, Lumi! Charcos de tinta y huellas de botas… Alguien pasó por aquí antes que nosotros.' },
     { img: 'arboles/kit_2_3_fondo', tam: [720, 1400], pan: [6, -6], triste: 1, filtro: 'saturate(.6) brightness(.75)', q: '???', actores: ['cap2_alguien_rama'], t: 'Que el bosque se apague y los árboles se pierdan. Así nadie podrá coser este cielo.' },
-    { img: 'cap2_gris', tam: [720, 1599], base: [0, -260], zoom: 1.15, origen: '30% 45%', pan: [4, -6], q: 'Lumi', fijos: ['lumi_espalda_aguja', 'nube_feliz'], t: 'Treparé cada árbol hasta su copa. ¡Este bosque volverá a tener color!' }
+    { img: 'cap2_gris', tam: [720, 1599], base: [0, -230], zoom: 1.15, origen: '30% 45%', pan: [4, -6], q: 'Lumi', fijos: ['lumi_espalda_aguja', 'nube_feliz'], t: 'Treparé cada árbol hasta su copa. ¡Este bosque volverá a tener color!' }
   ] },
   '2fin': { titulo: 'Bosque de Papel', romano: 'II', cinta: 'Capítulo II', grande: '¡Bosque cosido!', boton: 'Continuar', escenas: [
     { img: 'cap2_color', antes: 'cap2_gris', tam: [720, 1599], base: [0, -50], pan: [0, -10], fijos: ['lumi_espalda_aguja', 'nube_feliz'], t: 'Con los cuatro carretes, Lumi cosió el bosque otra vez. Las hojas volvieron a sus ramas, las luciérnagas se encendieron y el Bosque de Papel regresó al cielo.' },
@@ -52,11 +52,11 @@ const HISTORIAS = {
   //   13 dic) en fuentes/cap3: fondo de ruinas → preparar_fondos_cap3.py; mapa, puerta y encapuchado en la torre → recortar_verde.py.
   //   El carrete del encapuchado salió dorado y se pasó a gris (es el hilo gris que roba): encapuchado_torre_gris.png.
   3: { titulo: 'Ruinas del Cielo', romano: 'III', escenas: [
-    { img: 'cap3_ruinas_gris', tam: [853, 1280], base: [-66, 0], pan: [-20, -6], triste: 1, q: 'Nube', actores: ['cap2_lumi_grulla', 'nube_feliz'], t: 'Aquí no hay árboles ni flores… solo piedras que se caen a pedazos.' },
-    { img: 'cap3_ruinas_gris', tam: [853, 1280], base: [-120, 20], zoom: 1.08, origen: '70% 30%', pan: [10, -8], triste: 1, q: 'Eryndor', fijos: ['cap2_eryndor'], t: 'Estas eran las torres de los tejedores del cielo. Ellos hicieron las primeras costuras. Un día se fueron, y nadie volvió a nombrarlos.' },
-    { img: 'cap3_ruinas_gris', tam: [853, 1280], base: [-66, -10], pan: [0, -8], triste: 1, filtro: 'brightness(.8) blur(1.5px)', q: 'Nube', actores: ['cap3_puerta'], fijos: ['nube_habla'], t: '¡Lumi, mira! La estrella de su capa, tallada en la piedra.' },
-    { img: 'cap3_ruinas_gris', tam: [853, 1280], base: [-90, 0], pan: [6, -10], triste: 1, filtro: 'brightness(.55) saturate(.7)', q: '???', actores: ['cap3_alguien_torre'], t: 'Ustedes cosen el cielo… pero nadie se acuerda de quién lo tejió primero.' },
-    { img: 'cap3_ruinas_gris', tam: [853, 1280], base: [-133, -40], zoom: 1.12, origen: '75% 20%', pan: [4, -6], q: 'Lumi', fijos: ['lumi_espalda_aguja', 'nube_feliz'], t: 'Subiré cada torre. Estas ruinas volverán a brillar.' }
+    { img: 'cap3_ruinas_gris', tam: [853, 1280], base: [-60, 0], pan: [-20, -6], triste: 1, q: 'Nube', actores: ['cap2_lumi_grulla', 'nube_feliz'], t: 'Aquí no hay árboles ni flores… solo piedras que se caen a pedazos.' },
+    { img: 'cap3_ruinas_gris', tam: [853, 1280], base: [-76, 12], zoom: 1.08, origen: '70% 30%', pan: [10, -8], triste: 1, q: 'Eryndor', fijos: ['cap2_eryndor'], t: 'Estas eran las torres de los tejedores del cielo. Ellos hicieron las primeras costuras. Un día se fueron, y nadie volvió a nombrarlos.' },
+    { img: 'cap3_ruinas_gris', tam: [853, 1280], base: [-66, 0], pan: [0, -6], triste: 1, filtro: 'brightness(.8) blur(1.5px)', q: 'Nube', actores: ['cap3_puerta'], fijos: ['nube_habla'], t: '¡Lumi, mira! La estrella de su capa, tallada en la piedra.' },
+    { img: 'cap3_ruinas_gris', tam: [853, 1280], base: [-64, 0], pan: [6, -10], triste: 1, filtro: 'brightness(.55) saturate(.7)', q: '???', actores: ['cap3_alguien_torre'], t: 'Ustedes cosen el cielo… pero nadie se acuerda de quién lo tejió primero.' },
+    { img: 'cap3_ruinas_gris', tam: [853, 1280], base: [-82, -36], zoom: 1.12, origen: '75% 20%', pan: [4, -6], q: 'Lumi', fijos: ['lumi_espalda_aguja', 'nube_feliz'], t: 'Subiré cada torre. Estas ruinas volverán a brillar.' }
   ] },
   '3fin': { titulo: 'Ruinas del Cielo', romano: 'III', cinta: 'Capítulo III', grande: '¡Ruinas cosidas!', boton: 'Continuar', escenas: [
     { img: 'cap3_ruinas', antes: 'cap3_ruinas_gris', tam: [853, 1280], base: [-66, 0], pan: [0, -10], fijos: ['lumi_espalda_aguja', 'nube_feliz'], t: 'Con el último carrete, Lumi cosió las torres otra vez. Las piedras recuperaron su color y los faroles de papel se encendieron uno a uno.' },
@@ -105,7 +105,7 @@ const HISTORIAS = {
     { img: 'cap5_telar', pan: [0, -4], triste: 1, filtro: 'brightness(.6) saturate(.85) blur(1.5px)', q: 'El aprendiz', actores: ['cap5_aprendiz_listo'], fijos: ['lumi_asombro', 'nube_preocupado'], t: 'Fui el último aprendiz de los tejedores del cielo.' },
     // el recuerdo (R1–R9): sepia, bordes de foto vieja; los tejedores solo en silueta y sin cara
     { img: 'cap5_r1', pan: [-8, -6], triste: 1, filtro: 'sepia(.15)', q: 'El aprendiz', t: 'Hace mucho, el cielo no tenía costuras rotas. Los tejedores lo cosían cada noche desde sus torres, con hilo dorado.' },
-    { img: 'cap5_r2', pan: [0, -6], triste: 1, filtro: 'sepia(.15)', q: 'El aprendiz', t: 'Yo era el aprendiz más pequeño y cuidaba los carretes. Esta cicatriz me la hice de niño con unas tijeras, y me la cosí yo solo.' },
+    { img: 'cap5_r2', pan: [0, -6], triste: 1, filtro: 'sepia(.15)', q: 'El aprendiz', t: 'Yo era el aprendiz más pequeño y cuidaba los carretes.' },
     { img: 'cap5_r3', pan: [0, -8], triste: 1, filtro: 'sepia(.15)', q: 'El aprendiz', t: 'De noche practicaba a escondidas. Soñaba con coser mi primera isla.' },
     { img: 'cap5_r4', pan: [0, -6], triste: 1, filtro: 'sepia(.1)', q: 'El aprendiz', t: 'Una noche el cielo crujió. Entre los mundos se abrió la rasgadura, y empezó a tragarse las nubes.' },
     { img: 'cap5_r5', pan: [0, -8], triste: 1, filtro: 'sepia(.1)', q: 'El aprendiz', t: 'Los tejedores tomaron sus agujas y fueron a cerrarla. Me dijeron: «Cuida las torres. Volveremos al amanecer».' },
@@ -176,6 +176,7 @@ function conHistoria(cap, luego) { if (HISTORIAS[cap] && !historiaVista(cap)) ve
 
 function verHistoria(cap, alTerminar) {
   const H = HISTORIAS[cap]; if (!H || document.getElementById('hist_capa')) { if (alTerminar) alTerminar(); return; }
+  try { Musica.callar(true); } catch (e) {}   // la historia trae su propia cajita: la música del juego se calla
   try { (Save.data.historias = Save.data.historias || {})[cap] = true; Save.save(); } catch (e) {}
   const A = k => (window.ASSETS || {})[k] || '', fondo = k => A(k.includes('/') ? k : 'historia/' + k), cap1 = String(cap) === '1';
   const E = H.escenas.map(e => Object.assign({}, e, { t: T(e.t), q: e.q ? T(e.q) : '' }));
@@ -548,12 +549,15 @@ function verHistoria(cap, alTerminar) {
       c.strokeStyle = `rgba(255,255,255,${.22 * Math.sin(f * Math.PI)})`; c.lineWidth = 3; c.beginPath(); c.moveTo(x, y); c.bezierCurveTo(x + 60, y - 18, x + 140, y + 18, x + 220, y); c.stroke(); }
     c.restore(); }
   const DIRIGE2 = [
-    (c, t, d) => {   // 1 · el viaje: la grulla vuela hacia la isla (la imagen de Yesli), estela de destellos y viento
+    (c, t, d) => {   // 1 · el viaje: Lumi en la grulla (IMG_22735, dibujo corregido de Yesli) y Nube al lado cruzan el cielo hacia la isla, con estela de destellos y viento
+      // 24 dic 2026 (Yesli): el dibujo de antes traía otra niña con gorro de bruja y a Nube como nubecita
       if (!d.v) { d.v = 1; sViento(); }
+      const K = ease(t / 5200), gx = 130 + 370 * K, gy = 590 - 70 * K + 16 * Math.sin(t / 420);
       rafagas(c, t, 140);
-      brillo(c, 620, 410, 150, '220,200,255', .16 + .06 * Math.sin(t / 800));   // la isla lejana, apenas iluminada
-      brillo(c, 420, 215, 55, '255,240,200', .25 + .15 * Math.sin(t / 400));    // la nubecita
-      if (R() < .5) part({ x: 40 + R() * 120, y: 560 + R() * 80, vx: -1.2 - R(), vy: (R() - .3) * .5, s: 2 + R() * 2, max: 70, tipo: R() < .35 ? 'destello' : '' });
+      brillo(c, 620, 610, 170, '220,200,255', .16 + .06 * Math.sin(t / 800));   // la isla lejana, apenas iluminada
+      pon('cap2_lumi_grulla', gx, gy, 380, { a: ease(t / 500), rot: -5 + 3 * Math.sin(t / 560) });
+      pon('nube_feliz', gx + 230, gy - 250 + 12 * Math.sin(t / 360), 150, { a: ease((t - 400) / 700), rot: 6 * Math.sin(t / 480) });
+      if (R() < .5) part({ x: gx - 230 + R() * 80, y: gy - 150 + R() * 90, vx: -1.2 - R(), vy: (R() - .3) * .5, s: 2 + R() * 2, max: 70, tipo: R() < .35 ? 'destello' : '' });
       if (R() < .12) part({ x: 200 + R() * 400, y: 80 + R() * 300, vy: -.2, vx: -.3, s: 2 + R() * 2, max: 120, tipo: 'destello' });
     },
     (c, t, d) => {   // 2 · llegan a la isla apagada: hojas grises que caen, viento que cambia, llovizna y luciérnagas que se apagan
@@ -601,7 +605,7 @@ function verHistoria(cap, alTerminar) {
       if (t < decide) pon('lumi_espalda_aguja', 430, 930 + 60 * (1 - ka), 440, { a: ka, sy: resp(t) });
       else { const r = rebote(t, decide); pon('lumi_espalda_aguja', 430, 930 - salto(t, decide), 440, { sx: 1 + r, sy: (1 - r) * resp(t) });
         if (!d.dec) { d.dec = 1; sBrillo(); for (let j = 0; j < 30; j++) part({ x: 160 + (R() - .5) * 200, y: 900 + (R() - .5) * 140, vx: (R() - .5) * 3, vy: -1 - R() * 2, g: .03, max: 70, s: 2 + R() * 2, tipo: R() < .4 ? 'destello' : '' }); } }
-      const kn = ease((t - 600) / 900); pon('nube_feliz', 640, 660 + 12 * Math.sin(t / 470) + 60 * (1 - kn), 200, { a: kn, rot: 5 * Math.sin(t / 600) });
+      const kn = ease((t - 600) / 900); pon('nube_feliz', 640, 470 + 12 * Math.sin(t / 470) + 60 * (1 - kn), 200, { a: kn, rot: 5 * Math.sin(t / 600) });
       brillo(c, COPAS2[0][0], COPAS2[0][1], 130, '255,215,120', .12 + .08 * Math.sin(t / 500) + (t > decide ? .15 : 0));   // el Manzano «llama»
       if (R() < .1) hojaGris(R() * 720, 600 + R() * 100);
     }
@@ -1475,6 +1479,7 @@ function verHistoria(cap, alTerminar) {
     [79, 83, 86, 91].forEach((m, j) => nota(m, j * .12, .07, 1.6));
     for (let i = 0; i < 70; i++) part({ x: 360 + (R() - .5) * 300, y: 520, vx: (R() - .5) * 6, vy: -2 - R() * 5, g: .08, max: 90, s: 2 + R() * 3, tipo: R() < .3 ? 'destello' : '' }); }
   function cerrar() { if (!vivo) return; vivo = false; clearInterval(timerTxt); clearInterval(musica);
+    try { Musica.callar(false); } catch (e) {}
     try { if (AC) [MUS, FX].forEach(b => b.gain.setTargetAtTime(0, AC.currentTime, .15)); setTimeout(() => { try { MUS.disconnect(); FX.disconnect(); } catch (e) {} }, 900); } catch (e) {}
     try { if (juego && juego.loop) juego.loop.wake(); } catch (e) {}
     removeEventListener('resize', ajustar); capa.classList.remove('on');
