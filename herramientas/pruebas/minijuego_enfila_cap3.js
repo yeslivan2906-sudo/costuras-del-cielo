@@ -2,6 +2,7 @@
 // junta la meta con jugadas de sobra en muchas partidas; y abre el minijuego del 3-11 con un Phaser de mentira: un cambio que
 // no hace fila avisa y no gasta jugada, tocar y deslizar cambian carretes, quedarse sin jugadas avisa y empieza otra vez, y
 // se gana dos veces con la pista. No dibuja nada en pantalla. Uso: node herramientas/pruebas/minijuego_enfila_cap3.js [index.html]
+const telas = require('fs').readFileSync(process.argv[2] || require('path').join(__dirname, '../../index.html'), 'utf8').split('// ARTEMINI-INICIO')[1].split('// ARTEMINI-FIN')[0].replace(/^[^\n]*\n/, '');   // tableros de fieltro cosido
 const fs = require('fs'), src = fs.readFileSync(process.argv[2] || __dirname + '/../../index.html', 'utf8');
 const nuevos = src.slice(src.indexOf('// NUEVOS-INICIO'), src.indexOf('// NUEVOS-FIN'));
 const puro = src.slice(src.indexOf('// ENFILA-INICIO'), src.indexOf('// ENFILA-FIN'));
@@ -9,6 +10,7 @@ const metodo = src.slice(src.indexOf('  // LOS CARRETES EN FILA (nuevo'), src.in
 const i311 = src.indexOf('const LEVEL_RUINAS3_11'), nivel = src.slice(i311, src.indexOf('\nconst ', i311 + 10));
 const proxy = () => { const st = {}; const f = function () { return proxy(); }; const p = new Proxy(f, { get: (t, k) => k in st ? st[k] : k === 'scale' ? 1 : k === 'width' || k === 'height' ? 100 : k === 'x' || k === 'y' ? 0 : typeof k === 'symbol' ? undefined : p, set: (t, k, v) => { st[k] = v; return true; }, apply: () => proxy() }); return p; };
 const N = new Function(`const s = v => v, piezaR = (sc, n) => 'a/ruinas/' + n, FONT = 'x', TITLE_FONT = 'y', Sfx = { tone(){}, click(){}, error(){}, init(){} };
+${telas}
 ${nuevos}
 ${puro}
 const obj = { ${metodo.trim()} };

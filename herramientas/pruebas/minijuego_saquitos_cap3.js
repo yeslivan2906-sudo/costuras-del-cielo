@@ -2,6 +2,7 @@
 // saquito verde en muchas partidas, y abre el minijuego del 3-9 con un Phaser de mentira para ganarlo dos veces solo con la
 // pista y comprobar que un tablero sin jugadas avisa y vuelve a empezar. No dibuja nada en pantalla.
 // Uso: node herramientas/pruebas/minijuego_saquitos_cap3.js [index.html]
+const telas = require('fs').readFileSync(process.argv[2] || require('path').join(__dirname, '../../index.html'), 'utf8').split('// ARTEMINI-INICIO')[1].split('// ARTEMINI-FIN')[0].replace(/^[^\n]*\n/, '');   // tableros de fieltro cosido
 const fs = require('fs'), src = fs.readFileSync(process.argv[2] || __dirname + '/../../index.html', 'utf8');
 const nuevos = src.slice(src.indexOf('// NUEVOS-INICIO'), src.indexOf('// NUEVOS-FIN'));
 const puro = src.slice(src.indexOf('// SAQUITOS-INICIO'), src.indexOf('// SAQUITOS-FIN'));
@@ -9,6 +10,7 @@ const metodo = src.slice(src.indexOf('  // LOS SAQUITOS DE BOTONES (nuevo'), src
 const i39 = src.indexOf('const LEVEL_RUINAS3_9'), nivel = src.slice(i39, src.indexOf('\nconst ', i39 + 10));
 const proxy = () => { const st = {}; const f = function () { return proxy(); }; const p = new Proxy(f, { get: (t, k) => k in st ? st[k] : k === 'scale' ? 1 : k === 'width' || k === 'height' ? 100 : k === 'x' || k === 'y' ? 0 : typeof k === 'symbol' ? undefined : p, set: (t, k, v) => { st[k] = v; return true; }, apply: () => proxy() }); return p; };
 const N = new Function(`const s = v => v, piezaR = (sc, n) => 'a/ruinas/' + n, FONT = 'x', TITLE_FONT = 'y', Sfx = { tone(){}, click(){}, error(){}, init(){} };
+${telas}
 ${nuevos}
 ${puro}
 const obj = { ${metodo.trim()} };

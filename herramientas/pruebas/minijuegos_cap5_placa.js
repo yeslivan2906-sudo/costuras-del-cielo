@@ -7,7 +7,7 @@ const h = fs.readFileSync(path.join(R, 'index.html'), 'utf8');
 let mal = 0; const ok = (c, m) => { if (!c) mal++; console.log((c ? '  ✓ ' : '  ✗ ') + m); };
 ok(/M\.placaH = Math\.max\(64, Math\.ceil\(hT \+ \(M\.fieltro \? 24 : 16\)\)\); M\.tope = 102 \+ M\.placaH \+ 10;/.test(h), 'la placa de la explicación crece con el texto');
 // imágenes cosidas (Yesli: «debemos colocar el diseño con imágenes cosidas de todo»)
-ok(/M\.fieltro = cap5 && !tapiz && this\.textures\.exists\('a\/ui\/boton_ancho'\) && this\.textures\.exists\('a\/ui\/premio_placa'\)/.test(h), 'Cap. V: título en el botón ancho de fieltro y explicación en la placa cosida');
+ok(/M\.fieltro = \(cap5 \|\| cap4\) && !tapiz && this\.textures\.exists\('a\/ui\/boton_ancho'\) && this\.textures\.exists\('a\/ui\/premio_placa'\)/.test(h), 'Cap. V: título en el botón ancho de fieltro y explicación en la placa cosida');
 ok(/nineslice\(s\(x \+ w \/ 2\), s\(y \+ h \/ 2\), 'a\/ui\/premio_placa'/.test(h) && /'a\/ui\/premio_placa'\)\.setDisplaySize/.test(h), 'la placa cosida se estira sin deformar sus bordes (y hay respaldo sin WebGL)');
 ok(/kA = this\.textures\.exists\('a\/ui\/boton_ancho_apretado'\)/.test(h), 'Destapar y Alfiler son botones de fieltro (el elegido, apretado)');
 ok((h.match(/const kc = this\.textures\.exists\('a\/ui\/casilla_vacia'\)/g) || []).length === 3, 'los teclados de Torres, Sumas y Mayores son casillas de fieltro cosidas');

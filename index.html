@@ -13152,6 +13152,7 @@ const arteMini = (sc, M, n, x0, y0, cel, panel, base = ARTE5) => {
     o.setDisplaySize(s(cel * 1.02), s(cel * 1.02)); o.__k = 'casilla_lino'; return o; });
   T.casilla = (i, nom, tinte) => { const o = cas[i]; if (!o) return; if (o.__k !== nom) { o.setTexture(ARTE5 + nom); o.setDisplaySize(s(cel * 1.02), s(cel * 1.02)); o.__k = nom; }
     if (tinte != null) o.setTint(tinte); else o.clearTint(); };
+  T.tela = (i, k) => { const o = cas[i]; if (!o) return; if (o.__k !== k) { o.setTexture(k); o.setDisplaySize(s(cel * 1.02), s(cel * 1.02)); o.__k = k; } o.clearTint(); };   // con una tela hecha aparte (retazoColor)
   T.capa = (prof = 5) => { const ims = new Map(); let usados = new Set(), primera = true;
     return { empieza() { usados = new Set(); },
       pon(id, nom, x, y, tam, o = {}) { let im = ims.get(id); const k = ARTE5 + nom, nueva = !im || im.__oculta || im.__k !== k;
@@ -13175,6 +13176,54 @@ const arteMini = (sc, M, n, x0, y0, cel, panel, base = ARTE5) => {
 // ARTE4: las piezas de Yesli para los minijuegos del Cap. IV (assets/acertijos4, hechas con ChatGPT, 12 dic 2026). Solo en los
 // niveles del Cap. IV (piezas «fisura»): los mismos minijuegos en otros capítulos siguen con su dibujo, porque cada capítulo usa su arte.
 const arte4 = sc => !!(sc && sc.L && sc.L.piezas === 'fisura' && sc.textures.exists(ARTE4 + 'casilla_lino'));
+// TELA COSIDA (24 dic 2026, Yesli: «los minijuegos que están simples y sin imágenes cosidas… colócale imágenes ya hechas»):
+// un trozo de fieltro del tamaño que haga falta, armado con una casilla cosida de Yesli: sus cuatro esquinas, su borde de
+// puntadas repetido y la tela del centro. Se arma una vez por tamaño y queda guardado. velo = cuánto se oscurece el centro.
+const TELA_M = ARTE4 + 'casilla_tapada', TELA_C = ARTE4 + 'casilla_lino';
+const telaCosida = (sc, w, h, { clave = TELA_M, velo = 0.34 } = {}) => {
+  const T = sc.textures; if (!T || typeof T.createCanvas !== 'function' || !T.exists(clave)) return null;
+  const A = Math.round(s(w)), H_ = Math.round(s(h)), k = `tela_${clave}_${A}x${H_}_${velo}`; if (T.exists(k)) return k;
+  const im = T.get(clave).getSourceImage(), ct = T.createCanvas(k, A, H_); if (!ct || !ct.context || !im || !im.width) return null;
+  const c = ct.context, b = 26, mw = im.width - 2 * b, mh = im.height - 2 * b, q = Math.min(b, A / 2, H_ / 2), dw = A - 2 * q, dh = H_ - 2 * q;
+  const nx = Math.max(1, Math.round(dw / mw)), ny = Math.max(1, Math.round(dh / mh)), px = dw / nx, py = dh / ny;
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {   // el centro, en espejo para que no se note la unión
+    c.save(); c.translate(q + (i + (i % 2 ? 1 : 0)) * px, q + (j + (j % 2 ? 1 : 0)) * py); c.scale(i % 2 ? -1 : 1, j % 2 ? -1 : 1);
+    c.drawImage(im, b, b, mw, mh, -0.5, -0.5, px + 1, py + 1); c.restore(); }
+  for (let i = 0; i < nx; i++) { c.drawImage(im, b, 0, mw, b, q + i * px, 0, px + 0.5, q); c.drawImage(im, b, im.height - b, mw, b, q + i * px, H_ - q, px + 0.5, q); }
+  for (let j = 0; j < ny; j++) { c.drawImage(im, 0, b, b, mh, 0, q + j * py, q, py + 0.5); c.drawImage(im, im.width - b, b, b, mh, A - q, q + j * py, q, py + 0.5); }
+  [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(([i, j]) => c.drawImage(im, i ? im.width - b : 0, j ? im.height - b : 0, b, b, i ? A - q : 0, j ? H_ - q : 0, q, q));
+  if (velo) { c.globalCompositeOperation = 'source-atop'; c.fillStyle = `rgba(38,12,52,${velo})`; const m = Math.min(22, q), rr = 12; c.beginPath(); c.moveTo(m + rr, m);
+    c.arcTo(A - m, m, A - m, H_ - m, rr); c.arcTo(A - m, H_ - m, m, H_ - m, rr); c.arcTo(m, H_ - m, m, m, rr); c.arcTo(m, m, A - m, m, rr); c.closePath(); c.fill(); c.globalCompositeOperation = 'source-over'; }
+  ct.refresh(); return k;
+};
+// un retazo de lino de un color cualquiera: la tela toma el color y la costura dorada de Yesli se queda dorada
+const retazoColor = (sc, col) => { const T = sc.textures, k = 'retazo_' + col; if (!T || typeof T.createCanvas !== 'function' || !T.exists(TELA_C)) return null; if (T.exists(k)) return k;
+  try { const im = T.get(TELA_C).getSourceImage(), ct = T.createCanvas(k, im.width, im.height), c = ct.context; c.drawImage(im, 0, 0); const d = c.getImageData(0, 0, im.width, im.height), a = d.data, C3 = [col >> 16 & 255, col >> 8 & 255, col & 255];
+    for (let i = 0; i < a.length; i += 4) { const mx = Math.max(a[i], a[i + 1], a[i + 2]), mn = Math.min(a[i], a[i + 1], a[i + 2]), sat = mx ? (mx - mn) / mx : 0, f = Math.max(0, Math.min(1, (sat - 0.42) / 0.16)), l = (a[i] + a[i + 1] + a[i + 2]) / 3 / 215;
+      for (let j = 0; j < 3; j++) { const v = Math.min(255, C3[j] * l + Math.max(0, l - 1) * 25); a[i + j] = v + (a[i + j] - v) * f; } }
+    c.putImageData(d, 0, 0); ct.refresh(); return k; } catch (e) { if (T.exists(k)) T.remove(k); return null; } };
+// pone ese fieltro como tablero (x, y, w, h en unidades; m = cuánto sobresale). Devuelve la imagen, o null si falta el arte.
+const tablaCosida = (sc, M, x, y, w, h, o = {}) => { const m = o.m == null ? 5 : o.m, k = telaCosida(sc, w + 2 * m, h + 2 * m, o); if (!k) return null;
+  const im = M.sf(sc.add.image(s(x + w / 2), s(y + h / 2), k).setDepth(M.D + (o.prof || 2.9))); if (o.tinte != null) im.setTint(o.tinte); return im; };
+// imágenes que se reusan en cada dibujo del minijuego: empieza(), pon(clave, x, y, ancho, alto, opciones)…, fin()
+const capaMini = (sc, M, prof) => { const ims = []; let n = 0;
+  return { empieza() { n = 0; }, fin() { for (let i = n; i < ims.length; i++) ims[i].setVisible(false); },
+    pon(k, x, y, w, h, o = {}) { let im = ims[n]; if (!im) { im = M.sf(sc.add.image(0, 0, k).setDepth(M.D + prof)); ims.push(im); } n++;
+      im.setTexture(k).setVisible(true).setPosition(s(x), s(y)).setAngle(o.angulo || 0).setAlpha(o.alfa == null ? 1 : o.alfa); im.setDisplaySize(s(w), s(h)); im.__bx = im.x;
+      if (o.tinte != null) im.setTint(o.tinte); else im.clearTint(); return im; },
+    // una cuerda dorada de Yesli (el hilo del laberinto) de un punto a otro
+    cuerda(x1, y1, x2, y2, g, o = {}) { return this.pon('a/acertijos/lab_hilo', (x1 + x2) / 2, (y1 + y2) / 2, Math.hypot(x2 - x1, y2 - y1) + g * 0.6, g, { ...o, angulo: Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI }); } }; };
+// los botones cosidos de Yesli que hacen de color (rojo, amarillo, verde, azul, morado, naranja)
+const BOTON_COLOR = { 0xe0566a: ['a/acertijos/luz_boton0'], 0xf2c94c: ['a/acertijos/luz_boton2'], 0x6cbf4f: ['a/acertijos/luz_boton3'], 0x4f9ad9: ['a/acertijos/luz_boton1'], 0xa45cc8: ['a/acertijos5/boton_morado'], 0xf08a3c: ['a/acertijos5/boton_blanco', 0xf08a3c] };
+const botonColor = (sc, M, x, y, lado, col, prof = 5) => { const [k, tinte] = BOTON_COLOR[col] || []; if (!k || !sc.textures.exists(k)) return null;
+  const o = M.sf(sc.add.image(s(x), s(y), k).setDepth(M.D + prof)); o.setScale(s(lado) / o.width); if (tinte != null) o.setTint(tinte); return o; };
+// botón ancho de fieltro de Yesli con su letra (en vez del rectángulo amarillo)
+const botonTela = (sc, M, x, y, w, h, texto, tam, prof = 6) => { if (!sc.textures.exists('a/ui/boton_ancho')) return null;
+  const im = M.sf(sc.add.image(s(x), s(y), 'a/ui/boton_ancho').setDepth(M.D + prof)); im.setDisplaySize(s(w), s(h));
+  const tx = M.sf(sc.add.text(s(x), s(y), texto, { fontFamily: TITLE_FONT, fontSize: s(tam) + 'px', color: '#5a1e48', fontStyle: 'bold' }).setOrigin(0.5).setDepth(M.D + prof + 0.1)); if (tx.width > s(w * 0.76)) tx.setScale(s(w * 0.76) / tx.width);
+  const z = M.sf(sc.add.zone(s(x), s(y), s(w), s(Math.max(34, h))).setInteractive().setDepth(M.D + 9)); return { im, tx, on: (ev, f) => z.on(ev, f) }; };
+// letrero de cuenta sobre el tablero crema: morado con borde claro (en blanco casi no se leía)
+const letraCrema = (M, t) => { if (M.crema && t.setStroke) t.setColor('#5a1e48').setStroke('#fbe9c6', s(3)); return t; };
 // ARTEMINI-FIN
 const mmss = seg => { seg = Math.max(0, Math.ceil(seg)); return Math.floor(seg / 60) + ':' + String(seg % 60).padStart(2, '0'); };
 // Nivel con el que sigue el jugador en el Capítulo I
@@ -18806,8 +18855,15 @@ class Game extends Phaser.Scene {
       const key = `a/platforms/${tipo}_${letra}`;
       if (this.textures.exists(key)) c.add(this.add.image(s(dx), FILA_SUELO + s(8), key).setOrigin(0));
     });
-    // cerezo provisional (dibujo anterior) en las versiones con color
-    if (isl.tree && estado !== 'danada') {
+    // el árbol de la isla: los árboles cosidos de Yesli (24 dic 2026: «esos árboles feos no, coloca los bonitos»). Alterna el rosa y
+    // la glicina de un nivel a otro y entre la primera isla y la última; el dibujo por código queda solo si faltan las imágenes.
+    const kArb = ['a/village/arbol_rosa_g2', 'a/village/arbol_glicina_g2'][(Math.max(0, CAP1.findIndex(l => l.id === this.L.id)) + (isl.grp === 'main' ? 1 : 0)) % 2];
+    if (isl.tree && estado !== 'danada' && this.textures.exists(kArb)) {
+      const ar = this.add.image(0, 0, kArb).setOrigin(0.5, 1), pu = this.L.door, dx = pu && Math.abs(pu.y - isl.top) < 4 && pu.x >= isl.x && pu.x <= isl.x + isl.w ? pu.x : null;
+      // en la isla de la puerta, el árbol va al lado de adentro para que no la tape
+      const tx = dx == null ? isl.x + Math.max(30, Math.min(isl.w * 0.2, 48)) : Math.max(isl.x + 26, Math.min(isl.x + isl.w - 26, dx + (dx < isl.x + isl.w / 2 ? 66 : -66)));
+      ar.setScale(s(isl.w < 130 ? 62 : 80) / ar.height); ar.setPosition(s(tx) - c.x, s(isl.top + 3) - c.y); c.add(ar); c.sendToBack(ar);
+    } else if (isl.tree && estado !== 'danada') {
       const tx = isl.x + isl.w * 0.2;
       const im = bake(this, `${this.L.id}_arbol_${isl.id}`, tx - 20, isl.top - 48, 40, 50, g => drawPaperTree(g, tx, isl.top));
       im.setPosition(im.x - c.x, im.y - c.y); c.add(im);
@@ -19630,6 +19686,9 @@ class Game extends Phaser.Scene {
     // Capítulo V, en sus 12 minijuegos nuevos: el fondo de noche con el telar de Yesli (sin placas pintadas: el título y la explicación
     // llevan placa de fieltro). Los minijuegos de otros capítulos que el Cap. V repite siguen con su fondo de siempre.
     const cap5 = MINI_ANIMADOS.has(A.tipo) && /Capítulo V\b/.test((this.L && this.L.world) || '') && this.textures.exists('a/menus/minijuego_fondo5');
+    // Capítulo IV (24 dic 2026): sus explicaciones son largas y se salían de la placa pintada (el tablero las tapaba). Ahora llevan
+    // la placa crema cosida que crece con el texto, y el tablero va debajo, como en el Cap. V. El fondo y el título no cambian.
+    const cap4 = !cap5 && MINI_ANIMADOS.has(A.tipo) && !A.pista && /Capítulo IV\b/.test((this.L && this.L.world) || '') && this.textures.exists('a/ui/premio_placa') && this.textures.exists('a/ui/boton_ancho');
     // TIERRA DEL TAPIZ: sus minijuegos van sobre tela acolchada rosada y turquesa (el fondo de Yesli cuando llegue; mientras, por código)
     const tapiz = MINI_TAPIZ.has(A.tipo), kTapiz = 'a/menus/minijuego_fondo_tapiz';
     const kf = tapiz ? kTapiz : cap5 ? 'a/menus/minijuego_fondo5' : this.textures.exists('a/menus/' + tf + '_fondo') ? 'a/menus/' + tf + '_fondo' : 'a/menus/minijuego_fondo';
@@ -19653,14 +19712,14 @@ class Game extends Phaser.Scene {
       g.fillStyle(C.goldDark); g.fillRoundedRect(s(26), s(106), s(310), s(72), s(10)); g.fillStyle(0xf6e7c8); g.fillRoundedRect(s(28), s(108), s(306), s(68), s(9));
     }
     // fondos propios con otra colocación de las placas (Suma 10 de Yesli: título a 88, texto a 166)
-    const LY = (kf === 'a/menus/numeros_fondo') ? { tit: 88, tex: 166, tam: 10.5, ancho: 262 } : { tit: 72, tex: A.pista ? 123 : 134, tam: 12, ancho: 232 };
+    const LY = (kf === 'a/menus/numeros_fondo') ? { tit: 88, tex: 168, tam: 10.5, ancho: 244 } : { tit: 72, tex: A.pista ? 123 : 134, tam: 12, ancho: 232 };
     // TIERRA DEL TAPIZ con arte (15 dic 2026, pedido de Yesli: "tantas imagenes que tenemos y no hay una bonita"): el título va en
     // el cartel de flores (menus/mp_cartel) y la explicación en la placa crema (ui/premio_placa), con letra morada para que se lea.
     const placasArte = tapiz && this.textures.exists('a/menus/mp_cartel') && this.textures.exists('a/ui/premio_placa');
     if (placasArte) {
       const ca = sf(this.add.image(s(181), s(70), 'a/menus/mp_cartel').setDepth(D + 1)); ca.setScale(s(236) / ca.width);
       const pl = sf(this.add.image(s(180), s(A.pista ? 137 : 136), 'a/ui/premio_placa').setDepth(D + 1)); pl.setDisplaySize(s(322), s(A.pista ? 76 : 70));
-    } else if (cap5 || tapiz) { const gp = sf(this.add.graphics().setDepth(D + 1));
+    } else if (cap5 || tapiz || cap4) { const gp = sf(this.add.graphics().setDepth(D + 1));
       // 16 dic 2026 (Yesli: «debemos colocar el diseño con imágenes cosidas de todo»): en el Cap. V el título va en su botón ancho de
       // fieltro (ui/boton_ancho) y la explicación en la placa crema cosida (ui/premio_placa, estirada en 9 partes)
       const placa = (x, y, w, h, r) => { if (M.fieltro) { if (h <= 44) { const im = sf(this.add.image(s(x + w / 2), s(y + h / 2), 'a/ui/boton_ancho').setDepth(D + 1)); im.setDisplaySize(s(w + 20), s(h + 8)); }
@@ -19669,18 +19728,21 @@ class Game extends Phaser.Scene {
           return; }
         gp.fillStyle(0x000000, 0.3); gp.fillRoundedRect(s(x + 2), s(y + 3), s(w), s(h), s(r));
         gp.fillStyle(tapiz ? 0x9a3a6a : 0x2a1640, tapiz ? 0.94 : 0.9); gp.fillRoundedRect(s(x), s(y), s(w), s(h), s(r)); gp.lineStyle(s(1.5), tapiz ? 0x9ff0e6 : 0xf2c14e, 0.9); gp.strokeRoundedRect(s(x + 3), s(y + 3), s(w - 6), s(h - 6), s(r - 2)); };
-      M.fieltro = cap5 && !tapiz && this.textures.exists('a/ui/boton_ancho') && this.textures.exists('a/ui/premio_placa');
-      placa(64, 52, 234, 40, 14);
+      M.fieltro = (cap5 || cap4) && !tapiz && this.textures.exists('a/ui/boton_ancho') && this.textures.exists('a/ui/premio_placa');
+      if (!cap4) placa(64, 52, 234, 40, 14);   // (en el Cap. IV el título sigue en su placa pintada)
       // 16 dic 2026 (Yesli: «debemos mejorar todo, que se ve feo»): la explicación se salía de su placa; ahora la placa crece
       // hasta que quepa el texto y el tablero empieza debajo (M.tope)
       if (A.pista) { placa(24, 102, 312, 66, 12); M.tope = 176; }
       else { const prueba = this.add.text(0, 0, A.texto || '', { fontFamily: TITLE_FONT, fontSize: s(LY.tam) + 'px', fontStyle: 'bold', align: 'center', wordWrap: { width: s(M.fieltro ? 272 : 290) } });
         const hT = prueba.height / s(1); prueba.destroy(); M.placaH = Math.max(64, Math.ceil(hT + (M.fieltro ? 24 : 16))); M.tope = 102 + M.placaH + 10;
         placa(24, 102, 312, M.placaH, 12); } }
-    const tTit = sf(this.add.text(s(181), s(LY.tit), A.titulo || 'Acertijo', { fontFamily: TITLE_FONT, fontSize: s((A.titulo || '').length > 20 ? 15.5 : 18) + 'px', color: placasArte || M.fieltro ? '#5a1e48' : '#fbe9c6', fontStyle: 'bold' }).setOrigin(0.5).setDepth(D + 2));
-    if (M.fieltro && tTit.width > s(196)) tTit.setScale(s(196) / tTit.width);   // que el título quepa entre los dos botones cosidos
+    const tTit = sf(this.add.text(s(181), s(LY.tit), A.titulo || 'Acertijo', { fontFamily: TITLE_FONT, fontSize: s((A.titulo || '').length > 20 ? 15.5 : 18) + 'px', color: placasArte || (M.fieltro && !cap4) ? '#5a1e48' : '#fbe9c6', fontStyle: 'bold' }).setOrigin(0.5).setDepth(D + 2));
+    if (cap4 && tTit.width > s(158)) tTit.setScale(s(158) / tTit.width);
+    else if (M.fieltro && tTit.width > s(196)) tTit.setScale(s(196) / tTit.width);   // que el título quepa entre los dos botones cosidos
     if (placasArte && tTit.width > s(150)) tTit.setScale(s(150) / tTit.width);   // que el título quepa en la parte crema del cartel
-    sf(this.add.text(s(180), s(M.placaH ? 102 + M.placaH / 2 : LY.tex), A.texto || '', { fontFamily: TITLE_FONT, fontSize: s(LY.tam) + 'px', color: placasArte || M.fieltro ? '#5a1e48' : cap5 || tapiz ? '#fbe9c6' : '#3a1e14', fontStyle: 'bold', align: 'center', wordWrap: { width: s(M.fieltro ? 272 : cap5 || tapiz ? 290 : LY.ancho) } }).setOrigin(0.5).setDepth(D + 2));
+    const tEx = sf(this.add.text(s(180), s(M.placaH ? 102 + M.placaH / 2 : LY.tex), A.texto || '', { fontFamily: TITLE_FONT, fontSize: s(LY.tam) + 'px', color: placasArte || M.fieltro ? '#5a1e48' : cap5 || tapiz ? '#fbe9c6' : '#3a1e14', fontStyle: 'bold', align: 'center', wordWrap: { width: s(M.fieltro ? 272 : cap5 || tapiz ? 290 : LY.ancho) } }).setOrigin(0.5).setDepth(D + 2));
+    // en las placas pintadas (no crecen) la letra baja un poco hasta que quepa sin tocar los bordes
+    if (!M.placaH && !placasArte && !A.pista) { const max = kf === 'a/menus/numeros_fondo' ? 45 : 60; for (let f = LY.tam; f > 8.5 && tEx.height > s(max); ) { f -= 0.5; tEx.setFontSize(s(f) + 'px'); } }
     if (A.pista) sf(this.add.text(s(180), s(152), '«' + A.pista + '»', { fontFamily: TITLE_FONT, fontSize: s(10.5) + 'px', color: M.fieltro ? '#7a3a8a' : cap5 ? '#e8c8ff' : placasArte ? '#9a3a6a' : tapiz ? '#d8fff8' : '#6a3a1a', fontStyle: 'italic', align: 'center', wordWrap: { width: s(236) } }).setOrigin(0.5).setDepth(D + 2));
     M.msg = sf(this.add.text(s(180), s(482), '', { fontFamily: TITLE_FONT, fontSize: s(12) + 'px', color: '#ffd6d6', fontStyle: 'bold', align: 'center', stroke: '#2a1430', strokeThickness: s(3), wordWrap: { width: s(300) } }).setOrigin(0.5).setDepth(D + 6));
     const boton = (x, y, key, cb) => { const im = sf(this.add.image(s(x), s(y), key).setDepth(D + 4));
@@ -19711,24 +19773,24 @@ class Game extends Phaser.Scene {
       carretes: () => this.miniCarretes(M), frascos: () => this.miniFrascos(M), alfileres: () => this.miniAlfileres(M), ovillos: () => this.miniOvillos(M), botones: () => this.miniBotones(M), unhilo: () => this.miniUnHilo(M), alternos: () => this.miniAlternos(M), saquitos: () => this.miniSaquitos(M), atascados: () => this.miniAtascados(M), enfila: () => this.miniEnFila(M), trazo: () => this.miniTrazo(M), polillas: () => this.miniPolillas(M), farolillos: () => this.miniFarolillos(M), edredon: () => this.miniEdredon(M), torres: () => this.miniTorres(M), dedales: () => this.miniDedales(M), islas: () => this.miniIslas(M), retazos: () => this.miniRetazos(M), parches: () => this.miniParches(M), borde: () => this.miniBorde(M), sumas: () => this.miniSumas(M), tinta: () => this.miniTinta(M), mayores: () => this.miniMayores(M), estrellas: () => this.miniEstrellas(M), barcos: () => this.miniBarcos(M), agujas: () => this.miniAgujas(M), pares: () => this.miniPares(M), hilonum: () => this.miniHiloNumeros(M), cruz: () => this.miniCruz(M), cuentas: () => this.miniCuentas(M), retcont: () => this.miniRetazosContados(M), vista: () => this.miniVista(M), cajitas: () => this.miniCajitas(M), perlas: () => this.miniPerlas(M), byn: () => this.miniBlancoNegro(M) }[A.tipo];
     // CENTRADO en el tablero crema (centro 180,370): c = centro vertical del contenido en su diseño original, k = escala
     if (M.crema && !['numeros', 'tetris', 'puntada', 'codigo', 'bordado'].includes(A.tipo)) {
-      const C = { memoria: [330, 1], luces: [320, 1], laberinto: [330, 0.9], tenir: [316, 0.8, 362], tubos: [330, 1], sudoku: [345, 0.88], secuencia: [335, 0.96], picross: [364, 0.85], deslizante: [313, 0.9], tangram: [315, 0.7], espejos: [326, 0.95], carretes: [328, 0.95], frascos: [314, 0.95], alfileres: [320, 0.9], ovillos: [330, 0.88], botones: [326, 0.95], unhilo: [330, 0.9], alternos: [326, 0.95], saquitos: [330, 0.95], atascados: [326, 0.95], enfila: [326, 0.95], trazo: [322, 0.95], polillas: [318, 0.95], farolillos: [318, 0.95], edredon: [318, 0.95], torres: [318, 0.95], dedales: [318, 0.95], islas: [318, 0.95], retazos: [318, 0.95], parches: [318, 0.95], borde: [318, 0.95], sumas: [318, 0.95], tinta: [318, 0.95], mayores: [318, 0.95], estrellas: [318, 0.95], barcos: [318, 0.95], agujas: [318, 0.95], pares: [318, 0.95], hilonum: [318, 0.95], cruz: [318, 0.95], cuentas: [318, 0.95], retcont: [318, 0.95], vista: [318, 0.95], cajitas: [318, 0.95], perlas: [318, 0.95], byn: [318, 0.95] }[A.tipo] || [330, 0.85, 370];
+      const C = { memoria: [330, 1], luces: [320, 1], laberinto: [330, 0.9], tenir: [316, 0.8, 362], tubos: [330, 1], sudoku: [345, 0.88], secuencia: [335, 0.96], picross: [364, 0.85], deslizante: [313, 0.9], tangram: [315, 0.7], espejos: [326, 0.95], carretes: [328, 0.95], frascos: [314, 0.95], alfileres: [320, 0.9], ovillos: [332, 0.86], botones: [318, 0.86], unhilo: [330, 0.9], alternos: [318, 0.88], saquitos: [320, 0.84], atascados: [326, 0.95], enfila: [326, 0.95], trazo: [327, 0.88], polillas: [318, 0.95], farolillos: [318, 0.95], edredon: [318, 0.95], torres: [318, 0.95], dedales: [318, 0.95], islas: [318, 0.95], retazos: [318, 0.95], parches: [318, 0.95], borde: [318, 0.95], sumas: [318, 0.95], tinta: [318, 0.95], mayores: [318, 0.95], estrellas: [318, 0.95], barcos: [318, 0.95], agujas: [318, 0.95], pares: [318, 0.95], hilonum: [318, 0.95], cruz: [318, 0.95], cuentas: [318, 0.95], retcont: [318, 0.95], vista: [318, 0.95], cajitas: [318, 0.95], perlas: [318, 0.95], byn: [318, 0.95] }[A.tipo] || [330, 0.85, 370];
       const [c, k, ty = 370] = C;
       M.caja = this.add.container(s(180 * (1 - k)), s(ty - c * k)).setScrollFactor(0).setDepth(D + 3).setScale(k); parts.push(M.caja);
       M.mapY = y => (ty - c * k) + y * k;
     }
     // Capítulo V: todo el tablero va en un contenedor que después se baja (y se achica si hace falta) para que quede debajo de la
     // placa de la explicación y encima de los botones de abajo (los tableros grandes tapaban el final de la explicación)
-    if ((cap5 || tapiz) && !M.caja) { M.caja = this.add.container(0, 0).setScrollFactor(0).setDepth(D + 3); parts.push(M.caja); M.mapY = y => y; }
+    if ((cap5 || tapiz || cap4) && !M.caja) { M.caja = this.add.container(0, 0).setScrollFactor(0).setDepth(D + 3); parts.push(M.caja); M.mapY = y => y; }
     M.enCont = true; const n0 = parts.length;
     if (juego) juego();
-    if (MINI_ANIMADOS.has(A.tipo)) this.animarMini(M, n0);
-    if (cap5 && M.pos && M.G && M.G.n) { const n = M.G.n, cel = M.pos(1).x - M.pos(0).x, arriba = M.pos(0).y - cel / 2 - 28;
+    if (MINI_ANIMADOS.has(A.tipo)) this.animarMini(M, n0); else this.celebrarMini(M);
+    if ((cap5 || cap4) && M.pos && M.G && M.G.n) { const n = M.G.n, cel = M.pos(1).x - M.pos(0).x, arriba = M.pos(0).y - cel / 2 - 28;
       // 16 dic 2026: en Las Polillas G.n es el número de polillas, no el lado; la última casilla es nCasillas − 1 (antes el tablero salía a la mitad)
       const ult = A.tipo === 'polillas' && M.nCasillas ? M.nCasillas - 1 : n * n - 1, abajo = Math.max(M.pos(ult).y + cel / 2 + 12, M.msg.y / s(1) + 16);
       const A0 = M.tope || 176, A1 = 568, k = Math.min(1, (A1 - A0) / (abajo - arriba)), off = A0 + ((A1 - A0) - (abajo - arriba) * k) / 2;
       M.caja.setPosition(s(180 * (1 - k)), s(off - arriba * k)).setScale(k); M.mapY = y => off + (y - arriba) * k; }
     M.enCont = false;
-    if (M.caja) M.msg.setY(s(Math.min(cap5 || tapiz ? 572 : 512, M.mapY(M.msg.y / s(1)))));
+    if (M.caja) M.msg.setY(s(Math.min(cap5 || tapiz || cap4 ? 572 : 512, M.mapY(M.msg.y / s(1)))));
     M.bRest = boton(M.comprobar ? 96 : 180, 594, 'a/menus/boton_restablecer', () => { M.msg.setText(''); M.reiniciar && M.reiniciar(); });
     if (M.comprobar) { M.bOk = boton(266, 594, 'a/menus/boton_resolver_apagado', () => M.comprobar()); M.listo(M.estaListo ? M.estaListo() : true); }
     M.enCont = true;   // lo que el minijuego cree después (piezas nuevas) también va centrado
@@ -20224,7 +20286,9 @@ class Game extends Phaser.Scene {
     // con el arte de Yesli: cada cuadrito es su casilla de tela (vacía, o la crema teñida del color de la pieza)
     const rejilla = arte ? Array.from({ length: FIL * COLS }, (_, i) => { const o = sf(this.add.image(s(x0 + (i % COLS + 0.5) * cel), s(y0 + (Math.floor(i / COLS) + 0.5) * cel), 'a/acertijos/numeros_casilla_vacia').setDepth(D + 3)); o.setScale(s(cel) / o.height); return o; }) : null;
     const prev = arte ? Array.from({ length: 8 }, (_, i) => { const o = sf(this.add.image(s(PX - 27 + (i % 4 + 0.5) * 13.5), s(276 + (Math.floor(i / 4) + 0.5) * 13.5), 'a/acertijos/numeros_casilla').setDepth(D + 4)); o.setScale(s(13.5) / o.height); return o; }) : null;
-    const pinta = (o, c, a = 1) => { if (c) { o.setTexture('a/acertijos/numeros_casilla').setTint(c).setAlpha(a); } else { o.setTexture('a/acertijos/numeros_casilla_vacia').clearTint().setAlpha(0.45); } };
+    const RET = {}; if (arte) Object.values(COLOR).forEach(c => { RET[c] = retazoColor(this, c); });   // retazo de lino de cada color, con su costura dorada
+    const retazo = (o, c, l) => { if (RET[c]) o.setTexture(RET[c]).clearTint(); else o.setTexture('a/acertijos/numeros_casilla').setTint(c); o.setDisplaySize(s(l), s(l)); };
+    const pinta = (o, c, a = 1) => { if (c) { retazo(o, c, cel); o.setAlpha(a); } else { o.setTexture('a/acertijos/numeros_casilla_vacia').clearTint().setAlpha(0.45); o.setDisplaySize(s(cel), s(cel)); } };
     const cuadro = (px, py, c, a = 1) => { g.fillStyle(0x2a1430, 0.5 * a); g.fillRoundedRect(s(px + 1), s(py + 1.5), s(cel - 1.5), s(cel - 1.5), s(3));
       g.fillStyle(c, a); g.fillRoundedRect(s(px + 0.5), s(py + 0.5), s(cel - 1.5), s(cel - 1.5), s(3));
       g.lineStyle(s(0.8), 0xffffff, 0.55 * a); g.strokeRoundedRect(s(px + 2.5), s(py + 2.5), s(cel - 5.5), s(cel - 5.5), s(2)); };   // costurita
@@ -20234,7 +20298,7 @@ class Game extends Phaser.Scene {
         celdas(f).forEach(([x, y]) => { if (y >= 0 && !ver[y][x]) { ver[y][x] = COLOR[M.p.t]; alfa[y][x] = 0.35; } });
         celdas(M.p).forEach(([x, y]) => { if (y >= 0) { ver[y][x] = COLOR[M.p.t]; alfa[y][x] = 1; } }); }
       rejilla.forEach((o, i) => { const y = Math.floor(i / COLS), x = i % COLS; pinta(o, ver[y][x], alfa[y][x]); });
-      const fs = gira(FORMAS[M.sig], 0); prev.forEach((o, i) => { const on = fs.some(([x, y]) => x === i % 4 && y === Math.floor(i / 4)); o.setVisible(on); if (on) o.setTint(COLOR[M.sig]); });
+      const fs = gira(FORMAS[M.sig], 0); prev.forEach((o, i) => { const on = fs.some(([x, y]) => x === i % 4 && y === Math.floor(i / 4)); o.setVisible(on); if (on) retazo(o, COLOR[M.sig], 13.5); });
       info.setText(`Filas\n${M.lineas} / ${META}`);
     };
     const dibuja = () => {
@@ -20299,7 +20363,11 @@ class Game extends Phaser.Scene {
     const vec = i => { const r = Math.floor(i / N_), c = i % N_; return [[r, c], [r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].filter(([a, b]) => a >= 0 && b >= 0 && a < N_ && b < N_).map(([a, b]) => a * N_ + b); };
     const artL = this.textures.exists('a/acertijos/luces_boton');   // botón de Yesli (en gris: se tiñe encendido o apagado)
     const botL = artL ? Array.from({ length: N_ * N_ }, (_, i) => { const o = sf(this.add.image(s(x0 + (i % N_ + 0.5) * cel), s(y0 + (Math.floor(i / N_) + 0.5) * cel), 'a/acertijos/luces_boton').setDepth(D + 4)); o.setScale(s(cel * 0.9) / o.width); return o; }) : null;
-    const dibuja = () => { g.clear(); g.fillStyle(0x3a1a40, 0.95); g.fillRoundedRect(s(x0 - 8), s(y0 - 8), s(N_ * cel + 16), s(N_ * cel + 16), s(12));
+    const okT = tablaCosida(this, M, x0 - 8, y0 - 8, N_ * cel + 16, N_ * cel + 16), kOn = ARTE5 + 'boton_dorado', kNo = ARTE5 + 'boton_morado', artB = artL && this.textures.exists(kOn) && this.textures.exists(kNo);
+    M.nCasillas = N_ * N_; M.pos = i => ({ x: x0 + (i % N_ + 0.5) * cel, y: y0 + (Math.floor(i / N_) + 0.5) * cel });
+    const dibuja = () => { g.clear(); if (!okT) { g.fillStyle(0x3a1a40, 0.95); g.fillRoundedRect(s(x0 - 8), s(y0 - 8), s(N_ * cel + 16), s(N_ * cel + 16), s(12)); }
+      // botones cosidos de Yesli: dorado = encendido, morado = apagado
+      if (artB) { M.on.forEach((on, i) => { const o = botL[i]; o.setTexture(on ? kOn : kNo); o.setScale(s(cel * (on ? 0.88 : 0.76)) / o.width); if (on) o.clearTint(); else o.setTint(0x9a86b0); }); info.setText(`Encendidos: ${M.on.filter(Boolean).length} / ${N_ * N_}`); return; }
       if (artL) { M.on.forEach((on, i) => botL[i].setTint(on ? 0xffd04a : 0x5e3f78)); info.setText(`Encendidos: ${M.on.filter(Boolean).length} / ${N_ * N_}`); return; }
       M.on.forEach((on, i) => { const cx = x0 + (i % N_ + 0.5) * cel, cy = y0 + (Math.floor(i / N_) + 0.5) * cel, r = cel * 0.4;
         g.fillStyle(0x1c0c22, 0.5); g.fillCircle(s(cx + 1), s(cy + 2), s(r));
@@ -20329,9 +20397,9 @@ class Game extends Phaser.Scene {
     const { sf, D, A } = M, P = espejosGenerar(A), n = P.n, cel = n > 6 ? 32 : n > 5 ? 36 : 42;
     const x0 = 180 - n * cel / 2 + 12, y0 = 326 - n * cel / 2, cx = i => x0 + (i % n + 0.5) * cel, cy = i => y0 + (Math.floor(i / n) + 0.5) * cel;
     const fondo = sf(this.add.graphics().setDepth(D + 3)), gRayo = sf(this.add.graphics().setDepth(D + 4)), gDef = sf(this.add.graphics().setDepth(D + 5));
-    fondo.fillStyle(0x3a1a40, 0.95); fondo.fillRoundedRect(s(x0 - 8), s(y0 - 8), s(n * cel + 16), s(n * cel + 16), s(12));
+    if (!tablaCosida(this, M, x0 - 8, y0 - 8, n * cel + 16, n * cel + 16)) { fondo.fillStyle(0x3a1a40, 0.95); fondo.fillRoundedRect(s(x0 - 8), s(y0 - 8), s(n * cel + 16), s(n * cel + 16), s(12)); }
     for (let i = 0; i < n * n; i++) { fondo.fillStyle(0x52305c, 0.55); fondo.fillRoundedRect(s(cx(i) - cel / 2 + 2), s(cy(i) - cel / 2 + 2), s(cel - 4), s(cel - 4), s(5)); }
-    const info = sf(this.add.text(s(180), s(y0 - 22), '', { fontFamily: FONT, fontSize: s(11) + 'px', color: '#fff1b0', fontStyle: 'bold', stroke: '#2a1430', strokeThickness: s(3) }).setOrigin(0.5).setDepth(D + 7));
+    const info = letraCrema(M, sf(this.add.text(s(180), s(y0 - 22), '', { fontFamily: FONT, fontSize: s(11) + 'px', color: '#fff1b0', fontStyle: 'bold', stroke: '#2a1430', strokeThickness: s(3) }).setOrigin(0.5).setDepth(D + 7)));
     // el búho, a la izquierda de su fila: el rayo sale de la gema del pecho
     const by = y0 + (P.fila + 0.5) * cel, bx = x0 - 22;
     if (this.textures.exists(piezaR(this, 'estatua'))) { const o = sf(this.add.image(s(bx), s(by), piezaR(this, 'estatua')).setOrigin(0.5, 0.47).setDepth(D + 6)); o.setScale(s(cel * 1.45) / o.width); }
@@ -20342,8 +20410,8 @@ class Game extends Phaser.Scene {
       if (artP) { const o = sf(this.add.image(s(cx(i)), s(cy(i)), piezaR(this, 'bloque')).setDepth(D + 5)); o.setScale(s(cel * 0.88) / o.width); }
       else { gDef.fillStyle(0x8a7a90); gDef.fillRoundedRect(s(cx(i) - cel * 0.4), s(cy(i) - cel * 0.4), s(cel * 0.8), s(cel * 0.8), s(6)); } });
     const espejos = P.metas.map(i => { if (!artE) return null; const o = sf(this.add.image(s(cx(i)), s(cy(i)), 'a/acertijos/espejo_apagado').setDepth(D + 6)); o.setScale(s(cel * 1.08) / o.height); o.esc = o.scale; return o; });
-    const artD = this.textures.exists('a/acertijos/espejo_deflector');
-    const defl = {}; P.T.forEach((v, i) => { if ((v === 1 || v === 2) && artD) { const o = sf(this.add.image(s(cx(i)), s(cy(i)), 'a/acertijos/espejo_deflector').setDepth(D + 5)); o.setScale(s(cel * 0.9) / o.width); defl[i] = o; } });
+    const kDef = ['a/acertijos/espejo_deflector', ARTE5 + 'puntada_diagonal'].find(k => this.textures.exists(k)), artD = !!kDef;   // la puntada dorada de Yesli hace de espejito
+    const defl = {}; P.T.forEach((v, i) => { if ((v === 1 || v === 2) && artD) { const o = sf(this.add.image(s(cx(i)), s(cy(i)), kDef).setDepth(D + 5)); o.setScale(s(cel * 1.02) / o.width); defl[i] = o; } });
     let antes = new Set();
     const dibuja = () => {
       const t = espejosTrazar(M.T, n, P.fila), luz = new Set(P.metas.filter(m => t.camino.includes(m)));
@@ -20387,12 +20455,17 @@ class Game extends Phaser.Scene {
     const { sf, D, A } = M, n = A.n || 4, px = [88, 180, 272], base = 404, alto = 30, ancho = k => 30 + k * Math.round(40 / Math.max(1, n - 1));
     const colores = ['rojo', 'azul', 'verde', 'amarillo', 'violeta', 'rojo'], tinte = [0xd94a5a, 0x3a7be0, 0x4cb86a, 0xf2c94c, 0xa05ad8, 0xd94a5a];
     const g = sf(this.add.graphics().setDepth(D + 3));
-    g.fillStyle(0x3a1a40, 0.95); g.fillRoundedRect(s(30), s(230), s(300), s(196), s(12));
-    // postes y tabla de madera (con código)
+    if (!tablaCosida(this, M, 34, 230, 292, 206)) { g.fillStyle(0x3a1a40, 0.95); g.fillRoundedRect(s(30), s(230), s(300), s(196), s(12)); }
+    // los postes son agujas doradas de Yesli clavadas en su tablón de madera
+    const kAg = [ARTE5 + 'aguja_medio', ARTE5 + 'aguja_punta', 'a/retos/tablon_descose1'], artP = kAg.every(k => this.textures.exists(k));
+    if (artP) { px.forEach(x => { const m = sf(this.add.image(s(x), s(base - 48), kAg[0]).setDepth(D + 3.2).setAngle(-90)); m.setDisplaySize(s(112), s(13)); const p = sf(this.add.image(s(x), s(base - 126), kAg[1]).setDepth(D + 3.2).setAngle(-90)); p.setDisplaySize(s(46), s(15)); });
+      const t = sf(this.add.image(s(180), s(base + 12), kAg[2]).setDepth(D + 3.4)); t.setDisplaySize(s(268), s(30)); }
+    // (sin esas imágenes) postes y tabla con código
+    else {
     g.fillStyle(0x6a3a1a); g.fillRoundedRect(s(44), s(base), s(272), s(12), s(5));
     g.fillStyle(0xa8683a); g.fillRoundedRect(s(46), s(base + 1), s(268), s(5), s(3));
     px.forEach(x => { g.fillStyle(0x6a3a1a); g.fillRoundedRect(s(x - 5), s(base - 150), s(10), s(152), s(4)); g.fillStyle(0xc98a4a); g.fillRoundedRect(s(x - 3), s(base - 148), s(3), s(146), s(2));
-      g.fillStyle(0xf2c94c); g.fillCircle(s(x), s(base - 152), s(5)); });
+      g.fillStyle(0xf2c94c); g.fillCircle(s(x), s(base - 152), s(5)); }); }
     const info = sf(this.add.text(s(180), s(244), '', { fontFamily: FONT, fontSize: s(11) + 'px', color: '#fff1b0', fontStyle: 'bold', stroke: '#2a1430', strokeThickness: s(3) }).setOrigin(0.5).setDepth(D + 7));
     const spr = Array.from({ length: n }, (_, k) => { const key = 'a/acertijos/carrete_' + colores[k % colores.length];
       if (this.textures.exists(key)) return sf(this.add.image(0, 0, key).setDisplaySize(s(ancho(k)), s(alto)).setDepth(D + 5));
@@ -20435,7 +20508,7 @@ class Game extends Phaser.Scene {
     const ybi = i => y1 + (Math.floor(i / fila) + 1) * altoF + Math.floor(i / fila) * 8 - (arte ? 4 : 0);
     const TINTA = [0xd94a5a, 0x3a7be0, 0xf2c94c, 0x4cb86a, 0xa05ad8, 0xf08a3a, 0x48c8c8];
     const fondo = sf(this.add.graphics().setDepth(D + 3)); fondo.fillStyle(0x3a1a40, 0.95);
-    fondo.fillRoundedRect(s(180 - fila * paso / 2 - 4), s(y1 - 44 + (arte ? 14 : 0)), s(fila * paso + 8), s(total + 64 - (arte ? 14 : 0)), s(12));
+    if (!tablaCosida(this, M, 180 - fila * paso / 2 - 4, y1 - 44 + (arte ? 14 : 0), fila * paso + 8, total + 64 - (arte ? 14 : 0))) fondo.fillRoundedRect(s(180 - fila * paso / 2 - 4), s(y1 - 44 + (arte ? 14 : 0)), s(fila * paso + 8), s(total + 64 - (arte ? 14 : 0)), s(12));
     const info = sf(this.add.text(s(180), s(y1 - 28 + (arte ? 14 : 0)), '', { fontFamily: FONT, fontSize: s(11) + 'px', color: '#fff1b0', fontStyle: 'bold', stroke: '#2a1430', strokeThickness: s(3) }).setOrigin(0.5).setDepth(D + 7));
     const frascos = Array.from({ length: nf }, (_, i) => { const c = sf(this.add.container(s(cx(i)), s(ybi(i))).setDepth(D + 5)), tinta = this.add.graphics(); c.add(tinta);
       if (arte) { const im = this.add.image(0, 0, 'a/acertijos/frasco').setOrigin(0.5, 1); im.setScale(s(JH) / im.height); c.add(im); }
@@ -20490,7 +20563,7 @@ class Game extends Phaser.Scene {
         for (let j = 0; j < nn; j++) { const t0 = j / nn, t1 = (j + 0.55) / nn; g.lineBetween(s(p[0] + (q[0] - p[0]) * t0), s(p[1] + (q[1] - p[1]) * t0), s(p[0] + (q[0] - p[0]) * t1), s(p[1] + (q[1] - p[1]) * t1)); } }); }
     H.forEach(i => { g.fillStyle(0x4a1f4a, 0.85); g.fillEllipse(s(cx(i)), s(cy(i) + 4), s(cel * 0.36), s(cel * 0.2)); });
     const marcas = sf(this.add.graphics().setDepth(D + 4));
-    const info = sf(this.add.text(s(180), s(y0 - 34), '', { fontFamily: FONT, fontSize: s(11) + 'px', color: '#fff1b0', fontStyle: 'bold', stroke: '#2a1430', strokeThickness: s(3) }).setOrigin(0.5).setDepth(D + 7));
+    const info = letraCrema(M, sf(this.add.text(s(180), s(y0 - 34), '', { fontFamily: FONT, fontSize: s(11) + 'px', color: '#fff1b0', fontStyle: 'bold', stroke: '#2a1430', strokeThickness: s(3) }).setOrigin(0.5).setDepth(D + 7)));
     const pin = {}, nueva = (i, k) => { const key = 'a/agujas/alfiler' + (k % 5);
       let o; if (this.textures.exists(key)) { o = sf(this.add.image(s(cx(i)), s(cy(i) + 4), key).setOrigin(0.5, 0.92).setDepth(D + 5)); o.setScale(s(cel * 0.95) / o.height); }
       else { o = sf(this.add.container(s(cx(i)), s(cy(i) + 4)).setDepth(D + 5)); const q = this.add.graphics(); q.lineStyle(s(2), 0xd8d8e8); q.lineBetween(0, 0, 0, s(-cel * 0.6)); q.fillStyle([0xd94a5a, 0x3a7be0, 0xf2c94c, 0x4cb86a, 0xa05ad8][k % 5]); q.fillCircle(0, s(-cel * 0.66), s(cel * 0.16)); o.add(q); }
@@ -20531,15 +20604,17 @@ class Game extends Phaser.Scene {
   miniOvillos(M) {
     const { sf, D, A } = M, G = ovillosGenerar(A), { w, h } = G, cel = Math.min(36, 260 / Math.max(w, h));
     const x0 = 180 - w * cel / 2, y0 = 326 - h * cel / 2, cx = i => x0 + (i % w + 0.5) * cel, cy = i => y0 + (Math.floor(i / w) + 0.5) * cel;
-    const g = sf(this.add.graphics().setDepth(D + 3)); g.fillStyle(0x3a1a40, 0.95); g.fillRoundedRect(s(x0 - 6), s(y0 - 6), s(w * cel + 12), s(h * cel + 12), s(12));
+    const g = sf(this.add.graphics().setDepth(D + 3)), okT = tablaCosida(this, M, x0 - 6, y0 - 6, w * cel + 12, h * cel + 12), kS = [ARTE4 + 'casilla_abierta', ARTE4 + 'casilla_lino'], artS = kS.every(k => this.textures.exists(k));
+    if (!okT) { g.fillStyle(0x3a1a40, 0.95); g.fillRoundedRect(s(x0 - 6), s(y0 - 6), s(w * cel + 12), s(h * cel + 12), s(12)); }
     const artB = this.textures.exists(piezaR(this, 'bloque')), artC = this.textures.exists('a/acertijos/ovillos_cesta');
     G.M.forEach((v, i) => { if (v) { if (artB) { const o = sf(this.add.image(s(cx(i)), s(cy(i)), piezaR(this, 'bloque')).setDepth(D + 4)); o.setScale(s(cel * 1.02) / o.width); }
         else { g.fillStyle(0x8a7a90); g.fillRoundedRect(s(cx(i) - cel / 2 + 1), s(cy(i) - cel / 2 + 1), s(cel - 2), s(cel - 2), s(5)); } return; }
+      if (artS) { const o = sf(this.add.image(s(cx(i)), s(cy(i)), kS[(i % w + Math.floor(i / w)) % 2]).setDepth(D + 3.2)); o.setDisplaySize(s(cel * 1.02), s(cel * 1.02)); return; }
       g.fillStyle((i + Math.floor(i / w)) % 2 ? 0xe8d4ad : 0xf6e7c8); g.fillRect(s(cx(i) - cel / 2), s(cy(i) - cel / 2), s(cel), s(cel)); });
     G.metas.forEach(i => { if (artC) { const o = sf(this.add.image(s(cx(i)), s(cy(i)), 'a/acertijos/ovillos_cesta').setDepth(D + 4)); o.setScale(s(cel * 0.95) / o.width); return; }
       g.fillStyle(0xc98a4a); g.fillEllipse(s(cx(i)), s(cy(i) + 3), s(cel * 0.86), s(cel * 0.62)); g.fillStyle(0x7a4a20); g.fillEllipse(s(cx(i)), s(cy(i)), s(cel * 0.66), s(cel * 0.4));
       g.lineStyle(s(1.4), 0xf2c94c, 0.9); for (let k = -2; k <= 2; k++) g.lineBetween(s(cx(i) + k * cel * 0.14), s(cy(i) + cel * 0.06), s(cx(i) + k * cel * 0.14), s(cy(i) + cel * 0.3)); });
-    const info = sf(this.add.text(s(180), s(y0 - 22), '', { fontFamily: FONT, fontSize: s(11) + 'px', color: '#fff1b0', fontStyle: 'bold', stroke: '#2a1430', strokeThickness: s(3) }).setOrigin(0.5).setDepth(D + 7));
+    const info = letraCrema(M, sf(this.add.text(s(180), s(y0 - 22), '', { fontFamily: FONT, fontSize: s(11) + 'px', color: '#fff1b0', fontStyle: 'bold', stroke: '#2a1430', strokeThickness: s(3) }).setOrigin(0.5).setDepth(D + 7)));
     const kN = ['a/personajes/nube', 'a/personajes/nube_vuelo1'].find(k => this.textures.exists(k));
     const nube = kN ? sf(this.add.image(0, 0, kN).setDepth(D + 6)) : sf(this.add.circle(0, 0, s(cel * 0.34), 0xf08a3a).setDepth(D + 6)); if (kN) nube.setScale(s(cel * 0.95) / nube.width);
     const ovs = [];
@@ -20561,8 +20636,8 @@ class Game extends Phaser.Scene {
     const zona = sf(this.add.zone(s(180), s(y0 + h * cel / 2), s(w * cel), s(h * cel)).setInteractive().setDepth(D + 8));
     zona.on('pointerdown', p => { p = this.pm(p); const c = Math.floor((p.x / s(1) - x0) / cel), r = Math.floor((p.y / s(1) - y0) / cel); if (c >= 0 && r >= 0 && c < w && r < h) M.tocar(r * w + c); });
     // deshacer el último empuje (botón pequeño debajo del tablero)
-    M.msg.setY(s(y0 + h * cel + 48));   // el aviso va debajo del botón de deshacer
-    const yb = y0 + h * cel + 18, bd = sf(this.add.text(s(180), s(yb), 'Deshacer empuje', { fontFamily: FONT, fontSize: s(11) + 'px', color: '#3a1e14', fontStyle: 'bold', backgroundColor: '#f2c94c', padding: { x: s(8), y: s(4) } }).setOrigin(0.5).setDepth(D + 9).setInteractive());
+    M.msg.setY(s(y0 + h * cel + 54));   // el aviso va debajo del botón de deshacer
+    const yb = y0 + h * cel + 24, bd = botonTela(this, M, 180, yb, 150, 28, 'Deshacer empuje', 12) || sf(this.add.text(s(180), s(yb), 'Deshacer empuje', { fontFamily: FONT, fontSize: s(11) + 'px', color: '#3a1e14', fontStyle: 'bold', backgroundColor: '#f2c94c', padding: { x: s(8), y: s(4) } }).setOrigin(0.5).setDepth(D + 9).setInteractive());
     bd.on('pointerdown', () => { if (M.resuelto || !M.hist.length) return; const [C, p] = M.hist.pop(); M.cajas = C; M.p = p; M.empujes = Math.max(0, M.empujes - 1); Sfx.click(); M.msg.setText(''); dibuja(true); });
     // chispas y temblor (animarMini): dónde está cada casilla
     M.nCasillas = w * h; M.pos = i => ({ x: cx(i), y: cy(i) });
@@ -20578,10 +20653,10 @@ class Game extends Phaser.Scene {
   miniBotones(M) {
     const { sf, D, A } = M, P = botonesGenerar(A), { w, h, B } = P, cel = Math.min(40, 270 / Math.max(w, h));
     const x0 = 180 - w * cel / 2, y0 = 326 - h * cel / 2, cx = i => x0 + (i % w + 0.5) * cel, cy = i => y0 + (Math.floor(i / w) + 0.5) * cel;
-    const g = sf(this.add.graphics().setDepth(D + 3)); g.fillStyle(0x3a1a40, 0.95); g.fillRoundedRect(s(x0 - 8), s(y0 - 8), s(w * cel + 16), s(h * cel + 16), s(12));
-    g.fillStyle(0x52305c, 0.5); for (let i = 0; i < w * h; i++) g.fillCircle(s(cx(i)), s(cy(i)), s(2));
+    const g = sf(this.add.graphics().setDepth(D + 3)); if (!tablaCosida(this, M, x0 - 8, y0 - 8, w * cel + 16, h * cel + 16)) { g.fillStyle(0x3a1a40, 0.95); g.fillRoundedRect(s(x0 - 8), s(y0 - 8), s(w * cel + 16), s(h * cel + 16), s(12)); }
+    g.fillStyle(0xf2c14e, 0.35); for (let i = 0; i < w * h; i++) g.fillCircle(s(cx(i)), s(cy(i)), s(2));
     const gh = sf(this.add.graphics().setDepth(D + 4));
-    const info = sf(this.add.text(s(180), s(y0 - 24), '', { fontFamily: FONT, fontSize: s(11) + 'px', color: '#fff1b0', fontStyle: 'bold', stroke: '#2a1430', strokeThickness: s(3) }).setOrigin(0.5).setDepth(D + 7));
+    const info = letraCrema(M, sf(this.add.text(s(180), s(y0 - 24), '', { fontFamily: FONT, fontSize: s(11) + 'px', color: '#fff1b0', fontStyle: 'bold', stroke: '#2a1430', strokeThickness: s(3) }).setOrigin(0.5).setDepth(D + 7)));
     const kA = 'a/acertijos/luz_boton1', kL = 'a/acertijos/luz_boton1_on', art = this.textures.exists(kA) && this.textures.exists(kL);
     const bot = {}; B.forEach((n, i) => {
       const im = art ? sf(this.add.image(s(cx(i)), s(cy(i)), kA).setDepth(D + 5)) : sf(this.add.circle(s(cx(i)), s(cy(i)), s(cel * 0.4), 0x3a7be0).setDepth(D + 5));
@@ -20589,11 +20664,13 @@ class Game extends Phaser.Scene {
       const tx = sf(this.add.text(s(cx(i)), s(cy(i)), String(n), { fontFamily: TITLE_FONT, fontSize: s(cel * 0.48) + 'px', color: '#ffffff', fontStyle: 'bold', stroke: '#2a1430', strokeThickness: s(4) }).setOrigin(0.5).setDepth(D + 6));
       bot[i] = { im, tx }; });
     let sel = -1;
-    const dibuja = () => { gh.clear();
+    const cu = this.textures.exists('a/acertijos/lab_hilo') ? capaMini(this, M, 4.2) : null;
+    const dibuja = () => { gh.clear(); if (cu) cu.empieza();
       for (const [k, v] of Object.entries(M.H)) { if (!v) continue; const [a, b] = k.split('-').map(Number), vert = a % w === b % w, off = v === 2 ? 3.5 : 0;
-        [-off, off].slice(0, v === 2 ? 2 : 1).forEach(o => { const ox = vert ? o : 0, oy = vert ? 0 : o;
+        [-off, off].slice(0, v === 2 ? 2 : 1).forEach(o => { const ox = vert ? o : 0, oy = vert ? 0 : o; if (cu) { cu.cuerda(cx(a) + ox, cy(a) + oy, cx(b) + ox, cy(b) + oy, 6); return; }
           gh.lineStyle(s(4), 0x5a3a10, 1); gh.lineBetween(s(cx(a) + ox), s(cy(a) + oy), s(cx(b) + ox), s(cy(b) + oy));
           gh.lineStyle(s(2.2), 0xf2c94c, 1); gh.lineBetween(s(cx(a) + ox), s(cy(a) + oy), s(cx(b) + ox), s(cy(b) + oy)); }); }
+      if (cu) cu.fin();
       let listos = 0;
       B.forEach((n, i) => { const c = botonesCuenta(M.H, i), o = bot[i]; if (c === n) listos++;
         if (art) { o.im.setTexture(c === n ? kL : kA); o.im.setScale(s(cel * 0.92) / o.im.width); } else o.im.setFillStyle(c === n ? 0xf2c94c : 0x3a7be0);
@@ -20646,7 +20723,7 @@ class Game extends Phaser.Scene {
       const ca = sf(this.add.image(s(qi.x), s(qi.y), 'a/acertijos/lab_carrete').setDepth(D + 4)); ca.setScale(s(cel * 0.82) / ca.height);
       const me = sf(this.add.image(s(qf.x), s(qf.y), 'a/acertijos/lab_meta').setDepth(D + 4)); me.setScale(s(cel * 0.92) / me.height); }
     else { g.fillStyle(0xf2c94c, 1); g.fillCircle(s(qi.x), s(qi.y), s(cel * 0.3)); g.lineStyle(s(3), 0xd8d8e8, 1); g.strokeCircle(s(qf.x), s(qf.y), s(cel * 0.3)); }
-    const info = sf(this.add.text(s(M.zona.cx), s(tby - 8), '', { fontFamily: FONT, fontSize: s(11) + 'px', color: '#fff1b0', fontStyle: 'bold', stroke: '#2a1430', strokeThickness: s(3) }).setOrigin(0.5).setDepth(D + 7));
+    const info = letraCrema(M, sf(this.add.text(s(M.zona.cx), s(tby - 8), '', { fontFamily: FONT, fontSize: s(11) + 'px', color: '#fff1b0', fontStyle: 'bold', stroke: '#2a1430', strokeThickness: s(3) }).setOrigin(0.5).setDepth(D + 7)));
     // el hilo: con las piezas de Yesli del Laberinto (tramos, nuditos en las vueltas y la punta), o una línea dorada
     const hilo = sf(this.add.graphics().setDepth(D + 3)), pool = { hilo: [], nudo: [] };
     const pieza = (tipo, i) => { const L = pool[tipo]; if (!L[i]) L[i] = sf(this.add.image(0, 0, tipo === 'hilo' ? 'a/acertijos/lab_hilo' : 'a/acertijos/lab_hilo_nudo').setDepth(D + (tipo === 'hilo' ? 3.1 : 3.2))); return L[i]; };
@@ -20694,7 +20771,7 @@ class Game extends Phaser.Scene {
   miniAlternos(M) {
     const { sf, D, A } = M, P = altGenerar(A), n = P.n, cel = Math.min(42, 280 / n);
     const x0 = 180 - n * cel / 2, y0 = 326 - n * cel / 2, cx = i => x0 + (i % n + 0.5) * cel, cy = i => y0 + (Math.floor(i / n) + 0.5) * cel;
-    const g = sf(this.add.graphics().setDepth(D + 3)); g.fillStyle(0x3a1a40, 0.95); g.fillRoundedRect(s(x0 - 8), s(y0 - 8), s(n * cel + 16), s(n * cel + 16), s(12));
+    const g = sf(this.add.graphics().setDepth(D + 3)); if (!tablaCosida(this, M, x0 - 8, y0 - 8, n * cel + 16, n * cel + 16)) { g.fillStyle(0x3a1a40, 0.95); g.fillRoundedRect(s(x0 - 8), s(y0 - 8), s(n * cel + 16), s(n * cel + 16), s(12)); }
     const kV = 'a/acertijos/numeros_casilla_vacia', kF = 'a/acertijos/numeros_casilla', art = this.textures.exists(kV) && this.textures.exists(kF);
     const COL = ['rojo', 'azul'], TINTE = [0xd8443c, 0x3a7be0];
     const casilla = [], carrete = [];
@@ -20704,7 +20781,7 @@ class Game extends Phaser.Scene {
       const k = 'a/acertijos/carrete_' + COL[0], c = this.textures.exists(k) ? sf(this.add.image(s(cx(i)), s(cy(i)), k).setDepth(D + 5)) : sf(this.add.circle(s(cx(i)), s(cy(i)), s(cel * 0.3), TINTE[0]).setDepth(D + 5));
       c.setVisible(false); carrete.push(c); }
     const marca = sf(this.add.graphics().setDepth(D + 6));
-    const info = sf(this.add.text(s(180), s(y0 - 24), '', { fontFamily: FONT, fontSize: s(11) + 'px', color: '#fff1b0', fontStyle: 'bold', stroke: '#2a1430', strokeThickness: s(3) }).setOrigin(0.5).setDepth(D + 7));
+    const info = letraCrema(M, sf(this.add.text(s(180), s(y0 - 24), '', { fontFamily: FONT, fontSize: s(11) + 'px', color: '#fff1b0', fontStyle: 'bold', stroke: '#2a1430', strokeThickness: s(3) }).setOrigin(0.5).setDepth(D + 7)));
     let malas = [];
     const dibuja = () => { marca.clear();
       M.G.forEach((v, i) => { const c = carrete[i]; c.setVisible(v != null); if (v == null) return;
@@ -20739,7 +20816,7 @@ class Game extends Phaser.Scene {
     const { sf, D, A } = M, n = A.lado || 4, meta = Math.min(4, A.meta ?? 4), cel = Math.min(54, 230 / n);
     const x0 = 180 - n * cel / 2, y0 = 324 - n * cel / 2, cx = i => x0 + (i % n + 0.5) * cel, cy = i => y0 + (Math.floor(i / n) + 0.5) * cel;
     const kS = k => 'a/acertijos/saquito' + k, art = this.textures.exists(kS(0)), TINTE = [0xf0d2a0, 0x3a7be0, 0xa05ad8, 0xf2c94c, 0x4cb86a];
-    const g = sf(this.add.graphics().setDepth(D + 3)); g.fillStyle(0x3a1a40, 0.95); g.fillRoundedRect(s(x0 - 8), s(y0 - 8), s(n * cel + 16), s(n * cel + 16), s(12));
+    const g = sf(this.add.graphics().setDepth(D + 3)); if (!tablaCosida(this, M, x0 - 8, y0 - 8, n * cel + 16, n * cel + 16)) { g.fillStyle(0x3a1a40, 0.95); g.fillRoundedRect(s(x0 - 8), s(y0 - 8), s(n * cel + 16), s(n * cel + 16), s(12)); }
     const kV = 'a/acertijos/numeros_casilla_vacia';
     for (let i = 0; i < n * n; i++) { if (this.textures.exists(kV)) { const o = sf(this.add.image(s(cx(i)), s(cy(i)), kV).setDepth(D + 3.5)); o.setScale(s(cel * 0.96) / o.width); }
       else { g.fillStyle(0xd9b8c4, 1); g.fillRoundedRect(s(cx(i) - cel * 0.45), s(cy(i) - cel * 0.45), s(cel * 0.9), s(cel * 0.9), s(6)); } }
@@ -20747,7 +20824,7 @@ class Game extends Phaser.Scene {
     const ley = []; for (let k = 0; k <= meta; k++) { const lx = 180 + (k - meta / 2) * 40, ly = y0 - 30;
       const o = art ? sf(this.add.image(s(lx), s(ly), kS(k)).setDepth(D + 5)) : sf(this.add.circle(s(lx), s(ly), s(11), TINTE[k]).setDepth(D + 5)); if (art) o.setScale(s(26) / o.height);
       if (k < meta) sf(this.add.text(s(lx + 20), s(ly), '›', { fontFamily: FONT, fontSize: s(14) + 'px', color: '#fff1b0', fontStyle: 'bold' }).setOrigin(0.5).setDepth(D + 5)); ley.push(o); }
-    const info = sf(this.add.text(s(180), s(y0 + n * cel + 16), '', { fontFamily: FONT, fontSize: s(11) + 'px', color: '#fff1b0', fontStyle: 'bold', stroke: '#2a1430', strokeThickness: s(3) }).setOrigin(0.5).setDepth(D + 7));
+    const info = letraCrema(M, sf(this.add.text(s(180), s(y0 + n * cel + 16), '', { fontFamily: FONT, fontSize: s(11) + 'px', color: '#fff1b0', fontStyle: 'bold', stroke: '#2a1430', strokeThickness: s(3) }).setOrigin(0.5).setDepth(D + 7)));
     M.msg.setY(s(y0 + n * cel + 40));
     const fichas = []; for (let i = 0; i < n * n; i++) { const o = art ? sf(this.add.image(s(cx(i)), s(cy(i)), kS(0)).setDepth(D + 5)) : sf(this.add.circle(s(cx(i)), s(cy(i)), s(cel * 0.36), TINTE[0]).setDepth(D + 5)); o.setVisible(false); fichas.push(o); }
     let rnd = rndSemilla(A.semilla || 9), vueltas = 0;
@@ -20795,22 +20872,24 @@ class Game extends Phaser.Scene {
     const { sf, D, A } = M, n = A.lado || 6, cel = Math.min(40, 220 / n);
     const gen = atsGenerar({ lado: n, piezas: A.piezas || 10, minimo: A.minimo ?? 10, semilla: A.semilla || 7 });
     const x0 = 180 - n * cel / 2 - 8, y0 = 322 - n * cel / 2, fila = gen.P[0].l;
-    const g = sf(this.add.graphics().setDepth(D + 3)); g.fillStyle(0x3a1a40, 0.95); g.fillRoundedRect(s(x0 - 8), s(y0 - 8), s(n * cel + 16), s(n * cel + 16), s(12));
+    const g = sf(this.add.graphics().setDepth(D + 3)); if (!tablaCosida(this, M, x0 - 8, y0 - 8, n * cel + 16, n * cel + 16)) { g.fillStyle(0x3a1a40, 0.95); g.fillRoundedRect(s(x0 - 8), s(y0 - 8), s(n * cel + 16), s(n * cel + 16), s(12)); }
     // la salida: un hueco dorado en el borde derecho de la fila de la pieza roja
     g.fillStyle(0xf2c94c, 1); g.fillRoundedRect(s(x0 + n * cel + 2), s(y0 + fila * cel + 4), s(8), s(cel - 8), s(3));
-    sf(this.add.text(s(x0 + n * cel + 22), s(y0 + (fila + 0.5) * cel), '▶', { fontFamily: FONT, fontSize: s(18) + 'px', color: '#f2c94c', fontStyle: 'bold', stroke: '#2a1430', strokeThickness: s(3) }).setOrigin(0.5).setDepth(D + 5));
+    if (this.textures.exists(ARTE4 + 'flecha')) { const f = sf(this.add.image(s(x0 + n * cel + 23), s(y0 + (fila + 0.5) * cel), ARTE4 + 'flecha').setDepth(D + 5)); f.setScale(s(24) / f.width); }
+    else sf(this.add.text(s(x0 + n * cel + 22), s(y0 + (fila + 0.5) * cel), '▶', { fontFamily: FONT, fontSize: s(18) + 'px', color: '#f2c94c', fontStyle: 'bold', stroke: '#2a1430', strokeThickness: s(3) }).setOrigin(0.5).setDepth(D + 5));
     const kV = 'a/acertijos/numeros_casilla_vacia';
     for (let i = 0; i < n * n; i++) { const cx = x0 + (i % n + 0.5) * cel, cy = y0 + (Math.floor(i / n) + 0.5) * cel;
       if (this.textures.exists(kV)) { const o = sf(this.add.image(s(cx), s(cy), kV).setDepth(D + 3.5)); o.setScale(s(cel * 0.96) / o.width); }
       else { g.fillStyle(0xd9b8c4, 1); g.fillRoundedRect(s(cx - cel * 0.45), s(cy - cel * 0.45), s(cel * 0.9), s(cel * 0.9), s(6)); } }
-    const info = sf(this.add.text(s(180), s(y0 + n * cel + 16), '', { fontFamily: FONT, fontSize: s(11) + 'px', color: '#fff1b0', fontStyle: 'bold', stroke: '#2a1430', strokeThickness: s(3) }).setOrigin(0.5).setDepth(D + 7));
+    const info = letraCrema(M, sf(this.add.text(s(180), s(y0 + n * cel + 16), '', { fontFamily: FONT, fontSize: s(11) + 'px', color: '#fff1b0', fontStyle: 'bold', stroke: '#2a1430', strokeThickness: s(3) }).setOrigin(0.5).setDepth(D + 7)));
     M.msg.setY(s(y0 + n * cel + 40));
     // cada pieza: una tira de fieltro de su color con sus carretes encima, todo en un contenedor que se desliza
     const COL = [['rojo', 0x8e2a2a], ['amarillo', 0x8a6a1e], ['azul', 0x24508a], ['verde', 0x2f6b3a], ['violeta', 0x5a2f7a]];
     const piezas = gen.P.map((q, k) => { const [nom, tinte] = k ? COL[1 + (k - 1) % 4] : COL[0], an = q.h ? q.len * cel : cel, al = q.h ? cel : q.len * cel;
       const fondo = this.add.graphics(); fondo.fillStyle(tinte, 1); fondo.fillRoundedRect(s(3), s(3), s(an - 6), s(al - 6), s(9));
       fondo.lineStyle(s(2), k ? 0xf6e7c8 : 0xf2c94c, 0.9); fondo.strokeRoundedRect(s(3), s(3), s(an - 6), s(al - 6), s(9));
-      const hijos = [fondo], kC = 'a/acertijos/carrete_' + nom;
+      const CLARO = { rojo: 0xc83a44, amarillo: 0xe8b83a, azul: 0x3f7fd0, verde: 0x4fa858, violeta: 0x9360cc }, kRe = retazoColor(this, CLARO[nom]), kT = kRe && telaCosida(this, an - 3, al - 3, { clave: kRe, velo: 0 });
+      const hijos = [kT ? this.add.image(s(1.5), s(1.5), kT).setOrigin(0) : fondo], kC = 'a/acertijos/carrete_' + nom; if (kT) fondo.destroy();
       for (let j = 0; j < q.len; j++) { const ox = (q.h ? j + 0.5 : 0.5) * cel, oy = (q.h ? 0.5 : j + 0.5) * cel;
         if (this.textures.exists(kC)) { const o = this.add.image(s(ox), s(oy), kC); o.setScale(s(cel * 0.78) / o.height); hijos.push(o); }
         else hijos.push(this.add.circle(s(ox), s(oy), s(cel * 0.3), tinte).setStrokeStyle(s(2), 0xf6e7c8)); }
@@ -20849,14 +20928,14 @@ class Game extends Phaser.Scene {
     const x0 = 180 - n * cel / 2, y0 = 322 - n * cel / 2, cx = i => x0 + (i % n + 0.5) * cel, cy = i => y0 + (Math.floor(i / n) + 0.5) * cel;
     const NOM = ['rojo', 'azul', 'verde', 'amarillo', 'violeta', 'rosa'], TINTE = [0xd8433a, 0x3a7be0, 0x4cb86a, 0xf2c94c, 0xa05ad8, 0xf08cb4];
     const kC = k => 'a/acertijos/carrete_' + NOM[k], art = this.textures.exists(kC(0));
-    const g = sf(this.add.graphics().setDepth(D + 3)); g.fillStyle(0x3a1a40, 0.95); g.fillRoundedRect(s(x0 - 8), s(y0 - 8), s(n * cel + 16), s(n * cel + 16), s(12));
+    const g = sf(this.add.graphics().setDepth(D + 3)); if (!tablaCosida(this, M, x0 - 8, y0 - 8, n * cel + 16, n * cel + 16)) { g.fillStyle(0x3a1a40, 0.95); g.fillRoundedRect(s(x0 - 8), s(y0 - 8), s(n * cel + 16), s(n * cel + 16), s(12)); }
     const kV = 'a/acertijos/numeros_casilla_vacia', kE = 'a/acertijos/numeros_casilla_elegida';
     for (let i = 0; i < n * n; i++) { if (this.textures.exists(kV)) { const o = sf(this.add.image(s(cx(i)), s(cy(i)), kV).setDepth(D + 3.5)); o.setScale(s(cel * 0.96) / o.width); }
       else { g.fillStyle(0xd9b8c4, 1); g.fillRoundedRect(s(cx(i) - cel * 0.45), s(cy(i) - cel * 0.45), s(cel * 0.9), s(cel * 0.9), s(6)); } }
     // la casilla elegida se marca con la casilla dorada de Yesli (o un aro dorado si no está)
     const marca = this.textures.exists(kE) ? sf(this.add.image(0, 0, kE).setDepth(D + 4)) : sf(this.add.circle(0, 0, s(cel * 0.46)).setStrokeStyle(s(3), 0xf2c94c).setDepth(D + 4));
     if (marca.width && this.textures.exists(kE)) marca.setScale(s(cel * 0.98) / marca.width); marca.setVisible(false);
-    const info = sf(this.add.text(s(180), s(y0 + n * cel + 16), '', { fontFamily: FONT, fontSize: s(11) + 'px', color: '#fff1b0', fontStyle: 'bold', stroke: '#2a1430', strokeThickness: s(3) }).setOrigin(0.5).setDepth(D + 7));
+    const info = letraCrema(M, sf(this.add.text(s(180), s(y0 + n * cel + 16), '', { fontFamily: FONT, fontSize: s(11) + 'px', color: '#fff1b0', fontStyle: 'bold', stroke: '#2a1430', strokeThickness: s(3) }).setOrigin(0.5).setDepth(D + 7)));
     M.msg.setY(s(y0 + n * cel + 40));
     const fichas = []; for (let i = 0; i < n * n; i++) { const o = art ? sf(this.add.image(s(cx(i)), s(cy(i)), kC(0)).setDepth(D + 5)) : sf(this.add.circle(s(cx(i)), s(cy(i)), s(cel * 0.34), TINTE[0]).setDepth(D + 5)); fichas.push(o); }
     const pon = (i, v) => { const o = fichas[i]; o.setVisible(v != null); if (v == null) return; o.setPosition(s(cx(i)), s(cy(i))).setAlpha(1);
@@ -20914,18 +20993,20 @@ class Game extends Phaser.Scene {
     const { sf, D, A } = M, gen = trzGenerar({ lado: A.lado || 5, hilos: A.hilos || 18, cruces: A.cruces ?? 4, semilla: A.semilla || 7 }), n = gen.n, E = gen.E;
     const esp = Math.min(56, 220 / (n - 1)), x0 = 180 - esp * (n - 1) / 2, y0 = 318 - esp * (n - 1) / 2, px = v => x0 + (v % n) * esp, py = v => y0 + Math.floor(v / n) * esp;
     const grado = trzGrados(E), g0 = sf(this.add.graphics().setDepth(D + 3)), g = sf(this.add.graphics().setDepth(D + 4));
-    g0.fillStyle(0x3a1a40, 0.95); g0.fillRoundedRect(s(x0 - 26), s(y0 - 26), s(esp * (n - 1) + 52), s(esp * (n - 1) + 52), s(14));
+    if (!tablaCosida(this, M, x0 - 26, y0 - 26, esp * (n - 1) + 52, esp * (n - 1) + 52)) { g0.fillStyle(0x3a1a40, 0.95); g0.fillRoundedRect(s(x0 - 26), s(y0 - 26), s(esp * (n - 1) + 52), s(esp * (n - 1) + 52), s(14)); }
+    const cu = this.textures.exists('a/acertijos/lab_hilo') ? capaMini(this, M, 4.2) : null;
     const kB = 'a/acertijos/luz_boton0', kL = 'a/acertijos/luz_boton0_on', art = this.textures.exists(kB) && this.textures.exists(kL);
     const botones = []; for (let v = 0; v < n * n; v++) { if (!grado[v]) { botones.push(null); continue; }
       const o = art ? sf(this.add.image(s(px(v)), s(py(v)), kB).setDepth(D + 5)) : sf(this.add.circle(s(px(v)), s(py(v)), s(10), 0x8a5a9e).setStrokeStyle(s(2), 0xf6e7c8).setDepth(D + 5));
       if (art) o.setScale(s(24) / o.width); botones.push(o); }
-    const info = sf(this.add.text(s(180), s(y0 + esp * (n - 1) + 40), '', { fontFamily: FONT, fontSize: s(11) + 'px', color: '#fff1b0', fontStyle: 'bold', stroke: '#2a1430', strokeThickness: s(3) }).setOrigin(0.5).setDepth(D + 7));
+    const info = letraCrema(M, sf(this.add.text(s(180), s(y0 + esp * (n - 1) + 40), '', { fontFamily: FONT, fontSize: s(11) + 'px', color: '#fff1b0', fontStyle: 'bold', stroke: '#2a1430', strokeThickness: s(3) }).setOrigin(0.5).setDepth(D + 7)));
     M.msg.setY(s(y0 + esp * (n - 1) + 64));
     const puntadas = (a, b) => { const ax = px(a), ay = py(a), bx = px(b), by = py(b), L = Math.hypot(bx - ax, by - ay), k = Math.floor(L / 9);
       for (let i = 0; i < k; i++) { const t0 = (i * 9 + 2) / L, t1 = Math.min(1, (i * 9 + 7) / L); g.lineBetween(s(ax + (bx - ax) * t0), s(ay + (by - ay) * t0), s(ax + (bx - ax) * t1), s(ay + (by - ay) * t1)); } };
     const dibuja = () => { g.clear();
       g.lineStyle(s(2), 0xf6e7c8, 0.6); E.forEach(k => { if (!M.hechos.has(k)) { const [a, b] = k.split('-').map(Number); puntadas(a, b); } });
-      g.lineStyle(s(4.5), 0xf2c94c, 1); for (let i = 1; i < M.camino.length; i++) g.lineBetween(s(px(M.camino[i - 1])), s(py(M.camino[i - 1])), s(px(M.camino[i])), s(py(M.camino[i])));
+      if (cu) { cu.empieza(); for (let i = 1; i < M.camino.length; i++) cu.cuerda(px(M.camino[i - 1]), py(M.camino[i - 1]), px(M.camino[i]), py(M.camino[i]), 8); cu.fin(); }
+      else { g.lineStyle(s(4.5), 0xf2c94c, 1); for (let i = 1; i < M.camino.length; i++) g.lineBetween(s(px(M.camino[i - 1])), s(py(M.camino[i - 1])), s(px(M.camino[i])), s(py(M.camino[i]))); }
       const u = M.camino[M.camino.length - 1];
       botones.forEach((o, v) => { if (!o) return; const ya = v === u; if (art) { o.setTexture(ya ? kL : kB); o.setScale(s(ya ? 30 : 24) / o.width); } else o.setFillStyle(ya ? 0xf2c94c : 0x8a5a9e); });
       info.setText(`Hilos bordados: ${M.hechos.size} / ${E.length}`); };
@@ -21272,6 +21353,8 @@ class Game extends Phaser.Scene {
     const { sf, D, A } = M, G = islGenerar({ lado: A.lado || 7, islas: A.islas || 12, semilla: A.semilla || 7 }), n = G.n, I = G.I, E = G.E;
     const cel = Math.min(40, 280 / n), x0 = 180 - n * cel / 2, y0 = 300 - n * cel / 2, cx = c => x0 + (c % n + 0.5) * cel, cy = c => y0 + (Math.floor(c / n) + 0.5) * cel;
     const deIsla = new Map(I.map((x, k) => [x.c, k]));
+    const kAg = ARTE5 + 'casilla_agua', okT = this.textures.exists(kAg) && tablaCosida(this, M, x0 - 8, y0 - 8, n * cel + 16, n * cel + 16);   // el cielo de tela con nubes de Yesli
+    if (okT) for (let i = 0; i < n * n; i++) { const o = sf(this.add.image(s(cx(i)), s(cy(i)), kAg).setDepth(D + 2.95).setTint(0xe6f2ff)); o.setDisplaySize(s(cel * 1.02), s(cel * 1.02)); }
     const g = sf(this.add.graphics().setDepth(D + 3)), gi = sf(this.add.graphics().setDepth(D + 5));
     const nums = I.map(x => sf(this.add.text(s(cx(x.c)), s(cy(x.c) + 1), String(x.k), { fontFamily: TITLE_FONT, fontSize: s(cel * 0.46) + 'px', color: '#fff8dc', fontStyle: 'bold', stroke: '#2a1430', strokeThickness: s(2.5) }).setOrigin(0.5).setDepth(D + 6)));
     // Cap. IV: la islita flotante de Yesli (acertijos4) en cada isla; flotan despacio (sube y baja con su número)
@@ -21295,8 +21378,8 @@ class Game extends Phaser.Scene {
       gi.lineStyle(s(1), 0xffffff, 0.55); gi.strokeCircle(s(x), s(y), s(r * 0.7));                         // costura
       if (sel) { gi.lineStyle(s(3), 0xffd54a, 1); gi.strokeCircle(s(x), s(y), s(r * 1.08)); } };
     const dibuja = () => { const e = islEstado(G, M.H); g.clear(); gi.clear();
-      g.fillStyle(0x23345e, 0.95); g.fillRoundedRect(s(x0 - 8), s(y0 - 8), s(n * cel + 16), s(n * cel + 16), s(12));
-      g.fillStyle(0xbfdcf5, 1); g.fillRoundedRect(s(x0 - 2), s(y0 - 2), s(n * cel + 4), s(n * cel + 4), s(9));
+      if (!okT) { g.fillStyle(0x23345e, 0.95); g.fillRoundedRect(s(x0 - 8), s(y0 - 8), s(n * cel + 16), s(n * cel + 16), s(12));
+      g.fillStyle(0xbfdcf5, 1); g.fillRoundedRect(s(x0 - 2), s(y0 - 2), s(n * cel + 4), s(n * cel + 4), s(9)); }
       g.fillStyle(0xffffff, 0.55); for (let i = 0; i < n * n; i++) if (!deIsla.has(i)) g.fillCircle(s(cx(i)), s(cy(i)), s(1.6));
       E.forEach((x, k) => { if (M.H[k]) hilo(x, M.H[k]); });
       I.forEach((x, k) => isla(k, M.sel === k, e.sobra.has(k), e.justa.has(k)));
@@ -21760,7 +21843,8 @@ class Game extends Phaser.Scene {
       else B.forEach(i => barco(i, B, e.toca.has(i) || e.largo.has(i), G.barco.has(i)));
       numC.forEach((t, c) => t.setColor(e.K[c] > G.col[c] ? '#ff8a8a' : e.K[c] === G.col[c] ? '#9ef0a8' : '#fff1b0'));
       numF.forEach((t, f) => t.setColor(e.F[f] > G.fil[f] ? '#ff8a8a' : e.F[f] === G.fil[f] ? '#9ef0a8' : '#fff1b0'));
-      flota.forEach(b => { gb.fillStyle(0xfff6e0, 0.9); gb.fillRoundedRect(s(b.x), s(b.y), s(b.L * b.fc), s(b.fc * 0.9), s(b.fc * 0.4)); });
+      if (T.on) { if (!M.flotaIm) M.flotaIm = flota.map(b => { const o = sf(this.add.image(s(b.x + b.L * b.fc / 2), s(b.y + b.fc * 0.45), ARTE5 + 'barco').setDepth(D + 5)); o.setDisplaySize(s(b.L * b.fc), s(b.fc * 1.25)); return o; }); }
+      else flota.forEach(b => { gb.fillStyle(0xfff6e0, 0.9); gb.fillRoundedRect(s(b.x), s(b.y), s(b.L * b.fc), s(b.fc * 0.9), s(b.fc * 0.4)); });
       return e; };
     M.tocar = (i, a) => { if (M.resuelto || M.ocupado || i < 0 || i >= n * n || fijo(i)) return;
       const que = a || (M.barcos.has(i) ? 'agua' : M.agua.has(i) ? 'nada' : 'barco');
@@ -21951,6 +22035,8 @@ class Game extends Phaser.Scene {
         gp.lineStyle(s(cel * 0.16), mal ? 0xe0566a : 0xa83a5a, 1); gp.lineBetween(s(ax + ux * r), s(ay + uy * r), s(bx - ux * r), s(by - uy * r));
         gp.lineStyle(s(1.2), mal ? 0xffc0c8 : 0xf0a0b8, 0.9); for (let k = 1; k < 4; k++) { const t = k / 4, mx = ax + (bx - ax) * t, my = ay + (by - ay) * t; gp.lineBetween(s(mx - uy * cel * 0.05 - ux * 3), s(my + ux * cel * 0.05 - uy * 3), s(mx + uy * cel * 0.05 + ux * 3), s(my - ux * cel * 0.05 + uy * 3)); } });
       cp.fin();
+      if (T.on) { if (!M.numIm) M.numIm = G.num.map((k, q) => { if (k < 0) return null; const o = sf(this.add.image(s(ex(q)), s(ey(q)), ARTE4 + 'boton_madera').setDepth(D + 5.5)); o.setDisplaySize(s(cel * 0.58), s(cel * 0.58)); return o; });
+        M.numIm.forEach((o, q) => { if (o) { if (e.mal.has(q)) o.setTint(0xff9aa4); else if (e.toca[q] === G.num[q]) o.setTint(0xa8f0b4); else o.clearTint(); } }); return e; }
       G.num.forEach((k, q) => { if (k < 0) return; const bad = e.mal.has(q), lleno = e.toca[q] === k;
         gn.fillStyle(bad ? 0xffb0b8 : lleno ? 0xbfeec6 : 0xfff6e0, 1); gn.fillCircle(s(ex(q)), s(ey(q)), s(cel * 0.22)); gn.lineStyle(s(1.4), bad ? 0xa01e2a : 0xa8741e, 1); gn.strokeCircle(s(ex(q)), s(ey(q)), s(cel * 0.22)); });
       return e; };
@@ -22021,14 +22107,14 @@ class Game extends Phaser.Scene {
     const { sf, D, A } = M, maxV = A.maximo || 5, G = flnGenerar({ lado: A.lado || 6, semilla: A.semilla || 7, maxV }), n = G.n;
     const cel = Math.min(40, 270 / n), x0 = 180 - n * cel / 2, y0 = 268 - n * cel / 2, yp = y0 + n * cel + 34, bw = 40, xp = k => 180 + (k - (maxV - 1) / 2) * (bw + 6);
     const COL = [0, 0xf4a6b8, 0xf6d36b, 0x8fd18a, 0x7fb8ec, 0xc49be6, 0xf2a46a], OSC = [0, 0x9a3a54, 0x8a6a10, 0x2e6e2a, 0x24588a, 0x5e3a8a, 0x8a4a16];
-    const T = arteMini(this, M, n, x0, y0, cel, 0x3a2418);
+    const T = arteMini(this, M, n, x0, y0, cel, 0x3a2418), RET = COL.map((c, k) => k && T.on ? retazoColor(this, c) : null);
     const g = sf(this.add.graphics().setDepth(D + 3)), gb = sf(this.add.graphics().setDepth(D + 5));
     const tx = Array.from({ length: n * n }, (_, i) => sf(this.add.text(s(x0 + (i % n + 0.5) * cel), s(y0 + (Math.floor(i / n) + 0.5) * cel), '', { fontFamily: TITLE_FONT, fontSize: s(Math.min(17, cel * 0.48)) + 'px', color: '#3a2418', fontStyle: 'bold' }).setOrigin(0.5).setDepth(D + 6)));
     const tp = Array.from({ length: maxV }, (_, k) => sf(this.add.text(s(xp(k)), s(yp), String(k + 1), { fontFamily: TITLE_FONT, fontSize: s(17) + 'px', color: '#3a2418', fontStyle: 'bold' }).setOrigin(0.5).setDepth(D + 6)));
     const dibuja = () => { const e = flnEstado(G, M.V); g.clear(); gb.clear();
       if (!T.on) g.fillStyle(0x3a2418, 0.97), g.fillRoundedRect(s(x0 - 10), s(y0 - 10), s(n * cel + 20), s(n * cel + 20), s(10));
       M.V.forEach((v, i) => { const px = x0 + (i % n) * cel, py = y0 + Math.floor(i / n) * cel;
-        if (T.on) T.casilla(i, 'casilla_lino', v ? COL[v] : null); else { g.fillStyle(v ? COL[v] : 0xefe2c8, 1); g.fillRect(s(px), s(py), s(cel), s(cel)); }
+        if (T.on) { if (v && RET[v]) T.tela(i, RET[v]); else T.casilla(i, 'casilla_lino', v ? COL[v] : null); } else { g.fillStyle(v ? COL[v] : 0xefe2c8, 1); g.fillRect(s(px), s(py), s(cel), s(cel)); }
         if (e.mal.has(i)) { g.fillStyle(0xe0566a, 0.45); g.fillRect(s(px), s(py), s(cel), s(cel)); }
         if (!T.on) g.lineStyle(s(0.6), 0x8a6a4a, 0.35), g.strokeRect(s(px), s(py), s(cel), s(cel));
         tx[i].setText(v ? String(v) : '').setColor(G.dado[i] ? '#2a1408' : '#' + (OSC[v] || 0).toString(16).padStart(6, '0'));
@@ -22039,6 +22125,8 @@ class Game extends Phaser.Scene {
         if (c < n - 1 && M.V[i] !== M.V[i + 1]) gb.lineBetween(s(px + cel), s(py), s(px + cel), s(py + cel));
         if (r < n - 1 && M.V[i] !== M.V[i + n]) gb.lineBetween(s(px), s(py + cel), s(px + cel), s(py + cel)); }
       gb.lineStyle(s(2.5), 0xf2c14e, 1); gb.strokeRect(s(x0), s(y0), s(n * cel), s(n * cel));
+      if (T.on) { if (!M.palIm) M.palIm = Array.from({ length: maxV }, (_, k) => sf(this.add.image(s(xp(k)), s(yp), retazoColor(this, COL[k + 1]) || TELA_C).setDepth(D + 5.2)));
+        M.palIm.forEach((o, k) => { const sel = M.sel === k + 1; o.setDisplaySize(s(sel ? 43 : 37), s(sel ? 43 : 37)); if (sel) { gb.lineStyle(s(3), 0xfff1b0, 1); gb.strokeRoundedRect(s(xp(k) - 23), s(yp - 23), s(46), s(46), s(11)); } }); return e; }
       for (let k = 0; k < maxV; k++) { const sel = M.sel === k + 1; g.fillStyle(COL[k + 1], 1); g.fillRoundedRect(s(xp(k) - bw / 2), s(yp - 17), s(bw), s(34), s(8));
         g.lineStyle(s(sel ? 3 : 1.4), sel ? 0xfff1b0 : 0x3a2418, 1); g.strokeRoundedRect(s(xp(k) - bw / 2), s(yp - 17), s(bw), s(34), s(8)); }
       return e; };
@@ -22138,6 +22226,8 @@ class Game extends Phaser.Scene {
         if (c < n - 1 && de[i] !== de[i + 1]) gb.lineBetween(s(px + cel), s(py), s(px + cel), s(py + cel));
         if (r < n - 1 && de[i] !== de[i + n]) gb.lineBetween(s(px), s(py + cel), s(px + cel), s(py + cel)); }
       gb.lineStyle(s(2.5), 0xf2c14e, 1); gb.strokeRect(s(x0), s(y0), s(n * cel), s(n * cel));
+      if (T.on) { if (!M.palIm) M.palIm = Array.from({ length: n }, (_, k) => sf(this.add.image(s(xp(k)), s(yp), ARTE4 + 'boton_madera').setDepth(D + 5.2)));
+        M.palIm.forEach((o, k) => { const sel = M.sel === k + 1, l = bw + (sel ? 6 : 0); o.setDisplaySize(s(l), s(l)); if (sel) { o.setTint(0xffd860); gb.lineStyle(s(3), 0xfff1b0, 1); gb.strokeCircle(s(xp(k)), s(yp), s(l / 2 + 1)); } else o.clearTint(); }); return e; }
       for (let k = 0; k < n; k++) { const sel = M.sel === k + 1; g.fillStyle(sel ? 0xf6d36b : 0xe8d8b8, 1); g.fillCircle(s(xp(k)), s(yp), s(bw / 2));
         g.lineStyle(s(sel ? 3 : 1.4), sel ? 0xfff1b0 : 0x3a2418, 1); g.strokeCircle(s(xp(k)), s(yp), s(bw / 2));
         g.fillStyle(0x3a2418, 0.35); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => g.fillCircle(s(xp(k) + a * bw * 0.28), s(yp + b * bw * 0.28), s(1.6))); }
@@ -22319,6 +22409,17 @@ class Game extends Phaser.Scene {
     const limpiar = M.limpiar; M.limpiar = () => { if (limpiar) limpiar(); reposo.remove(); vivos.splice(0).forEach(o => { this.tweens.killTweensOf(o); o.destroy(); }); this.tweens.killTweensOf(tablero); };
   }
 
+  // Los minijuegos que no tenían animación al ganar (laberinto, reloj, sudoku, tetris, puntada…): el destello dorado de Yesli en el
+  // centro del tablero y una lluvia de chispas doradas (24 dic 2026).
+  celebrarMini(M) {
+    if (!this.textures.exists('a/acertijos5/destello')) return;
+    const exito = M.exito, cy = M.crema ? 370 : 330; M.exito = () => { if (M.resuelto) return; exito();
+      const d = M.sf(this.add.image(s(180), s(cy), 'a/acertijos5/destello').setDepth(M.D + 7)), e0 = s(24) / Math.max(d.width, d.height); d.setScale(e0);
+      this.tweens.add({ targets: d, scale: e0 * 8, alpha: { from: 1, to: 0 }, angle: 25, duration: 750, ease: 'Quad.easeOut' });
+      for (let k = 0; k < 14; k++) { const a = k * Math.PI / 7, r = 70 + (k % 3) * 28, o = M.sf(this.add.image(s(180), s(cy), 'a/acertijos5/destello').setDepth(M.D + 7)); o.setScale(s(k % 2 ? 22 : 15) / o.width);
+        this.tweens.add({ targets: o, x: s(180 + Math.cos(a) * r), y: s(cy + Math.sin(a) * r), alpha: { from: 1, to: 0 }, angle: 120, duration: 620 + (k % 3) * 90, ease: 'Quad.easeOut' }); } };
+  }
+
   // TEÑIR LA TELA (nuevo, 2-10): una tela de cuadritos de colores. Al elegir un color, la mancha de la esquina de arriba a
   // la izquierda se tiñe de ese color y se une con los cuadritos vecinos iguales. Hay que teñir TODA la tela con pocas tintas.
   miniTenir(M) {
@@ -22331,17 +22432,17 @@ class Game extends Phaser.Scene {
       return vis; };
     const tenir = (t, col) => { const m = mancha(t); const u = t.slice(); m.forEach(i => u[i] = col); return u; };
     const voraz = t => { let n = 0, u = t.slice(); while (mancha(u).size < N_ * N_ && n < 60) { let best = -1, bc = 0; COLS.forEach((_, c) => { if (c === u[0]) return; const k = mancha(tenir(u, c)).size; if (k > best) { best = k; bc = c; } }); u = tenir(u, bc); n++; } return n; };
-    const artT = this.textures.exists('a/acertijos/tenir_cuadro');
-    const cuadT = artT ? Array.from({ length: N_ * N_ }, (_, i) => { const o = sf(this.add.image(s(x0 + (i % N_ + 0.5) * cel), s(y0 + (Math.floor(i / N_) + 0.5) * cel), 'a/acertijos/tenir_cuadro').setDepth(D + 4)); o.setScale(s(cel) / o.width); return o; }) : null;
-    const dibuja = () => { g.clear(); g.fillStyle(0x3a1a40, 0.95); g.fillRoundedRect(s(x0 - 7), s(y0 - 7), s(N_ * cel + 14), s(N_ * cel + 14), s(10));
-      if (artT) { M.t.forEach((c, i) => cuadT[i].setTint(COLS[c])); info.setText(`Tintas: ${M.usadas} / ${M.max}`); return; }
+    const kQ = [TELA_C, 'a/acertijos/tenir_cuadro'].find(k => this.textures.exists(k)), artT = !!kQ, RET = COLS.map(c => retazoColor(this, c)), okT = tablaCosida(this, M, x0 - 7, y0 - 7, N_ * cel + 14, N_ * cel + 14);   // cuadritos de lino cosido, teñidos
+    const cuadT = artT ? Array.from({ length: N_ * N_ }, (_, i) => { const o = sf(this.add.image(s(x0 + (i % N_ + 0.5) * cel), s(y0 + (Math.floor(i / N_) + 0.5) * cel), kQ).setDepth(D + 4)); o.setDisplaySize(s(cel), s(cel)); return o; }) : null;
+    const dibuja = () => { g.clear(); if (!okT) { g.fillStyle(0x3a1a40, 0.95); g.fillRoundedRect(s(x0 - 7), s(y0 - 7), s(N_ * cel + 14), s(N_ * cel + 14), s(10)); }
+      if (artT) { M.t.forEach((c, i) => { const o = cuadT[i]; if (RET[c]) { if (o.__c !== c) { o.setTexture(RET[c]); o.setDisplaySize(s(cel), s(cel)); o.__c = c; } } else o.setTint(COLS[c]); }); info.setText(`Tintas: ${M.usadas} / ${M.max}`); return; }
       const m = mancha(M.t);
       M.t.forEach((c, i) => { const px = x0 + (i % N_) * cel, py = y0 + Math.floor(i / N_) * cel; g.fillStyle(COLS[c]); g.fillRoundedRect(s(px + 1), s(py + 1), s(cel - 2), s(cel - 2), s(4));
         if (m.has(i)) { g.lineStyle(s(0.9), 0xffffff, 0.6); g.strokeRoundedRect(s(px + 3), s(py + 3), s(cel - 6), s(cel - 6), s(2)); } });   // la mancha ya teñida lleva costurita
       info.setText(`Tintas: ${M.usadas} / ${M.max}`); };
     // tinteros: un botón por color
     const bots = COLS.map((col, c) => { const x = 180 + (c - (COLS.length - 1) / 2) * 52, y = 538;
-      const o = sf(this.add.circle(s(x), s(y), s(21), col).setStrokeStyle(s(3), 0xfff1b0).setDepth(D + 5));
+      const o = botonColor(this, M, x, y, 46, col) || sf(this.add.circle(s(x), s(y), s(21), col).setStrokeStyle(s(3), 0xfff1b0).setDepth(D + 5));
       const z = sf(this.add.zone(s(x), s(y), s(48), s(48)).setInteractive().setDepth(D + 8)); z.on('pointerdown', () => { Sfx.init(); Sfx.click(); M.elegir(c); }); return o; });
     M.elegir = c => { if (M.resuelto || c === M.t[0]) return; M.t = tenir(M.t, c); M.usadas++; Sfx.tone(400 + c * 60, 0.08, 'triangle', 0.04); dibuja();
       if (mancha(M.t).size === N_ * N_) { M.exito(); return; }
@@ -22369,7 +22470,16 @@ class Game extends Phaser.Scene {
       usados.n++; par.forEach(o => { o.setVisible(true).setPosition(s(x), s(y)); o.setScale(s(alto) / o.height); }); par[1].setTint(col); };
     const carrete = (x, y, col, r = 9) => { if (artC) return carreteArte(x, y, col, r * 2.3); g.fillStyle(0x6a3a1a); g.fillRoundedRect(s(x - r * 0.9), s(y - r), s(r * 1.8), s(r * 0.35), s(2)); g.fillRoundedRect(s(x - r * 0.9), s(y + r * 0.65), s(r * 1.8), s(r * 0.35), s(2));
       g.fillStyle(col); g.fillRoundedRect(s(x - r * 0.65), s(y - r * 0.7), s(r * 1.3), s(r * 1.4), s(3)); };
-    const dibuja = () => { usados.n = 0; pool.forEach(par => par.forEach(o => o.setVisible(false))); g.clear(); if (!crema) { g.fillStyle(0x3a1a40, 0.95); g.fillRoundedRect(s(x0 - 14), s(y0 - 12), s(196), s(INT * fila + 50), s(10)); }
+    // con las imágenes de Yesli: casillas de tela, sus carretes de colores, y de pista sus botones (dorado = en su sitio, plateado = en otro)
+    const kCa = [0, 2, 3, 1, 4, 5].map(k => 'a/acertijos/carrete' + k), kB1 = ARTE5 + 'boton_dorado', kB2 = 'a/acertijos/luces_boton', kV = 'a/acertijos/numeros_casilla_vacia', kE = 'a/acertijos/numeros_casilla';
+    const cap = crema && [...kCa, kB1, kB2, kV, kE].every(k => this.textures.exists(k)) ? capaMini(this, M, 4) : null;
+    const carr = (x, y, c, alto) => cap.pon(kCa[c], x, y, alto * 0.75, alto, c === 5 ? { tinte: 0xffa050 } : {});
+    const dibujaArte = () => { g.clear(); cap.empieza();
+      for (let k = 0; k < INT; k++) { const y = y0 + k * fila + 2, h = M.hist[k]; for (let j = 0; j < K; j++) { const x = x0 + j * 30; cap.pon(kV, x, y, 24, 24, { alfa: h ? 1 : 0.6 }); if (h) carr(x, y, h.g[j], 21); }
+        for (let j = 0; j < K; j++) { const px = x0 + 123 + (j % 2) * 13, py = y - 6 + Math.floor(j / 2) * 12, v = !h ? 0 : j < h.bien ? 1 : j < h.bien + h.casi ? 2 : 0;
+          if (v) cap.pon(v === 1 ? kB1 : kB2, px, py, 12, 12); else { g.fillStyle(0x6a2f7a, 0.16); g.fillCircle(s(px), s(py), s(3)); } } }
+      const yA = y0 + INT * fila + 16; M.prueba.forEach((c, j) => { cap.pon(kE, x0 + j * 30, yA, 29, 29); if (c != null) carr(x0 + j * 30, yA, c, 24); }); cap.fin(); };
+    const dibuja = () => { if (cap) return dibujaArte(); usados.n = 0; pool.forEach(par => par.forEach(o => o.setVisible(false))); g.clear(); if (!crema) { g.fillStyle(0x3a1a40, 0.95); g.fillRoundedRect(s(x0 - 14), s(y0 - 12), s(196), s(INT * fila + 50), s(10)); }
       else for (let k = 0; k < INT; k++) { g.fillStyle(0x6a2f7a, k % 2 ? 0.05 : 0.1); g.fillRoundedRect(s(x0 - 14), s(y0 + k * fila - 9), s(158), s(fila - 2), s(6)); }
       for (let k = 0; k < INT; k++) { const y = y0 + k * fila + 2, h = M.hist[k];
         for (let j = 0; j < K; j++) { const x = x0 + j * 30; if (h) carrete(x, y, COLS[h.g[j]]); else { g.fillStyle(crema ? 0x6a2f7a : 0xf3e3c3, crema ? 0.2 : 0.18); g.fillCircle(s(x), s(y), s(5)); } }
@@ -22378,12 +22488,13 @@ class Game extends Phaser.Scene {
       const yA = y0 + INT * fila + 16; g.lineStyle(s(2), crema ? 0x9a5ab0 : 0xf2c94c, 0.8); g.strokeRoundedRect(s(x0 - 12), s(yA - 13), s(122), s(26), s(8));
       M.prueba.forEach((c, j) => { const x = x0 + j * 30; if (c != null) carrete(x, yA, COLS[c], 10); else { g.lineStyle(s(1.5), crema ? 0x6a2f7a : 0xfff1b0, 0.6); g.strokeCircle(s(x), s(yA), s(8)); } }); };
     COLS.forEach((col, c) => { const x = 180 + (c - (COLS.length - 1) / 2) * 50, y = crema ? 550 : 538;
-      sf(this.add.circle(s(x), s(y), s(crema ? 18 : 20), col).setStrokeStyle(s(3), 0xfff1b0).setDepth(D + 5));
+      if (cap) { const f = sf(this.add.image(s(x), s(y), 'a/acertijos/numeros_mas').setDepth(D + 5)); f.setScale(s(46) / f.width); const o = sf(this.add.image(s(x), s(y), kCa[c]).setDepth(D + 5.1)); o.setScale(s(27) / o.height); if (c === 5) o.setTint(0xffa050); }
+      else sf(this.add.circle(s(x), s(y), s(crema ? 18 : 20), col).setStrokeStyle(s(3), 0xfff1b0).setDepth(D + 5));
       const z = sf(this.add.zone(s(x), s(y), s(46), s(46)).setInteractive().setDepth(D + 8)); z.on('pointerdown', () => { Sfx.init(); Sfx.click(); M.poner(c); }); });
     // quitar el último y probar
     const bq = sf(this.add.text(s(crema ? 306 : 300), s(y0 + INT * fila + 16), '⌫', { fontFamily: FONT, fontSize: s(18) + 'px', color: crema ? '#6a2f7a' : '#fff1b0', fontStyle: 'bold', ...(crema ? {} : { stroke: '#2a1430', strokeThickness: s(3) }) }).setOrigin(0.5).setDepth(D + 6).setInteractive());
     bq.on('pointerdown', () => { Sfx.click(); M.quitar(); });
-    const bp = sf(this.add.text(s(crema ? 262 : 258), s(y0 + INT * fila + 16), 'Probar', { fontFamily: TITLE_FONT, fontSize: s(13) + 'px', color: '#3a1e14', fontStyle: 'bold', backgroundColor: '#f2c94c', padding: { x: s(8), y: s(4) } }).setOrigin(0.5).setDepth(D + 6).setInteractive());
+    const bp = (crema && botonTela(this, M, 262, y0 + INT * fila + 16, 72, 30, 'Probar', 13)) || sf(this.add.text(s(crema ? 262 : 258), s(y0 + INT * fila + 16), 'Probar', { fontFamily: TITLE_FONT, fontSize: s(13) + 'px', color: '#3a1e14', fontStyle: 'bold', backgroundColor: '#f2c94c', padding: { x: s(8), y: s(4) } }).setOrigin(0.5).setDepth(D + 6).setInteractive());
     bp.on('pointerdown', () => { Sfx.click(); M.probar(); });
     M.poner = c => { if (M.resuelto) return; const j = M.prueba.indexOf(null); if (j < 0) return; M.prueba[j] = c; Sfx.tone(440 + c * 50, 0.05, 'triangle', 0.03); dibuja(); };
     M.quitar = () => { for (let j = K - 1; j >= 0; j--) if (M.prueba[j] != null) { M.prueba[j] = null; break; } dibuja(); };
@@ -22412,16 +22523,21 @@ class Game extends Phaser.Scene {
     const yF = f => arte ? 320 + f * 105 : 270 + f * 100;
     const info = sf(this.add.text(s(180), s(arte ? 262 : 214), '', { fontFamily: TITLE_FONT, fontSize: s(arte ? 13 : 11) + 'px', color: arte ? '#6a2f7a' : '#fff1b0', fontStyle: 'bold', ...(arte ? {} : { stroke: '#2a1430', strokeThickness: s(3) }) }).setOrigin(0.5).setDepth(D + 5));
     const marca = arte ? sf(this.add.image(0, 0, 'a/acertijos/numeros_casilla_elegida').setDepth(D + 3.5).setVisible(false)) : null;
-    const dibuja = () => { g.clear();
+    // cada fila es una tira de fieltro cosido; las puntadas hechas son la cuerda dorada de Yesli y la aguja, su aguja dorada
+    const tiras = arte ? Array.from({ length: FILAS }, (_, f) => tablaCosida(this, M, xa - 18, yF(f) - 26, xb - xa + 36, 52, { m: 0, velo: 0.22 })) : [], okT = tiras.length && tiras.every(Boolean);
+    const cu = okT && this.textures.exists('a/acertijos/lab_hilo') ? capaMini(this, M, 4) : null, imA = okT && this.textures.exists('a/acertijos/aguja') ? sf(this.add.image(0, 0, 'a/acertijos/aguja').setOrigin(0.95, 0.96).setAngle(40).setDepth(D + 5.5)) : null;
+    if (imA) imA.setScale(s(62) / imA.height);
+    const dibuja = () => { g.clear(); if (cu) cu.empieza(); if (okT) tiras.forEach((o, f) => o.setAlpha(f <= M.fila ? 1 : 0.55));
       if (!arte) { g.fillStyle(0xf3e3c3, 0.96); g.fillRoundedRect(s(40), s(228), s(280), s(200), s(14)); g.lineStyle(s(2), 0xc9a06a, 0.8); g.strokeRoundedRect(s(46), s(234), s(268), s(188), s(10)); }
       for (let f = 0; f < FILAS; f++) { const y = yF(f), act = f === M.fila;
-        g.lineStyle(s(1.5), 0xb8946a, act ? 0.9 : 0.4); for (let x = xa; x < xb; x += 10) g.lineBetween(s(x), s(y), s(x + 5), s(y));   // costura marcada (rayitas)
+        g.lineStyle(s(okT ? 2 : 1.5), okT ? 0xf6e7c8 : 0xb8946a, act ? 0.9 : 0.4); for (let x = xa; x < xb; x += 10) g.lineBetween(s(x), s(y), s(x + 5), s(y));   // costura marcada (rayitas)
         const hechas = Math.max(0, Math.min(POR, M.hechas - f * POR));
-        for (let k = 0; k < hechas; k++) { const x = xa + (k + 0.5) * (xb - xa) / POR; g.lineStyle(s(3.2), 0xd4a020); g.lineBetween(s(x - 9), s(y), s(x + 9), s(y)); g.fillStyle(0x8a5a10); g.fillCircle(s(x - 9), s(y), s(1.6)); g.fillCircle(s(x + 9), s(y), s(1.6)); } }
+        for (let k = 0; k < hechas; k++) { const x = xa + (k + 0.5) * (xb - xa) / POR; if (cu) { cu.cuerda(x - 11, y, x + 11, y, 9); continue; } g.lineStyle(s(3.2), 0xd4a020); g.lineBetween(s(x - 9), s(y), s(x + 9), s(y)); g.fillStyle(0x8a5a10); g.fillCircle(s(x - 9), s(y), s(1.6)); g.fillCircle(s(x + 9), s(y), s(1.6)); } }
+      if (cu) cu.fin();
       if (marca) { marca.setVisible(!!M.zona); if (M.zona) { marca.setPosition(s(M.zona.x), s(yF(M.fila))); marca.setDisplaySize(s(M.zona.w + 10), s(40)); } }
       else if (M.zona) { const y = yF(M.fila); g.fillStyle(0xf2c94c, 0.45); g.fillRoundedRect(s(M.zona.x - M.zona.w / 2), s(y - 14), s(M.zona.w), s(28), s(6)); g.lineStyle(s(2), 0xd4a020); g.strokeRoundedRect(s(M.zona.x - M.zona.w / 2), s(y - 14), s(M.zona.w), s(28), s(6)); }
       info.setText(`Puntadas: ${M.hechas} / ${META}`); };
-    const aguja = () => { gA.clear(); if (M.resuelto) return; const y = yF(M.fila), x = M.ax;
+    const aguja = () => { gA.clear(); if (imA) imA.setVisible(!M.resuelto); if (M.resuelto) return; const y = yF(M.fila), x = M.ax; if (imA) { imA.setPosition(s(x), s(y + 8)); return; }
       gA.fillStyle(0x2a1430, 0.35); gA.fillTriangle(s(x - 3), s(y - 40), s(x + 5), s(y - 40), s(x + 2), s(y + 12));
       gA.fillStyle(0xe8e8f2); gA.fillTriangle(s(x - 4), s(y - 42), s(x + 4), s(y - 42), s(x), s(y + 10)); gA.lineStyle(s(1.4), 0x6a6a7a); gA.strokeEllipse(s(x), s(y - 35), s(3.4), s(7));
       gA.lineStyle(s(2.2), 0xf2c94c); gA.beginPath(); gA.moveTo(s(x), s(y - 35)); gA.lineTo(s(x - 18), s(y - 50)); gA.lineTo(s(x - 30), s(y - 44)); gA.strokePath(); };
@@ -23132,8 +23248,11 @@ class Game extends Phaser.Scene {
     // dibujo: fondo de cada casilla + tramos de cremallera
     const kz = 'a/retos/cremallera', okz = this.textures.exists(kz);
     const marco = sf(this.add.graphics().setDepth(D + 2)); marco.fillStyle(0x3a1a40, 0.95); marco.fillRoundedRect(s(x0 - 10), s(y0 - 10), s(N_ * cel + 20), s(N_ * cel + 20), s(12));
-    marco.fillStyle(0xf3e3c3); for (let i = 0; i < N_ * N_; i++) marco.fillRoundedRect(s(x0 + (i % N_) * cel + 2), s(y0 + Math.floor(i / N_) * cel + 2), s(cel - 4), s(cel - 4), s(6));
-    const flecha = (x, y, col) => { const g = sf(this.add.graphics().setDepth(D + 3)); g.fillStyle(col); g.fillTriangle(s(x - 8), s(y - 9), s(x - 8), s(y + 9), s(x + 8), s(y)); return g; };
+    const okT = tablaCosida(this, M, x0 - 8, y0 - 8, N_ * cel + 16, N_ * cel + 16, { prof: 2.1 }), kQ = ARTE4 + 'casilla_lino', artQ = this.textures.exists(kQ); if (okT) marco.clear();
+    if (artQ) for (let i = 0; i < N_ * N_; i++) { const o = sf(this.add.image(s(x0 + (i % N_ + 0.5) * cel), s(y0 + (Math.floor(i / N_) + 0.5) * cel), kQ).setDepth(D + 3)); o.setDisplaySize(s(cel - 1), s(cel - 1)); }
+    marco.fillStyle(0xf3e3c3); if (!artQ) for (let i = 0; i < N_ * N_; i++) marco.fillRoundedRect(s(x0 + (i % N_) * cel + 2), s(y0 + Math.floor(i / N_) * cel + 2), s(cel - 4), s(cel - 4), s(6));
+    const kF = ARTE4 + 'flecha', artF = this.textures.exists(kF);
+    const flecha = (x, y, col) => { if (artF) { const o = sf(this.add.image(s(x), s(y), kF).setDepth(D + 3)); o.setScale(s(27) / o.width); if (col === 0xbfb3c9) o.setTint(0x8a7a9a); return o; } const g = sf(this.add.graphics().setDepth(D + 3)); g.fillStyle(col); g.fillTriangle(s(x - 8), s(y - 9), s(x - 8), s(y + 9), s(x + 8), s(y)); return g; };
     flecha(x0 - 18, y0 + (r0 + 0.5) * cel, 0xf2c94c); M.salida = flecha(x0 + N_ * cel + 18, y0 + (r1 + 0.5) * cel, 0xbfb3c9);
     M.cont = M.piezas.map(P => { const cx = x0 + (P.i % N_ + 0.5) * cel, cy = y0 + (Math.floor(P.i / N_) + 0.5) * cel;
       const co = sf(this.add.container(s(cx), s(cy)).setDepth(D + 4));
@@ -23151,7 +23270,7 @@ class Game extends Phaser.Scene {
     M.girar = i => { if (M.resuelto) return; const P = M.piezas[i]; if (P.forma === 'cruz') return; P.rot = (P.rot + 1) % 4;
       this.tweens.add({ targets: M.cont[i], angle: P.rot * 90 === 0 ? 360 : P.rot * 90, duration: 120, onComplete: () => M.cont[i].setAngle(P.rot * 90) });
       Sfx.tone(440 + P.rot * 60, 0.04, 'triangle', 0.03);
-      if (conectado()) { M.salida.clear(); M.salida.fillStyle(0xf2c94c); M.salida.fillTriangle(s(x0 + N_ * cel + 10), s(y0 + (r1 + 0.5) * cel - 9), s(x0 + N_ * cel + 10), s(y0 + (r1 + 0.5) * cel + 9), s(x0 + N_ * cel + 26), s(y0 + (r1 + 0.5) * cel));
+      if (conectado()) { if (artF) M.salida.clearTint(); else M.salida.clear(); if (!artF) M.salida.fillStyle(0xf2c94c), M.salida.fillTriangle(s(x0 + N_ * cel + 10), s(y0 + (r1 + 0.5) * cel - 9), s(x0 + N_ * cel + 10), s(y0 + (r1 + 0.5) * cel + 9), s(x0 + N_ * cel + 26), s(y0 + (r1 + 0.5) * cel));
         M.cont.forEach((co, j) => { if (M.piezas[j].en) this.tweens.add({ targets: co, scale: 1.08, duration: 120, yoyo: true, delay: j * 15 }); }); M.exito(); } };
     // solución: cuántos toques necesita cada pieza del camino (las rectas aceptan 2 giros)
     M.solucionLista = () => { const out = []; M.piezas.filter(P => P.en).forEach(P => { let k = 0, rot = P.rot;

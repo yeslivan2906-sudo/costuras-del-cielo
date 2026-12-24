@@ -2,13 +2,15 @@
 // generador da tableros de una sola solución y que la pista los termina quitando hilos de más, y abre el minijuego del 4-6 con un
 // Phaser de mentira: tocar isla y luego isla, tocar el hilo, el aviso de cruce y ganarlo con la pista. No dibuja nada.
 // Uso: node herramientas/pruebas/minijuego_islas_cap4.js [index.html]
+const telas = require('fs').readFileSync(process.argv[2] || require('path').join(__dirname, '../../index.html'), 'utf8').split('// ARTEMINI-INICIO')[1].split('// ARTEMINI-FIN')[0].replace(/^[^\n]*\n/, '');   // tableros de fieltro cosido
 const fs = require('fs'), src = fs.readFileSync(process.argv[2] || __dirname + '/../../index.html', 'utf8');
 const nuevos = src.slice(src.indexOf('// NUEVOS-INICIO'), src.indexOf('// NUEVOS-FIN'));
 const puro = src.slice(src.indexOf('// ISLAS-INICIO'), src.indexOf('// ISLAS-FIN'));
 const metodo = src.slice(src.indexOf('  // LOS HILOS ENTRE ISLAS (nuevo'), src.indexOf('  // LOS RETAZOS DE LA COLCHA (nuevo'));
 const i46 = src.indexOf('const LEVEL_FISURA4_6'), nivel = src.slice(i46, src.indexOf('\nconst ', i46 + 10));
 const proxy = () => { const st = {}; const f = function () { return proxy(); }; const p = new Proxy(f, { get: (t, k) => k in st ? st[k] : k === 'scale' ? 1 : k === 'width' || k === 'height' ? 100 : k === 'x' || k === 'y' ? 0 : typeof k === 'symbol' ? undefined : p, set: (t, k, v) => { st[k] = v; return true; }, apply: () => proxy() }); return p; };
-const N = new Function(`const arte4 = () => false, s = v => v, piezaR = (sc, n) => 'a/ruinas/' + n, FONT = 'x', TITLE_FONT = 'y', Sfx = { tone(){}, click(){}, error(){}, init(){} };
+const N = new Function(`const s = v => v, piezaR = (sc, n) => 'a/ruinas/' + n, FONT = 'x', TITLE_FONT = 'y', Sfx = { tone(){}, click(){}, error(){}, init(){} };
+${telas}
 ${nuevos}
 ${puro}
 const obj = { ${metodo.trim()} };

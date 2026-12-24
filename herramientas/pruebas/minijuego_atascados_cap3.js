@@ -2,6 +2,7 @@
 // el mínimo pedido y deprisa, que la pista llega a la salida en exactamente el mínimo de movimientos, y abre el minijuego del
 // 3-10 con un Phaser de mentira: arrastra piezas con el dedo (sin atravesar a otras) y lo gana dos veces con la pista.
 // No dibuja nada en pantalla. Uso: node herramientas/pruebas/minijuego_atascados_cap3.js [index.html]
+const telas = require('fs').readFileSync(process.argv[2] || require('path').join(__dirname, '../../index.html'), 'utf8').split('// ARTEMINI-INICIO')[1].split('// ARTEMINI-FIN')[0].replace(/^[^\n]*\n/, '');   // tableros de fieltro cosido
 const fs = require('fs'), src = fs.readFileSync(process.argv[2] || __dirname + '/../../index.html', 'utf8');
 const nuevos = src.slice(src.indexOf('// NUEVOS-INICIO'), src.indexOf('// NUEVOS-FIN'));
 const puro = src.slice(src.indexOf('// ATASCADOS-INICIO'), src.indexOf('// ATASCADOS-FIN'));
@@ -9,6 +10,7 @@ const metodo = src.slice(src.indexOf('  // LOS CARRETES ATASCADOS (nuevo'), src.
 const i310 = src.indexOf('const LEVEL_RUINAS3_10'), nivel = src.slice(i310, src.indexOf('\nconst ', i310 + 10));
 const proxy = () => { const st = {}; const f = function () { return proxy(); }; const p = new Proxy(f, { get: (t, k) => k in st ? st[k] : k === 'scale' ? 1 : k === 'width' || k === 'height' ? 100 : k === 'x' || k === 'y' ? 0 : typeof k === 'symbol' ? undefined : p, set: (t, k, v) => { st[k] = v; return true; }, apply: () => proxy() }); return p; };
 const N = new Function(`const s = v => v, piezaR = (sc, n) => 'a/ruinas/' + n, FONT = 'x', TITLE_FONT = 'y', Sfx = { tone(){}, click(){}, error(){}, init(){} };
+${telas}
 ${nuevos}
 ${puro}
 const obj = { ${metodo.trim()} };

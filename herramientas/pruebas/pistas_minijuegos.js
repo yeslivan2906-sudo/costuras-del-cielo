@@ -8,7 +8,8 @@ const metodo = n => { const i = src.indexOf('\n  ' + n + '('); if (i < 0) throw 
 const P = () => new Proxy(function () {}, { get: (t, k) => k === Symbol.toPrimitive ? () => 100 : k === 'then' ? undefined : P(), apply: () => P() });
 const s = v => v * 2, Sfx = P(), C = P(), TITLE_FONT = 'a', FONT = 'b', mmss = x => '' + x;
 const clase = 'class Esc {' + ['miniRompecabezas', 'miniEngranajes', 'miniPatron', 'miniDeslizante', 'miniTetris', 'miniLuces', 'miniReloj', 'pistaMini'].map(metodo).join('\n') + '}';
-const Esc = eval('(' + clase + ')');
+const telas = src.split('// ARTEMINI-INICIO')[1].split('// ARTEMINI-FIN')[0].replace(/^[^\n]*\n/, '');   // tableros de fieltro cosido
+const Esc = eval('(() => {' + telas + 'return (' + clase + ')})()'); // '(' + clase + ')');
 const res = []; const ok = (c, m) => { res.push(c); console.log((c ? '  ✓ ' : '  ✗ ') + m); };
 const nueva = () => { const e = new Esc(); e.add = P(); e.textures = { exists: () => false, get: P(), createCanvas: P() };
   e.tweens = { add: () => P(), killTweensOf() {} }; e.time = { delayedCall: (ms, f) => f(), addEvent: () => ({ remove() {}, delay: 0 }), now: 0 };
