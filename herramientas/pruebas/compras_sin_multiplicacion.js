@@ -24,5 +24,7 @@ ok(!/adult|grown-up/i.test(fs.readFileSync(path.join(R, 'herramientas/idiomas/tr
   ok(avisos.includes('¡Compra completada!'), 'al terminar avisa la compra');
   F(scene, 'cristales_25'); ok(compras === 2, 'después se puede volver a comprar'); soltar(false); await new Promise(r => setTimeout(r, 0));
   ok(avisos.includes('La compra no se completó'), 'si no se completa, lo dice');
+  F(scene, 'cristales_25'); soltar('solo_app'); await new Promise(r => setTimeout(r, 0));
+  ok(avisos.includes('Las compras solo se pueden hacer en la app de Google Play.'), 'en la web dice que las compras son solo en la app');
   console.log(mal ? `FALLAN ${mal}` : 'TODO CORRECTO'); process.exit(mal ? 1 : 0);
 })();

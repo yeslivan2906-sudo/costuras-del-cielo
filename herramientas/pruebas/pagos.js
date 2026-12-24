@@ -31,10 +31,11 @@ const playFalso = (o = {}) => {
   return G;
 };
 (async () => {
-  // 1) navegador: modo prueba, suma sin cobrar
+  // 1) navegador (página web): no regala nada; las compras con dinero solo van en la app de Google Play (24 dic 2026)
   let M = mundo(null);
   ok(M.Tienda.modoPrueba === true, 'en el navegador no está en modo prueba');
-  ok(await M.Tienda.comprar('cristales_25') === true && M.Save.data.cristales === 25, 'modo prueba no sumó diamantes');
+  ok(await M.Tienda.comprar('cristales_25') === 'solo_app' && M.Save.data.cristales === 0, 'en la web una compra regaló diamantes');
+  ok(await M.Tienda.comprar('monedas_800') === 'solo_app' && M.Save.data.monedas === 0, 'en la web una compra regaló monedas');
   ok(M.AnuncioReal.listo() === false, 'en el navegador dice que hay anuncio real');
   // 2) app: precios de Play y compra normal, una sola vez
   let G = playFalso(); M = mundo({ NativePurchases: G });
