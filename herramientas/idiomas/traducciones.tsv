@@ -726,7 +726,7 @@ Aguja de fuego	Fire needle	Agulha de fogo
 Aguja de hielo	Ice needle	Agulha de gelo
 La de siempre	The usual one	A de sempre
 Llega más lejos	Reaches farther	Alcança mais longe
-Fuerte y larga; cada tercer golpe pega el doble	Strong and long; every third hit does double	Forte e longa; cada terceiro golpe bate em dobro
+El tercer golpe pega el doble	Every third hit does double	O terceiro golpe bate em dobro
 Golpe doble y mucho alcance	Double hit and long reach	Golpe duplo e grande alcance
 Llegará pronto	Coming soon	Chega em breve
 Esta aguja llegará en una actualización.	This needle is coming in an update.	Esta agulha chega numa atualização.
@@ -757,10 +757,10 @@ Aguja de sol	Sun needle	Agulha de sol
 Destellos de sol	Sun sparkles	Brilhos de sol
 Aguja de luna	Moon needle	Agulha de lua
 Polvo de luna plateado	Silver moon dust	Pó de lua prateado
-Quema: la criatura pierde vida 2 veces más	Burns: the creature loses health 2 more times	Queima: a criatura perde vida mais 2 vezes
-Congela a la criatura, y congelada le duele más	Freezes the creature, and frozen it hurts more	Congela a criatura, e congelada dói mais
+Quema: 2 golpes más de fuego	Burns: 2 extra fire hits	Queima: mais 2 golpes de fogo
+Congela, y congelada le duele más	Freezes, and frozen it hurts more	Congela, e congelada dói mais
 Aguja de cristal	Crystal needle	Agulha de cristal
-Llega lejísimos, y con la punta pega más fuerte	Reaches very far, and the tip hits harder	Chega muito longe, e com a ponta bate mais forte
+Muy larga: la punta pega más fuerte	Very long: the tip hits harder	Muito longa: a ponta bate mais forte
 Aguja de trueno	Thunder needle	Agulha de trovão
 Un rayo que llega muy lejos	A lightning bolt that reaches far	Um raio que alcança bem longe
 Aguja arcoíris	Rainbow needle	Agulha arco-íris
@@ -789,9 +789,9 @@ Lleva la luna en el gorro.	Wears the moon on his hat.	Leva a lua no gorro.
 Forja agujas con fuego de vela.	Forges needles with candle fire.	Forja agulhas com fogo de vela.
 Primo de Rexy, igual de valiente.	Rexy's cousin, just as brave.	Primo do Rexy, igualmente valente.
 Aguja de rayo	Lightning needle	Agulha de raio
-Llega lejísimos y alcanza a las que vuelan	Reaches very far and hits flying ones	Chega muito longe e alcança as que voam
+Muy larga: alcanza a las que vuelan	Very long: reaches flying ones	Muito longa: alcança as que voam
 Aguja de sombra	Shadow needle	Agulha de sombra
-Muy fuerte, y por la espalda pega todavía más	Very strong, and even stronger from behind	Muito forte, e pelas costas bate ainda mais
+Muy fuerte, y más por la espalda	Very strong, more from behind	Muito forte, e mais pelas costas
 Aguja estelar	Starry needle	Agulha estelar
 Aguja de viento	Wind needle	Agulha de vento
 Remolino de nubecitas	Swirl of little clouds	Redemoinho de nuvenzinhas
@@ -1647,11 +1647,11 @@ Mariposas lilas	Lilac butterflies	Borboletas lilás
 Aguja de origami	Origami needle	Agulha de origami
 Grullitas de papel	Little paper cranes	Garcinhas de papel
 Aguja de rosal	Rosebush needle	Agulha de roseira
-Enreda a la criatura en ramas y la pincha con espinas	Tangles the creature in branches and pricks it with thorns	Enrosca a criatura em ramos e a espeta com espinhos
+Enreda con ramas y pincha	Tangles in branches and pricks	Enrosca com ramos e espeta
 Aguja de campana	Bell needle	Agulha de sino
-Onda: el golpe alcanza a las criaturas cercanas	Wave: the hit also reaches nearby creatures	Onda: o golpe alcança as criaturas próximas
+Su onda alcanza a las cercanas	Its wave hits nearby ones	Sua onda alcança as próximas
 Aguja de luciérnaga	Firefly needle	Agulha de vaga-lume
-Cadena: sus luciérnagas saltan a otras 2 criaturas	Chain: its fireflies jump to 2 more creatures	Corrente: seus vaga-lumes saltam para outras 2 criaturas
+Salta a otras 2 criaturas	Jumps to 2 more creatures	Salta para outras 2 criaturas
 Aguja de dragón	Dragon needle	Agulha de dragão
 Quema y empuja lejos, golpe muy fuerte	Burns and pushes far, very strong hit	Queima e empurra para longe, golpe muito forte
 ¡Escudo!	Shield!	Escudo!
