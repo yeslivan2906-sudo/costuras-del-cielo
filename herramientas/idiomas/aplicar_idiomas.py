@@ -52,7 +52,7 @@ Idioma.iniciar();
 function T(s) { return Idioma.t(s); }
 // todo texto de Phaser se traduce al ponerlo (también al crearlo: el constructor llama a setText)
 (function () { const P = Phaser.GameObjects.Text.prototype, orig = P.setText;
-  P.setText = function (v) { return orig.call(this, typeof v === 'string' ? Idioma.t(v) : v); }; })();
+  P.setText = function (v) { if (typeof v === 'string') { v = Idioma.t(v); if (v.includes('Lumi') && typeof conNombre === 'function') v = conNombre(v, this.scene); } return orig.call(this, v); }; })();
 </script>
 <!-- /IDIOMAS -->
 """ % json.dumps(rows, ensure_ascii=False)

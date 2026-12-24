@@ -172,3 +172,4 @@ menus/mapa_p_nube5_fondo
 menus/mapa_molino_aspas
 menus/mapa_molino_fondo
 ui/hud_hueco_pocion
+historia/cap2_viaje

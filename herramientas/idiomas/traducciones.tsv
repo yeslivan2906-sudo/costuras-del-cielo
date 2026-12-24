@@ -349,7 +349,7 @@ Ronda {0} de {1} · ¡Tu turno!	Round {0} of {1} · Your turn!	Rodada {0} de {1}
 Esa no era la puntada. Nube te la enseña otra vez.	That wasn't the stitch. Nube will show you again.	Esse não era o ponto. A Nube vai mostrar de novo.
 ¡Flor bordada!	Flower stitched!	Flor bordada!
 Esa no es la hora de la pista. Mira bien las manecillas.	That's not the time in the clue. Look closely at the hands.	Essa não é a hora da pista. Olhe bem os ponteiros.
-Nube: ¡estos tablones se descosen al pisarlos! No te quedes quieta.	Nube: these planks come unstitched when you step on them! Don't stand still.	Nube: estas tábuas se descosturam quando você pisa! Não fique parada.
+Nube: ¡estos tablones se descosen al pisarlos! ¡No te detengas!	Nube: these planks come unstitched when you step on them! Don't stand still.	Nube: estas tábuas se descosturam quando você pisa! Não pare!
 Nube: ¡la ropa tendida se mece! Súbete cuando pase cerca.	Nube: the hanging laundry swings! Hop on when it comes close.	Nube: a roupa no varal balança! Suba quando passar perto.
 Nube: ¡los parches aparecen y desaparecen! Cuando tiemblan, ¡salta!	Nube: the patches appear and disappear! When they shake, jump!	Nube: os remendos aparecem e somem! Quando tremerem, pule!
 Nube: ese tablón cuelga de un hilo y se mueve. Salta cuando esté cerca.	Nube: that plank hangs from a thread and moves. Jump when it's close.	Nube: essa tábua pende de um fio e se mexe. Pule quando estiver perto.
@@ -376,10 +376,10 @@ Nube: ¡descose el suelo! Si el tablón tiembla, sal de ahí.	Nube: he's unstitc
 Nube: ¡un escudo de hilos! La aguja no le entra. Ve al nudo de la izquierda y desátalo.	Nube: a thread shield! The needle can't get through. Go to the knot on the left and untie it.	Nube: um escudo de fios! A agulha não entra. Vá até o nó da esquerda e desate-o.
 Nube: ¡escudo roto! Está muy cansado: ¡remiéndalo!	Nube: shield broken! He's very tired: mend him!	Nube: escudo quebrado! Ele está muito cansado: remende-o!
 ¡Escudo!	Shield!	Escudo!
-Nube: ¡se enfada! Ahora descose el suelo. ¡No te quedes quieta!	Nube: he's angry! Now he unstitches the floor. Don't stand still!	Nube: ele ficou bravo! Agora descostura o chão. Não fique parada!
+Nube: ¡se enfada! Ahora descose el suelo. ¡No te detengas!	Nube: he's angry! Now he unstitches the floor. Don't stand still!	Nube: ele ficou bravo! Agora descostura o chão. Não pare!
 ¿Qué… qué ha pasado? Mis hilos ya no tiran de mí. Puedo ver el cielo otra vez.	What… what happened? My threads aren't pulling me anymore. I can see the sky again.	O quê… o que aconteceu? Meus fios não me puxam mais. Consigo ver o céu de novo.
 Estabas descosido, Eryndor. Ahora estás remendado.	You were unstitched, Eryndor. Now you're mended.	Você estava descosturado, Eryndor. Agora está remendado.
-Gracias, pequeña costurera. El Corazón del Telar vuelve a latir. Cruza la puerta dorada: el cielo te espera.	Thank you, little seamstress. The Heart of the Loom beats again. Go through the golden door: the sky awaits you.	Obrigado, pequena costureira. O Coração do Tear volta a bater. Atravesse a porta dourada: o céu espera por você.
+Gracias, Lumi. El Corazón del Telar vuelve a latir. Cruza la puerta dorada: el cielo te espera.	Thank you, Lumi. The Heart of the Loom beats again. Go through the golden door: the sky awaits you.	Obrigado, Lumi. O Coração do Tear volta a bater. Atravesse a porta dourada: o céu espera por você.
 ¡Lo logramos, Lumi! ¡El Capítulo I está cosido!	We did it, Lumi! Chapter I is sewn!	Conseguimos, Lumi! O Capítulo I está costurado!
 Nube: ¡la puerta dorada está abierta! Vamos.	Nube: the golden door is open! Let's go.	Nube: a porta dourada está aberta! Vamos.
 Nube: ¡ráfaga! Cuando el molinillo gira, el viento te empuja. Espera a que pare.	Nube: gust! When the pinwheel spins, the wind pushes you. Wait for it to stop.	Nube: rajada! Quando o cata-vento gira, o vento empurra você. Espere parar.
@@ -566,7 +566,7 @@ Memoria de los Números	Number Memory	Memória dos Números
 Punto de Cruz de la Manzana	Apple Cross-Stitch	Ponto-Cruz da Maçã
 Borda los cuadritos que piden los números: sale una manzana.	Stitch the squares the numbers ask for: an apple appears.	Borde os quadradinhos que os números pedem: aparece uma maçã.
 Balanza de las Manzanas	Apple Scale	Balança das Maçãs
-Nube: ¡cuidado! Estas ramas se quiebran al pisarlas. ¡No te quedes quieta!	Nube: careful! These branches break when you step on them. Don’t stand still!	Nube: cuidado! Esses galhos quebram quando você pisa neles. Não fique parada!
+Nube: ¡cuidado! Estas ramas se quiebran al pisarlas. ¡No te detengas!	Nube: careful! These branches break when you step on them. Don’t stand still!	Nube: cuidado! Esses galhos quebram quando você pisa neles. Não pare!
 Las Ramas que se Quiebran	The Breaking Branches	Os Galhos que se Quebram
 Resuelve el sudoku	Solve the sudoku	Resolva o sudoku
 Vacía el tablero de Suma 10	Clear the Make 10 board	Esvazie o tabuleiro do Soma 10
