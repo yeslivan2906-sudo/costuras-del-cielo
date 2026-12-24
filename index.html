@@ -1707,9 +1707,9 @@ const CARGA_SABIAS = [
 <!-- Los paquetes de imágenes van DESPUÉS de la pantalla de carga, para que ella salga mientras el teléfono los lee -->
 <script src="assets/paquete_assets.js?v=a8bc6c8fe6"></script>
 <script>window.cargaAvance && cargaAvance(0.25);</script>
-<script src="assets/paquete_assets2.js?v=127a5137f1"></script>
+<script src="assets/paquete_assets2.js?v=0c0aab5fdb"></script>
 <script>window.cargaAvance && cargaAvance(0.42);</script>
-<script src="assets/paquete_assets3.js?v=3684672e03"></script>
+<script src="assets/paquete_assets3.js?v=a8e142bc8b"></script>
 <script>window.cargaAvance && cargaAvance(0.58);</script>
 <div id="game"></div>
 <script>
@@ -2741,7 +2741,7 @@ const LEVEL1 = {
   // NUEVO 1-2 (diseño aprobado por Yesli): 5 zonas de abajo arriba · inicio · gran grieta · zigzag con murciélago y
   // camino secreto (reloj) · isla ancha con lobo y cofre (rompecabezas) · cima con la puerta sellada (laberinto del hilo).
   // Saltos medidos con PHYS (sube ≈ 80, cruza ≈ 95): el rincón secreto solo se alcanza cosiendo.
-  worldW: 360, worldH: 2400, camTop: 1300, gray: 0.55, sewMode: 'energia', acertijosObligatorios: true, next: 'tendederos', secrets: 2,
+  worldW: 360, worldH: 2400, camTop: 1195, gray: 0.55, sewMode: 'energia', acertijosObligatorios: true, next: 'tendederos', secrets: 2,
   fondo: 'cielo',    // fondo vertical de Yesli (cielo con constelaciones, islas con cascadas, nubes de fieltro)
   npcs: [],
   quest: { id: 'primera_puntada', title: 'La primera puntada', reward: { monedas: 15, cristales: 0 }, tasks: [
@@ -3296,7 +3296,7 @@ const ISLA2 = { 1: { img: 'a/bosque2/isla1', pasto: 0.2 }, 2: { img: 'a/bosque2/
 const LEVEL_BOSQUE2_1 = {
   id: 'bosque2_1', key: 'bosque2_1', name: 'La Entrada del Bosque',
   world: 'Capítulo II · Bosque de Papel',
-  worldW: 360, worldH: 2900, camTop: 1320, gray: 0.5, sewMode: 'energia', acertijosObligatorios: true, next: 'bosque2_2', secrets: 2,
+  worldW: 360, worldH: 2900, camTop: 1185, gray: 0.5, sewMode: 'energia', acertijosObligatorios: true, next: 'bosque2_2', secrets: 2,
   fondo: 'bosque2', kit: 'kit_2_1',
   frutas: { arbol: 'manzano', nombre: 'manzana', cada: [6500, 9500], vel: 230, aviso: 1300, cerca: 80, desde: 2760, tam: 28 },
   npcs: [],
@@ -10978,7 +10978,7 @@ const CAP2 = [LEVEL_BOSQUE2_1, LEVEL_BOSQUE2_2, LEVEL_BOSQUE2_3, LEVEL_BOSQUE2_4
 const LEVEL_BOSQUE = {
   id: 'bosque', key: '1-3', name: 'El Bosque de Hilos',
   world: 'Capítulo I · El Lienzo Inicial',
-  worldW: 360, worldH: 3100, camTop: 1760, gray: 0.5, sewMode: 'energia', acertijosObligatorios: true, next: 'arroyo', secrets: 2,
+  worldW: 360, worldH: 3100, camTop: 1670, gray: 0.5, sewMode: 'energia', acertijosObligatorios: true, next: 'arroyo', secrets: 2,
   fondo: 'bosque',
   npcs: [],
   quest: { id: 'bosque_hilos', title: 'El Bosque de Hilos', reward: { monedas: 20, cristales: 0 }, tasks: [
@@ -11076,7 +11076,7 @@ const LEVEL_BOSQUE = {
 const LEVEL_TORRE = {
   id: 'torre', key: '1-4', name: 'La Torre del Reloj',
   world: 'Capítulo I · El Lienzo Inicial',
-  worldW: 360, worldH: 3300, camTop: 1900, gray: 0.5, sewMode: 'energia', acertijosObligatorios: true, next: 'engranajes', secrets: 2,
+  worldW: 360, worldH: 3300, camTop: 1805, gray: 0.5, sewMode: 'energia', acertijosObligatorios: true, next: 'engranajes', secrets: 2,
   fondo: 'torre',
   npcs: [],
   quest: { id: 'torre_reloj', title: 'La Torre del Reloj', reward: { monedas: 25, cristales: 0 }, tasks: [
@@ -13176,7 +13176,7 @@ const arteMini = (sc, M, n, x0, y0, cel, panel, base = ARTE5) => {
   const ARTE5 = base, on = !!(sc.textures && sc.textures.exists(ARTE5 + 'casilla_lino')), D = M.D, sf = M.sf, ciclos = [], T = { on };
   T.quitar = () => { ciclos.splice(0).forEach(o => sc.tweens.killTweensOf(o)); };
   if (!on) { T.casilla = () => {}; T.capa = () => ({ empieza() {}, pon() {}, fin() {}, img: () => null }); T.ciclo = () => {}; return T; }
-  const gp = sf(sc.add.graphics().setDepth(D + 3)), m = 10, L = n * cel;
+  const gp = sf(sc.add.graphics().setDepth(D + 3)), m = 10, L = n * cel; M.tab = { x: x0 - m, y: y0 - m, w: L + 2 * m, h: L + 2 * m };
   gp.fillStyle(0x000000, 0.3); gp.fillRoundedRect(s(x0 - m + 2), s(y0 - m + 4), s(L + 2 * m), s(L + 2 * m), s(12));
   gp.fillStyle(panel, 0.97); gp.fillRoundedRect(s(x0 - m), s(y0 - m), s(L + 2 * m), s(L + 2 * m), s(12));
   gp.lineStyle(s(1.6), 0xf2c14e, 0.85); gp.strokeRoundedRect(s(x0 - m + 3), s(y0 - m + 3), s(L + 2 * m - 6), s(L + 2 * m - 6), s(10));
@@ -13270,6 +13270,16 @@ const botonTela = (sc, M, x, y, w, h, texto, tam, prof = 6) => { if (!sc.texture
   const z = M.sf(sc.add.zone(s(x), s(y), s(w), s(Math.max(34, h))).setInteractive().setDepth(M.D + 9)); return { im, tx, on: (ev, f) => z.on(ev, f) }; };
 // letrero de cuenta sobre el tablero crema: morado con borde claro (en blanco casi no se leía)
 const letraCrema = (M, t) => { if (M.crema && t.setStroke) t.setColor('#5a1e48').setStroke('#fbe9c6', s(3)); return t; };
+// «Hilos: ♥♥♡» de un minijuego con los corazones cosidos de Yesli en vez de los de letra (el texto se traduce igual)
+const vidasMini = (sc, M, info, texto) => {
+  info.setText(texto); const t = info.text; if (typeof Phaser === 'undefined' || typeof t !== 'string' || !sc.textures.exists('a/items/corazon')) return;
+  const v = (t.match(/♥/g) || []).length, h = (t.match(/♡/g) || []).length, x0 = info.__x0 ?? (info.__x0 = info.x), y = info.y, d = s(13);
+  if (!info.__v) info.__v = [];
+  while (info.__v.length < v + h) info.__v.push(M.sf(sc.add.image(0, y, 'heart').setDepth(info.depth)));
+  info.setText(t.replace(/[♥♡]/g, '').trimEnd());
+  const an = info.displayWidth + s(6) + (v + h) * d; info.x = x0 - an / 2 + info.displayWidth * info.originX;
+  info.__v.forEach((o, i) => { o.setVisible(i < v + h).setTexture(i < v ? 'heart' : 'heart_empty').setScale(0.5); o.setPosition(x0 - an / 2 + info.displayWidth + s(6) + (i + 0.5) * d, y); });
+};
 // ARTEMINI-FIN
 const mmss = seg => { seg = Math.max(0, Math.ceil(seg)); return Math.floor(seg / 60) + ':' + String(seg % 60).padStart(2, '0'); };
 // Nivel con el que sigue el jugador en el Capítulo I
@@ -13639,6 +13649,15 @@ function monedasYesli(scene) {
     const c = scene.textures.createCanvas('leaf', W_, H_), ctx = c.getContext(), e = Math.min(W_ / src.width, H_ / src.height);
     ctx.imageSmoothingQuality = 'high'; ctx.drawImage(src, (W_ - src.width * e) / 2, (H_ - src.height * e) / 2, src.width * e, src.height * e); c.refresh();
   }
+  // 24 dic 2026 (Yesli: las pociones se ven feas y el corazón «hay que colocarlo cosido»): de fieltro con puntada dorada
+  // (IMG_22722, herramientas/preparar_pocion_corazon.py), casi al mismo tamaño que los planos de código
+  [['potion', 'pocion', 22, 24], ['heart', 'corazon', 26, 20], ['heart_empty', 'corazon_vacio', 26, 20]].forEach(([key, nom, w, h]) => {
+    if (!scene.textures.exists('a/items/' + nom)) return;
+    const src = scene.textures.get('a/items/' + nom).getSourceImage(), W_ = w * S, H_ = h * S, e = Math.min(W_ / src.width, H_ / src.height);
+    if (scene.textures.exists(key)) scene.textures.remove(key);
+    const c = scene.textures.createCanvas(key, W_, H_), ctx = c.getContext();
+    ctx.imageSmoothingQuality = 'high'; ctx.drawImage(src, (W_ - src.width * e) / 2, (H_ - src.height * e) / 2, src.width * e, src.height * e); c.refresh();
+  });
 }
 
 // anclajes con el botón de madera de Yesli (assets/retos/anc_*.png, 56 × 56 = 28 unidades, como los dibujados)
@@ -16554,7 +16573,7 @@ class Tienda_ extends Phaser.Scene {
     let im = null;
     if (typeof dibujo === 'function') dibujo(cx, fy(0.445));
     else if (dibujo && this.textures.exists(dibujo)) { im = this.add.image(s(cx), s(fy(0.445)), dibujo).setDepth(11);
-      im.setScale(Math.min(s(76) / im.width, s(72) / im.height)); if (estado.tipo === 'gris' || estado.bloq) im.setTint(0xcfc3d3); }
+      im.setScale(Math.min(s(76) / im.width, s(72) / im.height) * (dibujo.startsWith('a/items/') ? 0.86 : 1)); if (estado.tipo === 'gris' || estado.bloq) im.setTint(0xcfc3d3); }
     const nm = txt(this, cx, fy(0.708), nombre, nombre.length > 12 ? 8 : 9.5, '#fff4dc', 12, true, TITLE_FONT); if (nm.width > s(70)) nm.setScale(s(70) / nm.width);
     const ds = txt(this, cx, fy(0.82), desc, 7.6, '#5a3420', 12, true, FONT, 78); ds.setLineSpacing(s(-1.5)); for (let f = 7.2; ds.height > s(23.5) && f >= 5.8; f -= 0.4) ds.setFontSize(s(f)); if (ds.height > s(24)) ds.setScale(s(24) / ds.height);   // 24 dic 2026: con 3 renglones se metía debajo del nombre y del botón
     // botón amarillo: tapa la X del dibujo con el texto
@@ -16677,7 +16696,7 @@ class Tienda_ extends Phaser.Scene {
       this.tarjeta2(x, y, 'luna', key, `${P.monedas} monedas`, P.name, { tipo: 'precio', label: P.price }, () => comprarFlujo(this, id, re)); });
     // poción con monedas (23 dic 2026, economía): cura un corazón en el nivel; dibujo = el hueco de poción de Yesli
     { const [x, y] = pos(i++), tiene = Save.data.pociones || 0, llena = tiene >= E.pocionesMax;
-      this.tarjeta2(x, y, 'luna', uiK(this, 'hud_hueco_pocion') || 'potion', 'Poción', `Cura un corazón · tienes ${tiene}`,
+      this.tarjeta2(x, y, 'luna', this.textures.exists('a/items/pocion') ? 'a/items/pocion' : 'potion', 'Poción', `Cura un corazón · tienes ${tiene}`,
         llena ? { tipo: 'gris', label: 'Llena' } : { tipo: 'monedas', label: String(E.pocionMonedas) }, () => {
           if ((Save.data.pociones || 0) >= E.pocionesMax) return aviso(this, `Ya llevas ${E.pocionesMax} pociones: úsalas en los niveles.`);
           const m = Save.data.monedas || 0;
@@ -16686,7 +16705,7 @@ class Tienda_ extends Phaser.Scene {
           Sfx.pocion(); aviso(this, '¡Una poción más!'); this.time.delayedCall(900, re); }); }
     // corazón extra para el próximo nivel (23 dic 2026): uno a la vez
     { const [x, y] = pos(i++), listo = !!Save.data.corazonExtra;
-      this.tarjeta2(x, y, 'luna', 'heart', 'Corazón extra', listo ? 'Ya lo tienes para el próximo nivel' : 'Un corazón más en tu próximo nivel',
+      this.tarjeta2(x, y, 'luna', this.textures.exists('a/items/corazon') ? 'a/items/corazon' : 'heart', 'Corazón extra', listo ? 'Ya lo tienes para el próximo nivel' : 'Un corazón más en tu próximo nivel',
         listo ? { tipo: 'gris', label: 'Listo' } : { tipo: 'monedas', label: String(E.corazonMonedas) }, () => {
           if (Save.data.corazonExtra) return aviso(this, 'Ya tienes un corazón extra esperando el próximo nivel.');
           const m = Save.data.monedas || 0;
@@ -16876,7 +16895,7 @@ class Game extends Phaser.Scene {
     Sfx.enMini = false;   // si un minijuego quedó abierto al cambiar de escena, sus sonidos de pieza no siguen en el nivel
     anclajesYesli(this); monedasYesli(this);   // por si los recursos llegaron después del arranque
     const L = this.L = LEVELS[(data && data.level) || 'aldea'];
-    L.links.forEach(l => { l.done = false; });
+    L.links.forEach(l => { l.done = false; l.cosido = false; });
     if (!Save.data.jugado) { Save.data.jugado = true; Save.save(); }
     this.playAcc = 0;
     this.events.once('shutdown', () => this.guardarTiempo());
@@ -17186,7 +17205,7 @@ class Game extends Phaser.Scene {
     hud.fillStyle(0x3a2419); hud.fillRoundedRect(s(17), s(51), s(32), s(12), s(6));
     sf(this.add.text(s(33), s(57), 'Nv. ' + (Save.data.nivel || 1), { fontFamily: TITLE_FONT, fontSize: s(9) + 'px', color: '#fbe9c6', fontStyle: 'bold' }).setOrigin(0.5));
     this.heartIcons = [];
-    for (let i = 0; i < 7; i++) this.heartIcons.push(sf(this.add.image(s(66 + i * 15), s(21), 'heart').setScale(0.68)));
+    for (let i = 0; i < 7; i++) this.heartIcons.push(sf(this.add.image(s(66 + i * 15), s(21), 'heart').setScale(this.textures.exists('a/items/corazon') ? 0.6 : 0.68)));
     this.refreshHearts();
     this.threadBar = this.add.graphics().setScrollFactor(0).setDepth(D + 1);
     this.drawThreadBar();
@@ -17285,7 +17304,7 @@ class Game extends Phaser.Scene {
     huecos.forEach(([k, icon], i) => {
       const x = 130 + i * 38 + (4 - huecos.length) * 19, y = 612;   // con 4 huecos, igual que siempre
       // cajitas de fieltro de Yesli: el icono ya va bordado y el número va en la esquina oscura de abajo a la derecha
-      const kh = uiK(this, 'hud_hueco_' + ({ potion: 'pocion', crystal: 'cristal', leaf: 'hoja', spool: 'hilo' }[k] || 'x'));
+      const kh = uiK(this, 'hud_hueco_' + ({ potion: uiK(this, 'hud_hueco_pocion2') ? 'pocion2' : 'pocion', crystal: 'cristal', leaf: 'hoja', spool: 'hilo' }[k] || 'x'));
       let fr, ic, tx;
       if (kh) {
         fr = ic = sf(this.add.image(s(x), s(y), kh)); fr.setScale(s(36) / fr.width);
@@ -17324,7 +17343,7 @@ class Game extends Phaser.Scene {
     if (this.slots.spool) this.slots.spool.tx.setText(String(this.spools));
     this.slots.crystal.tx.setText(String(Save.data.cristales || 0));
     this.slots.leaf.tx.setText(String(this.leaves));
-    this.slots.potion.ic.setAlpha(Save.data.pociones || this.pocionLia ? 1 : 0.45);
+    { const hay = Save.data.pociones || this.pocionLia, ic = this.slots.potion.ic; if (ic.texture.key.startsWith('a/ui/')) { if (hay) ic.clearTint(); else ic.setTint(0xa89cac); } else ic.setAlpha(hay ? 1 : 0.45); }   // sin pociones: apagada, no transparente
     if (this.slots.spool) this.slots.spool.ic.setAlpha(this.spools ? 1 : 0.45);
   }
 
@@ -17491,7 +17510,7 @@ class Game extends Phaser.Scene {
 
   refreshHearts() {
     this.heartIcons.forEach((h, i) => {
-      h.setVisible(i < this.maxHearts);
+      h.setVisible(i < this.maxHearts); h.x = s(66 + i * Math.min(15, 78 / Math.max(1, this.maxHearts - 1)));   // con 7 no se salen de la placa
       h.setTexture(i < this.hearts ? 'heart' : 'heart_empty');
     });
   }
@@ -17516,6 +17535,7 @@ class Game extends Phaser.Scene {
       .setOrigin(0.5).setScrollFactor(0).setDepth(220).setShadow(0, s(2), '#00000088', s(3));
     const t2 = this.add.text(s(180), s(250), this.L.name, { fontFamily: TITLE_FONT, fontSize: s(30) + 'px', color: '#ffd76a', fontStyle: 'bold', stroke: '#6b3f12', strokeThickness: s(5) })
       .setOrigin(0.5).setScrollFactor(0).setDepth(220);
+    [t1, t2].forEach(o => { if (o.width > s(332)) o.setScale(s(332) / o.width); });   // los nombres largos se salían por los lados
     this.tweens.add({ targets: [t1, t2], alpha: 0, delay: 1700, duration: 600, onComplete: () => { t1.destroy(); t2.destroy(); } });
   }
 
@@ -19408,7 +19428,7 @@ class Game extends Phaser.Scene {
     if (grounded) this.dobleUsado = false;
     if (time - this.jumpBuffer < 120 && time - this.lastGround < 100) {
       b.setVelocityY(-s(PHYS.jump * ((this.hab || {}).salto || 1))); this.jumpBuffer = 0; this.lastGround = 0; Sfx.jump(); this.saltos = (this.saltos || 0) + 1;
-    } else if ((this.hab || {}).doble && inp.J && !this.prevJump && !grounded && !this.dobleUsado && time - this.lastGround > 140 && time >= this.knockUntil) {
+    } else if ((this.hab || {}).doble && inp.J && !this.prevJump && !grounded && !this.dobleUsado && time - this.lastGround > 140 && b.velocity.y > -s(PHYS.jump * 0.85) && time >= this.knockUntil) {
       // KIRO: segundo salto en el aire, con su grulla de papel
       this.dobleUsado = true; this.jumpBuffer = 0; b.setVelocityY(-s(PHYS.jump * 0.85)); Sfx.jump();
       if (this.sparks) this.sparks.explode(8, p.x, b.bottom);
@@ -19844,7 +19864,7 @@ class Game extends Phaser.Scene {
     // CENTRADO en el tablero crema (centro 180,370): c = centro vertical del contenido en su diseño original, k = escala
     if (claro && claro4) { M.caja = this.add.container(0, 0).setScrollFactor(0).setDepth(D + 3); parts.push(M.caja); M.mapY = y => y; }
     else if (M.crema && !['numeros', 'tetris', 'puntada', 'codigo', 'bordado'].includes(A.tipo)) {
-      const C = { memoria: [330, 1], luces: [321, 0.94, 378], laberinto: [330, 0.9], tenir: [316, 0.8, 362], tubos: [330, 1], sudoku: [362, 0.88], secuencia: [352, 0.96], picross: [330, 0.74, 381], deslizante: [313, 0.9], tangram: [315, 0.7], espejos: [326, 0.95], carretes: [328, 0.95], frascos: [314, 0.95], alfileres: [320, 0.9], ovillos: [327, 0.86], botones: [318, 0.86], unhilo: [320, 0.84], alternos: [318, 0.88], saquitos: [313, 0.86, 380], atascados: [326, 0.95], enfila: [326, 0.95], trazo: [327, 0.88], polillas: [318, 0.95], farolillos: [318, 0.95], edredon: [318, 0.95], torres: [318, 0.95], dedales: [318, 0.95], islas: [300, 0.83], retazos: [318, 0.95], parches: [318, 0.95], borde: [318, 0.95], sumas: [318, 0.95], tinta: [318, 0.95], mayores: [318, 0.95], estrellas: [318, 0.95], barcos: [318, 0.95], agujas: [318, 0.95], pares: [318, 0.95], hilonum: [318, 0.95], cruz: [318, 0.95], cuentas: [318, 0.95], retcont: [318, 0.95], vista: [318, 0.95], cajitas: [318, 0.95], perlas: [318, 0.95], byn: [318, 0.95], nudos: [330, 1.13] }[A.tipo] || [330, 0.85, 370];
+      const C = { memoria: [330, 1], luces: [321, 0.94, 378], laberinto: [330, 0.9], tenir: [316, 0.8, 362], tubos: [330, 1], sudoku: [362, 0.88], secuencia: [352, 0.96], picross: [330, 0.74, 381], deslizante: [313, 0.9], tangram: [315, 0.7], espejos: [326, 0.95], carretes: [328, 0.95], frascos: [314, 0.95], alfileres: [320, 0.9], ovillos: [327, 0.86], botones: [315, 0.82, 374], unhilo: [325, 0.79, 376], alternos: [318, 0.88], saquitos: [313, 0.86, 380], atascados: [327, 0.92], enfila: [327, 0.92], trazo: [327, 0.88], polillas: [318, 0.95], farolillos: [318, 0.95], edredon: [318, 0.95], torres: [318, 0.95], dedales: [318, 0.95], islas: [300, 0.83], retazos: [318, 0.95], parches: [318, 0.95], borde: [318, 0.95], sumas: [318, 0.95], tinta: [318, 0.95], mayores: [318, 0.95], estrellas: [318, 0.95], barcos: [318, 0.95], agujas: [318, 0.95], pares: [318, 0.95], hilonum: [318, 0.95], cruz: [318, 0.95], cuentas: [318, 0.95], retcont: [318, 0.95], vista: [318, 0.95], cajitas: [318, 0.95], perlas: [318, 0.95], byn: [318, 0.95], nudos: [330, 1.13] }[A.tipo] || [330, 0.85, 370];
       const [c, k, ty = 370] = C;
       M.caja = this.add.container(s(180 * (1 - k)), s(ty - c * k)).setScrollFactor(0).setDepth(D + 3).setScale(k); parts.push(M.caja);
       M.mapY = y => (ty - c * k) + y * k;
@@ -19860,12 +19880,15 @@ class Game extends Phaser.Scene {
       const ult = A.tipo === 'polillas' && M.nCasillas ? M.nCasillas - 1 : n * n - 1, abajo = Math.max(M.pos(ult).y + cel / 2 + 12, M.msg.y / s(1) + 16);
       const A0 = M.tope || 176, A1 = 568, k = Math.min(1, (A1 - A0) / (abajo - arriba)), off = A0 + ((A1 - A0) - (abajo - arriba) * k) / 2;
       M.caja.setPosition(s(180 * (1 - k)), s(off - arriba * k)).setScale(k); M.mapY = y => off + (y - arriba) * k; }
-    // Cap. IV con fondo claro: el tablero se agranda o se achica solo hasta llenar el panel crema (medido: x 42-318, y 246-522);
-    // los mensajes salen debajo del panel
+    // Cap. IV con fondo claro: el tablero se agranda o se achica solo y queda CENTRADO en el panel crema (medido en el dibujo de Yesli:
+    // x 40-321, y 238-505 → centro 180,5 · 371,5). 24 dic 2026 (Yesli: «no está bien centrado»): antes el centro salía 12 más abajo,
+    // la Costura del Borde se iba a la izquierda (sus posiciones son rayas, no casillas) y los Dedales a la derecha (por los números).
+    // Los mensajes salen debajo del panel.
     if (claro && claro4 && M.pos) { const n = (M.G && M.G.n) || 6, p0 = M.pos(0), cel = M.pos(1).x - p0.x, p1 = M.pos((M.nCasillas || n * n) - 1), tp = A.tipo;
-      const arriba = p0.y - cel / 2 - (tp === 'torres' ? cel * 0.75 : tp === 'dedales' ? cel * 0.8 : ['polillas', 'farolillos', 'edredon', 'retazos'].includes(tp) ? 27 : 10), abajo = Math.max(p1.y + cel / 2 + 10, M.msg.y / s(1) - 14);
-      const izq = p0.x - cel / 2 - (tp === 'torres' || tp === 'dedales' ? cel * 0.75 : 10), der = p1.x + cel / 2 + (tp === 'torres' ? cel * 0.75 : 10), k = Math.min(1.15, 276 / (abajo - arriba), 274 / (der - izq));
-      const dx = 180 - (izq + der) / 2 * k, dy = 384 - (arriba + abajo) / 2 * k; M.caja.setPosition(s(dx), s(dy)).setScale(k); M.mapY = () => 549; }
+      const B = M.tab || { x: p0.x - cel / 2 - 10, y: p0.y - cel / 2 - 10, w: p1.x - p0.x + cel + 20, h: p1.y - p0.y + cel + 20 }, lado = tp === 'torres' || tp === 'dedales' ? cel * 0.75 - 6 : 0;   // números alrededor: el mismo margen en los 4 lados
+      const arriba = B.y - lado - (['polillas', 'farolillos', 'edredon', 'retazos'].includes(tp) ? 17 : 0), teclas = M.msg.y / s(1) - 14, abajo = teclas > B.y + B.h + 24 ? teclas : B.y + B.h + lado;
+      const izq = B.x - lado, der = B.x + B.w + lado, k = Math.min(1.15, 256 / (abajo - arriba), 266 / (der - izq));
+      const dx = 180.5 - (izq + der) / 2 * k, dy = 371.5 - (arriba + abajo) / 2 * k; M.caja.setPosition(s(dx), s(dy)).setScale(k); M.mapY = () => 549; }
     M.enCont = false;
     if (claro && claro4) M.msg.setY(s(549)); else if (M.caja) M.msg.setY(s(Math.min(cap5 || tapiz || cap4 ? 572 : 512, M.mapY(M.msg.y / s(1)))));
     M.bRest = boton(M.comprobar ? 96 : 180, 594, 'a/menus/boton_restablecer', () => { M.msg.setText(''); M.reiniciar && M.reiniciar(); });
@@ -20974,7 +20997,7 @@ class Game extends Phaser.Scene {
     for (let i = 0; i < n * n; i++) { const cx = x0 + (i % n + 0.5) * cel, cy = y0 + (Math.floor(i / n) + 0.5) * cel;
       if (this.textures.exists(kV)) { const o = sf(this.add.image(s(cx), s(cy), kV).setDepth(D + 3.5)); o.setScale(s(cel * 0.96) / o.width); }
       else { g.fillStyle(0xd9b8c4, 1); g.fillRoundedRect(s(cx - cel * 0.45), s(cy - cel * 0.45), s(cel * 0.9), s(cel * 0.9), s(6)); } }
-    const info = letraCrema(M, sf(this.add.text(s(180), s(y0 + n * cel + 16), '', { fontFamily: FONT, fontSize: s(11) + 'px', color: '#fff1b0', fontStyle: 'bold', stroke: '#2a1430', strokeThickness: s(3) }).setOrigin(0.5).setDepth(D + 7)));
+    const info = letraCrema(M, sf(this.add.text(s(180), s(y0 + n * cel + 22), '', { fontFamily: FONT, fontSize: s(11) + 'px', color: '#fff1b0', fontStyle: 'bold', stroke: '#2a1430', strokeThickness: s(3) }).setOrigin(0.5).setDepth(D + 7)));
     M.msg.setY(s(y0 + n * cel + 40));
     // cada pieza: una tira de fieltro de su color con sus carretes encima, todo en un contenedor que se desliza
     const COL = [['rojo', 0x8e2a2a], ['amarillo', 0x8a6a1e], ['azul', 0x24508a], ['verde', 0x2f6b3a], ['violeta', 0x5a2f7a]];
@@ -21028,7 +21051,7 @@ class Game extends Phaser.Scene {
     // la casilla elegida se marca con la casilla dorada de Yesli (o un aro dorado si no está)
     const marca = this.textures.exists(kE) ? sf(this.add.image(0, 0, kE).setDepth(D + 4)) : sf(this.add.circle(0, 0, s(cel * 0.46)).setStrokeStyle(s(3), 0xf2c94c).setDepth(D + 4));
     if (marca.width && this.textures.exists(kE)) marca.setScale(s(cel * 0.98) / marca.width); marca.setVisible(false);
-    const info = letraCrema(M, sf(this.add.text(s(180), s(y0 + n * cel + 16), '', { fontFamily: FONT, fontSize: s(11) + 'px', color: '#fff1b0', fontStyle: 'bold', stroke: '#2a1430', strokeThickness: s(3) }).setOrigin(0.5).setDepth(D + 7)));
+    const info = letraCrema(M, sf(this.add.text(s(180), s(y0 + n * cel + 22), '', { fontFamily: FONT, fontSize: s(11) + 'px', color: '#fff1b0', fontStyle: 'bold', stroke: '#2a1430', strokeThickness: s(3) }).setOrigin(0.5).setDepth(D + 7)));
     M.msg.setY(s(y0 + n * cel + 40));
     const fichas = []; for (let i = 0; i < n * n; i++) { const o = art ? sf(this.add.image(s(cx(i)), s(cy(i)), kC(0)).setDepth(D + 5)) : sf(this.add.circle(s(cx(i)), s(cy(i)), s(cel * 0.34), TINTE[0]).setDepth(D + 5)); fichas.push(o); }
     const pon = (i, v) => { const o = fichas[i]; o.setVisible(v != null); if (v == null) return; o.setPosition(s(cx(i)), s(cy(i))).setAlpha(1);
@@ -21084,8 +21107,11 @@ class Game extends Phaser.Scene {
   // un paseo al azar que no repite hilo, así que siempre se puede.
   miniTrazo(M) {
     const { sf, D, A } = M, gen = trzGenerar({ lado: A.lado || 5, hilos: A.hilos || 18, cruces: A.cruces ?? 4, semilla: A.semilla || 7 }), n = gen.n, E = gen.E;
-    const esp = Math.min(56, 220 / (n - 1)), x0 = 180 - esp * (n - 1) / 2, y0 = 318 - esp * (n - 1) / 2, px = v => x0 + (v % n) * esp, py = v => y0 + Math.floor(v / n) * esp;
-    const grado = trzGrados(E), g0 = sf(this.add.graphics().setDepth(D + 3)), g = sf(this.add.graphics().setDepth(D + 4));
+    const esp = Math.min(56, 220 / (n - 1)), x0 = 180 - esp * (n - 1) / 2, y0 = 318 - esp * (n - 1) / 2;
+    // el dibujo va centrado en la tela aunque no use todas las filas o columnas
+    const grado = trzGrados(E), us = [...Array(n * n).keys()].filter(v => grado[v]), med = f => { const q = us.map(f); return (n - 1 - Math.min(...q) - Math.max(...q)) / 2 * esp; }, ex = med(v => v % n), ey = med(v => Math.floor(v / n));
+    const px = v => x0 + ex + (v % n) * esp, py = v => y0 + ey + Math.floor(v / n) * esp;
+    const g0 = sf(this.add.graphics().setDepth(D + 3)), g = sf(this.add.graphics().setDepth(D + 4));
     if (!tablaCosida(this, M, x0 - 26, y0 - 26, esp * (n - 1) + 52, esp * (n - 1) + 52)) { g0.fillStyle(0x3a1a40, 0.95); g0.fillRoundedRect(s(x0 - 26), s(y0 - 26), s(esp * (n - 1) + 52), s(esp * (n - 1) + 52), s(14)); }
     const cu = this.textures.exists('a/acertijos/lab_hilo') ? capaMini(this, M, 4.2) : null;
     const kB = 'a/acertijos/luz_boton0', kL = 'a/acertijos/luz_boton0_on', art = this.textures.exists(kB) && this.textures.exists(kL);
@@ -21116,7 +21142,7 @@ class Game extends Phaser.Scene {
       if (!toque) return;
       if (M.camino.length === 1) { M.camino = [v]; M.msg.setText(''); dibuja(); return; }   // al principio, tocar otro botón cambia la salida
       M.fallo(M.hechos.has(k) ? 'Ese hilo ya está bordado: cada hilo se borda una sola vez' : 'Entre esos dos botones no hay hilo marcado'); };
-    const boton = p => { const ux = p.x / s(1), uy = p.y / s(1), c = Math.round((ux - x0) / esp), f = Math.round((uy - y0) / esp);
+    const boton = p => { const ux = p.x / s(1) - ex, uy = p.y / s(1) - ey, c = Math.round((ux - x0) / esp), f = Math.round((uy - y0) / esp);
       if (c < 0 || f < 0 || c >= n || f >= n || Math.hypot(ux - (x0 + c * esp), uy - (y0 + f * esp)) > esp * 0.38) return -1; return f * n + c; };
     let arrastra = false;
     const down = p => { p = this.pm(p); const v = boton(p); if (v < 0) return; arrastra = true; M.paso(v, true); };
@@ -21158,7 +21184,7 @@ class Game extends Phaser.Scene {
           if (M.escapadas.has(i)) capa.pon('p' + i, 'polilla', cx, cy, cel * 0.8);
           else if (M.alfileres.has(i)) capa.pon('a' + i, 'alfiler', cx, cy, cel * 0.78); }
         capa.fin();
-        info.setText(`Polillas: ${M.alfileres.size + M.escapadas.size} / ${G.n}   ·   Hilos: ${'♥'.repeat(M.vidas)}${'♡'.repeat(VIDAS - M.vidas)}`);
+        vidasMini(this, M, info, `Polillas: ${M.alfileres.size + M.escapadas.size} / ${G.n}   ·   Hilos: ${'♥'.repeat(M.vidas)}${'♡'.repeat(VIDAS - M.vidas)}`);
         modos.forEach(([o, t, m]) => { const si = M.modo === m; o.setFillStyle(si ? 0xf2c94c : 0x5a3a6a, 1); t.setColor(si ? '#3a1e14' : '#fbe9c6'); }); return; }
       g.fillStyle(0x3a1a40, 0.95); g.fillRoundedRect(s(x0 - 8), s(y0 - 8), s(w * cel + 16), s(h * cel + 16), s(10));
       for (let i = 0; i < w * h; i++) { const px = x0 + (i % w) * cel, py = y0 + Math.floor(i / w) * cel, ab = M.abiertas.has(i), cx = px + cel / 2, cy = py + cel / 2;
@@ -21168,7 +21194,7 @@ class Game extends Phaser.Scene {
         const n = G.num[i]; nums[i].setText(ab && n ? String(n) : '').setColor(COL[n] || '#3a1e14');
         if (M.escapadas.has(i)) { g.fillStyle(0xf2b8c0, 1); g.fillRoundedRect(s(px + 1), s(py + 1), s(cel - 2), s(cel - 2), s(3)); polilla(gm, cx, cy, cel * 0.36); }
         else if (M.alfileres.has(i)) alfiler(gm, cx, cy, cel * 0.8); }
-      info.setText(`Polillas: ${M.alfileres.size + M.escapadas.size} / ${G.n}   ·   Hilos: ${'♥'.repeat(M.vidas)}${'♡'.repeat(VIDAS - M.vidas)}`);
+      vidasMini(this, M, info, `Polillas: ${M.alfileres.size + M.escapadas.size} / ${G.n}   ·   Hilos: ${'♥'.repeat(M.vidas)}${'♡'.repeat(VIDAS - M.vidas)}`);
       modos.forEach(([o, t, m]) => { const si = M.modo === m; o.setFillStyle(si ? 0xf2c94c : 0x5a3a6a, 1); t.setColor(si ? '#3a1e14' : '#fbe9c6'); }); };
     // los dos modos: Destapar y Alfiler
     const yB = y0 + h * cel + 30, modos = [['abrir', 'Destapar', 120], ['alfiler', 'Alfiler', 240]].map(([m, nombre, x]) => {
@@ -23000,7 +23026,7 @@ class Game extends Phaser.Scene {
     const chispa = (x, y) => { for (let k = 0; k < 6; k++) { const an = k / 6 * Math.PI * 2, o = sf(this.add.star(s(x), s(y), 5, s(2), s(4.5), k % 2 ? 0xfff1b0 : 0xf2c14e).setDepth(D + 5.5));
         this.tweens.add({ targets: o, x: s(x + Math.cos(an) * 22), y: s(y + Math.sin(an) * 22), angle: 180, alpha: 0, duration: 380, ease: 'Quad.easeOut', onComplete: () => o.destroy() }); } };
     let by = 330, vy = 0, dist = 0, pasadas = 0, vidas = 3, inv = 0, corriendo = false, pasada = [], ultimo = 0;
-    const dibujaInfo = () => info.setText(`Rosales: ${pasadas} / ${META}   ${'♥'.repeat(vidas)}${'♡'.repeat(3 - vidas)}`);
+    const dibujaInfo = () => vidasMini(this, M, info, `Rosales: ${pasadas} / ${META}   ${'♥'.repeat(vidas)}${'♡'.repeat(3 - vidas)}`);
     const tallo = (x, y0, y1) => { const a = Math.max(26, x - 13), b = Math.min(330, x + 13); if (b <= a) return;
       ga.fillStyle(0x4f9a4a, 1); ga.fillRect(s(a), s(y0), s(b - a), s(y1 - y0)); ga.fillStyle(0x3a7a38, 1);
       for (let y = y0 + 10; y < y1 - 6; y += 18) { if (x - 13 >= 26) ga.fillTriangle(s(x - 13), s(y), s(x - 13), s(y + 8), s(x - 20), s(y + 4)); if (x + 13 <= 330) ga.fillTriangle(s(x + 13), s(y + 6), s(x + 13), s(y + 14), s(x + 20), s(y + 10)); } };
@@ -23153,7 +23179,7 @@ class Game extends Phaser.Scene {
     let t0 = 0, cx = 180, meta = 180, buenos = 0, idx = 0, cuenta = 0, estado = [], corriendo = false, ultimo = 0, enredo = 0, vidas = 3;
     const VID = A.vidas || 3;
     const pedido = () => G.pedidos[idx % G.pedidos.length];
-    const dibujaInfo = () => { info.setText(`Pétalos: ${buenos} / ${META}   ${'♥'.repeat(Math.max(0, vidas))}${'♡'.repeat(Math.max(0, VID - vidas))}`); pide.setText(NOM[pedido()]); pide.setColor(['#ffc2dc', '#b8fff4', '#fff1b0'][pedido()]); };
+    const dibujaInfo = () => { vidasMini(this, M, info, `Pétalos: ${buenos} / ${META}   ${'♥'.repeat(Math.max(0, vidas))}${'♡'.repeat(Math.max(0, VID - vidas))}`); pide.setText(NOM[pedido()]); pide.setColor(['#ffc2dc', '#b8fff4', '#fff1b0'][pedido()]); };
     const ahora = () => this.time.now - t0;
     const yDe = P => YT + (ahora() - P.t) / 1000 * vel();
     const dibuja = () => { ga.clear();
@@ -24274,7 +24300,8 @@ class Game extends Phaser.Scene {
       const z = H.z.body, encima = b.bottom >= z.top - 2 && b.bottom <= z.top + 6 && b.right > z.left + 2 && b.left < z.right - 2;
       if (encima && (b.blocked.down || b.touching.down) && time > H.listo && !this.mini) {
         H.listo = time + 250; const vH = Math.sqrt(2 * PHYS.gravity * (H.h.alto || 180)) * s(1);
-        b.maxVelocity.y = Math.max(s(PHYS.maxFall), vH); b.setVelocityY(-vH); this.saltoHongo = time; this.reboteHasta = time + 1400;   // el hongo lanza por encima del tope de caída solo mientras sube
+        b.maxVelocity.y = Math.max(s(PHYS.maxFall), vH); b.setVelocityY(-vH); this.saltoHongo = time; this.reboteHasta = time + 1400; this.lastGround = 0; this.jumpBuffer = 0;   // 24 dic 2026: tocar ↑ justo al rebotar le cortaba el impulso a la mitad (contaba como salto normal)
+          // el hongo lanza por encima del tope de caída solo mientras sube
         this.tweens.killTweensOf(H.im); H.im.setScale(H.esc * 1.25, H.esc * 0.7);
         this.tweens.add({ targets: H.im, scaleX: H.esc, scaleY: H.esc, duration: 420, ease: 'Elastic.easeOut' });
         Sfx.rebote(); this.sparks.explode(5, s(H.h.x), s(H.h.top));
@@ -24510,7 +24537,7 @@ class Game extends Phaser.Scene {
     for (const R of this.rebotes) {
       const r = R.r, sobre = b.right > s(r.x - 17) && b.left < s(r.x + 17) && b.bottom > s(R.top - 3) && b.bottom < s(R.top + 7) && b.velocity.y >= 0;
       if (sobre && time > R.hasta) {
-        b.setVelocityY(-s(r.fuerza * ((this.hab || {}).rebote || 1))); p.y = s(R.top) - (b.bottom - p.y) - 1; R.hasta = time + 250; this.reboteHasta = time + 900;
+        b.setVelocityY(-s(r.fuerza * ((this.hab || {}).rebote || 1))); p.y = s(R.top) - (b.bottom - p.y) - 1; R.hasta = time + 250; this.reboteHasta = time + 900; this.lastGround = 0; this.jumpBuffer = 0;
         if (R.im.setTexture && this.textures.exists('a/tendederos/boton_rebote_aplastado')) { R.im.setTexture('a/tendederos/boton_rebote_aplastado'); R.im.setScale(R.esc * 1.05); }
         this.time.delayedCall(170, () => { if (R.im.setTexture && this.textures.exists('a/tendederos/boton_rebote')) { R.im.setTexture('a/tendederos/boton_rebote'); R.im.setScale(R.esc); } });
         this.sparks.explode(6, s(r.x), s(R.top)); (Sfx.play('rebote_resorte') || Sfx.tone(260, 0.12, 'triangle', 0.05, 620)); vibrar(20);
@@ -25845,6 +25872,10 @@ class Game extends Phaser.Scene {
   // número flotante (daño, curación)
   numero(x, y, texto, color, grande = 1) {
     const t = this.add.text(x, y, texto, { fontFamily: TITLE_FONT, fontSize: s(17) + 'px', color, fontStyle: 'bold', stroke: '#3a1e14', strokeThickness: s(3.5) }).setOrigin(0.5).setDepth(40);
+    if (/ ♥$/.test(texto) && this.textures.exists('a/items/corazon')) {   // el corazón cosido de Yesli en vez del símbolo de letra
+      t.setText(texto.slice(0, -2)); const c = this.add.image(x + t.width / 2 + s(3), y, 'heart').setDepth(40); t.x -= s(9); c.setScale(0.5);
+      this.tweens.add({ targets: c, scale: 0.8 * grande, duration: 120, ease: 'Back.easeOut' });
+      this.tweens.add({ targets: c, y: y - s(26), alpha: 0, delay: 350, duration: 650, onComplete: () => c.destroy() }); }
     t.setScale(0.6);
     this.tweens.add({ targets: t, scale: grande, duration: 120, ease: 'Back.easeOut' });
     this.tweens.add({ targets: t, y: y - s(26), alpha: 0, delay: 350, duration: 650, onComplete: () => t.destroy() });

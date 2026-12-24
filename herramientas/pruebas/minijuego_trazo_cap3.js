@@ -42,7 +42,7 @@ try {
   escena.mini = M;
   const t0 = Date.now(); N.obj.miniTrazo.call(escena, M); const tA = Date.now() - t0;
   const g = N.trzGenerar({ lado: A.lado, hilos: A.hilos, cruces: A.cruces, semilla: A.semilla }), n = g.n, esp = Math.min(56, 220 / (n - 1)), x0 = 180 - esp * (n - 1) / 2, y0 = 318 - esp * (n - 1) / 2;
-  const pt = v => ({ x: x0 + (v % n) * esp, y: y0 + Math.floor(v / n) * esp });
+  const pt = v => M.pos(v);   // el dibujo va centrado en la tela
   bien(tA < 300 && g.E.length === A.hilos, `abre en ${tA} ms con ${g.E.length} hilos`);
   // tocar la salida y arrastrar por dos hilos
   const ini = N.trzPista(g.E, new Set(), []).empezar; on.pointerdown(pt(ini)); on.pointerup(pt(ini));

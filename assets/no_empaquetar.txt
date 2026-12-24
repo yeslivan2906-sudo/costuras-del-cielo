@@ -171,3 +171,4 @@ menus/mapa_p_nube5
 menus/mapa_p_nube5_fondo
 menus/mapa_molino_aspas
 menus/mapa_molino_fondo
+ui/hud_hueco_pocion
