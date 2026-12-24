@@ -11,7 +11,7 @@ ok(!claves.has('menus/mapa_capitulo3'), 'el mapa viejo de ruinas ya no va en los
 ok(/cap === 3 && sc\.textures\.exists\('a\/menus\/mapa_capitulo3_costura'\)/.test(html), 'la grulla del Cap. III descubre el mapa de costura');
 const trozo = (ini, fin) => { const a = html.indexOf(ini); if (a < 0) throw new Error('falta ' + ini); return html.slice(a, html.indexOf(fin, a) + fin.length); };
 const met = ['\n  capitulo3Costura(volver) {', '\n  medallonesCap3(comp, est, sig) {', '\n  botonesCapitulo(volver, cap) {', '\n  botonesCap3(volver) {'].map(i => trozo(i, '\n  }\n').trim());
-const consts = [trozo('const MAPA_CAP3_COSTURA = [', '];'), trozo('const MED3 = {', '};')].join('\n');
+const consts = ['const letreroCap = () => false;', trozo('const MAPA_CAP3_COSTURA = [', '];'), trozo('const MED3 = {', '};')].join('\n');
 const P = eval(trozo('const MAPA_CAP3_COSTURA = [', '];').replace('const MAPA_CAP3_COSTURA = ', '').replace(/;$/, ''));
 // caja de una insignia abierta (80 de ancho, corona arriba): x ±40, y de -46 a +44
 const caja = ([x, y]) => [x - 40, y - 46, x + 40, y + 44];

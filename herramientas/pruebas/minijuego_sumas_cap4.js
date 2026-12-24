@@ -33,7 +33,7 @@ bien(N.sumEstado(G3, V3).rep.size === 2, 'dos números iguales en un tramo se ma
 V3[5] = 3; bien(N.sumEstado(G3, V3).mal.size === 1, 'un tramo lleno que no da su suma se marca');
 V3[4] = 1; V3[5] = 3; V3[7] = 2; V3[8] = 1; bien(N.sumValido(G3, V3), 'la solución 1 3 / 2 1 vale');
 console.log('— Generador y pista —');
-for (const [lado, hasta, negras, semilla] of [[5, 6, 0.12, 1], [6, 6, 0.15, 61], [6, 6, 0.15, 42], [6, 6, 0.15, 49]]) {
+for (const [lado, hasta, negras, semilla] of [[5, 6, 0.12, 1], [6, 6, 0.15, 1788], [6, 6, 0.15, 2316], [6, 6, 0.15, 2365]]) {
   const t0 = Date.now(), G = N.sumGenerar({ lado, hasta, negras, semilla }), ms = Date.now() - t0;
   const S = Array(lado * lado).fill(0); G.sol.forEach((d, i) => S[i] = d);
   const largos = G.T.every(t => t.celdas.length >= 2 && t.celdas.length <= hasta);

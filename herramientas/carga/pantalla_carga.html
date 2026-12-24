@@ -58,7 +58,7 @@ const CARGA_HISTORIA = [
   'En La Fisura, una rasgadura enorme se traga pedazos del cielo.',
   '¿Quién es el encapuchado de la estrella bordada? Cada isla cosida acerca la respuesta.'
 ];
-// CONSEJOS (cartel de abajo): salen al azar.
+// CONSEJOS del juego (cartel de arriba, entre pedacito y pedacito de historia).
 const CARGA_CONSEJOS = [
   'Cada nivel esconde hojas doradas: júntalas para abrir recuerdos en la Galería.',
   'Acércate a un anclaje ✦ y toca el carrete para coser con hilo dorado.',
@@ -69,10 +69,36 @@ const CARGA_CONSEJOS = [
   '¿Un acertijo difícil? Pide la Pista de Nube.',
   'Activa «Guardar en la nube» en Opciones para no perder tu avance.'
 ];
-// NOVEDADES de esta versión (salen primero en el cartel de abajo). Dejar [] si no hay.
+// NOVEDADES de esta versión (salen en el cartel de arriba). Dejar [] si no hay.
 const CARGA_NOVEDADES = [
-  'El mapa ahora es de islas bordadas que toman color al abrirlas.',
-  'Nuevas criaturas de papel en los capítulos II al V.'
+  'Diez personajes y diez agujas nuevas en el Taller de Nube.',
+  'Cada aguja golpea ahora con su propio color.'
+];
+// CARTEL DE ABAJO (24 dic 2026, Yesli: «arriba temas del juego y abajo cosas de la vida que te dé una enseñanza o para que sepas»):
+// una enseñanza y un dato, por turnos. Los datos son ciertos; al añadir uno, comprobarlo antes.
+const CARGA_VIDA = [
+  'Equivocarse también es aprender: hasta la mejor costurera descose una puntada.',
+  'Lo grande se hace de a poquito: una puntada y luego otra.',
+  'Pedir ayuda no es rendirse. Es de valientes.',
+  'Descansar también es avanzar.',
+  'Escucha hasta el final antes de responder: así se entiende mejor.',
+  'Una palabra amable puede alegrarle el día a alguien.',
+  'Nadie nace sabiendo. Se aprende practicando.',
+  'Compárate con quien eras ayer, no con los demás.',
+  'Si algo te preocupa, cuéntaselo a alguien de confianza.',
+  'Guarda un poco de lo que ganas hoy: mañana te puede servir.',
+  'Decir «lo siento» a tiempo remienda una amistad.',
+  'Lo que hoy te cuesta, mañana te sale mejor.'
+];
+const CARGA_SABIAS = [
+  'Los pulpos tienen tres corazones.',
+  '«Origami» viene del japonés: doblar y papel.',
+  'El papel se inventó en China hace unos dos mil años.',
+  'Un zorro puede oír a un ratón debajo de la nieve.',
+  'Los anillos de un tronco ayudan a saber la edad del árbol.',
+  'La miel bien guardada puede durar muchísimos años.',
+  'Un rayo es más caliente que la superficie del Sol.',
+  'La seda la hace un gusano con un solo hilo larguísimo.'
 ];
 (function () {
   const raiz = document.getElementById('carga'); if (!raiz) return;
@@ -84,11 +110,11 @@ const CARGA_NOVEDADES = [
     L = d.idioma || (navigator.language || 'es').slice(0, 2).toLowerCase(); } catch (e) {}
   const tr = s => { try { if (typeof Idioma !== 'undefined' && L !== 'es' && Idioma.mapa[L]) return Idioma.mapa[L].get(s) || s; } catch (e) {} return s; };
   let n = 0; try { n = +localStorage.getItem('costuras_carga_n') || 0; localStorage.setItem('costuras_carga_n', n + 1); } catch (e) {}
-  // cartel de arriba: la historia, en orden (cada vez que abre empieza un pedacito más adelante); abajo: novedades y consejos
-  const H = CARGA_HISTORIA, arriba = [], abajo = [];
-  for (let i = 0; i < 5; i++) arriba.push(['', H[(n * 2 + i) % H.length]]);
-  CARGA_NOVEDADES.forEach(t => abajo.push(['¡Nuevo!', t]));
-  CARGA_CONSEJOS.slice().sort(() => Math.random() - .5).slice(0, 5).forEach(t => abajo.push(['Consejo:', t]));
+  // arriba, el juego: historia en orden y un consejo, por turnos (la primera novedad sale de segunda); abajo, la vida: una enseñanza
+  // y un dato, por turnos. Cada vez que se abre el juego empieza más adelante, para que casi nunca se repita la primera.
+  const H = CARGA_HISTORIA, C = CARGA_CONSEJOS, arriba = [], abajo = [];
+  for (let i = 0; i < 4; i++) { arriba.push(['', H[(n * 2 + i) % H.length]]); if (i === 0 && CARGA_NOVEDADES.length) arriba.push(['¡Nuevo!', CARGA_NOVEDADES[n % CARGA_NOVEDADES.length]]); else arriba.push(['Consejo:', C[(n * 3 + i) % C.length]]); }
+  for (let i = 0; i < 4; i++) { const v = ['Para la vida:', CARGA_VIDA[(n * 5 + i) % CARGA_VIDA.length]], d = ['¿Sabías que…?', CARGA_SABIAS[(n * 3 + i) % CARGA_SABIAS.length]]; if (n % 2) abajo.push(d, v); else abajo.push(v, d); }
   const css = document.createElement('style'); let reglas = '';
   const llenar = (caja, lista, desfase, id) => {
     const N = lista.length, ciclo = N * PASO, a = 0.5 / ciclo * 100, b = 100 / N;
@@ -101,16 +127,16 @@ const CARGA_NOVEDADES = [
       try { for (let t = 12.5; t > 9 && f.scrollHeight > f.clientHeight + 1; t -= 0.5) f.style.setProperty('--t', t - 0.5); } catch (e) {} });
   };
   llenar(raiz.querySelector('.c1'), arriba, 0, 'f1');
-  llenar(raiz.querySelector('.c2'), abajo, PASO / 2, 'f2');
+  llenar(raiz.querySelector('.c2'), abajo, 0.8, 'f2');
   css.textContent = reglas; document.head.appendChild(css);
   const lleno = raiz.querySelector('.lleno'), punta = raiz.querySelector('.punta'), pct = raiz.querySelector('.pct'); let p = 0.03;
   window.cargaAvance = v => { v = Math.max(p, Math.min(1, v)); if (v === p) return; p = v; lleno.style.transform = 'scaleX(' + p.toFixed(3) + ')';
     punta.style.transform = 'translateX(calc(' + (251 * p).toFixed(1) + ' * var(--u)))'; pct.textContent = tr('Cargando…') + ' ' + Math.round(p * 100) + ' %'; };
-  // cargaListo(sigue): la pantalla se queda al menos ~2,6 s (más el logo) para alcanzar a leer la primera frase; tocar la salta
+  // cargaListo(sigue): la pantalla se queda al menos ~3,8 s (más el logo) para alcanzar a leer las dos primeras frases; tocar la salta
   window.cargaListo = sigue => { window.cargaAvance(1); let ido = false;
     const ir = () => { if (ido) return; ido = true; raiz.classList.add('fuera'); sigue && sigue(); setTimeout(() => raiz.remove(), 700); };
     raiz.addEventListener('pointerdown', ir, { once: true });
-    setTimeout(ir, Math.max(250, (MARCA_S + 2.6) * 1000 - (Date.now() - T0))); };
+    setTimeout(ir, Math.max(250, (MARCA_S + 3.8) * 1000 - (Date.now() - T0))); };
   window.cargaQuitar = () => raiz.remove();   // pruebas: sin pantalla de carga
   window.cargaAvance(0.06);
 })();
