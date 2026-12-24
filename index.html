@@ -14695,6 +14695,57 @@ const PORTADA_BOTONES = {
   lista: [ { txt: 'Continuar', x: 180, y: 438, w: 200, h: 35, tx: 206 }, { txt: 'Opciones', x: 180, y: 476, w: 200, h: 35, tx: 206 },
            { txt: 'Galería', x: 180, y: 515, w: 200, h: 35, tx: 206 }, { txt: 'Salir', x: 180, y: 554, w: 200, h: 35, tx: 206 } ] };
 // PORTADA-FIN
+// ACTUALIZACIÓN SOLA (24 dic 2026; Yesli: «como en el vacío [Nexavacío], uno hace actualización y se ven reflejadas sin
+// necesidad de actualizarlo»). La app trae el juego adentro (abre sin internet). Al abrir, si hay internet, mira
+// actualizacion/manifiesto.json de la página del juego (la publica la acción «Publicar el juego» con cada cambio en main)
+// y, si la versión es otra, el plugin @capgo/capacitor-updater baja SOLO los archivos que cambiaron (revisa el sha256 de
+// cada uno). El cambio se pone al volver a abrir el juego, nunca a mitad de una partida. Si la versión nueva no llega a
+// la portada en 60 s, el plugin vuelve sola a la anterior y esa versión no se vuelve a intentar.
+// La partida guardada no se pierde: el juego sigue abriendo desde la misma dirección dentro de la app.
+// Lo del teléfono (pagos, anuncios, permisos, ícono) sigue necesitando una versión nueva en Play Store:
+// app_android/version_nativa_minima.txt dice desde qué versión de la app sirve cada actualización.
+// Prueba: herramientas/pruebas/actualizacion.js
+const Actualizador = {
+  BASE: 'https://yeslivan2906-sudo.github.io/costuras-del-cielo/',
+  plugin() { return pluginNativo('CapacitorUpdater'); },
+  // el juego llegó a la portada: la versión que está corriendo funciona (si no se avisa, el plugin vuelve a la anterior)
+  async listo() { const U = this.plugin(); if (!U || this._listo) return; this._listo = true; try { await U.notifyAppReady(); } catch (e) {} },
+  mayorOIgual(a, b) {   // versiones tipo 1.3.1
+    const x = String(a || '').split('.').map(n => parseInt(n, 10) || 0), y = String(b || '').split('.').map(n => parseInt(n, 10) || 0);
+    for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); }
+    return true;
+  },
+  valido(m) {
+    if (!m || typeof m.version !== 'string' || !/^[A-Za-z0-9._-]{1,40}$/.test(m.version) || !Array.isArray(m.files) || !m.files.length) return false;
+    const nombres = new Set();
+    for (const f of m.files) {
+      if (!f || typeof f.file_name !== 'string' || !/^[A-Za-z0-9_\-./]+$/.test(f.file_name) || f.file_name.includes('..') || f.file_name.startsWith('/')) return false;
+      if (typeof f.file_hash !== 'string' || !/^[0-9a-f]{64}$/.test(f.file_hash)) return false;
+      if (f.download_url !== this.BASE + f.file_name) return false;   // solo desde la página del juego, por https
+      nombres.add(f.file_name);
+    }
+    return nombres.has('index.html') && nombres.has('version_web.txt');
+  },
+  async revisar() {
+    const U = this.plugin(); if (!U || this._revisado) return 'sin_app'; this._revisado = true;
+    try {
+      const mia = (await (await fetch('version_web.txt', { cache: 'no-store' })).text()).trim();
+      const r = await fetch(this.BASE + 'actualizacion/manifiesto.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) return 'sin_manifiesto';
+      const m = await r.json();
+      if (!this.valido(m)) return 'manifiesto_raro';
+      if (m.version === mia) return 'al_dia';
+      const cur = await U.current();
+      if (m.app_minima && !this.mayorOIgual(cur && cur.native, m.app_minima)) return 'necesita_play';
+      let lista = []; try { lista = ((await U.list()) || {}).bundles || []; } catch (e) {}
+      const ya = lista.find(b => b && b.version === m.version);
+      if (ya && ya.status === 'error') return 'fallo_antes';   // esa versión no abrió: no se vuelve a intentar
+      const b = ya && ya.status === 'success' ? ya : await U.download({ url: this.BASE + 'actualizacion/manifiesto.json', version: m.version, manifest: m.files });
+      await U.next({ id: b.id });   // se pone al volver a abrir el juego
+      return 'lista';
+    } catch (e) { return 'error'; }
+  }
+};
 // PANTALLA DE GRACIAS A LOS PROBADORES (24 dic 2026, Yesli: «dar gracias por ayudar a que este juego se haga realidad»).
 // Solo durante la prueba en Google Play: sale una vez, con el regalo de bienvenida. Para publicar el juego, poner false
 // (el regalo de 60 monedas se queda siempre; sin esta pantalla sale el aviso corto).
@@ -14716,6 +14767,7 @@ class Title extends Phaser.Scene {
     const qn = PRUEBA_NIVEL();
     if (qn && !window.__nivelUsado) { window.__nivelUsado = true; return this.scene.start('Game', { level: qn }); }
     this.add.image(0, 0, 'title_bg').setOrigin(0).setDisplaySize(s(W), s(H)).setDepth(0);
+    Actualizador.listo(); this.time.delayedCall(4000, () => Actualizador.revisar());
     if (Save.bonoNuevo) { Save.bonoNuevo = false; this.time.delayedCall(700, () => { try { Sfx.diamante(); } catch (e) {}
       if (GRACIAS_PROBADORES && !Save.data.graciasPrueba) graciasProbadores(this); else aviso(this, '¡Regalo de bienvenida! +60 monedas'); }); }
     // PORTADA EN MOVIMIENTO: video de Yesli (Gemini) en bucle continuo, sin sonido; se ve encima de la imagen fija en cuanto

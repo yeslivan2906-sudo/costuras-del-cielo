@@ -28,17 +28,18 @@ jobs:
         run: |
           pip install pillow
           python3 herramientas/empaquetar_assets.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - name: Preparar la página
         run: |
-          mkdir -p sitio/lib sitio/assets/menus
-          cp index.html sitio/
+          # ACTUALIZACIÓN SOLA (24 dic 2026): la página lleva lo mismo que la app (app_android/www) y un manifiesto
+          # con el sha256 de cada archivo; la app instalada baja de aquí solo lo que cambió (ver Actualizador en index.html).
+          node app_android/preparar_www.js
+          mkdir -p sitio
+          node herramientas/actualizacion/manifiesto.js app_android/www sitio
           cp privacidad.html sitio/   # política de privacidad para Google Play (24 dic 2026)
-          cp lib/phaser.min.js sitio/lib/
-          cp assets/paquete_assets*.js sitio/assets/   # el paquete va en 3 partes
-          cp assets/menus/titulo_video.mp4 sitio/assets/menus/
-          cp assets/menus/mapa_video.mp4 sitio/assets/menus/   # video del mapa del mundo
-          cp assets/menus/carga_video.mp4 sitio/assets/menus/   # video de la pantalla de carga
-          cp -r assets/musica assets/sonidos sitio/assets/   # melodías y sonidos grabados (suenan con <audio> desde estas carpetas)
+          cp -r assets/musica assets/sonidos sitio/assets/   # todas las melodías y sonidos (la web también usa los que la app no lleva)
           touch sitio/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

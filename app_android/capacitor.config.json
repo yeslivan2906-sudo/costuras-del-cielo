@@ -7,5 +7,24 @@
     "backgroundColor": "#1b2440",
     "allowMixedContent": false,
     "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "CapacitorUpdater": {
+      "autoUpdate": false,
+      "updateUrl": "",
+      "statsUrl": "",
+      "channelUrl": "",
+      "appReadyTimeout": 60000,
+      "resetWhenUpdate": true,
+      "autoDeleteFailed": true,
+      "autoDeletePrevious": true,
+      "httpsOnly": true,
+      "allowModifyUrl": false,
+      "allowPreview": false,
+      "shakeMenu": false,
+      "stripShakeMenu": true,
+      "disableJSLogging": true,
+      "nativeUpdatePrompt": false
+    }
   }
 }

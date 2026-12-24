@@ -13,6 +13,7 @@
     "@capacitor/android": "8.6.0",
     "@capacitor/app": "8.1.2",
     "@capacitor/core": "8.6.0",
+    "@capgo/capacitor-updater": "8.54.10",
     "@capgo/native-purchases": "8.9.6"
   },
   "devDependencies": {
