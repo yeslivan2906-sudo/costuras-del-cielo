@@ -39,6 +39,14 @@ const mundo = ({ plugin = true, mia = 'aaa', m = manif('bbb'), nativa = '1.3.1',
     manif('bbb', { files: [{ file_name: '../x', file_hash: h('a'), download_url: BASE + '../x' }] }), manif('b b'), manif('bbb', { files: [] }),
     manif('bbb', { files: [{ file_name: 'index.html', file_hash: 'zz', download_url: BASE + 'index.html' }] })];
   for (const m of malos) { W = mundo({ m }); ok(await W.A.revisar() === 'manifiesto_raro' && !W.llamadas.length, 'aceptó un manifiesto raro: ' + JSON.stringify(m).slice(0, 80)); }
+  // 24 dic: en la portada sin tocar nada, la versión nueva se pone de una vez (set); si ya tocó, queda para la próxima apertura
+  { const W2 = mundo(); W2.U_set = []; const U = { set: async o => W2.U_set.push(o.id) };
+    global.window = { __g: { scene: { isActive: k => k === 'Title' } } };
+    const A2 = W2.A; const viejo = A2.plugin; A2.plugin = () => Object.assign(viejo.call(A2), U);
+    ok(await A2.revisar() === 'puesta' && W2.U_set[0] === 'n1', 'en la portada sin tocar no puso la versión nueva de una vez');
+    const W3 = mundo(); const A3 = W3.A; const v3 = A3.plugin; A3.plugin = () => Object.assign(v3.call(A3), U); A3.tocado = true;
+    ok(await A3.revisar() === 'lista' && W3.llamadas.some(x => x[0] === 'next'), 'ya tocó y aun así recargó el juego');
+    delete global.window; }
   W = mundo(); await W.A.listo(); await W.A.listo(); ok(W.llamadas.filter(x => x === 'listo').length === 1, 'no avisó una sola vez que el juego abrió');
   ok(/Actualizador\.listo\(\); Actualizador\.vigilar\(\); Actualizador\.enPortada\(\);/.test(html), 'la portada no avisa ni revisa');
   // 24 dic 2026: tocar «Continuar» antes de 4 s cancelaba la revisión (reloj de la portada). Ver también actualizacion_toque_rapido.js
