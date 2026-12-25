@@ -290,6 +290,8 @@ function verHistoria(cap, alTerminar) {
 #hist_puntos{position:absolute;left:0;right:0;top:620px;text-align:center;z-index:5}
 #hist_puntos i{display:inline-block;width:8px;height:8px;margin:0 3px;border-radius:50%;background:#7b4b98;border:1.5px dashed #c79ae0;box-sizing:border-box;transition:all .4s}
 #hist_puntos i.on{background:#ffd36b;border-color:#fff3cf;width:18px;border-radius:5px}
+#hist_puntos.muchos i{width:6px;height:6px;margin:0 2px}
+#hist_puntos.muchos i.on{width:11px}
 #hist_costura{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
 #hist_titulo{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:6;text-align:center;background:rgba(30,10,45,.5)}
 #hist_titulo .cinta{width:300px;height:70px;background:url(${A('ui/premio_cinta')}) center/100% 100% no-repeat;display:flex;align-items:center;justify-content:center;padding-bottom:8px;box-sizing:border-box;
@@ -361,7 +363,7 @@ function verHistoria(cap, alTerminar) {
   const quitar = d => { d.style.display = 'none'; d.lienzo[0].width = d.lienzo[0].height = 0; };          // suelta su memoria
   function poner(i) { const d = ES[i], [cv, W, Hh] = d.lienzo; if (cv.width !== W) { cv.width = W; cv.height = Hh; } d.style.display = 'block'; void d.offsetWidth; }
   const listos = (i, ms) => Promise.race([Promise.all([...(ES[i] || { querySelectorAll: () => [] }).querySelectorAll('img')].map(im => im.decode ? im.decode().catch(() => {}) : 0)), new Promise(ok => setTimeout(ok, ms))]);   // dibujos ya abiertos antes de mostrarlos
-  E.forEach(() => $('puntos').appendChild(document.createElement('i')));
+  E.forEach(() => $('puntos').appendChild(document.createElement('i'))); if (E.length > 12) $('puntos').classList.add('muchos');
   const CARRETE = new Image(); CARRETE.src = A('collectibles/carrete_hilo');   // el carrete dorado del juego
 
   // ---------- sonido: cajita de música con eco (sintetizado, sin archivos), con los volúmenes de Ajustes ----------
@@ -478,10 +480,11 @@ function verHistoria(cap, alTerminar) {
   // en pantalla larga los lados se recortan: el que está junto a un borde se corre hacia adentro lo justo para verse igual que antes.
   // «alguien» no se corre: sus tijeras tienen que caer sobre los hilos del fondo
   function adentro(k, x, w) { if (Z <= 1.01 || k.startsWith('alguien')) return x;
-    const e = E[n], fijo = (e.fijos || []).includes(k), s = fijo ? 1 : e.zoom || 1, or = (e.origen || '50%').split(' ')[0], ox = or.endsWith('%') ? parseFloat(or) * 3.6 : parseFloat(or);
-    const cx = fijo ? x / 2 : (e.base ? e.base[0] : 0) + ox * (1 - s) + x / 2 * s, m = w / 4 * s, a = 180 * (1 - 1 / Z), g = v => v <= 0 ? a : v >= 3 * a ? 0 : a * (1 - v / (3 * a));
+    const e = E[n]; if ((e.fijos || []).includes(k)) return 360 + (x - 360) / Z;   // quietos en la pantalla: la misma distancia entre ellos que siempre, para que ninguno tape a otro
+    const s = e.zoom || 1, or = (e.origen || '50%').split(' ')[0], ox = or.endsWith('%') ? parseFloat(or) * 3.6 : parseFloat(or);
+    const cx = (e.base ? e.base[0] : 0) + ox * (1 - s) + x / 2 * s, m = w / 4 * s, a = 180 * (1 - 1 / Z), g = v => v <= 0 ? a : v >= 3 * a ? 0 : a * (1 - v / (3 * a));
     return x + 2 * (g(cx - m) - g(360 - cx - m)) / s; }
-  function pon(k, x, y, h, o = {}) { const im = ES[n].pj[k]; if (!im) return; const pr = (im.naturalWidth / im.naturalHeight) || .7; x = adentro(k, x, h * pr);
+  function pon(k, x, y, h, o = {}) { const im = ES[n].pj[k]; if (!im) return; const pr = (im.naturalWidth / im.naturalHeight) || .7; if (Z > 1.01 && (E[n].fijos || []).includes(k)) h /= Math.sqrt(Z); x = adentro(k, x, h * pr);
     // se mueve y crece solo con transform (tamaño fijo): cambiar width/left en cada cuadro obligaba a volver a pintar la pieza
     if (im.style.transformOrigin || !im.naturalWidth) im._h = h; else if (!im._h || h > im._h * 1.1 || h < im._h * .5) im._h = h;
     const H0 = im._h, w = H0 * pr, e = h / H0, ho = H0 + 'px'; if (im._p !== ho || !im.naturalWidth) { im._p = ho; im.style.width = w / 2 + 'px'; im.style.height = H0 / 2 + 'px'; }
