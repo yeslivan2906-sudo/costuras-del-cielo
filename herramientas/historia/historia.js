@@ -190,9 +190,16 @@ function verHistoria(cap, alTerminar) {
 @font-face{font-family:HTitulo;src:url(__F_FREDOKA__) format('woff2');font-weight:600}
 #hist_capa{position:fixed;z-index:50;overflow:hidden;background:#1b1430;opacity:0;transition:opacity .5s;touch-action:none}
 #hist_capa.on{opacity:1}
+/* pantalla completa (24 dic): en celulares largos, arriba y abajo de la historia sigue el color del mismo dibujo, borroso: es un lienzo
+   chiquito (45 × 100) estirado. NO usar backdrop-filter aquí: obliga al teléfono a desenfocar toda la pantalla en cada cuadro */
+#hist_orilla{position:absolute;inset:0;width:100%;height:100%;display:none}
+#hist_capa.largo #hist_orilla{display:block}
 #hist_marco{position:absolute;left:0;top:0;width:360px;height:640px;overflow:hidden;transform-origin:0 0;user-select:none;-webkit-user-select:none;cursor:pointer;font-family:HCuento,sans-serif}
-#hist_marco .esc{position:absolute;inset:0;opacity:0;overflow:hidden}
-#hist_marco .cam{position:absolute;inset:0;transform-origin:50% 35%;will-change:transform,filter}
+/* MEMORIA GRÁFICA (24 dic 2026, video de un teléfono de prueba: el fondo se iba y volvía por pedazos): solo la escena que se ve —y la que se
+   despide durante el fundido— está puesta; las demás van con display:none y su lienzo en 0 × 0. Con opacity:0 el teléfono las guardaba todas
+   (el Capítulo I sumaba 41 pantallas de dibujo a la vez). Ver poner() y herramientas/pruebas/historia_memoria.js */
+#hist_marco .esc{position:absolute;inset:0;opacity:0;overflow:hidden;display:none}
+#hist_marco .cam{position:absolute;inset:0;transform-origin:50% 35%;will-change:transform}
 #hist_marco .cam img{position:absolute;left:0;top:0;width:100%;display:block}
 #hist_marco .fijo{position:absolute;inset:0;pointer-events:none}
 #hist_marco .cam .pj,#hist_marco .fijo .pj{position:absolute;left:0;top:0;width:auto;transform-origin:50% 100%;filter:drop-shadow(0 5px 5px rgba(40,10,50,.45));will-change:transform,opacity;opacity:0}
@@ -240,9 +247,9 @@ function verHistoria(cap, alTerminar) {
 
   // ---------- la capa encima del lienzo del juego ----------
   const capa = document.createElement('div'); capa.id = 'hist_capa';
-  capa.innerHTML = `<div id="hist_marco"><div id="hist_capas"></div>
+  capa.innerHTML = `<canvas id="hist_orilla" width="45" height="100"></canvas><div id="hist_marco"><div id="hist_capas"></div>
     <div id="hist_panel"><div id="hist_quien"></div><div id="hist_linea"><div id="hist_txt"></div></div><img id="hist_sigue" src="${A('ui/icono_seguir')}"></div>
-    <canvas id="hist_costura" width="720" height="1280"></canvas>
+    <canvas id="hist_costura" width="720" height="1280" style="display:none"></canvas>
     <div id="hist_sonido" class="boton"></div><div id="hist_saltar" class="boton"></div><div id="hist_puntos"></div>
     <div id="hist_titulo"><div class="todo"><div class="cinta"></div><div class="grande"></div></div><div class="btn"></div></div></div>`;
   document.body.appendChild(capa);
@@ -261,8 +268,9 @@ function verHistoria(cap, alTerminar) {
     marco.style.transform = `translate(${(r.width - 360 * k) / 2}px,${(r.height - 640 * k) / 2}px) scale(${k})`;
   }
   addEventListener('resize', ajustar); ajustar();
+  if (typeof OY !== 'undefined' && OY >= 1) capa.classList.add('largo');
   requestAnimationFrame(() => capa.classList.add('on'));
-  try { if (juego && juego.loop) setTimeout(() => { if (document.getElementById('hist_capa')) juego.loop.sleep(); }, 550); } catch (e) {}   // el juego descansa mientras tanto
+  try { if (juego && juego.loop) setTimeout(() => { if (document.getElementById('hist_capa')) { juego.loop.sleep(); if (vivo && lienzoJuego) lienzoJuego.style.visibility = 'hidden'; } }, 550); } catch (e) {}   // el juego descansa mientras tanto
 
   // ---------- escenas ----------
   const ES = E.map((e, i) => {
@@ -274,7 +282,7 @@ function verHistoria(cap, alTerminar) {
     if (cap1 && i === 1) { const v = document.createElement('img'); v.src = A('historia/' + E[0].img); v.className = 'velo'; cam.appendChild(v); d.velo = v; }
     d.pj = {}; (e.actores || []).forEach(k => { const src = A('historia/' + k); if (!src) return;   // «alguien» sin dibujo aún → sombra provisional
       const im = document.createElement('img'); im.src = src; im.className = 'pj' + (k.startsWith('alguien') ? ' alguien' : ''); cam.appendChild(im); d.pj[k] = im; });
-    const cv = document.createElement('canvas'); cv.width = W; cv.height = Hh; if (e.tam) { cv.style.width = W / 2 + 'px'; cv.style.height = Hh / 2 + 'px'; } cam.appendChild(cv);
+    const cv = document.createElement('canvas'); cv.width = cv.height = 0; d.lienzo = [cv, W, Hh]; if (e.tam) { cv.style.width = W / 2 + 'px'; cv.style.height = Hh / 2 + 'px'; } cam.appendChild(cv);
     d.appendChild(cam);
     if (e.fijos) { const fj = document.createElement('div'); fj.className = 'fijo';   // personajes quietos respecto a la pantalla
       e.fijos.forEach(k => { const src = A('historia/' + k); if (!src) return; const im = document.createElement('img'); im.src = src; im.className = 'pj'; fj.appendChild(im); d.pj[k] = im; });
@@ -285,6 +293,12 @@ function verHistoria(cap, alTerminar) {
       d.appendChild(tm); d.toma = tm; d.tira = tm.firstChild; d.chispa = tm.querySelector('.chispa'); }
     $('capas').appendChild(d); d.cam = cam; d.ctx = cv.getContext('2d'); return d;
   });
+  const quitar = d => { d.style.display = 'none'; d.lienzo[0].width = d.lienzo[0].height = 0; };          // suelta su memoria
+  function poner(i) { const d = ES[i], [cv, W, Hh] = d.lienzo; if (cv.width !== W) { cv.width = W; cv.height = Hh; } d.style.display = 'block'; void d.offsetWidth; orilla(d.cam.firstChild); }
+  const listos = (i, ms) => Promise.race([Promise.all([...(ES[i] || { querySelectorAll: () => [] }).querySelectorAll('img')].map(im => im.decode ? im.decode().catch(() => {}) : 0)), new Promise(ok => setTimeout(ok, ms))]);   // dibujos ya abiertos antes de mostrarlos
+  function orilla(im) { if (!capa.classList.contains('largo')) return; const pinta = () => { try { const g = $('orilla').getContext('2d'), w = im.naturalWidth, h = im.naturalHeight; if (!w) return;
+      const e = Math.max(45 / w, 100 / h); g.drawImage(im, (45 - w * e) / 2, (100 - h * e) / 2, w * e, h * e); g.fillStyle = 'rgba(27,20,48,.42)'; g.fillRect(0, 0, 45, 100); } catch (e) {} };
+    if (im.complete) pinta(); else im.addEventListener('load', pinta, { once: true }); }
   E.forEach(() => $('puntos').appendChild(document.createElement('i')));
   const CARRETE = new Image(); CARRETE.src = A('collectibles/carrete_hilo');   // el carrete dorado del juego
 
@@ -399,9 +413,11 @@ function verHistoria(cap, alTerminar) {
       return true; });
   }
   // pon un personaje: x = centro, y = pies, h = alto (px de la imagen de 720), o = {flip, a, rot, sx, sy}
-  function pon(k, x, y, h, o = {}) { const im = ES[n].pj[k]; if (!im) return; const w = h * ((im.naturalWidth / im.naturalHeight) || .7);
-    im.style.width = w / 2 + 'px'; im.style.height = h / 2 + 'px'; im.style.left = (x - w / 2) / 2 + 'px'; im.style.top = (y - h) / 2 + 'px';
-    im.style.opacity = o.a === undefined ? 1 : o.a; im.style.transform = `scale(${(o.flip ? -1 : 1) * (o.sx || 1)},${o.sy || 1}) rotate(${o.rot || 0}deg)`; }
+  function pon(k, x, y, h, o = {}) { const im = ES[n].pj[k]; if (!im) return; const pr = (im.naturalWidth / im.naturalHeight) || .7;
+    // se mueve y crece solo con transform (tamaño fijo): cambiar width/left en cada cuadro obligaba a volver a pintar la pieza
+    if (im.style.transformOrigin || !im.naturalWidth) im._h = h; else if (!im._h || h > im._h * 1.1 || h < im._h * .5) im._h = h;
+    const H0 = im._h, w = H0 * pr, e = h / H0, ho = H0 + 'px'; if (im._p !== ho || !im.naturalWidth) { im._p = ho; im.style.width = w / 2 + 'px'; im.style.height = H0 / 2 + 'px'; }
+    im.style.opacity = o.a === undefined ? 1 : o.a; im.style.transform = `translate(${(x - w / 2) / 2}px,${(y - H0) / 2}px) scale(${e * (o.flip ? -1 : 1) * (o.sx || 1)},${e * (o.sy || 1)}) rotate(${o.rot || 0}deg)`; }
   const ocultar = (...ks) => ks.forEach(k => { const im = ES[n].pj[k]; if (im) im.style.opacity = 0; });
   const dibujado = k => !!ES[n].pj[k];   // ¿ya está el dibujo de Yesli?
   const resp = (t, v = 1) => 1 + .018 * v * Math.sin(t / 420);                                                            // respiración
@@ -1411,28 +1427,28 @@ function verHistoria(cap, alTerminar) {
 
   // ---------- entre escenas: fundido con chispitas doradas (antes: una tela de lienzo que pasaba ondeando y la aguja bordaba una estrella) ----------
   const cs = $('costura').getContext('2d');
-  const LIENZO = (() => { const c = document.createElement('canvas'); c.width = 900; c.height = 1280; const g = c.getContext('2d');
+  let _lienzo = null; const LIENZO = () => _lienzo || (_lienzo = (() => { const c = document.createElement('canvas'); c.width = 900; c.height = 1280; const g = c.getContext('2d');
     g.fillStyle = '#efd9b4'; g.fillRect(0, 0, 900, 1280);
     for (let y = 0; y < 1280; y += 2 + R() * 2) { g.fillStyle = `rgba(${R() < .5 ? '120,80,40' : '255,250,235'},${.015 + R() * .035})`; g.fillRect(0, y, 900, 1 + R()); }   // hilos de la trama
     for (let x = 0; x < 900; x += 2 + R() * 2) { g.fillStyle = `rgba(${R() < .5 ? '120,80,40' : '255,250,235'},${.012 + R() * .03})`; g.fillRect(x, 0, 1 + R(), 1280); }  // hilos de la urdimbre
     for (let i = 0; i < 60; i++) { const x = R() * 900, y = R() * 1280, r = 40 + R() * 160, gr = g.createRadialGradient(x, y, 0, x, y, r);
       gr.addColorStop(0, `rgba(${R() < .5 ? '150,105,55' : '255,248,225'},.035)`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
     for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(110,70,30,${R() * .12})`; g.fillRect(R() * 900, R() * 1280, 1 + R() * 2, 1); }   // motas del tejido
-    return c; })();
+    return c; })());   // se hace solo si se usa costuraTela(): eran 4,6 MB de más
   const ESTRELLA = (() => { const p = []; for (let i = 0; i <= 10; i++) { const r = i % 2 ? 52 : 120, a = -Math.PI / 2 + i * Math.PI / 5; p.push([Math.cos(a) * r, Math.sin(a) * r]); } return curva(p, 5); })();
   const onda = (y, t, s) => 22 * Math.sin(y / 95 + t * 9 * s) + 9 * Math.sin(y / 37 - t * 6);
   const borde = (x0, t, s) => { const ps = []; for (let y = -20; y <= 1300; y += 16) ps.push([x0 + onda(y, t, s), y]); return ps; };
   // Yesli (13 dic 2026, opción E de la página de efectos): ya no pasa la tela clara con la estrella (se veía todo blanco);
   //   una escena se funde en la otra mientras suben chispitas doradas. La tela de antes queda en costuraTela() por si se quiere volver.
-  function costura(alCerrar) { return new Promise(res => { const TT = 1300, ini = performance.now(), CH = [];
+  function costura(alCerrar) { return new Promise(res => { const TT = 1300, ini = performance.now(), CH = []; $('costura').style.display = '';
     ES.forEach(d => d.style.transition = 'opacity .95s ease-in-out'); alCerrar(); setTimeout(sBrillo, 250);
     (function paso(now) { if (!vivo) return res(); const k = Math.min(1, (now - ini) / TT); cs.clearRect(0, 0, 720, 1280);
       if (k < .8) for (let i = 0; i < 3; i++) CH.push({ x: R() * 720, y: 1290, vx: (R() - .5) * 1.2, vy: -4 - R() * 6, v: 1, s: 2 + R() * 3 });
       CH.forEach(q => { q.x += q.vx; q.y += q.vy; q.v -= .016; });
       for (const q of CH) if (q.v > 0) { cs.fillStyle = `rgba(255,214,110,${q.v})`; cs.beginPath(); cs.arc(q.x, q.y, q.s, 0, 7); cs.fill();
         if (q.s > 4) { cs.fillStyle = `rgba(255,240,190,${q.v * .5})`; cs.beginPath(); cs.arc(q.x, q.y, q.s * 2.2, 0, 7); cs.fill(); } }
-      if (k < 1) requestAnimationFrame(paso); else { cs.clearRect(0, 0, 720, 1280); ES.forEach(d => d.style.transition = ''); res(); } })(ini); }); }
-  function costuraTela(alCerrar) { sTela(); return new Promise(res => { const TT = 1400, ini = performance.now(); let hecho = false, pun = 0;
+      if (k < 1) requestAnimationFrame(paso); else { cs.clearRect(0, 0, 720, 1280); $('costura').style.display = 'none'; ES.forEach((d, j) => { d.style.transition = ''; if (j !== n) quitar(d); }); res(); } })(ini); }); }
+  function costuraTela(alCerrar) { sTela(); $('costura').style.display = ''; return new Promise(res => { const TT = 1400, ini = performance.now(); let hecho = false, pun = 0;
     (function paso(now) { if (!vivo) return res(); const k = Math.min(1, (now - ini) / TT), tt = (now - ini) / 1000; cs.clearRect(0, 0, 720, 1280);
       let L = -80, Rr = 2200, off = 0;
       if (k < .38) { const e = 1 - Math.pow(1 - k / .38, 3); L = 820 - 900 * e; off = L + 80; }            // entra desde la derecha
@@ -1440,7 +1456,7 @@ function verHistoria(cap, alTerminar) {
       const bl = borde(L, tt, 1), br = borde(Math.min(Rr, 2200), tt, -1);
       cs.save(); cs.beginPath(); cs.moveTo(...bl[0]); bl.forEach(p => cs.lineTo(...p)); br.slice().reverse().forEach(p => cs.lineTo(...p)); cs.closePath();
       cs.shadowColor = 'rgba(30,5,40,.55)'; cs.shadowBlur = 40; cs.shadowOffsetX = k < .5 ? -14 : 14; cs.fillStyle = '#efd9b4'; cs.fill(); cs.shadowColor = 'transparent';
-      cs.clip(); cs.drawImage(LIENZO, off - 90, 0);
+      cs.clip(); cs.drawImage(LIENZO(), off - 90, 0);
       for (let x = -60; x < 800; x += 30) { const v = Math.sin((x - off) / 70 + tt * 3); cs.fillStyle = v > 0 ? `rgba(255,250,235,${.10 * v})` : `rgba(90,50,20,${-.10 * v})`; cs.fillRect(x, 0, 30, 1280); }   // pliegues
       [[bl, 1], [br, -1]].forEach(([ps, s]) => { if (ps[0][0] > 1500 || ps[0][0] < -140) return;   // dobladillo cosido
         cs.strokeStyle = 'rgba(90,50,20,.35)'; cs.lineWidth = 3; cs.setLineDash([]); cs.beginPath(); ps.forEach((p, i) => i ? cs.lineTo(p[0] + 8 * s, p[1]) : cs.moveTo(p[0] + 8 * s, p[1])); cs.stroke();
@@ -1467,11 +1483,12 @@ function verHistoria(cap, alTerminar) {
   function terminar() { clearInterval(timerTxt); if (!escribiendo) return; escribiendo = false;
     [...E[n].t.slice(linea.children.length)].forEach(ch => { const sp = document.createElement('span'); sp.textContent = ch; linea.appendChild(sp); });
     linea.querySelectorAll('span').forEach(s => { s.style.animation = 'none'; s.style.opacity = 1; }); sigue.style.opacity = 1; }
-  async function ir(i) { if (ocupado) return; ocupado = true;
-    const cambio = () => { ES.forEach((d, j) => d.style.opacity = j === i ? 1 : 0); n = i; t0 = performance.now(); datos = {}; tHabla = 1e9; P = []; linea.innerHTML = ''; quien.textContent = '';
+  async function ir(i) { if (ocupado) return; ocupado = true; await listos(i, i === 0 ? 500 : 900); if (!vivo) return;
+    const cambio = () => { ES.forEach((d, j) => { if (j !== i && j !== n) quitar(d); }); poner(i); ES.forEach((d, j) => d.style.opacity = j === i ? 1 : 0); n = i; t0 = performance.now(); datos = {}; tHabla = 1e9; P = []; linea.innerHTML = ''; quien.textContent = '';
       $('panel').classList.remove('on'); sigue.style.opacity = 0; [...$('puntos').children].forEach((p, j) => p.className = j <= i ? 'on' : ''); };
     if (i === 0) { cambio(); ES[0].style.opacity = 0; ES[0].style.transition = 'opacity 1.4s'; requestAnimationFrame(() => ES[0].style.opacity = 1); }
     else await costura(cambio);
+    if (vivo) listos(i + 1, 9000);   // la que sigue se va abriendo mientras se lee esta
     setTimeout(() => { if (vivo) { escribir(E[i]); ocupado = false; } }, i === 0 ? 1000 : 300); }
   function cierre() { datos.cierre = performance.now(); $('panel').classList.remove('on'); sigue.style.opacity = 0; }   // la toma del final de la última escena
   function final() { terminar(); const t = $('titulo'); if (t.classList.contains('on')) return;
@@ -1482,6 +1499,7 @@ function verHistoria(cap, alTerminar) {
     try { Musica.callar(false); } catch (e) {}
     try { if (AC) [MUS, FX].forEach(b => b.gain.setTargetAtTime(0, AC.currentTime, .15)); setTimeout(() => { try { MUS.disconnect(); FX.disconnect(); } catch (e) {} }, 900); } catch (e) {}
     try { if (juego && juego.loop) juego.loop.wake(); } catch (e) {}
+    if (lienzoJuego) lienzoJuego.style.visibility = '';
     removeEventListener('resize', ajustar); capa.classList.remove('on');
     setTimeout(() => { capa.remove(); if (alTerminar) alTerminar(); }, 500); }
   marco.addEventListener('pointerup', ev => {
