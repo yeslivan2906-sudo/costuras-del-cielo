@@ -326,7 +326,7 @@ function verHistoria(cap, alTerminar) {
     const r = lienzoJuego ? lienzoJuego.getBoundingClientRect() : { left: 0, top: 0, width: innerWidth, height: innerHeight };
     const k = Math.min(r.width / 360, r.height / 640);
     Object.assign(capa.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
-    const HP = Math.max(640, Math.min(840, r.height / k)); Z = HP / 640; SUBE = Math.round((HP - 640) * .82);   // queda un respiro abajo para la barra del teléfono
+    const HP = Math.max(640, r.height / k); Z = HP / 640; SUBE = Math.round((HP - 640) * .82);   // queda un respiro abajo para la barra del teléfono
     marco.style.height = HP + 'px'; marco.style.transform = `translate(${(r.width - 360 * k) / 2}px,${(r.height - HP * k) / 2}px) scale(${k})`;
     $('capas').style.transform = Z > 1 ? `translateX(${180 * (1 - Z)}px) scale(${Z})` : '';
     $('panel').style.top = 458 + SUBE + 'px'; $('puntos').style.top = 620 + SUBE + 'px';
