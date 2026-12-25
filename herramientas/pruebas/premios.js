@@ -30,7 +30,13 @@ const ok = (c, m, d) => { if (!c) fallos.push(m); console.log((c ? '  ✓ ' : ' 
   const m0 = await E(() => Save.data.monedas);
   ok(await tocaTexto('Recibir el regalo de hoy', 1000), 'toca «Recibir el regalo de hoy»');
   ok(await E(m0 => Save.data.monedas === m0 + 30 && Save.data.premios.dias === 1, m0), 'día 1: +30 monedas', await E(() => [Save.data.monedas, Save.data.premios.dias]));
-  ok(await textoVisible('Vuelve mañana por otro regalo.'), 'el mismo día no se puede recibir otra vez'); await foto('02_regalo_recibido');
+  // 25 dic 2026: tras recibir, en vez de «Vuelve mañana» sale «Duplica tu regalo» (anuncio opcional, una vez)
+  ok(!(await textoVisible('Recibir el regalo de hoy')) && await textoVisible('Duplica tu regalo'), 'el mismo día no se puede recibir otra vez (sale «Duplica tu regalo»)'); await foto('02_regalo_recibido');
+  const mD = await E(() => Save.data.monedas);
+  await E(() => { verAnuncio = (scene, fn) => fn(); });   // el anuncio simulado tarda 5 s: aquí se da el premio directo
+  ok(await tocaTexto('▶ Duplica tu regalo', 1200), 'toca «Duplica tu regalo»');
+  ok(await E(m => Save.data.monedas === m + 30, mD), 'el anuncio duplica el regalo del día (+30)', await E(() => Save.data.monedas));
+  ok(await textoVisible('Vuelve mañana por otro regalo.') && !(await textoVisible('Duplica tu regalo')), 'solo se duplica una vez');
   await tocaTexto('Cerrar'); ok(await E(() => (__g.scene.getScene('Capitulo').puntosPremio || []).length === 0), 'al cerrar desaparece el «!»');
   // días siguientes (se simula la fecha): 13 días más → medalla
   const c0 = await E(() => Save.data.cristales);

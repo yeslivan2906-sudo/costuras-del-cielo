@@ -49,6 +49,16 @@ const playFalso = (o = {}) => {
   G = playFalso({ compras: [{ productIdentifier: 'cristales_160', purchaseToken: 'viejo', purchaseState: '1', isAcknowledged: false }] }); M = mundo({ NativePurchases: G });
   let r = await M.Tienda.restaurar(); ok(M.Save.data.cristales === 160 && r.length === 1 && G.consumidos.includes('viejo'), 'no recuperó la compra sin terminar');
   G.consumidos = []; await M.Tienda.recuperar(); ok(M.Save.data.cristales === 160, 'una compra recuperada se sumó dos veces');
+  // 3b) 25 dic 2026: paquete de inicio (no consumible): trae sus cosas UNA vez; Pase de Nube queda como tuyo
+  G = playFalso({ productos: ['paquete_inicio', 'pase_nube'] }); M = mundo({ NativePurchases: G });
+  await M.Tienda.cargarPrecios();
+  ok(M.Tienda.enVenta('paquete_inicio') && !M.Tienda.enVenta('cristales_25'), 'enVenta no sigue a Google Play');
+  ok(await M.Tienda.comprar('paquete_inicio') === true, 'no se pudo comprar el paquete de inicio');
+  ok(M.Save.data.cristales === 120 && M.Save.data.monedas === 3000 && M.Save.data.pociones === 5 && M.Save.data.corazonExtra === 3 && M.Save.data.pistasKit === 5, 'el paquete de inicio no entregó lo que trae');
+  ok(M.Tienda.owns('paquete_inicio') && G.reconocidos.length === 1 && !G.consumidos.length, 'el paquete de inicio no quedó como compra única');
+  M.Save.data.compras = {}; await M.Tienda.restaurar();
+  ok(M.Save.data.cristales === 120, 'restaurar volvió a dar el paquete de inicio');
+  ok(await M.Tienda.comprar('pase_nube') === true && M.Tienda.owns('pase_nube') && M.Save.data.cristales === 120, 'el Pase de Nube no quedó como tuyo');
   // 4) cancelada
   G = playFalso({ falla: 'USER_CANCELED' }); M = mundo({ NativePurchases: G });
   ok(await M.Tienda.comprar('cristales_25') === false && M.Save.data.cristales === 0, 'cancelada y sumó algo');
