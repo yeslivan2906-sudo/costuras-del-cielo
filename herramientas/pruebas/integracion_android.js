@@ -19,6 +19,12 @@ const res = [], ok = (c, m, d) => { res.push({ ok: !!c, msg: m, d }); console.lo
   await E(() => __g.scene.getScene('Mundos').scene.start('Tienda', { from: 'Mundos', back: {} })); await pg.waitForTimeout(800);
   await atras(); await pg.waitForTimeout(800); ok((await act()) === 'Mundos', 'atrás en el Taller → mapa', await act());
   await atras(); await pg.waitForTimeout(800); ok((await act()) === 'Title', 'atrás en el mapa → título', await act());
+  // 24 dic 2026: en el mapa de un capítulo, la Galería y la historia «atrás» no hacía nada (o cambiaba la pantalla por debajo de la historia)
+  for (const [k, d, a] of [['Capitulo', { cap: 1 }, 'Mundos'], ['Galeria', {}, 'Title']]) { await E(([k, d]) => { const s = __g.scene.getScenes(true)[0]; s.scene.start(k, d); }, [k, d]); await pg.waitForTimeout(900);
+    await atras(); await pg.waitForTimeout(900); ok((await act()) === a, `atrás en ${k} → ${a}`, await act()); }
+  await E(() => { window.__finH = 0; verHistoria(3, () => { window.__finH = 1; }); }); await pg.waitForTimeout(1500); await atras(); await pg.waitForTimeout(600);
+  ok((await act()) === 'Title' && await E(() => document.getElementById('hist_titulo').classList.contains('on')), 'atrás en la historia → la salta y el juego de abajo no cambia', await act());
+  await atras(); await pg.waitForTimeout(1500); ok(await E(() => window.__finH === 1 && !document.getElementById('hist_capa')), 'atrás otra vez → la historia se cierra y sigue el juego');
   await E(() => __g.scene.getScene('Title').scene.start('Game', { level: 'aldea' })); await pg.waitForTimeout(2500);
   await atras(); await pg.waitForTimeout(300); ok(await E(() => __g.scene.getScene('Game').paused && !!__g.scene.getScene('Game').pauseUI), 'atrás en el juego → abre la pausa');
   await atras(); await pg.waitForTimeout(300); ok(await E(() => !__g.scene.getScene('Game').paused), 'atrás otra vez → cierra la pausa');
