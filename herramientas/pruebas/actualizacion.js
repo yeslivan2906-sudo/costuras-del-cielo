@@ -40,7 +40,10 @@ const mundo = ({ plugin = true, mia = 'aaa', m = manif('bbb'), nativa = '1.3.1',
     manif('bbb', { files: [{ file_name: 'index.html', file_hash: 'zz', download_url: BASE + 'index.html' }] })];
   for (const m of malos) { W = mundo({ m }); ok(await W.A.revisar() === 'manifiesto_raro' && !W.llamadas.length, 'aceptó un manifiesto raro: ' + JSON.stringify(m).slice(0, 80)); }
   W = mundo(); await W.A.listo(); await W.A.listo(); ok(W.llamadas.filter(x => x === 'listo').length === 1, 'no avisó una sola vez que el juego abrió');
-  ok(/Actualizador\.listo\(\); this\.time\.delayedCall\(4000, \(\) => Actualizador\.revisar\(\)\);/.test(html), 'la portada no avisa ni revisa');
+  ok(/Actualizador\.listo\(\); Actualizador\.vigilar\(\); Actualizador\.enPortada\(\);/.test(html), 'la portada no avisa ni revisa');
+  // 24 dic 2026: tocar «Continuar» antes de 4 s cancelaba la revisión (reloj de la portada). Ver también actualizacion_toque_rapido.js
+  ok(!/time\.delayedCall\([^)]*Actualizador/.test(html), 'la revisión volvió a depender del reloj de una pantalla');
+  W = mundo({ falla: 'sin red' }); ok(await W.A.revisar() === 'error' && await W.A.revisar() === 'error' && W.llamadas.filter(x => x[0] === 'download').length === 2, 'después de fallar no se puede reintentar');
   // manifiesto.js: copia lo de la app a la página y calcula el sha256 de cada archivo
   const t = fs.mkdtempSync(path.join(os.tmpdir(), 'act-')), www = path.join(t, 'www'), sitio = path.join(t, 'sitio');
   fs.mkdirSync(path.join(www, 'assets'), { recursive: true }); fs.writeFileSync(path.join(www, 'index.html'), 'hola'); fs.writeFileSync(path.join(www, 'version_web.txt'), 'abc123');

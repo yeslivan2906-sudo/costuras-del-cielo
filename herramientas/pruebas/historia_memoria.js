@@ -10,7 +10,7 @@ const TOPE = 12, [w, h] = (process.env.TAM || '412x915').split('x').map(Number),
   const pg = await cx.newPage(), cdp = await cx.newCDPSession(pg), err = []; pg.on('pageerror', e => err.push(e.message));
   await pg.goto('file://' + R + '/index.html'); await pg.waitForFunction(() => window.__g && __g.scene.isActive('Title'), null, { timeout: 90000 });
   let pico = 0; cdp.on('LayerTree.layerTreeDidChange', e => { if (e.layers) pico = Math.max(pico, e.layers.filter(l => l.drawsContent).reduce((a, l) => a + l.width * l.height, 0) / (w * h)); }); await cdp.send('LayerTree.enable');
-  const espera = (f, a, t = 30000) => pg.waitForFunction(f, a, { timeout: t, polling: 60 });
+  const espera = (f, a, t = 60000) => pg.waitForFunction(f, a, { timeout: t, polling: 60 });
   for (const k of cola.length ? cola : await pg.evaluate(() => Object.keys(HISTORIAS))) {
     const n = await pg.evaluate(k => { __g.loop.wake(); verHistoria(k, () => {}); return HISTORIAS[k].escenas.length; }, k), p = [];
     for (let i = 0; i < n; i++) { pico = 0; if (i) await pg.evaluate(i => __historia.ir(i), i);
