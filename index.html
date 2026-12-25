@@ -1722,11 +1722,11 @@ const CARGA_SABIAS = [
 </script>
 <!-- /PANTALLA-CARGA -->
 <!-- Los paquetes de imágenes van DESPUÉS de la pantalla de carga, para que ella salga mientras el teléfono los lee -->
-<script src="assets/paquete_assets.js?v=6757eaf896"></script>
+<script src="assets/paquete_assets.js?v=89532fd598"></script>
 <script>window.cargaAvance && cargaAvance(0.25);</script>
-<script src="assets/paquete_assets2.js?v=b3c866f73e"></script>
+<script src="assets/paquete_assets2.js?v=6e9ab019a7"></script>
 <script>window.cargaAvance && cargaAvance(0.42);</script>
-<script src="assets/paquete_assets3.js?v=a8e142bc8b"></script>
+<script src="assets/paquete_assets3.js?v=afe32e1019"></script>
 <script>window.cargaAvance && cargaAvance(0.58);</script>
 <div id="game"></div>
 <script>
@@ -26107,7 +26107,7 @@ void main() {
 // · Si un panel oscurece la pantalla (pausa, minijuego), arriba y abajo se oscurecen igual.
 const FONDO_NITIDO = true;
 const ESCENAS_CUBRIR = ['Title'];
-const ESCENAS_LISO = ['Opciones', 'Galeria', 'Capitulo', 'Mundos', 'Tienda_', 'TierraVecina'];   // fondos con títulos y botones dibujados: tela lisa cosida, no espejo   // escenas cuyo dibujo cubre la pantalla agrandándose (sus botones están lejos de los bordes)
+const ESCENAS_LISO = ['Opciones', 'Galeria', 'Capitulo', 'Mundos', 'Tienda', 'TierraVecina'];   // fondos con títulos y botones dibujados: tela lisa cosida, no espejo   // escenas cuyo dibujo cubre la pantalla agrandándose (sus botones están lejos de los bordes)
 function pantallaCompleta(game) {
   if (OY < 1) return;
   // LOS DEDOS (24 dic 2026, video de un Samsung A54: «no le da», Lumi no se movía). El juego empieza en y = OY de la pantalla, pero
@@ -26138,8 +26138,8 @@ function pantallaCompleta(game) {
     for (let i = 0; i < d.length; i += 16) { r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; } return [r / n, g / n, b / n]; };
   const alargado = (key, frameName, liso) => {
     // 25 dic 2026: si hay versión alta del dibujo (sus pedazos de arriba y abajo hechos desde el dibujo aprobado,
-    // herramientas/fondos_altos/unir.py; 720 × 1800 para un dibujo de 720 × 1280), se usa tal cual: sin espejo ni fieltro
-    if (frameName === '__BASE' && key.startsWith('a/')) { const alto = 'a/fondos_altos/' + key.split('/').pop(); if (game.textures.exists(alto)) return alto; }
+    // herramientas/fondos_altos/unir.py; nombre = ruta con _ , p. ej. menus_mapa_costura), se usa tal cual: sin espejo ni fieltro
+    if (frameName === '__BASE' && key.startsWith('a/')) { const alto = 'a/fondos_altos/' + key.slice(2).replace(/\//g, '_'); if (game.textures.exists(alto)) return alto; }
     const nk = key + '#' + frameName + (liso ? '__liso' : '__alto');
     if (game.textures.exists(nk)) return nk;
     const fr = game.textures.getFrame(key, frameName), img = fr.source.image;
@@ -26230,6 +26230,7 @@ function pantallaCompleta(game) {
         const nk = alargado(o.texture.key, o.frame.name, liso); if (c.texture.key !== nk) c.setTexture(nk);
         const b = o.getBounds();
         c.setScale(o.scaleX, o.scaleY).setOrigin(0.5).setFlipX(o.flipX).setVisible(o.visible).setAlpha(o.alpha).setPosition(b.centerX, b.centerY + s(OY));
+        if (o.isTinted) c.setTint(o.tintTopLeft); else if (c.isTinted) c.clearTint();   // el Taller oscurece su fondo de atrás: la copia también
         c.cameraFilter = main.id;
       }
     };
