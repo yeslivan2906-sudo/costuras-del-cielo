@@ -34,10 +34,11 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   } else {
     await abrir('bosque2_11');
     const m = await pg.evaluate(() => { const s = S_, L = s.criaturas.filter(c => c.vivo).slice(0, 4), e = L[0], o = {}; L.forEach((c, i) => { if (i) { c.x = c.c.desde = c.c.hasta = e.x + 90 + i * 14; c.c.suelo = e.c.suelo; } }); st(3);
-      for (const id of ['campana', 'luciernaga', 'pavo', 'tiempo', 'fenix']) { Save.data.owned['aguja_' + id] = true; Save.data.aguja = id; L.forEach((c, i) => { c.max = 500; c.vida = 500; c.congelado = 0; if (i) { c.estado = 'patrulla'; c.x = c.c.desde = c.c.hasta = e.x + 90 + i * 14; } }); st(1); junto(e, 60); s.attack(); const a = L.map(c => 500 - c.vida); st(45); o[id] = [a, L.map(c => 500 - c.vida)]; st(60); } return o; });
+      for (const id of ['campana', 'luciernaga', 'pavo', 'tiempo', 'fenix', 'concha', 'galleta']) { Save.data.owned['aguja_' + id] = true; Save.data.aguja = id; L.forEach((c, i) => { c.max = 500; c.vida = 500; c.congelado = 0; if (i) { c.estado = 'patrulla'; c.x = c.c.desde = c.c.hasta = e.x + 90 + i * 14; } }); st(1); junto(e, 60); s.attack(); const a = L.map(c => 500 - c.vida); st(45); o[id] = [a, L.map(c => 500 - c.vida)]; st(60); } return o; });
     const extra = q => q[1].filter((v, i) => v - q[0][i] === 14).length;
     ok(extra(m.campana) >= 2, 'campana: la onda alcanza a las cercanas (−14)', m.campana); ok(extra(m.luciernaga) === 2, 'luciérnaga: salta a otras 2 (−14)', m.luciernaga);
     ok(extra(m.pavo) >= 2, 'pavo real: el abanico alcanza a las cercanas (−14)', m.pavo); const baja = (q, n) => q[1].slice(1).filter((v, i) => v - q[0][i + 1] === n).length;
+    ok(baja(m.concha, 8) >= 2, 'concha: salpica a las cercanas (−8)', m.concha); ok(m.galleta[0][0] > 30 && m.galleta[1][1] === 0, 'galleta: golpe fuerte solo a la golpeada', m.galleta);
     ok(baja(m.tiempo, 6) >= 2, 'tiempo: roza a las cercanas (−6)', m.tiempo); ok(baja(m.fenix, 8) + baja(m.fenix, 16) >= 2, 'fénix: quema a las cercanas', m.fenix);
     const lj = await pg.evaluate(() => Object.keys(LEVELS).find(k => LEVELS[k].jefe && LEVELS[k].cap !== 6)); await abrir(lj);
     const j = await pg.evaluate(() => { const s = S_, J = s.jefe, o = {}; if (!J) return null; J.activo = true; J.escudo = false; J.max = 1e6;
