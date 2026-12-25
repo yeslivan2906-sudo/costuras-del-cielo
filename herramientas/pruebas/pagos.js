@@ -41,14 +41,14 @@ const playFalso = (o = {}) => {
   let G = playFalso(); M = mundo({ NativePurchases: G });
   ok(M.Tienda.modoPrueba === false, 'en la app sigue en modo prueba');
   await M.Tienda.cargarPrecios(); ok(M.PRODUCTS.cristales_70.price === 'COP 4.900', 'no puso el precio de Google Play');
-  ok(await M.Tienda.comprar('cristales_70') === true && M.Save.data.cristales === 70, 'la compra no sumó los diamantes');
+  ok(await M.Tienda.comprar('cristales_70') === true && M.Save.data.cristales === 100, 'la compra no sumó los diamantes');
   ok(G.consumidos.includes('tok1'), 'no consumió la compra en Google Play');
-  await M.Tienda.recuperar(); ok(M.Save.data.cristales === 70, 'recuperar volvió a sumar una compra ya acreditada');
-  ok(await M.Tienda.comprar('monedas_800') === true && M.Save.data.monedas === 800, 'la compra de monedas no sumó');
+  await M.Tienda.recuperar(); ok(M.Save.data.cristales === 100, 'recuperar volvió a sumar una compra ya acreditada');
+  ok(await M.Tienda.comprar('monedas_800') === true && M.Save.data.monedas === 3000, 'la compra de monedas no sumó');
   // 3) se cerró el juego entre el pago y el premio: queda sin consumir y sin acreditar → se recupera una vez
   G = playFalso({ compras: [{ productIdentifier: 'cristales_160', purchaseToken: 'viejo', purchaseState: '1', isAcknowledged: false }] }); M = mundo({ NativePurchases: G });
-  let r = await M.Tienda.restaurar(); ok(M.Save.data.cristales === 160 && r.length === 1 && G.consumidos.includes('viejo'), 'no recuperó la compra sin terminar');
-  G.consumidos = []; await M.Tienda.recuperar(); ok(M.Save.data.cristales === 160, 'una compra recuperada se sumó dos veces');
+  let r = await M.Tienda.restaurar(); ok(M.Save.data.cristales === 230 && r.length === 1 && G.consumidos.includes('viejo'), 'no recuperó la compra sin terminar');
+  G.consumidos = []; await M.Tienda.recuperar(); ok(M.Save.data.cristales === 230, 'una compra recuperada se sumó dos veces');
   // 3b) 25 dic 2026: paquete de inicio (no consumible): trae sus cosas UNA vez; Pase de Nube queda como tuyo
   G = playFalso({ productos: ['paquete_inicio', 'pase_nube'] }); M = mundo({ NativePurchases: G });
   await M.Tienda.cargarPrecios();
@@ -67,14 +67,14 @@ const playFalso = (o = {}) => {
   ok(await M.Tienda.comprar('cristales_25') === 'pendiente' && M.Save.data.cristales === 0, 'pendiente y sumó');
   G.compras.push({ productIdentifier: 'cristales_25', purchaseToken: 'pend', purchaseState: '2' });
   await M.Tienda.recuperar(); ok(M.Save.data.cristales === 0, 'sumó una compra que sigue pendiente');
-  G.compras[0].purchaseState = '1'; await M.Tienda.recuperar(); ok(M.Save.data.cristales === 25, 'no sumó la pendiente ya confirmada');
+  G.compras[0].purchaseState = '1'; await M.Tienda.recuperar(); ok(M.Save.data.cristales === 40, 'no sumó la pendiente ya confirmada');
   // 6) paquete que todavía no existe en Play Console: no regala nada
   G = playFalso({ productos: ['cristales_25'] }); M = mundo({ NativePurchases: G }); await M.Tienda.cargarPrecios();
   ok(await M.Tienda.comprar('monedas_2500') === 'no_disponible' && M.Save.data.monedas === 0, 'paquete sin crear y no dijo «no disponible»');
   ok(await M.Tienda.comprar('cielo_completo') === 'no_disponible' && !M.Save.data.owned.cielo_completo, 'vendió algo que ya no se vende');
   // 7) Google dice «ya tienes este artículo» (pagado antes, sin terminar) → se acredita en ese momento
   G = playFalso({ falla: 'ITEM_ALREADY_OWNED', compras: [{ productIdentifier: 'monedas_2500', purchaseToken: 'x', purchaseState: '1' }] }); M = mundo({ NativePurchases: G });
-  ok(await M.Tienda.comprar('monedas_2500') === true && M.Save.data.monedas === 2500, 'no recuperó la compra «ya tienes este artículo»');
+  ok(await M.Tienda.comprar('monedas_2500') === true && M.Save.data.monedas === 9000, 'no recuperó la compra «ya tienes este artículo»');
   // 8) anuncio real: con premio, sin premio, sin código del bloque
   const adFalso = (premio, fallaShow) => { const L = {}; return { L, init: null,
     initialize: async function (o) { this.init = o; }, prepareRewardVideoAd: async o => { adFalso.ult = o; },
