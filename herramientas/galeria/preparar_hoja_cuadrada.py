@@ -20,6 +20,7 @@ def pieza(n, x0, y0, x1, y1, ancho=None):
 Image.fromarray(a[37:979, 16:540].clip(0, 255).astype(np.uint8)).resize((720, 1280), Image.LANCZOS).save(os.path.join(OUT, 'galeria_fondo.jpg'), quality=90)   # fondo opaco (sus morados no se tocan)
 COL = [(560, 800), (802, 1040), (1043, 1282), (1284, 1530)]; FIL = [(8, 222), (222, 434), (434, 648)]
 for i in range(12):
+    if os.path.exists(os.path.join(OUT, f'recuerdo_1-{i + 1}.webp')): continue   # 25 dic 2026: ya están nítidas (preparar_postales_caps.py)
     (x0, x1), (y0, y1) = COL[i % 4], FIL[i // 4]; pieza(f'recuerdo_1-{i + 1}', x0, y0, x1, y1)
 pieza('recuerdo_bloqueado', 558, 690, 815, 945); pieza('marco_criatura', 815, 655, 1070, 945)
 pieza('pestana_recuerdos_activa', 1068, 700, 1300, 800); pieza('pestana_criaturas_activa', 1300, 700, 1530, 800)
