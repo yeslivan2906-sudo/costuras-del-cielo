@@ -44,6 +44,13 @@ const fallos = []; const ok = (c, m, d) => { if (!c) fallos.push(m); console.log
   ok(await E(() => __g.scene.getScene('Galeria').children.list.some(o => o.type === 'Text' && o.text === 'Chapter II · 1 / 12')), 'en inglés: «Chapter II · 1 / 12»');
   ok(await E(() => __g.scene.getScene('Galeria').children.list.some(o => o.type === 'Text' && o.text.includes('2-2 · 2/9 leaves'))), 'en inglés: «2-2 · 2/9 leaves»');
   await E(() => Idioma.actual = 'es');
+  // Capítulo VI (Tierra del Tapiz): sale solo cuando el jugador ya abrió la Tierra del Tapiz (duelo del Cap. V ganado)
+  const sin6 = await E(() => galeriaCaps().map(c => c.n).join()); ok(!sin6.includes('6'), 'sin ganar el duelo del Cap. V no sale el Capítulo VI', sin6);
+  await E(() => { Save.data.duelo5 = true; const h = Save.data.hojas = Save.data.hojas || {}; h[CAP6[0].key] = CAP6[0].leaves.length; Save.save(); __g.scene.getScene('Galeria').scene.restart({ pestana: 'recuerdos', paginaRec: 5 }); });
+  await pg.waitForTimeout(1500); e = await estado();
+  ok(e.caps.join() === '1,2,3,4,5,6' && e.pag === 5 && e.abiertas.join() === 'jardin6_1', 'con el duelo ganado: Capítulo VI con la 6-1 abierta', e);
+  ok(await E(() => __g.scene.getScene('Galeria').children.list.some(o => o.type === 'Text' && o.text === 'Capítulo VI · 1 / 12')), 'pie «Capítulo VI · 1 / 12»');
+  await pg.screenshot({ path: OUT + '/cap6.png' });
   ok(!errs.length, 'sin errores en la página', errs.slice(0, 3));
   await b.close(); console.log(fallos.length ? `FALLOS: ${fallos.length}` : 'TODO BIEN'); process.exit(fallos.length ? 1 : 0);
 })();
