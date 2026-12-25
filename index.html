@@ -14788,7 +14788,7 @@ const Actualizador = {
   // la versión nueva ya está bajada y el jugador volvió a la portada: se pone ahí mismo (nunca a mitad de un nivel)
   async enPortada() {
     const U = this.plugin(), p = this.pendiente; if (!U || !p || !U.set) return false;
-    const k = 'costuras_puesta'; try { if (localStorage.getItem(k) === p.version) return false; localStorage.setItem(k, p.version); } catch (e) { return false; }   // una sola vez por versión: nunca en círculo
+    const k = 'costuras_puesta'; if (typeof localStorage !== 'undefined') try { if (localStorage.getItem(k) === p.version) return false; localStorage.setItem(k, p.version); } catch (e) { return false; }   // una sola vez por versión: nunca en círculo
     try { try { Save.save(); } catch (e) {} await U.set({ id: p.id }); return true; } catch (e) { return false; }
   },
   async revisar() {
