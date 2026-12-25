@@ -173,3 +173,5 @@ menus/mapa_molino_aspas
 menus/mapa_molino_fondo
 ui/hud_hueco_pocion
 historia/cap2_viaje
+menus/mapa_mundo8
+menus/mapa_capitulo1_carpas
