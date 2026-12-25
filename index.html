@@ -15232,7 +15232,7 @@ class Opciones extends Phaser.Scene {
 const TAPIZ_PUBLICADO = (() => { try { return window.TAPIZ_PRUEBA === true || /[?&]tapiz=1(&|$)/.test(location.search); } catch (e) { return false; } })();
 // 21 dic 2026, Yesli: el mapa de carpas «es del otro paiz vecino»: mientras el Tapiz está en prueba, el Lienzo Inicial usa su mapa de antes.
 const ARTE_TAPIZ = k => k === 'menus/mapa_tierra_vecina' || k === 'fondos_altos/menus_mapa_tierra_vecina' || k === 'fondos_altos/menus_mapa_capitulo6' || k === 'menus/mapa_capitulo1_carpas' || k.startsWith('tapiz/') || k.startsWith('arboles/kit_6_') || /^menus\/mapa_capitulo6/.test(k) || /^historia\/(tv_|cap6_)/.test(k);
-function tierraVecinaAbierta() { return !!(TAPIZ_PUBLICADO && Save.data && (Save.data.duelo5 || historiaVista('5fin2'))); }
+function tierraVecinaAbierta() { return !!(TAPIZ_PUBLICADO && Save.data && (Save.data.duelo5 || historiaVista('5fin2') || window.TAPIZ_ABIERTA_PRUEBA === true)); }   // la página de prueba la abre sin ganar el duelo
 function irTierraVecina(sc) {
   if (!TAPIZ_PUBLICADO) return;   // segundo mundo en prueba (ver TAPIZ_PUBLICADO)
   // 25 dic 2026, Yesli eligió «Letrero en el mapa de islas»: el mapa principal sigue siendo el de islas bordadas (I–V) y la

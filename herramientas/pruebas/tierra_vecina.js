@@ -53,7 +53,7 @@ H.escenas.forEach((e, i) => {
 });
 // cómo se llega
 ok(/L\.key === 'tejido5_jefe'[^\n]*verHistoria\('5fin2', \(\) => irTierraVecina\(this\)\)/.test(html), 'ganar el duelo del Cap. V no lleva a la tierra vecina');
-ok(/function tierraVecinaAbierta\(\) \{ return !!\(TAPIZ_PUBLICADO && Save\.data && \(Save\.data\.duelo5 \|\| historiaVista\('5fin2'\)\)\); \}/.test(html), 'falta tierraVecinaAbierta');   // 21 dic: escondida en main mientras está en prueba (TAPIZ_PUBLICADO)
+ok(/function tierraVecinaAbierta\(\) \{ return !!\(TAPIZ_PUBLICADO && Save\.data && \(Save\.data\.duelo5 \|\| historiaVista\('5fin2'\) \|\| window\.TAPIZ_ABIERTA_PRUEBA === true\)\); \}/.test(html), 'falta tierraVecinaAbierta');   // 21 dic: escondida en main mientras está en prueba (TAPIZ_PUBLICADO)
 ok(/if \(tierraVecinaAbierta\(\) && this\.textures\.exists\('a\/menus\/mapa_tierra_vecina'\)\)/.test(html), 'el mapa del mundo no trae el letrero de la tierra vecina');
 ok(/scene: \[[^\]]*TierraVecina[^\]]*\]/.test(html), 'la escena TierraVecina no está registrada');
 // islas: cada zona y su cartel caben en la pantalla y no se pisan; el VI se juega y VII y VIII dicen «Muy pronto»
