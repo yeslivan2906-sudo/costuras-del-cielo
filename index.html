@@ -2008,7 +2008,7 @@ const ECONOMIA = { capAnuncios: 15, capCristales: 40, pistaMonedas: 30, pistaCri
   // Personajes: casi todos con diamantes; 4 con monedas: Cardo, Bodo, Tinta, Nilo (Pipo pasó a 150 diamantes el 25 dic: Yesli, porque recoge monedas).
   // 25 dic 2026 (Yesli: «súbele un poco más… algunos que cuesten 75 y otras más, las más vacanas»): diamantes 45/60/75/90, agujas hasta 120; monedas ×1,25 aprox.
   // 25 dic 2026 (Yesli: «algo que le ayude adicional… Kit de aventura… pero con diamantes»): sin azar, se ve lo que trae
-  kitCristales: 19, kitPociones: 5, kitCorazones: 3, kitPistas: 5, kitMonedas: 400,   // Yesli: «adicionarle otra cosa» → 400 monedas
+  kitCristales: 45, kitPociones: 5, kitCorazones: 3, kitPistas: 5, kitMonedas: 400,   // Yesli: «adicionarle otra cosa» → 400 monedas
   corazonMonedas: 380 /* antes 250 */, pistaPorCap: [30, 50, 80, 110, 140, 170], brilloCosto: [0.6, 1] };
 const pistaMon = L => { const P = ECONOMIA.pistaPorCap, c = (typeof capDe === 'function' && L) ? capDe(L) || 1 : 1; return Math.max(1, Math.round(P[Math.min(P.length, Math.max(1, c)) - 1] * (hab().pistas || 1))); };   // TINTA: mitad
 const brilloAguja = id => ((Save.data && Save.data.agujaBrillo) || {})[id] || 0;
