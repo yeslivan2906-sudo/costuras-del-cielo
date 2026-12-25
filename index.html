@@ -15229,7 +15229,8 @@ class Opciones extends Phaser.Scene {
 // prueba»). Con TAPIZ_PUBLICADO en false la Tierra del Tapiz queda escondida: no se carga el mapa de 8 capítulos (sale el mapa
 // del mundo de costura de siempre), no hay letrero ni llegada después del duelo del Cap. V y el Cap. VI no se puede abrir.
 // La página de prueba la prende con window.TAPIZ_PRUEBA = true (o ?tapiz=1). Para publicarla: poner true aquí.
-const TAPIZ_PUBLICADO = (() => { try { return window.TAPIZ_PRUEBA === true || /[?&]tapiz=1(&|$)/.test(location.search); } catch (e) { return false; } })();
+// 25 dic 2026, Yesli: «Súbelo» → la Tierra del Tapiz (Cap. VI) queda abierta para todos.
+const TAPIZ_PUBLICADO = true;
 // 21 dic 2026, Yesli: el mapa de carpas «es del otro paiz vecino»: mientras el Tapiz está en prueba, el Lienzo Inicial usa su mapa de antes.
 const ARTE_TAPIZ = k => k === 'menus/mapa_tierra_vecina' || k === 'fondos_altos/menus_mapa_tierra_vecina' || k === 'fondos_altos/menus_mapa_capitulo6' || k === 'menus/mapa_capitulo1_carpas' || k.startsWith('tapiz/') || k.startsWith('arboles/kit_6_') || /^menus\/mapa_capitulo6/.test(k) || /^historia\/(tv_|cap6_)/.test(k);
 function tierraVecinaAbierta() { return !!(TAPIZ_PUBLICADO && Save.data && (Save.data.duelo5 || historiaVista('5fin2') || window.TAPIZ_ABIERTA_PRUEBA === true)); }   // la página de prueba la abre sin ganar el duelo
