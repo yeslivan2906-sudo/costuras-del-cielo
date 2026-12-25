@@ -26148,7 +26148,11 @@ function pantallaCompleta(game) {
       game.textures.addCanvas(nk, C); return nk; }
     x.save(); x.translate(0, pad); x.scale(1, -1); x.drawImage(img, fr.cutX, fr.cutY, w, pad, 0, 0, w, pad); x.restore();
     x.save(); x.translate(0, pad + h); x.scale(1, -1); x.drawImage(img, fr.cutX, fr.cutY + h - pad, w, pad, 0, -pad, w, pad); x.restore();
-    if (FONDO_NITIDO) { game.textures.addCanvas(nk, C); return nk; }   // 24 dic, Yesli: «sin ese borroso»: espejo nítido
+    if (FONDO_NITIDO) {   // 24 dic, Yesli: «sin ese borroso»: espejo nítido, que se va oscureciendo hacia el borde para que no se note repetido
+      const g = x.createLinearGradient(0, 0, 0, H2), f = pad / H2;
+      g.addColorStop(0, 'rgba(20,8,30,0.5)'); g.addColorStop(f * 0.98, 'rgba(20,8,30,0)'); g.addColorStop(1 - f * 0.98, 'rgba(20,8,30,0)'); g.addColorStop(1, 'rgba(20,8,30,0.5)');
+      x.fillStyle = g; x.fillRect(0, 0, w, pad); x.fillRect(0, pad + h, w, pad);
+      game.textures.addCanvas(nk, C); return nk; }
     const B = document.createElement('canvas'); B.width = w; B.height = H2; const b = B.getContext('2d');
     const r = Math.max(4, Math.round(w / 60));
     try { b.filter = `blur(${r}px) brightness(0.84)`; } catch (e) {}
@@ -26174,6 +26178,9 @@ function pantallaCompleta(game) {
     // fondo: imagen que cubre casi todos los 360 × 640 (en los menús, fija a la pantalla; en los niveles, con scrollFactor 0)
     const esFondo = o => o.type === 'Image' && o.visible && (juego ? o.scrollFactorY === 0 && o.scrollFactorX === 0 : o.scrollFactorY === 1)
       && o.displayWidth >= s(W) * 0.9 && o.displayHeight >= s(640) * 0.9 && Math.abs(o.getCenter().x - s(180)) < s(30) && Math.abs(o.getCenter().y - s(320)) < s(60);
+    const esCieloTira = o => o.type === 'TileSprite' && o.visible && o.scrollFactorX === 0 && o.scrollFactorY === 0 && o.depth < 2 && o.displayWidth >= s(W) * 0.95 && o.displayHeight >= s(640) * 0.95;
+    const esSueloLiso = o => o.type === 'Rectangle' && o.isFilled && o.visible && o.scrollFactorX === 0 && o.scrollFactorY === 0 && o.depth < 5 && o.fillAlpha * o.alpha > 0.9
+      && o.displayWidth >= s(W) * 0.95 && (() => { const b = o.getBounds(); return b.bottom >= s(636) && b.y > s(320); })();
     // capa de color que cubre la pantalla (oscurecer en pausa o minijuegos, velo claro de un nivel): se alarga al alto completo
     const esCapa = o => o.type === 'Rectangle' && o.isFilled && (!juego || (o.scrollFactorX === 0 && o.scrollFactorY === 0))
       && o.width * Math.abs(o.scaleX) >= s(W) * 0.95 && o.height * Math.abs(o.scaleY) >= s(640) * 0.95
@@ -26199,6 +26206,10 @@ function pantallaCompleta(game) {
       for (const o of sc.children.list.slice()) {
         if (esCopia.has(o)) continue;
         if (!copias.has(o) && esCapa(o)) { const c = sc.add.rectangle(0, 0, s(W), s(ALTO) + 4, o.fillColor).setOrigin(0).setScrollFactor(0); copias.set(o, c); esCopia.add(c); }
+        // niveles: el cielo hecho con una tira que se repite (TileSprite de toda la pantalla) se estira hasta el alto completo, y
+        // el suelo liso de abajo (rectángulo que toca el borde) se alarga hasta abajo: el cielo y el suelo llegan al borde
+        else if (juego && !copias.has(o) && esCieloTira(o)) { const c = sc.add.tileSprite(0, 0, s(W), s(ALTO), o.texture.key, o.frame.name).setOrigin(0).setScrollFactor(0); c.__cielo = true; copias.set(o, c); esCopia.add(c); }
+        else if (juego && !copias.has(o) && esSueloLiso(o)) { const c = sc.add.rectangle(0, 0, s(W), 10, o.fillColor).setOrigin(0).setScrollFactor(0); c.__suelo = true; copias.set(o, c); esCopia.add(c); }
         else if (!copias.has(o) && esFondo(o)) { let c; try { c = sc.add.image(0, 0, alargado(o.texture.key, o.frame.name, liso)); } catch (e) { c = null; }
           if (c) { c.setScrollFactor(0).setDepth(o.depth - 0.001); copias.set(o, c); esCopia.add(c); } }
         // menús: el relleno solo dibuja las copias; niveles: el relleno dibuja el mundo pero no el HUD ni los paneles
@@ -26206,6 +26217,10 @@ function pantallaCompleta(game) {
       }
       for (const [o, c] of copias) {
         if (!o.active) { c.destroy(); esCopia.delete(c); copias.delete(o); continue; }
+        if (c.__cielo) { const k = ALTO / 640; c.setTileScale(o.tileScaleX, o.tileScaleY * k).setTilePosition(o.tilePositionX, o.tilePositionY).setAlpha(o.alpha).setVisible(o.visible).setDepth(o.depth - 0.001);
+          c.cameraFilter = main.id; continue; }
+        if (c.__suelo) { const b = o.getBounds(); c.setFillStyle(o.fillColor, o.fillAlpha).setAlpha(o.alpha).setVisible(o.visible).setDepth(o.depth - 0.001)
+          .setPosition(0, b.y + s(OY)).setSize(s(W), s(ALTO) - b.y - s(OY) + 4); c.cameraFilter = main.id; continue; }
         if (c.type === 'Rectangle') { c.setFillStyle(o.fillColor, o.fillAlpha).setAlpha(o.alpha).setVisible(o.visible).setDepth(o.depth - 0.001).setPosition(0, -2); c.cameraFilter = main.id; continue; }
         const nk = alargado(o.texture.key, o.frame.name, liso); if (c.texture.key !== nk) c.setTexture(nk);
         const b = o.getBounds();
