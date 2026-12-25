@@ -11,7 +11,7 @@ from scipy import ndimage
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'assets', 'personajes')
 leer = lambda n: np.array(Image.open(os.path.join(D, n)).convert('RGBA')).astype(float)
 def guardar(a, n): Image.fromarray(a.clip(0, 255).astype(np.uint8)).save(os.path.join(D, n))
-CALIDOS = 'bodo miel misha nilo pipo tinta tula cardo clara lino'.split()   # sus efectos son dorados: el rosado es resto del fondo
+CALIDOS = 'bodo miel misha nilo pipo tinta tula cardo clara lino iris drako olivia coti'.split()   # sus efectos son dorados: el rosado es resto del fondo
 def dorar(a, zona):
     R, G, B = a[..., 0], a[..., 1], a[..., 2]; m = zona & (a[..., 3] > 0) & (R - G > 40) & (B - G > 25)
     a[..., 1] = np.where(m, np.maximum(G, R * 0.74), G); a[..., 2] = np.where(m, np.minimum(B, R * 0.5), B); return int(m.sum())

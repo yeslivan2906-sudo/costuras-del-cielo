@@ -1,4 +1,4 @@
-// PRUEBA del golpe de las agujas (24 dic 2026): los 23 personajes y las 26 agujas pegan de verdad en el navegador; revisa que
+// PRUEBA del golpe de las agujas (24 dic 2026): todos los personajes y todas las agujas pegan de verdad en el navegador; revisa que
 // nada falle, que la caja de colisión no cambie al atacar, que los efectos se borren solos, los trucos de las agujas de
 // diamantes y que también sirvan contra un jefe. Uso: node herramientas/pruebas/agujas_golpe.js [parte 1|2]
 const { chromium } = require('playwright'); const path = require('path'); const parte = process.argv[2] || '';
@@ -17,7 +17,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
       per.forEach((id, i) => { Save.data.skin = id; const A = AGUJAS[i % AGUJAS.length]; for (const ag of [A, AGUJAS[(i + 13) % AGUJAS.length]]) { Save.data.owned['aguja_' + ag.id] = true; Save.data.aguja = ag.id; s.escalaP = 1; e.max = 900; e.vida = 900; junto(e); st(1); junto(e); s.attack(); const c = [];
         for (let k = 0; k < 17; k++) { st(1); const p = s.player; if (p.texture.key === '__MISSING') c.push('FALTA'); if (/attack/.test(p.texture.key)) { c.push(p.texture.key.slice(-1) + p.frame.name[0]); caja.add([p.body.width, p.body.height, Math.round(p.body.x - p.x), Math.abs(p.body.x - p.x + 18) > 2 ? id + p.texture.key + p.frame.name + p.displayOriginX : ''].join()); } max = Math.max(max, s.children.list.length); } cuadros[id + '/' + ag.id] = [...new Set(c)].join(' '); st(25); } });
       Save.data.skin = 'clasica'; st(220); return { base, max, fin: s.children.list.length, caja: [...caja], cuadros }; });
-    ok(Object.values(r.cuadros).every(c => /1/.test(c) && /2/.test(c) && /3/.test(c) && !/FALTA/.test(c)), 'los 23 personajes hacen sus 3 cuadros de ataque', Object.values(r.cuadros).filter(c => !/1.*2.*3/.test(c)));
+    ok(Object.values(r.cuadros).every(c => /1/.test(c) && /2/.test(c) && /3/.test(c) && !/FALTA/.test(c)), 'los personajes hacen sus 3 cuadros de ataque', Object.values(r.cuadros).filter(c => !/1.*2.*3/.test(c)));
     ok(r.caja.length === 1, 'la caja de colisión no cambia al atacar', r.caja); ok(r.fin <= r.base + 3, 'los efectos se borran solos (objetos antes / máximo / al final)', [r.base, r.max, r.fin]);
     const t = await pg.evaluate(() => { const s = S_, e = s.criaturas[0], o = {}, usar = id => { Save.data.owned['aguja_' + id] = true; Save.data.aguja = id; }, pega = d => { const v = e.vida; junto(e, d); s.attack(); return v - e.vida; };
       const limpio = () => { st(110); e.congelado = 0; e.max = 9000; e.vida = 9000; e.estado = 'patrulla'; };
@@ -34,13 +34,15 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   } else {
     await abrir('bosque2_11');
     const m = await pg.evaluate(() => { const s = S_, L = s.criaturas.filter(c => c.vivo).slice(0, 4), e = L[0], o = {}; L.forEach((c, i) => { if (i) { c.x = c.c.desde = c.c.hasta = e.x + 90 + i * 14; c.c.suelo = e.c.suelo; } }); st(3);
-      for (const id of ['campana', 'luciernaga']) { Save.data.owned['aguja_' + id] = true; Save.data.aguja = id; L.forEach(c => { c.max = 500; c.vida = 500; }); junto(e, 60); s.attack(); const a = L.map(c => 500 - c.vida); st(45); o[id] = [a, L.map(c => 500 - c.vida)]; st(60); } return o; });
+      for (const id of ['campana', 'luciernaga', 'pavo', 'tiempo', 'fenix']) { Save.data.owned['aguja_' + id] = true; Save.data.aguja = id; L.forEach((c, i) => { c.max = 500; c.vida = 500; c.congelado = 0; if (i) { c.estado = 'patrulla'; c.x = c.c.desde = c.c.hasta = e.x + 90 + i * 14; } }); st(1); junto(e, 60); s.attack(); const a = L.map(c => 500 - c.vida); st(45); o[id] = [a, L.map(c => 500 - c.vida)]; st(60); } return o; });
     const extra = q => q[1].filter((v, i) => v - q[0][i] === 14).length;
     ok(extra(m.campana) >= 2, 'campana: la onda alcanza a las cercanas (−14)', m.campana); ok(extra(m.luciernaga) === 2, 'luciérnaga: salta a otras 2 (−14)', m.luciernaga);
+    ok(extra(m.pavo) >= 2, 'pavo real: el abanico alcanza a las cercanas (−14)', m.pavo); const baja = (q, n) => q[1].slice(1).filter((v, i) => v - q[0][i + 1] === n).length;
+    ok(baja(m.tiempo, 6) >= 2, 'tiempo: roza a las cercanas (−6)', m.tiempo); ok(baja(m.fenix, 8) + baja(m.fenix, 16) >= 2, 'fénix: quema a las cercanas', m.fenix);
     const lj = await pg.evaluate(() => Object.keys(LEVELS).find(k => LEVELS[k].jefe && LEVELS[k].cap !== 6)); await abrir(lj);
     const j = await pg.evaluate(() => { const s = S_, J = s.jefe, o = {}; if (!J) return null; J.activo = true; J.escudo = false; J.max = 1e6;
       for (const A of AGUJAS) { Save.data.owned['aguja_' + A.id] = true; Save.data.aguja = A.id; J.vida = 1e6; J.fase = 1; J.escudo = false; s.talking = false; s.invulHasta = s.time.now + 1e9; s.player.body.reset(J.x * 2 - 60, J.y * 2); s.facing = 1; s.golpearJefe(); o[A.id] = 1e6 - J.vida; st(12); } return o; });
-    ok(j && Object.values(j).every(v => v > 15), 'las 26 agujas le pegan al jefe de ' + lj, j);
+    ok(j && Object.values(j).every(v => v > 15), 'todas las agujas le pegan al jefe de ' + lj, j);
     // reiniciar el nivel con efectos en marcha
     await pg.evaluate(() => { S_.attackUntil = 0; S_.attack(); S_.scene.restart({ level: 'aldea' }); }); await pg.evaluate(() => { st(200); S_.talking = false; S_.attackUntil = 0; S_.attack(); st(60); }); ok(true, 'reiniciar con efectos en marcha');
   }

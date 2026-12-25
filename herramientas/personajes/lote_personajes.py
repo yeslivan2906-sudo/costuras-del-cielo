@@ -46,7 +46,7 @@ def hoja(pid, ruta):
     for y0, y1 in bandas:
         yc = (y0 + y1) // 2
         x1 = next(x for x in range(int(W_ * 0.37), int(W_ * 0.43)) if lab[yc, x]); k = lab[yc, x1]
-        xe = next(x for x in range(x1, W_ - 8) if mag[yc, x:x + 8].all())
+        xe = next(x for x in range(x1, W_ - 8) if mag[yc, x:x + 5].all())   # 5 px: la cola de Coti queda muy cerca de la etiqueta
         yy, xx = np.nonzero(lab == k); sel = xx <= xe; yy, xx = yy[sel], xx[sel]; xmin_et = min(xmin_et, xx.min())
         a[yy.min() - 8:yy.max() + 9, xx.min() - 60:xe + 3] = [255, 0, 255]
     XR = xmin_et - 4
