@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ícono de un solo color (Android 13, íconos temáticos): una aguja con su hilo, dentro de la zona segura de 66 dp -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- aguja -->
+    <path android:fillColor="#FF000000"
+        android:pathData="M68.5,30.5 C71.6,27.4 76.6,27.4 77.5,30.5 C78.4,33.6 76.2,36.2 74.9,37.5 L42.2,73.8 L36.5,77.5 L40.2,71.8 Z M71.4,32.6 C70.6,33.4 70.6,34.6 71.4,35.4 C72.2,36.2 73.4,36.2 74.2,35.4 C75,34.6 75,33.4 74.2,32.6 C73.4,31.8 72.2,31.8 71.4,32.6 Z"/>
+    <!-- hilo -->
+    <path android:fillColor="#00000000" android:strokeColor="#FF000000" android:strokeWidth="2.6" android:strokeLineCap="round"
+        android:pathData="M72.8,34 C82,40 84,56 72,62 C60,68 48,58 54,50 C60,42 70,52 62,66 C57,74 47,79 38,80"/>
+</vector>

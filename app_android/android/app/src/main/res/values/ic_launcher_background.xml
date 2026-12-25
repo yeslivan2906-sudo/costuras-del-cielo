@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#FFFFFF</color>
+    <!-- morado del borde del ícono de Lumi (solo se ve en lanzadores que mueven el ícono) -->
+    <color name="ic_launcher_background">#4A1A7A</color>
 </resources>

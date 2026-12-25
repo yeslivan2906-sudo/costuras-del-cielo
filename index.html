@@ -14730,7 +14730,9 @@ const Actualizador = {
   BASE: 'https://yeslivan2906-sudo.github.io/costuras-del-cielo/',
   plugin() { return pluginNativo('CapacitorUpdater'); },
   // el juego llegó a la portada: la versión que está corriendo funciona (si no se avisa, el plugin vuelve a la anterior)
-  async listo() { const U = this.plugin(); if (!U || this._listo) return; this._listo = true; try { await U.notifyAppReady(); } catch (e) {} },
+  tocado: false,   // el jugador ya tocó la pantalla en esta apertura
+  async listo() { if (!this._oido) { this._oido = true; try { addEventListener('pointerdown', () => { this.tocado = true; }, { capture: true, once: true }); } catch (e) {} }
+    const U = this.plugin(); if (!U || this._listo) return; this._listo = true; try { await U.notifyAppReady(); } catch (e) {} },
   mayorOIgual(a, b) {   // versiones tipo 1.3.1
     const x = String(a || '').split('.').map(n => parseInt(n, 10) || 0), y = String(b || '').split('.').map(n => parseInt(n, 10) || 0);
     for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); }
@@ -14762,6 +14764,9 @@ const Actualizador = {
       const ya = lista.find(b => b && b.version === m.version);
       if (ya && ya.status === 'error') return 'fallo_antes';   // esa versión no abrió: no se vuelve a intentar
       const b = ya && ya.status === 'success' ? ya : await U.download({ url: this.BASE + 'actualizacion/manifiesto.json', version: m.version, manifest: m.files });
+      // 24 dic 2026: si el jugador todavía no ha tocado nada y sigue en la portada, la versión nueva se pone YA (la página se
+      // recarga sola en un segundo); si ya está jugando, se pone al volver a abrir el juego, nunca a mitad de una partida.
+      if (!this.tocado && U.set && typeof window !== 'undefined' && window.__g && window.__g.scene.isActive('Title')) { await U.set({ id: b.id }); return 'puesta'; }
       await U.next({ id: b.id });   // se pone al volver a abrir el juego
       return 'lista';
     } catch (e) { return 'error'; }
@@ -14788,7 +14793,7 @@ class Title extends Phaser.Scene {
     const qn = PRUEBA_NIVEL();
     if (qn && !window.__nivelUsado) { window.__nivelUsado = true; return this.scene.start('Game', { level: qn }); }
     this.add.image(0, 0, 'title_bg').setOrigin(0).setDisplaySize(s(W), s(H)).setDepth(0);
-    Actualizador.listo(); this.time.delayedCall(4000, () => Actualizador.revisar());
+    Actualizador.listo(); if (!window.__revisando) { window.__revisando = true; setTimeout(() => Actualizador.revisar(), 4000); }   // no se cancela si el jugador sale rápido de la portada
     if (Save.bonoNuevo) { Save.bonoNuevo = false; this.time.delayedCall(700, () => { try { Sfx.diamante(); } catch (e) {}
       if (GRACIAS_PROBADORES && !Save.data.graciasPrueba) graciasProbadores(this); else aviso(this, '¡Regalo de bienvenida! +60 monedas'); }); }
     // PORTADA EN MOVIMIENTO: video de Yesli (Gemini) en bucle continuo, sin sonido; se ve encima de la imagen fija en cuanto
