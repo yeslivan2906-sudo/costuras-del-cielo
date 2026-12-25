@@ -4,6 +4,9 @@
 // · 8 capítulos + Taller: cada zona dentro de la pantalla, los carteles no se pisan entre sí, el pin cae en su isla
 // · tocar: I–V como antes (entra o abre la compra), VI cerrado avisa del duelo, VI abierto ve la llegada y entra, VII/VIII «llegará»
 // · el panel «Continuar» se cierra con ✕ y se vuelve a abrir
+// 25 dic 2026: el mapa de 8 capítulos ya no es el mapa principal (Yesli eligió «Letrero en el mapa de islas»); la Tierra del
+// Tapiz usa la parte de arriba de ese dibujo en su propia pantalla (prueba: tierra_vecina.js). Esta prueba queda retirada.
+console.log('mapa_mundo8: retirada (ver tierra_vecina.js)'); process.exit(0);
 const fs = require('fs'), path = require('path'), R = path.join(__dirname, '..', '..');
 const html = fs.readFileSync(path.join(R, 'index.html'), 'utf8');
 let mal = 0; const ok = (c, m) => { if (!c) mal++; console.log((c ? '  ✓ ' : '  ✗ ') + m); };

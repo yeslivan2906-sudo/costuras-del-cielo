@@ -19,11 +19,14 @@ H.escenas.forEach((e, i) => {
   if (e.q) ok(['Lumi', 'Nube'].includes(e.q), `vecina.${i + 1}: habla alguien nuevo (${e.q}); Yesli no quiere personajes nuevos`);
 });
 [H.titulo, H.grande, H.cinta, H.boton].forEach(x => ok(TRAD.has(x), 'falta traducción de ' + x));
-// 15 dic 2026: el mapa de 3 círculos se quitó; con el mapa del mundo de 8 capítulos, después del duelo se ve la llegada y se va al mapa del mundo
-ok(!claves.has('menus/mapa_tierra_vecina'), 'el mapa viejo de la tierra vecina sigue en los paquetes');
-ok(claves.has('menus/mapa_mundo8'), 'falta el mapa del mundo de 8 capítulos');
-ok(/if \(sc\.textures\.exists\('a\/menus\/mapa_mundo8'\)\) return conHistoria\('vecina', \(\) => \{ try \{ sc\.scene\.start\('Mundos', \{ cont: true \}\)/.test(html), 'después del duelo no va al mapa del mundo');
-['Muy pronto', 'Nuevo', 'Tierra del Tapiz', 'Ver la llegada', 'Jardines bordados', 'Ríos de cinta', 'Nieve de algodón'].forEach(x => ok(TRAD.has(x), 'falta traducción de ' + x));
+// 25 dic 2026 (Yesli: «Letrero en el mapa de islas»): el mapa principal sigue siendo el de islas; la Tierra del Tapiz tiene su
+// pantalla con la parte de arriba de su mapa de 8 capítulos, alargada en su ChatGPT (normal y alta, para pantalla completa)
+ok(claves.has('menus/mapa_tierra_vecina'), 'falta el mapa de la Tierra del Tapiz');
+ok(claves.has('fondos_altos/menus_mapa_tierra_vecina'), 'falta la versión alta del mapa de la Tierra del Tapiz');
+ok(!claves.has('menus/mapa_mundo8'), 'el mapa de 8 capítulos sigue en los paquetes (cambiaría el mapa principal)');
+ok(!claves.has('menus/mapa_capitulo1_carpas'), 'el mapa de carpas sigue en los paquetes (cambiaría el mapa del Cap. I)');
+ok(/conHistoria\('vecina', \(\) => \{ try \{ sc\.scene\.start\('TierraVecina'\)/.test(html), 'después del duelo no va a la Tierra del Tapiz');
+['Muy pronto', 'Nuevo', 'Tierra del Tapiz', 'Ver la llegada', 'Volver a las islas', '{0} / 12 niveles', 'Jardines bordados', 'Ríos de cinta', 'Nieve de algodón'].forEach(x => ok(TRAD.has(x), 'falta traducción de ' + x));
 // coreografía
 const a = src.indexOf('  const DIRIGEV = ['), b = src.indexOf('  const DIRIGE = cap1');
 const ctx = new Proxy({ canvas: { width: 720, height: 1280 } }, { get: (o, p) => p in o ? o[p] : () => ({ addColorStop() {} }), set: () => true });
@@ -53,9 +56,15 @@ ok(/L\.key === 'tejido5_jefe'[^\n]*verHistoria\('5fin2', \(\) => irTierraVecina\
 ok(/function tierraVecinaAbierta\(\) \{ return !!\(TAPIZ_PUBLICADO && Save\.data && \(Save\.data\.duelo5 \|\| historiaVista\('5fin2'\)\)\); \}/.test(html), 'falta tierraVecinaAbierta');   // 21 dic: escondida en main mientras está en prueba (TAPIZ_PUBLICADO)
 ok(/if \(tierraVecinaAbierta\(\) && this\.textures\.exists\('a\/menus\/mapa_tierra_vecina'\)\)/.test(html), 'el mapa del mundo no trae el letrero de la tierra vecina');
 ok(/scene: \[[^\]]*TierraVecina[^\]]*\]/.test(html), 'la escena TierraVecina no está registrada');
-// círculos: medidos sobre el dibujo de Yesli (941 × 1671): rojo (471,1290) d 186 · azul (486,781) d 163 · morado (568,308) d 158
+// islas: cada zona y su cartel caben en la pantalla y no se pisan; el VI se juega y VII y VIII dicen «Muy pronto»
 const CV = new Function('return ' + /const CAPS_VECINA = (\[[\s\S]*?\n\]);/.exec(html)[1])();
-const DIB = [[471, 1290, 93], [486, 781, 81], [568, 308, 79]].map(([x, y, r]) => [x * 360 / 941, y * 640 / 1671, r * 360 / 941]);
-CV.forEach((m, i) => { const [x, y, r] = DIB[i]; ok(Math.hypot(m.c[0] - x, m.c[1] - y) < 4, `el Cap. ${m.roman} no cae en su círculo`); ok(m.r <= r, `el texto del Cap. ${m.roman} se sale del círculo`); });
+ok(CV.map(m => m.n).join() === '6,7,8', 'los capítulos no son VI, VII y VIII');
+CV.forEach(m => { const [x, y, w, h] = m.c, [cx, cy] = m.cartel;
+  ok(x - w / 2 >= 0 && x + w / 2 <= 360 && y - h / 2 >= 0 && y + h / 2 <= 640, `la isla del Cap. ${m.roman} se sale de la pantalla`);
+  ok(cx - 52 >= 0 && cx + 52 <= 360 && cy > 50 && cy < 560, `el cartel del Cap. ${m.roman} se sale o tapa los botones`); });
+for (let i = 0; i < CV.length; i++) for (let j = i + 1; j < CV.length; j++) { const [a1, b1] = CV[i].cartel, [a2, b2] = CV[j].cartel;
+  ok(Math.abs(a1 - a2) > 104 || Math.abs(b1 - b2) > 31, `los carteles ${CV[i].roman} y ${CV[j].roman} se pisan`); }
+ok(/Mundos\.prototype\.animarMapaMundo8\.call\(this, 330\)/.test(html), 'la pantalla no tiene movimiento');
+ok(!/if \(this\.textures\.exists\('a\/menus\/mapa_mundo8'\)\) return this\.mapaMundo8\(\)/.test(html), 'Mundos todavía cambia al mapa de 8 capítulos');
 console.log(fallos ? fallos + ' FALLAS' : 'TODO CORRECTO');
 process.exit(fallos ? 1 : 0);

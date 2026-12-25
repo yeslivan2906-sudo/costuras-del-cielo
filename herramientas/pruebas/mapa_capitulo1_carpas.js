@@ -7,7 +7,7 @@ const fs = require('fs'), path = require('path'), R = path.join(__dirname, '..',
 const html = fs.readFileSync(path.join(R, 'index.html'), 'utf8');
 let mal = 0; const ok = (c, m) => { if (!c) mal++; console.log((c ? '  ✓ ' : '  ✗ ') + m); };
 const claves = new Set(); ['paquete_assets.js', 'paquete_assets2.js', 'paquete_assets3.js'].forEach(f => { const t = fs.readFileSync(path.join(R, 'assets', f), 'utf8'); for (const m of t.matchAll(/"([a-z0-9_]+\/[a-z0-9_]+)"\s*:/gi)) claves.add(m[1]); });
-ok(claves.has('menus/mapa_capitulo1_carpas'), 'el mapa de carpas está en los paquetes');
+ok(!claves.has('menus/mapa_capitulo1_carpas'), 'el mapa de carpas no debe cargarse: es del país vecino (Yesli, 21 dic) y el Cap. I usa su mapa de cascadas');
 // 15 dic 2026: Yesli pidió quitar las imágenes que ya no sirven (el mapa viejo salía un instante antes del de carpas)
 ['menus/mapa_capitulo1', 'menus/mapa_cap1_agua1', 'menus/mapa_cap1_nube1']   // mapa_tierra_vecina sigue fuera; menus/mapa_costura volvió el 16 dic (su mapa principal nuevo, sin marco)
   .forEach(k => ok(claves.has(k), `la imagen ${k} del mapa del Lienzo Inicial va en los paquetes (21 dic 2026: vuelve mientras el Tapiz está en prueba; el de carpas es del otro país)`));
