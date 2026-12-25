@@ -8,5 +8,10 @@ for (const f of ['index.html', 'lib/phaser.min.js', 'lib/PHASER_LICENSE.md', 'as
 }
 // ACTUALIZACIÓN SOLA (24 dic 2026): cada copia del juego lleva su versión (el commit de GitHub). La app la compara con
 // actualizacion/manifiesto.json de la página para saber si hay cambios que bajar (ver Actualizador en index.html).
+// …y la que se lee en Opciones: día-mes y hora (Colombia) del cambio, para que un probador pueda decir cuál tiene
+let cuando; try { cuando = +require('child_process').execSync('git log -1 --format=%ct', { cwd: J }).toString() * 1000; } catch (e) { cuando = Date.now(); }
+const z = Object.fromEntries(new Intl.DateTimeFormat('es-CO', { timeZone: 'America/Bogota', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(cuando)).map(p => [p.type, p.value]));
+const hx = path.join(W, 'index.html'), src = fs.readFileSync(hx, 'utf8'); if (src.split("'__VERSION__'").length !== 2) throw new Error('falta __VERSION__ en index.html');
+fs.writeFileSync(hx, src.replace("'__VERSION__'", `'${z.day}-${z.month} ${z.hour}:${z.minute}'`));
 fs.writeFileSync(path.join(W, 'version_web.txt'), (process.env.GITHUB_SHA || 'local').slice(0, 12));
 console.log('www/ listo:', fs.readdirSync(W, { recursive: true }).join(', '));
