@@ -1994,11 +1994,11 @@ const PRODUCTS = {
   capitulo_4: { name: 'Capítulo IV', price: 'US$0,99', oculto: true },
   capitulo_5: { name: 'Capítulo V', price: 'US$0,99', oculto: true },
   cielo_completo: { name: 'Cielo completo', price: 'US$2,99', oculto: true },   // ya no se vende; se respeta si alguien lo tiene
-  cristales_25:  { name: 'Bolsita de diamantes', price: 'US$0,99', cristales: 25, consumible: true },
-  cristales_70:  { name: 'Cofre de diamantes',   price: 'US$2,49', cristales: 70, consumible: true },
-  cristales_160: { name: 'Baúl de diamantes',    price: 'US$4,99', cristales: 160, consumible: true },
-  monedas_800:   { name: 'Bolsa de monedas',     price: 'US$0,99', monedas: 800,  consumible: true },
-  monedas_2500:  { name: 'Cofre de monedas',     price: 'US$2,49', monedas: 2500, consumible: true },
+  cristales_25:  { name: 'Bolsita de diamantes', price: 'US$0,99', cristales: 40, consumible: true },   // 25 dic 2026 (Yesli: «Dale», informe de economía): 25 → 40, 70 → 100, 160 → 230
+  cristales_70:  { name: 'Cofre de diamantes',   price: 'US$2,49', cristales: 100, consumible: true },
+  cristales_160: { name: 'Baúl de diamantes',    price: 'US$4,99', cristales: 230, consumible: true },
+  monedas_800:   { name: 'Bolsa de monedas',     price: 'US$0,99', monedas: 3000, consumible: true },   // monedas 800 → 3000 y 2500 → 9000 (los ids de Play no cambian)
+  monedas_2500:  { name: 'Cofre de monedas',     price: 'US$2,49', monedas: 9000, consumible: true },
   // 25 dic 2026 (Yesli, informe de economía: «Súbelo»): dos compras únicas (no consumibles, se compran una sola vez)
   // · Paquete de inicio: lo que trae se entrega la PRIMERA vez que se acredita (unaVez).
   // · Pase de Nube (Yesli: «25 está bien» → COP 25.000 ≈ US$5,99): capítulos I-V abiertos, ayuda sin anuncios,
@@ -2007,7 +2007,7 @@ const PRODUCTS = {
   pase_nube:      { name: 'Pase de Nube',      price: 'US$5,99' }
 };
 const ECONOMIA = { capAnuncios: 15, capCristales: 40, pistaMonedas: 30, pistaCristales: 1, saltarCristales: 3 /* ya no se usa: no se salta */,
-  anuncioMonedas: 40, anunciosMonedasDia: 5,   // anuncio OPCIONAL en la Tienda: +40 monedas (antes 60), hasta 5 al día
+  anuncioMonedas: 80, anunciosMonedasDia: 3,   // anuncio OPCIONAL en la Tienda: +80 monedas, hasta 3 al día (25 dic 2026; antes 40 × 5)
   // 23 dic 2026 (economía, Yesli: «Precios y pociones»): pociones en el Taller → Tienda, para que las monedas siempre sirvan
   pocionMonedas: 220, pocionesMax: 5,   // 25 dic 2026 (Yesli: «súbele a la poción y al corazón… que sea más carito»): 150 → 220
   // 23 dic 2026 (Yesli): corazón extra para el próximo nivel; pistas más caras en cada capítulo; mejorar el BRILLO de las
