@@ -26101,6 +26101,17 @@ void main() {
 // · Si un panel oscurece la pantalla (pausa, minijuego), arriba y abajo se oscurecen igual.
 function pantallaCompleta(game) {
   if (OY < 1) return;
+  // LOS DEDOS (24 dic 2026, video de un Samsung A54: «no le da», Lumi no se movía). El juego empieza en y = OY de la pantalla, pero
+  // muchísimo código compara p.x / S y p.y / S con posiciones de 360 × 640. Sin esto, cada toque caía OY más abajo de lo dibujado: ↑ atacaba,
+  // las flechas no hacían nada y las casillas de los minijuegos fallaban. Regla: el dedo SIEMPRE se mide en los 360 × 640 del centro…
+  const y0 = s(OY), aY = game.scale.transformY.bind(game.scale);
+  game.scale.transformY = v => aY(v) - y0;
+  // …y al buscar qué objeto se tocó, la cámara principal recibe el punto de la pantalla de verdad. Prueba: herramientas/pruebas/toques_pantalla_larga.js
+  const dedos = sc => {
+    sc.cameras.getCamerasBelowPointer = () => sc.cameras.main.inputEnabled ? [sc.cameras.main] : [];
+    const main = sc.cameras.main, gwp = main.getWorldPoint;
+    main.getWorldPoint = function (x, y, out) { return gwp.call(this, x, y + y0, out); };
+  };
   // Fondo alargado: el dibujo tal cual en el centro y, arriba y abajo, su borde en espejo (sin costura) que se va
   // desenfocando y oscureciendo un poco hacia afuera, para que no se lean letras ni caras al revés. Se arma una vez por dibujo.
   const alargado = (key, frameName) => {
@@ -26127,6 +26138,7 @@ function pantallaCompleta(game) {
   };
   const preparar = sc => {
     const main = sc.cameras.main, juego = sc.sys.settings.key === 'Game';
+    dedos(sc);
     main.setViewport(0, s(OY), s(W), s(640));
     const rel = sc.cameras.add(0, 0, s(W), s(ALTO), false, 'relleno');
     const cams = sc.cameras.cameras; cams.splice(cams.indexOf(rel), 1); cams.unshift(rel);   // se dibuja antes que la principal
