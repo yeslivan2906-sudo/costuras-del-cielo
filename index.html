@@ -15245,13 +15245,12 @@ function avisoActualizar(scene) {
   let abrir = true;
   const V = ventanaPremio(scene, '¡Versión nueva!', () => { if (abrir) { try { location.href = FICHA_PLAY; } catch (e) {} } }, 'Actualizar', 'genial'), { D, T, parts } = V;
   placaPremio(scene, T + 104, 'Ya está en la Play Store', D, parts);
-  letrasCuento();
   const poner = () => { if (!V.parts[0].active) return;
-    const m = txt(scene, 180, T + 200, 'Hay una versión nueva de Costuras del Cielo con el ícono de Lumi, pantallas más bonitas y muchas mejoras. Toca «Actualizar» y en la Play Store toca «Actualizar» también.', 15.5, '#4a2448', D + 2, false, 'HCuento,' + FONT, 266);
-    m.setFontStyle('bold').setLineSpacing(s(1)); parts.push(m); };
-  const listo = document.fonts && document.fonts.load ? Promise.race([document.fonts.load('700 15px HCuento'), new Promise(r => setTimeout(r, 900))]) : Promise.resolve();
+    const m = txt(scene, 180, T + 200, 'Hay una versión nueva de Costuras del Cielo con el ícono de Lumi, pantallas más bonitas y muchas mejoras. Toca «Actualizar» y en la Play Store toca «Actualizar» también.', 15.5, '#4a2448', D + 2, false, 'CargaLetra,' + TITLE_FONT, 266);
+    m.setLineSpacing(s(1)); parts.push(m); };
+  const listo = document.fonts && document.fonts.load ? Promise.race([document.fonts.load('15px CargaLetra'), new Promise(r => setTimeout(r, 900))]) : Promise.resolve();
   listo.then(poner, poner);
-  const no = txt(scene, 180, T + 348, 'Ahora no', 14, '#7a5a8a', D + 3, true, 'HCuento,' + FONT);
+  const no = txt(scene, 180, T + 348, 'Ahora no', 15, '#7a5a8a', D + 3, false, 'CargaLetra,' + TITLE_FONT);
   no.setInteractive({ useHandCursor: true }).on('pointerdown', () => { abrir = false; try { Sfx.click(); } catch (e) {} V.cerrar(); });
   parts.push(no);
 }
