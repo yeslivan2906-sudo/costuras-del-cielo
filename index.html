@@ -14858,11 +14858,10 @@ function graciasProbadores(scene) {
   const V = ventanaPremio(scene, '¡Gracias!', () => { Save.data.graciasPrueba = Date.now(); Save.save(); }, '¡Vamos!', 'genial'), { D, T, parts } = V;
   V.parts[0].setDepth(D);
   placaPremio(scene, T + 104, 'Prueba de 14 días', D, parts);
-  // 25 dic 2026, Yesli: que pidan comentar en la Play Store y «cambia la letra que se vea más bonita» → la letra de las historias (HCuento)
-  letrasCuento();
-  const poner = () => { if (!V.parts[0].active) return; const m = txt(scene, 180, T + 206, '¡Gracias por ayudar a que Costuras del Cielo se haga realidad! Te regalamos 60 monedas. El juego está en prueba durante 14 días: entra a jugar todos los días y déjanos tu comentario en la Play Store. ¡Tus comentarios nos ayudan muchísimo!', 15.5, '#4a2448', D + 2, false, 'HCuento,' + FONT, 266);
-    m.setFontStyle('bold').setLineSpacing(s(1)); parts.push(m); };
-  const listo = document.fonts && document.fonts.load ? Promise.race([document.fonts.load('700 15px HCuento'), new Promise(r => setTimeout(r, 900))]) : Promise.resolve();
+  // 25 dic 2026, Yesli: que pidan comentar en la Play Store y «cambia la letra que se vea más bonita» → eligió la letra de la pantalla de carga (CargaLetra)
+  const poner = () => { if (!V.parts[0].active) return; const m = txt(scene, 180, T + 206, '¡Gracias por ayudar a que Costuras del Cielo se haga realidad! Te regalamos 60 monedas. El juego está en prueba durante 14 días: entra a jugar todos los días y déjanos tu comentario en la Play Store. ¡Tus comentarios nos ayudan muchísimo!', 15.5, '#4a2448', D + 2, false, 'CargaLetra,' + TITLE_FONT, 266);
+    m.setLineSpacing(s(1)); parts.push(m); };
+  const listo = document.fonts && document.fonts.load ? Promise.race([document.fonts.load('15px CargaLetra'), new Promise(r => setTimeout(r, 900))]) : Promise.resolve();
   listo.then(poner, poner);
   const km = scene.textures.exists('a/taller/monedas_1') ? 'a/taller/monedas_1' : uiK(scene, 'premio_caja_monedas');
   if (km) { const m = scene.add.image(s(150), s(T + 330), km).setScrollFactor(0).setDepth(D + 2); m.setScale(s(58) / Math.max(m.width, m.height)); parts.push(m); }
