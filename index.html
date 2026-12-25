@@ -20416,7 +20416,9 @@ class Game extends Phaser.Scene {
   // junto al hueco para deslizarla. Se mezcla con movimientos de verdad (siempre tiene solución); al armarla aparece la última.
   miniDeslizante(M) {
     // A.n = lado del tablero (3 por defecto; 5 en el 2-3): n × n piezas cortadas del dibujo de Yesli
-    const { sf, D, A } = M, n = A.n || 3, NN = n * n, H_ = NN - 1, lado = n > 3 ? 270 : 216, x0 = 180 - lado / 2, y0 = 316 - lado / 2, t = lado / n, key = A.imagen && this.textures.exists('a/acertijos/' + A.imagen) ? 'a/acertijos/' + A.imagen : 'a/acertijos/deslizante_dibujo';   // cada nivel con su dibujo (A.imagen)
+    // 25 dic 2026 (Yesli: «Arregla el Bosque»): el 5 × 5 sin contenedor (Rompecabezas del Bosque, Cap. II) medía 270 y se salía
+    // del marco de madera; ahora mide 224 y va centrado en el hueco del marco (180, 330). Las Ruinas (Cap. III) van en el contenedor crema y no cambian.
+    const { sf, D, A } = M, n = A.n || 3, NN = n * n, H_ = NN - 1, suelto = n > 3 && !M.caja, lado = suelto ? 224 : n > 3 ? 270 : 216, x0 = 180 - lado / 2, y0 = (suelto ? 330 : 316) - lado / 2, t = lado / n, key = A.imagen && this.textures.exists('a/acertijos/' + A.imagen) ? 'a/acertijos/' + A.imagen : 'a/acertijos/deslizante_dibujo';   // cada nivel con su dibujo (A.imagen)
     const ok = this.textures.exists(key), fr = i => 'd' + n + '_' + i;
     if (ok) M.vista = { key, frame: '__BASE', abajo: y0 + lado + 5 };   // vista previa del dibujo armado (la imagen entera, no un pedazo)
     if (ok) { const T = this.textures.get(key), wI = T.source[0].width, hI = T.source[0].height, pw = wI / n, ph = hI / n;
