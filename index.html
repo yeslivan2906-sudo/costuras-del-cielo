@@ -26267,18 +26267,19 @@ function pantallaCompleta(game) {
         if (!copias.has(o) && esCapa(o)) { const c = sc.add.rectangle(0, 0, s(W), s(ALTO) + 4, o.fillColor).setOrigin(0).setScrollFactor(0); copias.set(o, c); esCopia.add(c); }
         // niveles: el cielo hecho con una tira que se repite (TileSprite de toda la pantalla) se estira hasta el alto completo, y
         // el suelo liso de abajo (rectángulo que toca el borde) se alarga hasta abajo: el cielo y el suelo llegan al borde
-        else if (juego && !copias.has(o) && esCieloTira(o)) { const c = sc.add.tileSprite(0, 0, s(W), s(ALTO), o.texture.key, o.frame.name).setOrigin(0).setScrollFactor(0); c.__cielo = true; copias.set(o, c); esCopia.add(c); }
+        else if (juego && !copias.has(o) && esCieloTira(o)) { const c = sc.add.tileSprite(0, 0, s(W), s(ALTO), (o.displayTexture || o.texture).key, (o.displayFrame || o.frame).name).setOrigin(0).setScrollFactor(0); c.__cielo = true; copias.set(o, c); esCopia.add(c); }
         else if (juego && !copias.has(o) && esSueloLiso(o)) { const c = sc.add.rectangle(0, 0, s(W), 10, o.fillColor).setOrigin(0).setScrollFactor(0); c.__suelo = true; copias.set(o, c); esCopia.add(c); }
         else if (!copias.has(o) && esFondo(o)) { let c; try { c = sc.add.image(0, 0, alargado(o.texture.key, o.frame.name, liso)); } catch (e) { c = null; }
           if (c) { c.setScrollFactor(0).setDepth(o.depth - 0.001); copias.set(o, c); esCopia.add(c); } }
         // menús: el relleno solo dibuja las copias; niveles: el relleno dibuja el mundo pero no el HUD ni los paneles
         o.cameraFilter = !juego || (o.scrollFactorX === 0 && o.scrollFactorY === 0) ? rel.id : 0;
         // con versión alta del dibujo, la pantalla entera la pinta su copia (el dibujo original no se pinta encima: sin raya en la unión)
-        const ca = copias.get(o); if (ca && ca.texture && ca.texture.key.startsWith('a/fondos_altos/')) o.cameraFilter = rel.id | main.id;
+        const ca = copias.get(o); if (ca && ((ca.texture && ca.texture.key.startsWith('a/fondos_altos/')) || ca.__cielo)) o.cameraFilter = rel.id | main.id;   // el cielo estirado de los niveles también se pinta entero en su copia: sin raya donde empieza la cámara principal
       }
       for (const [o, c] of copias) {
         if (!o.active) { c.destroy(); esCopia.delete(c); copias.delete(o); continue; }
-        if (c.__cielo) { const k = ALTO / 640; c.setTileScale(o.tileScaleX, o.tileScaleY * k).setTilePosition(o.tilePositionX, o.tilePositionY).setAlpha(o.alpha).setVisible(o.visible).setDepth(o.depth - 0.001);
+        if (c.__cielo) { const k = ALTO / 640; { const dt = o.displayTexture || o.texture, df = o.displayFrame || o.frame; if ((c.displayTexture || c.texture) !== dt || (c.displayFrame || c.frame).name !== df.name) c.setTexture(dt.key, df.name); }   // fuente real de la tira (no el lienzo interno)
+          c.setTileScale(o.tileScaleX, o.tileScaleY * k).setTilePosition(o.tilePositionX, o.tilePositionY).setAlpha(o.alpha).setVisible(o.visible).setDepth(o.depth - 0.001);
           c.cameraFilter = main.id; continue; }
         if (c.__suelo) { const b = o.getBounds(); c.setFillStyle(o.fillColor, o.fillAlpha).setAlpha(o.alpha).setVisible(o.visible).setDepth(o.depth - 0.001)
           .setPosition(0, b.y + s(OY)).setSize(s(W), s(ALTO) - b.y - s(OY) + 4); c.cameraFilter = main.id; continue; }
