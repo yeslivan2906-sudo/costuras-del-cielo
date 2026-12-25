@@ -1622,7 +1622,7 @@ function verHistoria(cap, alTerminar) {
 // ---------- PANTALLA DE CARGA ----------
 (() => {   // espejos de la pantalla completa (ver #carga .espejo): copias del dibujo de fondo, sin repetir sus datos en el archivo
   const f = document.querySelector('#carga .fondo'), e = document.querySelector('#carga .esc'); if (!f || !e) return;
-  for (const lado of ['arriba', 'abajo']) for (const b of [false, true]) {
+  for (const lado of ['arriba', 'abajo']) for (const b of [false]) {   // 24 dic: sin borroso (Yesli: «sin ese borroso»)
     const c = f.cloneNode(); c.className = 'espejo ' + lado + (b ? ' borroso' : ''); e.insertBefore(c, f); }
 })();
 const MARCA_ESTUDIO = false;   // ← true: el logo de Estrella Errante sale un segundito antes del paisaje
@@ -26105,6 +26105,8 @@ void main() {
 // · Niveles (escena Game): dibuja el mundo con el mismo desplazamiento que la cámara principal, así arriba y abajo se ve más
 //   nivel (más cielo y más suelo). El HUD, los botones y los minijuegos siguen en los 360 × 640 del centro.
 // · Si un panel oscurece la pantalla (pausa, minijuego), arriba y abajo se oscurecen igual.
+const FONDO_NITIDO = true;
+const ESCENAS_CUBRIR = ['Title'];   // escenas cuyo dibujo cubre la pantalla agrandándose (sus botones están lejos de los bordes)
 function pantallaCompleta(game) {
   if (OY < 1) return;
   // Fondo alargado: el dibujo tal cual en el centro y, arriba y abajo, su borde en espejo (sin costura) que se va
@@ -26118,6 +26120,7 @@ function pantallaCompleta(game) {
     x.drawImage(img, fr.cutX, fr.cutY, w, h, 0, pad, w, h);
     x.save(); x.translate(0, pad); x.scale(1, -1); x.drawImage(img, fr.cutX, fr.cutY, w, pad, 0, 0, w, pad); x.restore();
     x.save(); x.translate(0, pad + h); x.scale(1, -1); x.drawImage(img, fr.cutX, fr.cutY + h - pad, w, pad, 0, -pad, w, pad); x.restore();
+    if (FONDO_NITIDO) { game.textures.addCanvas(nk, C); return nk; }   // 24 dic, Yesli: «sin ese borroso»: espejo nítido
     const B = document.createElement('canvas'); B.width = w; B.height = H2; const b = B.getContext('2d');
     const r = Math.max(4, Math.round(w / 60));
     try { b.filter = `blur(${r}px) brightness(0.84)`; } catch (e) {}
@@ -26133,6 +26136,8 @@ function pantallaCompleta(game) {
   };
   const preparar = sc => {
     const main = sc.cameras.main, juego = sc.sys.settings.key === 'Game';
+    if (ESCENAS_CUBRIR.includes(sc.sys.settings.key)) {   // se agranda todo hasta llenar el alto (se recorta un poco a los lados)
+      main.setViewport(0, 0, s(W), s(ALTO)).setZoom(ALTO / 640).centerOn(s(180), s(320)); return; }
     main.setViewport(0, s(OY), s(W), s(640));
     const rel = sc.cameras.add(0, 0, s(W), s(ALTO), false, 'relleno');
     const cams = sc.cameras.cameras; cams.splice(cams.indexOf(rel), 1); cams.unshift(rel);   // se dibuja antes que la principal
