@@ -54,7 +54,7 @@ const HISTORIAS = {
   3: { titulo: 'Ruinas del Cielo', romano: 'III', escenas: [
     { img: 'cap3_ruinas_gris', tam: [853, 1280], base: [-60, 0], pan: [-20, -6], triste: 1, q: 'Nube', actores: ['cap2_lumi_grulla', 'nube_feliz'], t: 'Aquí no hay árboles ni flores… solo piedras que se caen a pedazos.' },
     { img: 'cap3_ruinas_gris', tam: [853, 1280], base: [-76, 12], zoom: 1.08, origen: '70% 30%', pan: [10, -8], triste: 1, q: 'Eryndor', fijos: ['cap2_eryndor'], t: 'Estas eran las torres de los tejedores del cielo. Ellos hicieron las primeras costuras. Un día se fueron, y nadie volvió a nombrarlos.' },
-    { img: 'cap3_ruinas_gris', tam: [853, 1280], base: [-66, 0], pan: [0, -6], triste: 1, filtro: 'brightness(.8) blur(1.5px)', q: 'Nube', actores: ['cap3_puerta'], fijos: ['nube_habla'], t: '¡Lumi, mira! La estrella de su capa, tallada en la piedra.' },
+    { img: 'cap3_ruinas_gris', tam: [853, 1280], base: [-66, 0], pan: [0, -6], triste: 1, filtro: 'brightness(.8)', q: 'Nube', actores: ['cap3_puerta'], fijos: ['nube_habla'], t: '¡Lumi, mira! La estrella de su capa, tallada en la piedra.' },
     { img: 'cap3_ruinas_gris', tam: [853, 1280], base: [-64, 0], pan: [6, -10], triste: 1, filtro: 'brightness(.55) saturate(.7)', q: '???', actores: ['cap3_alguien_torre'], t: 'Ustedes cosen el cielo… pero nadie se acuerda de quién lo tejió primero.' },
     { img: 'cap3_ruinas_gris', tam: [853, 1280], base: [-82, -36], zoom: 1.12, origen: '75% 20%', pan: [4, -6], q: 'Lumi', fijos: ['lumi_espalda_aguja', 'nube_feliz'], t: 'Subiré cada torre. Estas ruinas volverán a brillar.' }
   ] },
@@ -63,9 +63,9 @@ const HISTORIAS = {
     // 7–9: Yesli (13 dic): «colocar que Lumi y los personajes están asustados porque se dieron cuenta de que la rasgadura se está
     //   absorbiendo las tierras… y ese mapa, que Lumi lo vea». Lumi mira el mapa, todos tiemblan, la cámara se sacude.
     //   En la 9 entra Eryndor preocupado (su dibujo de ChatGPT del 13 dic, con la gotita de sudor) volando por la izquierda.
-    { img: 'cap3_ruinas', tam: [853, 1280], base: [-66, 0], pan: [0, -6], triste: 1, filtro: 'brightness(.5) saturate(.8) blur(2px)', q: 'Lumi', actores: ['cap3_mapa'], fijos: ['lumi_espalda_aguja', 'lumi_asombro', 'nube_preocupado'], t: 'Islas que nunca hemos visto… y en el medio, una rasgadura enorme. ¡Se está tragando pedazos del cielo!' },
-    { img: 'cap3_ruinas', tam: [853, 1280], base: [-66, 0], pan: [0, -4], triste: 1, filtro: 'brightness(.4) saturate(.7) blur(2px)', q: 'Nube', actores: ['cap3_mapa'], fijos: ['lumi_escucha', 'nube_preocupado'], t: '¿Y si también se traga nuestra aldea, Lumi?' },
-    { img: 'cap3_ruinas', tam: [853, 1280], base: [-66, 0], zoom: 1.25, origen: '50% 45%', pan: [0, -4], triste: 1, filtro: 'brightness(.4) saturate(.8) blur(2px)', q: 'Eryndor', actores: ['cap3_mapa'], fijos: ['cap3_eryndor_miedo', 'lumi_escucha', 'nube_preocupado'], t: 'Cada hilo que él corta abre más la rasgadura, y la rasgadura se lo traga todo. Por eso hay que volver a coser.' }
+    { img: 'cap3_ruinas', tam: [853, 1280], base: [-66, 0], pan: [0, -6], triste: 1, filtro: 'brightness(.5) saturate(.8)', q: 'Lumi', actores: ['cap3_mapa'], fijos: ['lumi_espalda_aguja', 'lumi_asombro', 'nube_preocupado'], t: 'Islas que nunca hemos visto… y en el medio, una rasgadura enorme. ¡Se está tragando pedazos del cielo!' },
+    { img: 'cap3_ruinas', tam: [853, 1280], base: [-66, 0], pan: [0, -4], triste: 1, filtro: 'brightness(.4) saturate(.7)', q: 'Nube', actores: ['cap3_mapa'], fijos: ['lumi_escucha', 'nube_preocupado'], t: '¿Y si también se traga nuestra aldea, Lumi?' },
+    { img: 'cap3_ruinas', tam: [853, 1280], base: [-66, 0], zoom: 1.25, origen: '50% 45%', pan: [0, -4], triste: 1, filtro: 'brightness(.4) saturate(.8)', q: 'Eryndor', actores: ['cap3_mapa'], fijos: ['cap3_eryndor_miedo', 'lumi_escucha', 'nube_preocupado'], t: 'Cada hilo que él corta abre más la rasgadura, y la rasgadura se lo traga todo. Por eso hay que volver a coser.' }
   ] },
   // ---------- CAPÍTULO IV («La Fisura»): guion de Claude (13 dic 2026). Yesli dijo «Sigamos con el 4» e hizo las 4 imágenes del guion.
   //   Fondo: el de sus niveles del Cap. IV (kit_4_1_fondo) en gris, y su versión con la grieta cosida (fuentes/cap4/fisura_cosida.png)
@@ -75,13 +75,13 @@ const HISTORIAS = {
     { img: 'cap4_fisura_gris', tam: [752, 1280], base: [-16, 0], pan: [0, -10], triste: 1, q: 'Nube', fijos: ['lumi_espalda_aguja', 'nube_preocupado'], t: 'Lumi… el cielo está partido en dos.' },
     { img: 'cap4_fisura_gris', tam: [752, 1280], base: [-16, 0], zoom: 1.1, origen: '55% 35%', pan: [0, -6], triste: 1, q: 'Eryndor', fijos: ['cap3_eryndor_miedo'], t: 'Es la rasgadura del mapa. Aquí empieza. Cada noche se abre un poco más, y las islas se alejan unas de otras.' },
     { img: 'cap4_fisura_gris', tam: [752, 1280], base: [-16, 0], pan: [-6, -8], triste: 1, filtro: 'brightness(.6) saturate(.8)', q: '???', actores: ['cap4_alguien_corta'], t: 'Los tejedores cosieron este cielo, y ustedes los olvidaron. Ahora yo decido qué hilos se quedan.' },
-    { img: 'cap4_fisura_gris', tam: [752, 1280], base: [-16, 0], pan: [0, -6], triste: 1, filtro: 'brightness(.8) blur(1.5px)', q: 'Nube', actores: ['cap4_dedal'], fijos: ['lumi_asombro', 'nube_habla'], t: 'Un dedal con la estrella de los tejedores… ¿Por qué lo tendría él?' },
+    { img: 'cap4_fisura_gris', tam: [752, 1280], base: [-16, 0], pan: [0, -6], triste: 1, filtro: 'brightness(.8)', q: 'Nube', actores: ['cap4_dedal'], fijos: ['lumi_asombro', 'nube_habla'], t: 'Un dedal con la estrella de los tejedores… ¿Por qué lo tendría él?' },
     { img: 'cap4_fisura_gris', tam: [752, 1280], base: [-16, 0], pan: [4, -8], q: 'Lumi', fijos: ['lumi_espalda_aguja', 'nube_feliz'], t: 'No dejaré que la fisura se trague más islas. ¡A coser!' }
   ] },
   '4fin': { titulo: 'La Fisura', romano: 'IV', cinta: 'Capítulo IV', grande: '¡Fisura cosida!', boton: 'Continuar', escenas: [
     { img: 'cap4_fisura_cosida', antes: 'cap4_fisura_gris', tam: [752, 1280], base: [-16, 0], pan: [0, -10], fijos: ['lumi_espalda_aguja', 'nube_feliz'], t: 'Puntada a puntada, Lumi cerró el corazón de la fisura. Las islas dejaron de alejarse… por ahora.' },
-    { img: 'cap4_fisura_cosida', tam: [752, 1280], base: [-16, 0], pan: [0, -6], triste: 1, filtro: 'brightness(.5) saturate(.8) blur(1.5px)', q: '???', actores: ['cap4_alguien_rasgada'], fijos: ['lumi_asombro', 'nube_preocupado'], t: 'Coses rápido, niña. Pero el último hilo lo tengo yo, y el Gran Telar me espera.' },
-    { img: 'cap4_fisura_cosida', tam: [752, 1280], base: [-16, 0], pan: [0, -4], triste: 1, filtro: 'brightness(.55) saturate(.8) blur(2px)', q: 'Eryndor', fijos: ['cap3_eryndor_miedo', 'lumi_escucha', 'nube_preocupado'], t: 'Va hacia el Gran Telar, el corazón de todo el cielo. Si lo rompe, no habrá hilo que alcance.' },
+    { img: 'cap4_fisura_cosida', tam: [752, 1280], base: [-16, 0], pan: [0, -6], triste: 1, filtro: 'brightness(.5) saturate(.8)', q: '???', actores: ['cap4_alguien_rasgada'], fijos: ['lumi_asombro', 'nube_preocupado'], t: 'Coses rápido, niña. Pero el último hilo lo tengo yo, y el Gran Telar me espera.' },
+    { img: 'cap4_fisura_cosida', tam: [752, 1280], base: [-16, 0], pan: [0, -4], triste: 1, filtro: 'brightness(.55) saturate(.8)', q: 'Eryndor', fijos: ['cap3_eryndor_miedo', 'lumi_escucha', 'nube_preocupado'], t: 'Va hacia el Gran Telar, el corazón de todo el cielo. Si lo rompe, no habrá hilo que alcance.' },
     { img: 'cap4_fisura_cosida', tam: [752, 1280], base: [-16, 0], pan: [0, -8], q: 'Lumi', fijos: ['lumi_espalda_aguja', 'nube_feliz'], t: 'Entonces llegaremos antes que él.' }
   ] }
   ,
@@ -101,8 +101,8 @@ const HISTORIAS = {
   ] },
   '5fin': { titulo: 'El Gran Tejido', romano: 'V', cinta: 'Capítulo V', grande: '¡A la batalla!', boton: 'Continuar', escenas: [
     { img: 'cap5_telar', pan: [0, -8], triste: 1, filtro: 'brightness(.7) saturate(.9)', actores: ['cap4_alguien_rasgada'], fijos: ['lumi_espalda_aguja', 'nube_preocupado'], t: 'Lumi llegó a lo alto del Gran Telar. Él la estaba esperando.' },
-    { img: 'cap5_telar', pan: [0, -4], triste: 1, filtro: 'brightness(.6) saturate(.85) blur(1.5px)', q: '???', actores: ['cap4_alguien_rasgada'], fijos: ['cap5_aprendiz_capucha'], t: '¿Quieres saber quién soy?' },
-    { img: 'cap5_telar', pan: [0, -4], triste: 1, filtro: 'brightness(.6) saturate(.85) blur(1.5px)', q: 'El aprendiz', actores: ['cap5_aprendiz_listo'], fijos: ['lumi_asombro', 'nube_preocupado'], t: 'Fui el último aprendiz de los tejedores del cielo.' },
+    { img: 'cap5_telar', pan: [0, -4], triste: 1, filtro: 'brightness(.6) saturate(.85)', q: '???', actores: ['cap4_alguien_rasgada'], fijos: ['cap5_aprendiz_capucha'], t: '¿Quieres saber quién soy?' },
+    { img: 'cap5_telar', pan: [0, -4], triste: 1, filtro: 'brightness(.6) saturate(.85)', q: 'El aprendiz', actores: ['cap5_aprendiz_listo'], fijos: ['lumi_asombro', 'nube_preocupado'], t: 'Fui el último aprendiz de los tejedores del cielo.' },
     // el recuerdo (R1–R9): sepia, bordes de foto vieja; los tejedores solo en silueta y sin cara
     { img: 'cap5_r1', pan: [-8, -6], triste: 1, filtro: 'sepia(.15)', q: 'El aprendiz', t: 'Hace mucho, el cielo no tenía costuras rotas. Los tejedores lo cosían cada noche desde sus torres, con hilo dorado.' },
     { img: 'cap5_r2', pan: [0, -6], triste: 1, filtro: 'sepia(.15)', q: 'El aprendiz', t: 'Yo era el aprendiz más pequeño y cuidaba los carretes.' },
@@ -114,12 +114,12 @@ const HISTORIAS = {
     { img: 'cap5_r8', pan: [-6, -4], triste: 1, q: 'El aprendiz', t: 'Bajé a las islas a pedir ayuda. Nadie se acordaba de los tejedores. Nadie me abrió la puerta.' },
     { img: 'cap5_r9', pan: [0, -4], triste: 1, q: 'El aprendiz', t: 'Entonces le cosí un hilo roto a la estrella de los tejedores. Desde ese día, es mía.' },
     // de vuelta en lo alto del telar
-    { img: 'cap5_telar', pan: [0, -4], triste: 1, filtro: 'brightness(.6) saturate(.85) blur(1.5px)', q: 'El aprendiz', actores: ['cap5_aprendiz_listo'], fijos: ['lumi_escucha', 'nube_preocupado'], t: 'Esperé años. Nadie vino. Nadie me recordó.' },
-    { img: 'cap5_telar', pan: [0, -4], filtro: 'brightness(.7) saturate(.9) blur(1.5px)', q: 'Lumi', actores: ['cap5_aprendiz_listo'], fijos: ['cap5_lumi_ofrece', 'nube_preocupado'], t: 'Yo sí te recuerdo ahora. Cose con nosotros; el cielo te necesita.' },
+    { img: 'cap5_telar', pan: [0, -4], triste: 1, filtro: 'brightness(.6) saturate(.85)', q: 'El aprendiz', actores: ['cap5_aprendiz_listo'], fijos: ['lumi_escucha', 'nube_preocupado'], t: 'Esperé años. Nadie vino. Nadie me recordó.' },
+    { img: 'cap5_telar', pan: [0, -4], filtro: 'brightness(.7) saturate(.9)', q: 'Lumi', actores: ['cap5_aprendiz_listo'], fijos: ['cap5_lumi_ofrece', 'nube_preocupado'], t: 'Yo sí te recuerdo ahora. Cose con nosotros; el cielo te necesita.' },
     // por qué Lumi puede coser el cielo si los tejedores ya no están (Yesli, 13 dic: «Debemos de explicar por qué puede»)
-    { img: 'cap5_telar', pan: [0, -4], triste: 1, filtro: 'brightness(.6) saturate(.85) blur(1.5px)', q: 'El aprendiz', actores: ['cap5_aprendiz_listo'], fijos: ['lumi_escucha', 'nube_preocupado'], t: 'Los tejedores ya no están. ¿Cómo puede una costurera de aldea coser el cielo?' },
-    { img: 'cap5_telar', pan: [0, -6], filtro: 'brightness(.75) saturate(.9) blur(1.5px)', q: 'Lumi', actores: ['cap5_aprendiz_listo'], fijos: ['lumi_espalda_aguja', 'nube_feliz'], t: 'El hilo dorado guarda su magia. Cose con quien quiere unir, no con quien quiere romper.' },
-    { img: 'cap5_telar', pan: [0, -4], triste: 1, filtro: 'brightness(.5) saturate(.7) blur(1.5px)', q: 'El aprendiz', actores: ['cap5_aprendiz_ataque'], fijos: ['lumi_asombro', 'nube_preocupado'], t: 'No. Este cielo está roto desde el principio. Voy a deshacerlo todo y tejerlo de nuevo… a mi manera.' },
+    { img: 'cap5_telar', pan: [0, -4], triste: 1, filtro: 'brightness(.6) saturate(.85)', q: 'El aprendiz', actores: ['cap5_aprendiz_listo'], fijos: ['lumi_escucha', 'nube_preocupado'], t: 'Los tejedores ya no están. ¿Cómo puede una costurera de aldea coser el cielo?' },
+    { img: 'cap5_telar', pan: [0, -6], filtro: 'brightness(.75) saturate(.9)', q: 'Lumi', actores: ['cap5_aprendiz_listo'], fijos: ['lumi_espalda_aguja', 'nube_feliz'], t: 'El hilo dorado guarda su magia. Cose con quien quiere unir, no con quien quiere romper.' },
+    { img: 'cap5_telar', pan: [0, -4], triste: 1, filtro: 'brightness(.5) saturate(.7)', q: 'El aprendiz', actores: ['cap5_aprendiz_ataque'], fijos: ['lumi_asombro', 'nube_preocupado'], t: 'No. Este cielo está roto desde el principio. Voy a deshacerlo todo y tejerlo de nuevo… a mi manera.' },
     { img: 'cap5_telar', pan: [0, -10], filtro: 'brightness(.75) saturate(.9)', q: 'Lumi', actores: ['cap5_aprendiz_listo'], fijos: ['cap5_lumi_alto', 'nube_feliz'], t: 'No voy a permitir que lo destruyas.' }
   ] },
   // después de la batalla: él rompe parte del telar y huye por la rasgadura; el cielo no queda entero; la grulla trae el mensaje
@@ -190,11 +190,10 @@ function verHistoria(cap, alTerminar) {
 @font-face{font-family:HTitulo;src:url(__F_FREDOKA__) format('woff2');font-weight:600}
 #hist_capa{position:fixed;z-index:50;overflow:hidden;background:#1b1430;opacity:0;transition:opacity .5s;touch-action:none}
 #hist_capa.on{opacity:1}
-/* pantalla completa (24 dic): en celulares largos, arriba y abajo de la historia sigue el color del mismo dibujo, borroso: es un lienzo
-   chiquito (45 × 100) estirado. NO usar backdrop-filter aquí: obliga al teléfono a desenfocar toda la pantalla en cada cuadro */
-#hist_orilla{position:absolute;inset:0;width:100%;height:100%;display:none}
-#hist_capa.largo #hist_orilla{display:block}
+/* PANTALLA COMPLETA (24 dic 2026; Yesli: nada borroso arriba y abajo): en celulares largos el marco mide todo el alto (360 × HP) y la escena se
+   agranda Z veces hasta llenarlo, recortando un poco a los lados. El panel y los botones se corren SUBE hacia abajo. Ver ajustar() y pon() */
 #hist_marco{position:absolute;left:0;top:0;width:360px;height:640px;overflow:hidden;transform-origin:0 0;user-select:none;-webkit-user-select:none;cursor:pointer;font-family:HCuento,sans-serif}
+#hist_capas{position:absolute;left:0;top:0;width:360px;height:640px;transform-origin:0 0}
 /* MEMORIA GRÁFICA (24 dic 2026, video de un teléfono de prueba: el fondo se iba y volvía por pedazos): solo la escena que se ve —y la que se
    despide durante el fundido— está puesta; las demás van con display:none y su lienzo en 0 × 0. Con opacity:0 el teléfono las guardaba todas
    (el Capítulo I sumaba 41 pantallas de dibujo a la vez). Ver poner() y herramientas/pruebas/historia_memoria.js */
@@ -205,7 +204,7 @@ function verHistoria(cap, alTerminar) {
 #hist_marco .cam .pj,#hist_marco .fijo .pj{position:absolute;left:0;top:0;width:auto;transform-origin:50% 100%;filter:drop-shadow(0 5px 5px rgba(40,10,50,.45));will-change:transform,opacity;opacity:0}
 #hist_marco .pj.alguien{filter:brightness(.88) drop-shadow(0 0 9px rgba(60,10,90,.85))}
 #hist_marco .cam canvas{position:absolute;left:0;top:0;width:360px;height:640px;pointer-events:none}
-#hist_marco .toma{position:absolute;left:0;top:0;width:360px;height:640px;overflow:hidden;pointer-events:none;
+#hist_marco .toma{position:absolute;left:0;top:0;width:360px;height:640px;overflow:hidden;pointer-events:none;transform-origin:50% 0;
   -webkit-mask-image:linear-gradient(to bottom,#000 0,#000 430px,transparent 482px);mask-image:linear-gradient(to bottom,#000 0,#000 430px,transparent 482px)}
 #hist_marco .tira{position:absolute;left:0;top:0;height:480px;will-change:transform}
 #hist_marco .tira img{height:480px;width:auto;display:block}
@@ -232,7 +231,7 @@ function verHistoria(cap, alTerminar) {
 #hist_puntos{position:absolute;left:0;right:0;top:620px;text-align:center;z-index:5}
 #hist_puntos i{display:inline-block;width:8px;height:8px;margin:0 3px;border-radius:50%;background:#7b4b98;border:1.5px dashed #c79ae0;box-sizing:border-box;transition:all .4s}
 #hist_puntos i.on{background:#ffd36b;border-color:#fff3cf;width:18px;border-radius:5px}
-#hist_costura{position:absolute;inset:0;width:360px;height:640px;pointer-events:none;z-index:4}
+#hist_costura{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
 #hist_titulo{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:6;text-align:center;background:rgba(30,10,45,.5)}
 #hist_titulo .cinta{width:300px;height:70px;background:url(${A('ui/premio_cinta')}) center/100% 100% no-repeat;display:flex;align-items:center;justify-content:center;padding-bottom:8px;box-sizing:border-box;
   color:#fff3cf;font:600 21px HTitulo,sans-serif;letter-spacing:2px;text-shadow:0 2px 0 #4a1660;filter:drop-shadow(0 5px 6px rgba(20,0,30,.5))}
@@ -247,7 +246,7 @@ function verHistoria(cap, alTerminar) {
 
   // ---------- la capa encima del lienzo del juego ----------
   const capa = document.createElement('div'); capa.id = 'hist_capa';
-  capa.innerHTML = `<canvas id="hist_orilla" width="45" height="100"></canvas><div id="hist_marco"><div id="hist_capas"></div>
+  capa.innerHTML = `<div id="hist_marco"><div id="hist_capas"></div>
     <div id="hist_panel"><div id="hist_quien"></div><div id="hist_linea"><div id="hist_txt"></div></div><img id="hist_sigue" src="${A('ui/icono_seguir')}"></div>
     <canvas id="hist_costura" width="720" height="1280" style="display:none"></canvas>
     <div id="hist_sonido" class="boton"></div><div id="hist_saltar" class="boton"></div><div id="hist_puntos"></div>
@@ -261,14 +260,21 @@ function verHistoria(cap, alTerminar) {
   capa.querySelector('.grande').textContent = T(H.grande || H.titulo);
   capa.querySelector('#hist_titulo .btn').textContent = T(H.boton || '¡A coser!');
   const juego = window.__g, lienzoJuego = (juego && juego.canvas) || document.querySelector('canvas');
+  let Z = 1, SUBE = 0;
   function ajustar() {   // la capa calza justo encima del lienzo del juego (mismo tamaño y lugar)
     const r = lienzoJuego ? lienzoJuego.getBoundingClientRect() : { left: 0, top: 0, width: innerWidth, height: innerHeight };
     const k = Math.min(r.width / 360, r.height / 640);
     Object.assign(capa.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
-    marco.style.transform = `translate(${(r.width - 360 * k) / 2}px,${(r.height - 640 * k) / 2}px) scale(${k})`;
+    const HP = Math.max(640, Math.min(840, r.height / k)); Z = HP / 640; SUBE = Math.round((HP - 640) * .82);   // queda un respiro abajo para la barra del teléfono
+    marco.style.height = HP + 'px'; marco.style.transform = `translate(${(r.width - 360 * k) / 2}px,${(r.height - HP * k) / 2}px) scale(${k})`;
+    $('capas').style.transform = Z > 1 ? `translateX(${180 * (1 - Z)}px) scale(${Z})` : '';
+    $('panel').style.top = 458 + SUBE + 'px'; $('puntos').style.top = 620 + SUBE + 'px';
+    $('saltar').style.top = $('sonido').style.top = 10 + Math.round((HP - 640) * .2) + 'px';
+    capa.querySelectorAll('.toma').forEach(tomaAlta);
   }
-  addEventListener('resize', ajustar); ajustar();
-  if (typeof OY !== 'undefined' && OY >= 1) capa.classList.add('largo');
+  const tomaAlta = tm => tm.style.transform = Z > 1 ? `scale(${Math.max(1, (482 + SUBE) / (482 * Z))})` : '';   // la toma llega hasta detrás del panel
+  addEventListener('resize', ajustar);
+  ajustar();
   requestAnimationFrame(() => capa.classList.add('on'));
   try { if (juego && juego.loop) setTimeout(() => { if (document.getElementById('hist_capa')) { juego.loop.sleep(); if (vivo && lienzoJuego) lienzoJuego.style.visibility = 'hidden'; } }, 550); } catch (e) {}   // el juego descansa mientras tanto
 
@@ -290,15 +296,12 @@ function verHistoria(cap, alTerminar) {
     const tom = e.toma || e.cierre;
     if (tom && A('historia/' + tom.img)) { const tm = document.createElement('div'); tm.className = 'toma'; if (e.cierre) tm.style.display = 'none';
       tm.innerHTML = `<div class="tira"><img src="${A('historia/' + tom.img)}">${tom.chispa ? `<div class="chispa" style="left:${tom.chispa[0]}px;top:${tom.chispa[1]}px"></div>` : ''}</div>`;
-      d.appendChild(tm); d.toma = tm; d.tira = tm.firstChild; d.chispa = tm.querySelector('.chispa'); }
+      tomaAlta(tm); d.appendChild(tm); d.toma = tm; d.tira = tm.firstChild; d.chispa = tm.querySelector('.chispa'); }
     $('capas').appendChild(d); d.cam = cam; d.ctx = cv.getContext('2d'); return d;
   });
   const quitar = d => { d.style.display = 'none'; d.lienzo[0].width = d.lienzo[0].height = 0; };          // suelta su memoria
-  function poner(i) { const d = ES[i], [cv, W, Hh] = d.lienzo; if (cv.width !== W) { cv.width = W; cv.height = Hh; } d.style.display = 'block'; void d.offsetWidth; orilla(d.cam.firstChild); }
+  function poner(i) { const d = ES[i], [cv, W, Hh] = d.lienzo; if (cv.width !== W) { cv.width = W; cv.height = Hh; } d.style.display = 'block'; void d.offsetWidth; }
   const listos = (i, ms) => Promise.race([Promise.all([...(ES[i] || { querySelectorAll: () => [] }).querySelectorAll('img')].map(im => im.decode ? im.decode().catch(() => {}) : 0)), new Promise(ok => setTimeout(ok, ms))]);   // dibujos ya abiertos antes de mostrarlos
-  function orilla(im) { if (!capa.classList.contains('largo')) return; const pinta = () => { try { const g = $('orilla').getContext('2d'), w = im.naturalWidth, h = im.naturalHeight; if (!w) return;
-      const e = Math.max(45 / w, 100 / h); g.drawImage(im, (45 - w * e) / 2, (100 - h * e) / 2, w * e, h * e); g.fillStyle = 'rgba(27,20,48,.42)'; g.fillRect(0, 0, 45, 100); } catch (e) {} };
-    if (im.complete) pinta(); else im.addEventListener('load', pinta, { once: true }); }
   E.forEach(() => $('puntos').appendChild(document.createElement('i')));
   const CARRETE = new Image(); CARRETE.src = A('collectibles/carrete_hilo');   // el carrete dorado del juego
 
@@ -413,7 +416,13 @@ function verHistoria(cap, alTerminar) {
       return true; });
   }
   // pon un personaje: x = centro, y = pies, h = alto (px de la imagen de 720), o = {flip, a, rot, sx, sy}
-  function pon(k, x, y, h, o = {}) { const im = ES[n].pj[k]; if (!im) return; const pr = (im.naturalWidth / im.naturalHeight) || .7;
+  // en pantalla larga los lados se recortan: el que está junto a un borde se corre hacia adentro lo justo para verse igual que antes.
+  // «alguien» no se corre: sus tijeras tienen que caer sobre los hilos del fondo
+  function adentro(k, x, w) { if (Z <= 1.01 || k.startsWith('alguien')) return x;
+    const e = E[n], fijo = (e.fijos || []).includes(k), s = fijo ? 1 : e.zoom || 1, or = (e.origen || '50%').split(' ')[0], ox = or.endsWith('%') ? parseFloat(or) * 3.6 : parseFloat(or);
+    const cx = fijo ? x / 2 : (e.base ? e.base[0] : 0) + ox * (1 - s) + x / 2 * s, m = w / 4 * s, a = 180 * (1 - 1 / Z), g = v => v <= 0 ? a : v >= 3 * a ? 0 : a * (1 - v / (3 * a));
+    return x + 2 * (g(cx - m) - g(360 - cx - m)) / s; }
+  function pon(k, x, y, h, o = {}) { const im = ES[n].pj[k]; if (!im) return; const pr = (im.naturalWidth / im.naturalHeight) || .7; x = adentro(k, x, h * pr);
     // se mueve y crece solo con transform (tamaño fijo): cambiar width/left en cada cuadro obligaba a volver a pintar la pieza
     if (im.style.transformOrigin || !im.naturalWidth) im._h = h; else if (!im._h || h > im._h * 1.1 || h < im._h * .5) im._h = h;
     const H0 = im._h, w = H0 * pr, e = h / H0, ho = H0 + 'px'; if (im._p !== ho || !im.naturalWidth) { im._p = ho; im.style.width = w / 2 + 'px'; im.style.height = H0 / 2 + 'px'; }
