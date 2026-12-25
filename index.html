@@ -1581,10 +1581,10 @@ function verHistoria(cap, alTerminar) {
 #carga.fuera{opacity:0;pointer-events:none}
 /* escenario de 360 × 640 (como el juego) que CABE ENTERO en la pantalla (23 dic, Yesli: «debe de verse todo el video»);
    lo que sobra a los lados (computador) o arriba y abajo (celulares largos) muestra el fieltro de los lados (FIELTRO-LADOS, en el <head>) */
-#carga .esc{--u:min(calc(100vw / 360),calc(100vh / 640));position:absolute;left:50%;top:50%;width:calc(360 * var(--u));height:calc(640 * var(--u));transform:translate(-50%,-50%)}
+#carga .esc{--u:min(calc(100vw / 360),calc(100vh / 640));--u:min(max(calc(100vw / 360),calc(100vh / 640)),calc(100vw / 333));position:absolute;left:50%;top:50%;width:calc(360 * var(--u));height:calc(640 * var(--u));transform:translate(-50%,-50%)}
 #carga .fondo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:transparent}
-/* PANTALLA COMPLETA (24 dic): en celulares largos, arriba y abajo del escenario sigue el mismo dibujo en espejo, desenfocado
-   hacia afuera (como en el juego), en vez del fieltro de los lados */
+/* PANTALLA COMPLETA (24 dic): en celulares largos el escenario se agranda hasta llenar el alto (se recorta un poco a los lados,
+   como la portada; a lo sumo hasta 333 de ancho visible, para no cortar los carteles). Si aún sobra (más largo que eso), sigue el dibujo en espejo nítido. */
 #carga .espejo{position:absolute;left:0;width:100%;height:100%;object-fit:cover;transform:scaleY(-1);pointer-events:none}
 #carga .espejo.arriba{top:-100%}#carga .espejo.abajo{top:100%}
 #carga .espejo.borroso{filter:blur(calc(4 * var(--u))) brightness(.84);-webkit-mask-image:linear-gradient(var(--m),#000 0%,#000 72%,transparent 93%);mask-image:linear-gradient(var(--m),#000 0%,#000 72%,transparent 93%)}
@@ -14794,7 +14794,7 @@ class Title extends Phaser.Scene {
     const qn = PRUEBA_NIVEL();
     if (qn && !window.__nivelUsado) { window.__nivelUsado = true; return this.scene.start('Game', { level: qn }); }
     this.add.image(0, 0, 'title_bg').setOrigin(0).setDisplaySize(s(W), s(H)).setDepth(0);
-    Actualizador.listo(); this.time.delayedCall(4000, () => Actualizador.revisar());
+    Actualizador.listo(); if (!window.__revisando) { window.__revisando = true; setTimeout(() => Actualizador.revisar(), 4000); }   // no se cancela si el jugador sale rápido de la portada
     if (Save.bonoNuevo) { Save.bonoNuevo = false; this.time.delayedCall(700, () => { try { Sfx.diamante(); } catch (e) {}
       if (GRACIAS_PROBADORES && !Save.data.graciasPrueba) graciasProbadores(this); else aviso(this, '¡Regalo de bienvenida! +60 monedas'); }); }
     // PORTADA EN MOVIMIENTO: video de Yesli (Gemini) en bucle continuo, sin sonido; se ve encima de la imagen fija en cuanto
@@ -26106,7 +26106,8 @@ void main() {
 //   nivel (más cielo y más suelo). El HUD, los botones y los minijuegos siguen en los 360 × 640 del centro.
 // · Si un panel oscurece la pantalla (pausa, minijuego), arriba y abajo se oscurecen igual.
 const FONDO_NITIDO = true;
-const ESCENAS_CUBRIR = ['Title'];   // escenas cuyo dibujo cubre la pantalla agrandándose (sus botones están lejos de los bordes)
+const ESCENAS_CUBRIR = ['Title'];
+const ESCENAS_LISO = ['Opciones', 'Galeria', 'Capitulo', 'Mundos', 'Tienda_', 'TierraVecina'];   // fondos con títulos y botones dibujados: tela lisa cosida, no espejo   // escenas cuyo dibujo cubre la pantalla agrandándose (sus botones están lejos de los bordes)
 function pantallaCompleta(game) {
   if (OY < 1) return;
   // LOS DEDOS (24 dic 2026, video de un Samsung A54: «no le da», Lumi no se movía). El juego empieza en y = OY de la pantalla, pero
@@ -26122,13 +26123,29 @@ function pantallaCompleta(game) {
   };
   // Fondo alargado: el dibujo tal cual en el centro y, arriba y abajo, su borde en espejo (sin costura) que se va
   // desenfocando y oscureciendo un poco hacia afuera, para que no se lean letras ni caras al revés. Se arma una vez por dibujo.
-  const alargado = (key, frameName) => {
-    const nk = key + '#' + frameName + '__alto';
+  // Fieltro liso cosido: para los fondos que traen títulos y botones dibujados cerca del borde (un espejo los repetiría).
+  // Arriba y abajo va una tela del color del borde del dibujo, con pelusa de fieltro y una costura dorada en la unión.
+  const fieltro = (x, w, y0, alto, rgb, costuraY) => {
+    const [r, g, b] = rgb.map(v => Math.round(v * 0.9));
+    x.fillStyle = `rgb(${r},${g},${b})`; x.fillRect(0, y0, w, alto);
+    let semilla = 7; const az = () => (semilla = (semilla * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < w * alto / 90; i++) { const c = az() < 0.5 ? 255 : 0; x.fillStyle = `rgba(${c},${c},${c},${0.025 + az() * 0.04})`; x.fillRect(az() * w, y0 + az() * alto, 1 + az() * 3, 1 + az() * 2); }
+    const u = Math.max(1, w / 360);
+    x.strokeStyle = 'rgba(0,0,0,0.25)'; x.lineWidth = 2 * u; x.beginPath(); x.moveTo(0, costuraY + u); x.lineTo(w, costuraY + u); x.stroke();
+    x.setLineDash([7 * u, 5 * u]); x.strokeStyle = '#f2c14e'; x.lineWidth = 2.2 * u; x.beginPath(); x.moveTo(0, costuraY); x.lineTo(w, costuraY); x.stroke(); x.setLineDash([]);
+  };
+  const colorBorde = (x, w, y, alto) => { const d = x.getImageData(0, y, w, alto).data; let r = 0, g = 0, b = 0, n = 0;
+    for (let i = 0; i < d.length; i += 16) { r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; } return [r / n, g / n, b / n]; };
+  const alargado = (key, frameName, liso) => {
+    const nk = key + '#' + frameName + (liso ? '__liso' : '__alto');
     if (game.textures.exists(nk)) return nk;
     const fr = game.textures.getFrame(key, frameName), img = fr.source.image;
     const w = fr.cutWidth, h = fr.cutHeight, pad = Math.ceil(h * OY / 640) + 4, H2 = h + 2 * pad;
     const C = document.createElement('canvas'); C.width = w; C.height = H2; const x = C.getContext('2d');
     x.drawImage(img, fr.cutX, fr.cutY, w, h, 0, pad, w, h);
+    if (liso) { const e = Math.max(4, Math.round(h * 0.025)), u = Math.max(1, w / 360);
+      fieltro(x, w, 0, pad, colorBorde(x, w, pad, e), pad - 6 * u); fieltro(x, w, pad + h, pad, colorBorde(x, w, pad + h - e, e), pad + h + 6 * u);
+      game.textures.addCanvas(nk, C); return nk; }
     x.save(); x.translate(0, pad); x.scale(1, -1); x.drawImage(img, fr.cutX, fr.cutY, w, pad, 0, 0, w, pad); x.restore();
     x.save(); x.translate(0, pad + h); x.scale(1, -1); x.drawImage(img, fr.cutX, fr.cutY + h - pad, w, pad, 0, -pad, w, pad); x.restore();
     if (FONDO_NITIDO) { game.textures.addCanvas(nk, C); return nk; }   // 24 dic, Yesli: «sin ese borroso»: espejo nítido
@@ -26146,7 +26163,7 @@ function pantallaCompleta(game) {
     return nk;
   };
   const preparar = sc => {
-    const main = sc.cameras.main, juego = sc.sys.settings.key === 'Game';
+    const main = sc.cameras.main, juego = sc.sys.settings.key === 'Game', liso = ESCENAS_LISO.includes(sc.sys.settings.key);
     dedos(sc);
     if (ESCENAS_CUBRIR.includes(sc.sys.settings.key)) {   // se agranda todo hasta llenar el alto (se recorta un poco a los lados)
       main.setViewport(0, 0, s(W), s(ALTO)).setZoom(ALTO / 640).centerOn(s(180), s(320)); return; }
@@ -26161,12 +26178,28 @@ function pantallaCompleta(game) {
     const esCapa = o => o.type === 'Rectangle' && o.isFilled && (!juego || (o.scrollFactorX === 0 && o.scrollFactorY === 0))
       && o.width * Math.abs(o.scaleX) >= s(W) * 0.95 && o.height * Math.abs(o.scaleY) >= s(640) * 0.95
       && Math.abs(o.getCenter().x - s(180)) < s(20) && Math.abs(o.getCenter().y - s(320)) < s(20);
+    // niveles cuyo cielo es una tira que se repite (no una imagen): arriba y abajo, el color del borde de esas capas (nunca vacío)
+    let bandas = null;
+    const hacerBandas = () => {   // mira de qué color quedó pintado el borde de arriba y el de abajo del juego y lo sigue hasta el borde
+      bandas = [];
+      const leer = (x, y) => new Promise(ok => { try { game.renderer.snapshotPixel(x, y, c => ok(c ? (c.r << 16) | (c.g << 8) | c.b : null)); } catch (e) { ok(null); } });
+      // se leen puntos donde no haya HUD ni botones encima (el color del fondo, no el de ellos)
+      const libres = y => { const hud = sc.children.list.filter(o => o.visible && o.scrollFactorX === 0 && o.scrollFactorY === 0 && o.depth >= 5 && !esCopia.has(o) && typeof o.getBounds === 'function').map(o => o.getBounds());
+        const yy = y - s(OY); return [20, 60, 100, 140, 180, 220, 260, 300, 340].filter(x => !hud.some(b => s(x) >= b.x && s(x) <= b.right && yy >= b.y && yy <= b.bottom)).slice(0, 4); };
+      const prom = async y => { const cs = []; for (const x of libres(y)) { const c = await leer(s(x), y); if (c != null) cs.push(c); }
+        if (!cs.length) return null; const m = k => Math.round(cs.reduce((a, c) => a + ((c >> k) & 255), 0) / cs.length); return (m(16) << 16) | (m(8) << 8) | m(0); };
+      sc.time.delayedCall(450, async () => { if (!sc.sys.isActive()) return;
+        const ca = await prom(s(OY) + 3), cb = await prom(s(OY + 640) - 3);
+        if (!sc.sys.isActive()) return;
+        bandas = [[ca, 0, s(OY) + 2], [cb, s(OY + 640) - 2, s(OY) + 4]].filter(q => q[0] != null)
+          .map(([c, y, h]) => { const r = sc.add.rectangle(0, y, s(W), h, c).setOrigin(0).setScrollFactor(0).setDepth(-1e6); esCopia.add(r); r.cameraFilter = main.id; return r; }); });
+    };
     const paso = () => {
-      if (juego) { rel.setScroll(main.scrollX, main.scrollY - s(OY)); rel.setZoom(main.zoom); }
+      if (juego) { rel.setScroll(main.scrollX, main.scrollY - s(OY)); rel.setZoom(main.zoom); if (!bandas) hacerBandas(); }
       for (const o of sc.children.list.slice()) {
         if (esCopia.has(o)) continue;
         if (!copias.has(o) && esCapa(o)) { const c = sc.add.rectangle(0, 0, s(W), s(ALTO) + 4, o.fillColor).setOrigin(0).setScrollFactor(0); copias.set(o, c); esCopia.add(c); }
-        else if (!copias.has(o) && esFondo(o)) { let c; try { c = sc.add.image(0, 0, alargado(o.texture.key, o.frame.name)); } catch (e) { c = null; }
+        else if (!copias.has(o) && esFondo(o)) { let c; try { c = sc.add.image(0, 0, alargado(o.texture.key, o.frame.name, liso)); } catch (e) { c = null; }
           if (c) { c.setScrollFactor(0).setDepth(o.depth - 0.001); copias.set(o, c); esCopia.add(c); } }
         // menús: el relleno solo dibuja las copias; niveles: el relleno dibuja el mundo pero no el HUD ni los paneles
         o.cameraFilter = !juego || (o.scrollFactorX === 0 && o.scrollFactorY === 0) ? rel.id : 0;
@@ -26174,7 +26207,7 @@ function pantallaCompleta(game) {
       for (const [o, c] of copias) {
         if (!o.active) { c.destroy(); esCopia.delete(c); copias.delete(o); continue; }
         if (c.type === 'Rectangle') { c.setFillStyle(o.fillColor, o.fillAlpha).setAlpha(o.alpha).setVisible(o.visible).setDepth(o.depth - 0.001).setPosition(0, -2); c.cameraFilter = main.id; continue; }
-        const nk = alargado(o.texture.key, o.frame.name); if (c.texture.key !== nk) c.setTexture(nk);
+        const nk = alargado(o.texture.key, o.frame.name, liso); if (c.texture.key !== nk) c.setTexture(nk);
         const b = o.getBounds();
         c.setScale(o.scaleX, o.scaleY).setOrigin(0.5).setFlipX(o.flipX).setVisible(o.visible).setAlpha(o.alpha).setPosition(b.centerX, b.centerY + s(OY));
         c.cameraFilter = main.id;
