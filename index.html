@@ -19066,10 +19066,10 @@ class Game extends Phaser.Scene {
     if (tf.height > s(alto - 26)) tf.setScale(s(alto - 26) / tf.height);
     const tt = add(this.add.text(s(180), s(y0 + alto - 15), 'Toca para seguir', { fontFamily: FONT, fontSize: s(10) + 'px', color: '#9a5a7a', fontStyle: 'bold' }).setOrigin(0.5).setDepth(D + 2));
     this.tweens.add({ targets: tt, alpha: 0.45, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    // la mano: dibujo de Yesli (ui/mano_tuto, la punta del dedo arriba a la izquierda) o, mientras, una mano de fieltro por código
+    // la mano: la de fieltro cosido (ui/mano_tuto, dibujada en el ChatGPT de Yesli el 26 dic 2026; la punta del dedo arriba, a 0,41 del ancho) o, si falta, una por código
     const kM = this.textures.exists('a/ui/mano_tuto') ? 'a/ui/mano_tuto' : this.texturaMano();
     const mano = add(this.add.image(s(180), s(400), kM).setDepth(D + 4).setAlpha(0));
-    const esc = s(46) / mano.width; mano.setScale(esc).setOrigin(this.textures.exists('a/ui/mano_tuto') ? 0.3 : 0.42, 0.04);
+    const esc = s(this.textures.exists('a/ui/mano_tuto') ? 50 : 46) / mano.width; mano.setScale(esc).setOrigin(this.textures.exists('a/ui/mano_tuto') ? 0.41 : 0.42, 0.03);
     const anillo = add(this.add.graphics().setDepth(D + 3)), rastro = add(this.add.graphics().setDepth(D + 3));
     let vivo = true;
     const espera = (ms, f) => this.tweens.addCounter({ from: 0, to: 1, duration: ms, onComplete: () => vivo && f() });
