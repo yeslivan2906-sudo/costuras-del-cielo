@@ -27,3 +27,6 @@ No le gustaron dulce9–11 ni dulce12–13; escogió dulce14 = lazos_de_colores 
 -16 LUFS (pico -1,5 dB), le pone un fundido de 2 s al final para que el bucle no corte en seco y la guarda en MP3
 112 kbps. Necesita ffmpeg y python3. Después: poner el nombre en `GRABADAS` (index.html), en `app_android/preparar_www.js`
 y en herramientas/pruebas/musica.js.
+
+26 dic: Cap. VI (Tierra del Tapiz) = «Magic In the Air» (geoffharvey) como `magia_en_el_aire.mp3`; Yesli la escogió
+de 4 opciones y mandó el mp3. jardin_de_botones ya no suena.

@@ -308,6 +308,8 @@ Script: `herramientas/niveles_variados/obstaculos_capitulos.js`.
   - `arbol_magico.mp3` (Cap. II): «The Magic Tree», geoffharvey, …-150606
   - `que_camino_tomar.mp3` (Cap. IV): «Which Path to Take?», geoffharvey, …-122117
   - `valle_encantado.mp3` (Cap. V): «Enchanted Valley», ondrosik, …-471466
+  - `magia_en_el_aire.mp3` (Cap. VI, Tierra del Tapiz; 26 dic): «Magic In the Air», geoffharvey, …-43177. Reemplaza a
+    jardin_de_botones (hecha por código), que queda en la carpeta pero ya no va en la app.
   Proceso: sin silencios al inicio y final, -16 LUFS, fundido de 2 s al final para el bucle, MP3 112 kbps 44,1 kHz
   estéreo (herramientas/musica/preparar_pixabay.sh). Las 5 melodías viejas de portada y Caps. I-V quedan en la carpeta
   pero ya no se usan ni van en la app.
