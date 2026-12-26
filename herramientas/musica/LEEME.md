@@ -30,3 +30,6 @@ y en herramientas/pruebas/musica.js.
 
 26 dic: Cap. VI (Tierra del Tapiz) = «Magic In the Air» (geoffharvey) como `magia_en_el_aire.mp3`; Yesli la escogió
 de 4 opciones y mandó el mp3. jardin_de_botones ya no suena.
+
+26 dic: Cap. VII (Ríos de cinta) = «Fairy Tale Ballet» (PaulYudin) como `ballet_de_cuento.mp3`; Yesli mandó dos y dijo «Elige».
+rio_de_cintas ya no suena.

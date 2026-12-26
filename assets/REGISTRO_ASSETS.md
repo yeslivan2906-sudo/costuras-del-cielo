@@ -310,6 +310,8 @@ Script: `herramientas/niveles_variados/obstaculos_capitulos.js`.
   - `valle_encantado.mp3` (Cap. V): «Enchanted Valley», ondrosik, …-471466
   - `magia_en_el_aire.mp3` (Cap. VI, Tierra del Tapiz; 26 dic): «Magic In the Air», geoffharvey, …-43177. Reemplaza a
     jardin_de_botones (hecha por código), que queda en la carpeta pero ya no va en la app.
+  - `ballet_de_cuento.mp3` (Cap. VII, Ríos de cinta; 26 dic): «Fairy Tale Ballet», PaulYudin, …-310250. Yesli mandó dos y dijo
+    «Elige»: se escogió esta porque no lleva piano. Reemplaza a rio_de_cintas (hecha por código), que queda sin usar.
   Proceso: sin silencios al inicio y final, -16 LUFS, fundido de 2 s al final para el bucle, MP3 112 kbps 44,1 kHz
   estéreo (herramientas/musica/preparar_pixabay.sh). Las 5 melodías viejas de portada y Caps. I-V quedan en la carpeta
   pero ya no se usan ni van en la app.
