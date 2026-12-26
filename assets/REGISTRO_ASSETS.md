@@ -330,3 +330,8 @@ rio_mapa7.png; se cortan con `python3 -I herramientas/arboles/preparar_kit_7.py`
 - `tapiz/rio_cinta` (se trepa), `tapiz/rio_pez1–6` (plataforma que nada; 2 dibujos alternados, mira a la derecha),
   `tapiz/rio_cangrejo_quieta1–4` y `_corre1–4` (enemigo), `tapiz/rio_loto` y `rio_nenufar` (adornos).
   `tapiz/rio_molino` y `rio_pieza_tapiz` quedan en la carpeta sin empaquetar (aún sin usar).
+
+## Botón verde cosido de «Duplica» (26 dic 2026)
+- `ui/pildora_anuncio` (660×102): fieltro verde con trenza dorada y puntadas, hecho estirando el botón «Siguiente»
+  (`ui/res_siguiente`, mismo arte) sin el triángulo (herramientas/interfaz2/pildora_anuncio.py). Lo usan
+  «▶ Duplica tus monedas» (resultados del nivel) y «▶ Duplica tu regalo» (Regalos de Nube). Si falta, queda la píldora lisa.

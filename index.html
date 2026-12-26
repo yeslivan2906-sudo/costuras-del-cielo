@@ -1756,9 +1756,9 @@ const CARGA_SABIAS = [
 <!-- Los paquetes de imágenes van DESPUÉS de la pantalla de carga, para que ella salga mientras el teléfono los lee -->
 <script src="assets/paquete_assets.js?v=728c66e2e6"></script>
 <script>window.cargaAvance && cargaAvance(0.25);</script>
-<script src="assets/paquete_assets2.js?v=0cd421fb28"></script>
+<script src="assets/paquete_assets2.js?v=5e4ac03c60"></script>
 <script>window.cargaAvance && cargaAvance(0.42);</script>
-<script src="assets/paquete_assets3.js?v=07c5fdcaa1"></script>
+<script src="assets/paquete_assets3.js?v=6e8a9cc554"></script>
 <script>window.cargaAvance && cargaAvance(0.58);</script>
 <div id="game"></div>
 <script>
@@ -2480,6 +2480,21 @@ const Pago = {
 
 // botoncito de pago: [▶ Anuncio] [moneda 30] [diamante 1]; devuelve los objetos creados
 function pildoraPago(scene, x, y, w, op, cb, depth) {
+  // op.cosido: fieltro verde con borde de trenza dorada y puntadas (ui/pildora_anuncio, hecho con el botón «Siguiente»
+  // de la pantalla de resultados). Lo usan los botones «Duplica tus monedas» y «Duplica tu regalo» (26 dic 2026).
+  if (op.cosido && scene.textures && scene.textures.exists('a/ui/pildora_anuncio')) {
+    const o = [], h = 34, sf = q => { q.setScrollFactor(0); o.push(q); return q; };
+    sf(scene.add.image(s(x), s(y), 'a/ui/pildora_anuncio').setDisplaySize(s(w), s(h)).setDepth(depth));
+    const t = sf(scene.add.text(s(x), s(y - 0.5), op.label, { fontFamily: FONT, fontSize: s(12.5) + 'px', color: '#fff8ea', fontStyle: 'bold' })
+      .setOrigin(0.5).setStroke('#1f4a1c', s(2.6)).setShadow(0, s(1), '#163812', 0, true, true).setDepth(depth + 1));
+    const libre = s(w - 30); if (t.width > libre) t.setScale(libre / t.width);
+    const z = sf(scene.add.zone(s(x), s(y), s(w), s(h + 4)).setInteractive().setDepth(depth + 2));
+    const e0 = o[0].scaleX, e1 = o[0].scaleY, te = t.scale;
+    z.on('pointerdown', () => { Sfx.init(); Sfx.click();
+      scene.tweens.add({ targets: o[0], scaleX: e0 * 0.96, scaleY: e1 * 0.96, duration: 60, yoyo: true });
+      scene.tweens.add({ targets: t, scale: te * 0.96, duration: 60, yoyo: true }); cb(); });
+    return o;
+  }
   const o = [], h = 30, sf = q => { q.setScrollFactor(0); o.push(q); return q; };
   const col = op.tipo === 'anuncio' ? 0x2f7a3a : op.tipo === 'monedas' ? 0xb7791f : op.tipo === 'precio' ? 0xc0392b : op.tipo === 'gris' ? 0x8a7a6a : op.tipo === 'kit' ? 0x2a7d7d : 0x6a3a96;
   const g = sf(scene.add.graphics().setDepth(depth));
@@ -2681,7 +2696,7 @@ function ventanaRegalos(scene, alCerrar) {
       if (R.medalla) ventanaMedalla(scene, R); else aviso(scene, '¡Regalo recibido! ' + premioTxt(R));
     }, D + 3, 14));
   } else if (Premios.puedeDuplicar()) {
-    parts.push(...pildoraPago(scene, 180, yb, 222, { tipo: 'anuncio', label: '▶ Duplica tu regalo' }, () => verAnuncio(scene, () => {
+    parts.push(...pildoraPago(scene, 180, yb, 222, { tipo: 'anuncio', cosido: true, label: '▶ Duplica tu regalo' }, () => verAnuncio(scene, () => {
       const R = Premios.duplicar(); if (!R) return;
       Sfx.cofre(); if (scene.refreshMoney) try { scene.refreshMoney(); } catch (e) {}
       V.cerrar(); ventanaRegalos(scene, alCerrar); aviso(scene, '¡Regalo doble! ' + premioTxt(R));
@@ -19528,7 +19543,7 @@ class Game extends Phaser.Scene {
     const dar = () => { if (this.dobleHecho) return; this.dobleHecho = true;
       Save.data.monedas = (Save.data.monedas || 0) + n; Save.save(); Sfx.collect();
       o.forEach(q => q.destroy()); aviso(this, `¡Monedas dobles! +${n}`); };
-    o.push(...pildoraPago(this, 180, y, 220, { tipo: 'anuncio', label: (pase ? '✦ Duplica tus monedas' : '▶ Duplica tus monedas') + ` +${n}` },
+    o.push(...pildoraPago(this, 180, y, 220, { tipo: 'anuncio', cosido: true, label: (pase ? '✦ Duplica tus monedas' : '▶ Duplica tus monedas') + ` +${n}` },
       () => { if (this.dobleHecho) return; if (pase) return dar(); verAnuncio(this, dar, false); }, D));
   }
 
