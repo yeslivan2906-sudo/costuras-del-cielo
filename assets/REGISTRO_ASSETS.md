@@ -316,3 +316,15 @@ Script: `herramientas/niveles_variados/obstaculos_capitulos.js`.
 
 ## assets/sonidos (21 dic 2026)
 20 efectos MP3 grabados con herramientas/sonidos/hacer_sonidos.mjs (banco GeneralUser GS, libre también comercial, y ruidos hechos por código). Los eligió Yesli el 21 dic de 49 opciones. Ver LEEME.md, «Sonidos grabados».
+
+## Capítulo VII «Ríos de cinta» (26 dic 2026)
+Arte del ChatGPT de Yesli («Pídelo a ChatGPT», «Me gustan, ármalo»), en fieltro como el Cap. VI y con el tema de la isla de los
+ríos de su mapa de 8 islas. Fuentes en herramientas/arboles/fuentes/rio_hoja7.png (hoja de piezas sobre verde), rio_fondo7.png y
+rio_mapa7.png; se cortan con `python3 -I herramientas/arboles/preparar_kit_7.py`.
+- `arboles/kit_7_1_*`: orillas larga, mediana y corta (y su espejo), repisa, loto abierto (`hongo`) y dormido (`flor_cerrada`,
+  el mismo loto gris y más bajo), cinta tenue del medio (`tronco`), molino sobre la puerta (`copa`), orilla larga abajo (`raices`),
+  fondo de los niveles (`kit_7_1_fondo.jpg`, 720 × 1226).
+- `menus/mapa_capitulo7.jpg` (720 × 1280): el mapa con 12 círculos (`MAPA_CAP7`).
+- `tapiz/rio_cinta` (se trepa), `tapiz/rio_pez1–6` (plataforma que nada; 2 dibujos alternados, mira a la derecha),
+  `tapiz/rio_cangrejo_quieta1–4` y `_corre1–4` (enemigo), `tapiz/rio_loto` y `rio_nenufar` (adornos).
+  `tapiz/rio_molino` y `rio_pieza_tapiz` quedan en la carpeta sin empaquetar (aún sin usar).

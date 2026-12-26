@@ -175,3 +175,5 @@ ui/hud_hueco_pocion
 historia/cap2_viaje
 menus/mapa_mundo8
 menus/mapa_capitulo1_carpas
+tapiz/rio_molino
+tapiz/rio_pieza_tapiz

@@ -448,3 +448,15 @@ tiene habilidad extra. Prueba: `node herramientas/pruebas/habilidades.js`. App A
   función `puertaPadres` ya no existe y se sacaron de traducciones.tsv las frases de adultos que no se usaban.
   Prueba: `node herramientas/pruebas/compras_sin_multiplicacion.js`.
 - App Android: versionCode 13, versionName 1.3.0 (lleva también los pagos de Google Play y los anuncios de AdMob).
+
+## Capítulo VII «Ríos de cinta» (26 dic 2026)
+Yesli pidió el arte a su ChatGPT («Pídelo a ChatGPT») y aprobó los dibujos («Me gustan, ármalo»).
+- 12 niveles `rio7_1`…`rio7_12` armados en el juego por `nivelRio7()` (index.html, junto a `CAP7`): los recorridos del Cap. VI,
+  ya probados, en espejo (el 7-3 como está dibujado, porque el 6-3 ya se juega en espejo), con sus nombres, sus piezas (orillas de
+  lavanda, lotos dormidos que se cosen y lanzan, cintas que se trepan, peces de fieltro que cruzan el río, cangrejos grises),
+  otras semillas en los minijuegos (menos el Cubo) y el reloj un 5 % más largo.
+- Se abre al ganar el 6-12 (`cap7Abierto()`; la página de prueba lo abre de una vez). En la Tierra del Tapiz el letrero del VII
+  dice «Después del VI» hasta entonces. Mapa propio (`capitulo7`, `MAPA_CAP7`).
+- Música: sigue `rio_de_cintas` (hecha por código, de antes) hasta que Yesli escoja una de Pixabay.
+- Pruebas: `node herramientas/pruebas/geometria_rio7.js` (orillas, saltos, lotos, cintas, peces y misión, sin navegador).
+  Con navegador, un robot ganó los 12 sin errores (cada minijuego resuelto o saltado, Lumi llevada a la puerta). Sin probar en teléfono.
