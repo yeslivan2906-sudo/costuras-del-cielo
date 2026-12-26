@@ -1,6 +1,7 @@
 // LOS DEDOS EN CELULARES LARGOS (24 dic 2026, video de un Samsung A54): cada toque tiene que caer donde está el dibujo.
 // Con la pantalla completa el juego empieza OY más abajo y los toques se medían desde arriba: ↑ atacaba y las flechas no hacían nada.
 // Con toques de verdad (touch) en varios tamaños de pantalla: flechas, salto, carrete, aguja, pausa, menús y celdas de minijuego.
+// Tabletas (26 dic 2026): el juego también empieza OX más a la derecha.
 // Uso: NODE_PATH=<node_modules con playwright> node herramientas/pruebas/toques_pantalla_larga.js [ANCHOxALTO…]
 const path = require('path'), { chromium } = require('playwright'), R = path.join(__dirname, '..', '..');
 const TAM = process.argv.slice(2).length ? process.argv.slice(2) : ['360x640', '392x850', '412x915'];
@@ -13,7 +14,7 @@ let fallos = 0; const ok = (c, m) => { if (!c) { fallos++; console.log('  FALLA:
     const err = []; pg.on('pageerror', e => err.push(e.message));
     await pg.goto('file://' + R + '/index.html'); await pg.waitForFunction(() => window.__g && __g.scene.isActive('Title'), null, { timeout: 90000 });
     // punto del juego (360 × 640) → punto de la pantalla
-    const pan = (x, y) => pg.evaluate(([x, y]) => { const r = __g.canvas.getBoundingClientRect(), k = r.width / 360, oy = (r.height / k - 640) / 2; return { x: r.left + x * k, y: r.top + (y + oy) * k }; }, [x, y]);
+    const pan = (x, y) => pg.evaluate(([x, y]) => { const r = __g.canvas.getBoundingClientRect(), k = r.width / ANCHO, oy = (r.height / k - 640) / 2; return { x: r.left + (x + OX) * k, y: r.top + (y + oy) * k }; }, [x, y]);
     const baja = async (x, y) => cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [await pan(x, y)] }), sube = () => cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     const toca = async (x, y, ms = 120) => { await baja(x, y); await pg.waitForTimeout(ms); await sube(); await pg.waitForTimeout(200); };
     const ir = async (k, d) => { await pg.evaluate(([k, d]) => { if (!Save.data) Save.load(); Save.aj().tutoriales = false; Save.data.agradecido = Save.data.bienvenida = true; __g.scene.getScenes(true).forEach(s => __g.scene.stop(s.sys.settings.key)); __g.scene.start(k, d); }, [k, d]); await pg.waitForTimeout(1800); };
