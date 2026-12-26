@@ -19057,14 +19057,23 @@ class Game extends Phaser.Scene {
     const fin = M.tEx && M.tEx.active ? (M.tEx.y + M.tEx.displayHeight / 2) / s(1) + 9 : 172;
     const y0 = 100, alto = Math.max(64, Math.min(116, fin - 100)), yc = y0 + alto / 2;
     add(this.add.rectangle(0, 0, s(W), s(H), 0x140b1e, 0.18).setOrigin(0).setDepth(D));
-    if (this.textures.exists('a/ui/premio_placa') && this.game.renderer.type === Phaser.WEBGL && this.add.nineslice)
-      add(this.add.nineslice(s(180), s(yc), 'a/ui/premio_placa', null, s(326), s(alto + 6), 48, 48, 40, 40).setDepth(D + 1));
-    else { const g = add(this.add.graphics().setDepth(D + 1)); g.fillStyle(0x000000, 0.3); g.fillRoundedRect(s(19), s(y0 + 3), s(322), s(alto), s(12));
-      g.fillStyle(0xf6e7c8, 1); g.fillRoundedRect(s(17), s(y0), s(326), s(alto), s(12)); g.lineStyle(s(1.6), 0xc98a4a, 1);
-      for (let k = 0; k < 40; k++) { const a = 26 + k * 7.7; g.lineBetween(s(a), s(y0 + 6), s(a + 4), s(y0 + 6)); g.lineBetween(s(a), s(y0 + alto - 6), s(a + 4), s(y0 + alto - 6)); } }
-    const tf = add(this.add.text(s(180), s(yc - 8), info.frase, { fontFamily: TITLE_FONT, fontSize: s(14.5) + 'px', color: '#5a1e48', fontStyle: 'bold', align: 'center', wordWrap: { width: s(286) } }).setOrigin(0.5).setDepth(D + 2));
-    if (tf.height > s(alto - 26)) tf.setScale(s(alto - 26) / tf.height);
-    const tt = add(this.add.text(s(180), s(y0 + alto - 15), 'Toca para seguir', { fontFamily: FONT, fontSize: s(10) + 'px', color: '#9a5a7a', fontStyle: 'bold' }).setOrigin(0.5).setDepth(D + 2));
+    let tf, tt;
+    if (this.textures.exists('a/ui/cartel_tuto')) {   // 26 dic 2026 (Yesli: «está muy simple»): cartel de fieltro cosido con flores, dibujado en su ChatGPT
+      const anc = 334, alc = Math.max(92, Math.min(108, alto)), cy = Math.max(140, y0 + alc / 2 - 4);   // centro crema: 76 % del ancho, 56 % del alto
+      add(this.add.image(s(180), s(cy), 'a/ui/cartel_tuto').setDisplaySize(s(anc), s(alc)).setDepth(D + 1));
+      tf = add(this.add.text(s(180), s(cy - 7), info.frase, { fontFamily: TITLE_FONT, fontSize: s(13.5) + 'px', color: '#5a1e48', fontStyle: 'bold', align: 'center', wordWrap: { width: s(anc * 0.72) } }).setOrigin(0.5).setDepth(D + 2));
+      if (tf.height > s(alc * 0.42)) tf.setScale(s(alc * 0.42) / tf.height);
+      tt = add(this.add.text(s(180), s(cy + alc * 0.21), 'Toca para seguir', { fontFamily: FONT, fontSize: s(9.5) + 'px', color: '#9a5a7a', fontStyle: 'bold' }).setOrigin(0.5).setDepth(D + 2));
+    } else {
+      if (this.textures.exists('a/ui/premio_placa') && this.game.renderer.type === Phaser.WEBGL && this.add.nineslice)
+        add(this.add.nineslice(s(180), s(yc), 'a/ui/premio_placa', null, s(326), s(alto + 6), 48, 48, 40, 40).setDepth(D + 1));
+      else { const g = add(this.add.graphics().setDepth(D + 1)); g.fillStyle(0x000000, 0.3); g.fillRoundedRect(s(19), s(y0 + 3), s(322), s(alto), s(12));
+        g.fillStyle(0xf6e7c8, 1); g.fillRoundedRect(s(17), s(y0), s(326), s(alto), s(12)); g.lineStyle(s(1.6), 0xc98a4a, 1);
+        for (let k = 0; k < 40; k++) { const a = 26 + k * 7.7; g.lineBetween(s(a), s(y0 + 6), s(a + 4), s(y0 + 6)); g.lineBetween(s(a), s(y0 + alto - 6), s(a + 4), s(y0 + alto - 6)); } }
+      tf = add(this.add.text(s(180), s(yc - 8), info.frase, { fontFamily: TITLE_FONT, fontSize: s(14.5) + 'px', color: '#5a1e48', fontStyle: 'bold', align: 'center', wordWrap: { width: s(286) } }).setOrigin(0.5).setDepth(D + 2));
+      if (tf.height > s(alto - 26)) tf.setScale(s(alto - 26) / tf.height);
+      tt = add(this.add.text(s(180), s(y0 + alto - 15), 'Toca para seguir', { fontFamily: FONT, fontSize: s(10) + 'px', color: '#9a5a7a', fontStyle: 'bold' }).setOrigin(0.5).setDepth(D + 2));
+    }
     this.tweens.add({ targets: tt, alpha: 0.45, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     // la mano: la de fieltro cosido (ui/mano_tuto, dibujada en el ChatGPT de Yesli el 26 dic 2026; la punta del dedo arriba, a 0,41 del ancho) o, si falta, una por código
     const kM = this.textures.exists('a/ui/mano_tuto') ? 'a/ui/mano_tuto' : this.texturaMano();
