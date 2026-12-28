@@ -1758,7 +1758,7 @@ const CARGA_SABIAS = [
 <script>window.cargaAvance && cargaAvance(0.25);</script>
 <script src="assets/paquete_assets2.js?v=aed09f6b97"></script>
 <script>window.cargaAvance && cargaAvance(0.42);</script>
-<script src="assets/paquete_assets3.js?v=f4935076ad"></script>
+<script src="assets/paquete_assets3.js?v=3a11fb6919"></script>
 <script>window.cargaAvance && cargaAvance(0.58);</script>
 <div id="game"></div>
 <script>
@@ -20410,6 +20410,9 @@ class Game extends Phaser.Scene {
       p.setTexture(kA, agujaActual().id !== 'madera' && this.textures.get(kA).has('corto') ? 'corto' : undefined);
     }
     else if (time < this.sewUntil) p.setTexture(this.fotograma('sew', 4, Math.floor((650 - (this.sewUntil - time)) / 120)));
+    else if (this.enEscalera && this.enEscalera.trepando && this.textures.exists(lk('climb1'))) {   // de espaldas: 4 cuadros, uno cada 11 de subida
+      p.setTexture(this.fotograma('climb', 4, Math.floor((this.enEscalera.dist || 0) / 11)));
+    }
     else if (this.enEscalera && this.enEscalera.trepando) {   // trepando: paso a paso con los cuadros de caminar (ver escaleras)
       if (this.nWalk == null) { this.nWalk = 2; while (this.textures.exists(lk('walk' + (this.nWalk + 1)))) this.nWalk++; }
       const fT = Math.floor((this.enEscalera.dist || 0) / (44 / this.nWalk)) % this.nWalk;
@@ -20430,7 +20433,9 @@ class Game extends Phaser.Scene {
     }
     this.wasMoving = !!dir || !grounded;
     p.scaleY = this.escalaP || 1;
-    const incl = this.enEscalera && this.enEscalera.trepando ? (this.facing || 1) * 6 : 0;   // en la escalera, inclinada hacia los peldaños
+    const espaldas = this.enEscalera && this.enEscalera.trepando && this.textures.exists(lk('climb1'));
+    if (espaldas) p.setFlipX(false);
+    const incl = this.enEscalera && this.enEscalera.trepando && !espaldas ? (this.facing || 1) * 6 : 0;   // de lado: inclinada hacia los peldaños
     if (p.angle !== incl) p.setAngle(p.angle + (incl - p.angle) * Math.min(1, delta / 80));
 
     // Caída al vacío
@@ -25554,7 +25559,9 @@ class Game extends Phaser.Scene {
     if (this.enEscalera) { const E = this.enEscalera, e = E.e;
       if (inpE.L || inpE.R || Math.abs(p.x - s(e.x)) > s(14)) { this.enEscalera = null; b.allowGravity = true; }
       else { b.allowGravity = false; b.setVelocityX(0);
-        const arriba = b.bottom <= s(e.y0) + 0.5, xMeta = s(e.x - (arriba ? 0 : (this.facing || 1) * 5));
+        // DE ESPALDAS (28 dic 2026, Yesli: «de medio lado no»): si el personaje tiene sus cuadros lumi_<id>_climb1..4, va centrado
+        // en la escalera, de espaldas y derecho; si no los tiene todavía, sigue de lado e inclinado como antes
+        const arriba = b.bottom <= s(e.y0) + 0.5, deEspaldas = this.textures.exists(lk('climb1')), xMeta = s(e.x - (arriba || deEspaldas ? 0 : (this.facing || 1) * 5));
         p.x += (xMeta - p.x) * Math.min(1, delta / 60); E.trepando = !arriba;
         if (arriba) { p.y -= b.bottom - s(e.y0); b.setVelocityY(0);
           if (!E.subida) { E.subida = true; this.questEvent('escalera'); Sfx.bloom(); } }
