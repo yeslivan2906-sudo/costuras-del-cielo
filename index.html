@@ -17706,7 +17706,7 @@ class Game extends Phaser.Scene {
     this.sel = null; this.bridges = []; this.restorables = []; this.hintFlags = {}; this.tut = null; this.saltos = 0; this.tutPocion = false;
     this.collected = { crystal: false, heart: false };
     this.leaves = 0; this.coinsGot = 0; this.spools = 0;
-    this.reloj = 0; this.cristalesExtra = 0; this.premiosRapidos = {}; this.tiemposAcert = {}; this.acertVencidos = {};   // reloj del nivel (ms) y premios de acertijos rápidos
+    this.reloj = 0; this.cristalesExtra = 0; this.premiosRapidos = {}; this.tiemposAcert = {}; this.acertVencidos = {}; this.intentosMini = {};   // reloj del nivel (ms) y premios de acertijos rápidos
     this.thread = 100; this.threadShown = -1;
     // corazón extra comprado en el Taller (23 dic 2026): se gasta al empezar el nivel (un reintento lo conserva)
     const RI0 = (data && data.reintento) || null;
@@ -20410,7 +20410,12 @@ class Game extends Phaser.Scene {
       p.setTexture(kA, agujaActual().id !== 'madera' && this.textures.get(kA).has('corto') ? 'corto' : undefined);
     }
     else if (time < this.sewUntil) p.setTexture(this.fotograma('sew', 4, Math.floor((650 - (this.sewUntil - time)) / 120)));
-    else if (!grounded) p.setTexture(this.fotograma('jump', 3, time - (this.airStart || 0) < 90 && b.velocity.y < 0 ? 0 : b.velocity.y < s(40) ? 1 : 2));
+    else if (this.enEscalera && this.enEscalera.trepando) {   // trepando: paso a paso con los cuadros de caminar (ver escaleras)
+      if (this.nWalk == null) { this.nWalk = 2; while (this.textures.exists(lk('walk' + (this.nWalk + 1)))) this.nWalk++; }
+      const fT = Math.floor((this.enEscalera.dist || 0) / (44 / this.nWalk)) % this.nWalk;
+      p.setTexture(this.nWalk > 2 ? lk('walk' + (fT + 1)) : (fT ? lk('walk1') : lk('walk2')));
+    }
+    else if (!grounded && !this.enEscalera) p.setTexture(this.fotograma('jump', 3, time - (this.airStart || 0) < 90 && b.velocity.y < 0 ? 0 : b.velocity.y < s(40) ? 1 : 2));
     else if (dir) {
       this.walkT += delta;
       if (this.nWalk == null) { this.nWalk = 2; while (this.textures.exists(lk('walk' + (this.nWalk + 1)))) this.nWalk++; }
@@ -20425,6 +20430,8 @@ class Game extends Phaser.Scene {
     }
     this.wasMoving = !!dir || !grounded;
     p.scaleY = this.escalaP || 1;
+    const incl = this.enEscalera && this.enEscalera.trepando ? (this.facing || 1) * 6 : 0;   // en la escalera, inclinada hacia los peldaños
+    if (p.angle !== incl) p.setAngle(p.angle + (incl - p.angle) * Math.min(1, delta / 80));
 
     // Caída al vacío
     if (b.bottom > s(this.L.worldH + 40)) this.respawn();
@@ -24474,7 +24481,21 @@ class Game extends Phaser.Scene {
 
   miniSudoku(M) {
     const { sf, D, A } = M, n = A.n || 4, bw = n === 4 ? 2 : 3, bh = 2;
-    const SOL = A.solucion, PIS = A.pistas;   // filas de dígitos 1..n; en pistas, 0 = vacía
+    let SOL = A.solucion, PIS = A.pistas;   // filas de dígitos 1..n; en pistas, 0 = vacía (let: al barajar cambian)
+    // SUDOKU DE NÚMEROS (6 × 6), pedido de Yesli (27 dic 2026): 1) cuando un número ya está en todas sus casillas, se quita
+    // de los números de abajo; 2) hay 3 intentos: un número que no va ahí se pone rojo y se quita, y gasta un intento; si
+    // se acaban, el tablero se baraja (otros números en otras casillas, igual de difícil) y el nivel pierde 1 ★.
+    const conIntentos = n === 6, memI = this.intentosMini || (this.intentosMini = {});
+    if (conIntentos && memI[A.id] == null) memI[A.id] = 3;
+    const barajar = () => {   // misma dificultad: los números se cambian entre sí y se mueven filas y columnas dentro de sus bloques
+      const mezcla = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+      const antes = JSON.stringify(PIS);
+      for (let k = 0; k < 12; k++) {
+        const perm = mezcla([...Array(n).keys()].map(i => i + 1)), filas = [], cols = [];
+        mezcla([...Array(n / bh).keys()]).forEach(bd => mezcla([...Array(bh).keys()]).forEach(i => filas.push(bd * bh + i)));
+        mezcla([...Array(n / bw).keys()]).forEach(pl => mezcla([...Array(bw).keys()]).forEach(i => cols.push(pl * bw + i)));
+        const T = X => filas.map(r => cols.map(c => X[r][c] ? perm[X[r][c] - 1] : 0)), nS = T(SOL), nP = T(PIS);
+        if (JSON.stringify(nP) !== antes || k === 11) { SOL = nS; PIS = nP; return; } } };
     const lado = n === 4 ? 176 : 210, cel = lado / n, x0 = 180 - lado / 2, y0 = (n === 4 ? 328 : 300) - lado / 2;
     const COL = ['rojo', 'azul', 'amarillo', 'verde', 'violeta', 'rosa'], HEX = [0xe0443c, 0x3b7be0, 0xf2c230, 0x45b24a, 0x9b5ad8, 0xff8ac8];
     const g = sf(this.add.graphics().setDepth(D + 2));
@@ -24511,26 +24532,62 @@ class Game extends Phaser.Scene {
     const pintar = () => { fichas.forEach(o => o.destroy()); fichas.length = 0; marca.clear(); const mal = errores();
       for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) { const v = M.tab[r][c], x = x0 + (c + 0.5) * cel, y = y0 + (r + 0.5) * cel;
         if (PIS[r][c]) { marca.fillStyle(0xf2c94c, 0.35); marca.fillRoundedRect(s(x - cel / 2 + 2), s(y - cel / 2 + 2), s(cel - 4), s(cel - 4), s(5)); }
-        if (mal.has(r * n + c)) { marca.fillStyle(0xe0443c, 0.3); marca.fillRoundedRect(s(x - cel / 2 + 2), s(y - cel / 2 + 2), s(cel - 4), s(cel - 4), s(5)); }
-        if (v) fichas.push(ficha(v, x, y, cel * 0.78, !!PIS[r][c])); }
-      if (M.sel !== null) { const r = Math.floor(M.sel / n), c = M.sel % n; marca.lineStyle(s(2.4), 0xffffff, 1); marca.strokeRoundedRect(s(x0 + c * cel + 2), s(y0 + r * cel + 2), s(cel - 4), s(cel - 4), s(6)); } };
+        if (mal.has(r * n + c) || M.malo === r * n + c) { marca.fillStyle(0xe0443c, M.malo === r * n + c ? 0.55 : 0.3); marca.fillRoundedRect(s(x - cel / 2 + 2), s(y - cel / 2 + 2), s(cel - 4), s(cel - 4), s(5)); }
+        if (v) { const f = ficha(v, x, y, cel * 0.78, !!PIS[r][c]); fichas.push(f);
+          if (M.malo === r * n + c) { if (f.setTint) f.setTint(0xff7a6a); const gm = sf(this.add.graphics().setDepth(D + 4.5)); fichas.push(gm);   // el que no va: rojo y con borde rojo
+            gm.lineStyle(s(2.6), 0xe0443c, 1); gm.strokeRoundedRect(s(x - cel / 2 + 1.5), s(y - cel / 2 + 1.5), s(cel - 3), s(cel - 3), s(6));
+            this.tweens.add({ targets: f, x: f.x + s(3), duration: 50, yoyo: true, repeat: 3 }); } } }
+      if (M.sel !== null) { const r = Math.floor(M.sel / n), c = M.sel % n; marca.lineStyle(s(2.4), 0xffffff, 1); marca.strokeRoundedRect(s(x0 + c * cel + 2), s(y0 + r * cel + 2), s(cel - 4), s(cel - 4), s(6)); }
+      if (conIntentos) bandejaLista(); };
     // bandeja de carretes
-    const by = 484, bx0 = 180 - (n - 1) * 23;   // bandeja debajo del marco
-    for (let v = 1; v <= n; v++) { const x = bx0 + (v - 1) * 46; ficha(v, x, by, 38);
-      const z = sf(this.add.zone(s(x), s(by), s(42), s(44)).setInteractive().setDepth(D + 6)); z.on('pointerdown', () => M.poner(v)); }
+    const by = 484, bx0 = 180 - (n - 1) * 23, bandeja = [];   // bandeja debajo del marco
+    for (let v = 1; v <= n; v++) { const x = bx0 + (v - 1) * 46, im = ficha(v, x, by, 38);
+      const z = sf(this.add.zone(s(x), s(by), s(42), s(44)).setInteractive().setDepth(D + 6)); z.on('pointerdown', () => { if (!bandeja[v].fuera) M.poner(v); });
+      bandeja[v] = { im, z, fuera: false, esc: im.scale }; }
+    M.__b = bandeja;   // (para las pruebas)
+    // un número que ya está bien puesto en sus n casillas se va de la bandeja (se encoge y se apaga); vuelve si se borra
+    const bandejaLista = () => { for (let v = 1; v <= n; v++) { const B = bandeja[v]; let k = 0;
+        for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (M.tab[r][c] === v && SOL[r][c] === v) k++;
+        const fuera = k >= n; if (fuera === B.fuera) continue; B.fuera = fuera; this.tweens.killTweensOf(B.im);
+        if (fuera) { this.tweens.add({ targets: B.im, alpha: 0, scale: B.esc * 0.4, duration: 280, ease: 'Back.easeIn' }); Sfx.tone(880, 0.08, 'triangle', 0.04, 1320); }
+        else { B.im.setAlpha(1).setScale(B.esc); } } };
+    // los 3 intentos: corazones entre el tablero y los números (se apagan al gastarse)
+    const corIntentos = [];
+    if (conIntentos) {
+      const yI = 447, tI = sf(this.add.text(s(180 - 32), s(yI), 'Intentos', { fontFamily: TITLE_FONT, fontSize: s(13) + 'px', fontStyle: 'bold', color: '#fff1d6', stroke: '#3a1d36', strokeThickness: s(3) }).setOrigin(1, 0.5).setDepth(D + 4));
+      for (let i = 0; i < 3; i++) { const h = this.textures.exists('heart') ? this.add.image(s(180 - 18 + i * 19), s(yI), 'heart') : this.add.text(s(180 - 18 + i * 19), s(yI), '♥', { fontSize: s(15) + 'px', color: '#e0443c' }).setOrigin(0.5);
+        sf(h.setDepth(D + 4)); if (h.setScale && h.height) h.setScale(s(17) / h.height); h.base = h.scale; corIntentos.push(h); } }
+    const pintarIntentos = golpe => corIntentos.forEach((h, i) => { const vivo = i < memI[A.id];
+      h.setAlpha(vivo ? 1 : 0.55); if (h.setTint) { if (vivo) h.clearTint(); else h.setTint(0x6a5a6a); }
+      if (golpe && i === memI[A.id]) this.tweens.add({ targets: h, scale: h.base * 1.7, duration: 130, yoyo: true }); });
     const zt = sf(this.add.zone(s(x0), s(y0), s(lado), s(lado)).setOrigin(0).setInteractive().setDepth(D + 6));
     zt.on('pointerdown', p => { p = this.pm(p); const c = Math.floor((p.x / s(1) - x0) / cel), r = Math.floor((p.y / s(1) - y0) / cel); if (r >= 0 && c >= 0 && r < n && c < n) M.elegir(r * n + c); });
     M.elegir = i => { if (M.resuelto) return; const r = Math.floor(i / n), c = i % n; if (PIS[r][c]) return;
       if (M.sel === i && M.tab[r][c]) { M.tab[r][c] = 0; Sfx.tone(300, 0.05, 'triangle', 0.03); } M.sel = i; pintar(); };
-    M.poner = v => { if (M.resuelto || M.sel === null) { if (!M.resuelto) M.fallo('Primero toca una casilla vacía.'); return; }
-      const r = Math.floor(M.sel / n), c = M.sel % n; M.tab[r][c] = v; M.msg.setText(''); Sfx.tone(420 + v * 50, 0.06, 'triangle', 0.04);
+    M.poner = v => { if (M.resuelto || M.ocupadoS) return; if (M.sel === null) { M.fallo('Primero toca una casilla vacía.'); return; }
+      const r = Math.floor(M.sel / n), c = M.sel % n;
+      if (conIntentos && v !== SOL[r][c]) {   // no va ahí: se pone rojo, se quita y gasta un intento
+        M.tab[r][c] = v; M.malo = r * n + c; M.ocupadoS = true; memI[A.id] = Math.max(0, memI[A.id] - 1); pintar(); pintarIntentos(true);
+        const quedan = memI[A.id];
+        if (quedan > 0) { M.fallo(quedan === 1 ? '¡Ese número no va ahí! Te queda 1 intento.' : `¡Ese número no va ahí! Te quedan ${quedan} intentos.`);
+          this.time.delayedCall(650, () => { M.ocupadoS = false; M.malo = null; if (M.tab[r][c] === v) M.tab[r][c] = 0; pintar(); }); }
+        else {   // sin intentos: el nivel pierde 1 ★ (como mucho queda en ★) y el tablero cambia
+          const enNivel = !!this.acertVencidos;
+          if (enNivel) { let k = 1; while (this.acertVencidos[A.id + ':intentos' + k]) k++; this.acertVencidos[A.id + ':intentos' + k] = true; this.tropiezos = (this.tropiezos || 0) + 1; this.updateReloj && this.updateReloj(0); }
+          M.fallo(enNivel ? '¡Se acabaron los intentos! Los números cambian de lugar y el nivel pierde 1 ★.' : '¡Se acabaron los intentos! Los números cambian de lugar.');
+          vibrar([60, 40, 60]); (Sfx.play('tiempo_fin_cuco') || Sfx.tone(220, 0.22, 'triangle', 0.06, 140));
+          this.time.delayedCall(1500, () => { if (M.resuelto) return; barajar(); memI[A.id] = 3; M.malo = null; M.ocupadoS = false; M.tab = PIS.map(f => f.slice()); M.sel = null; pintar(); pintarIntentos();
+            M.msg.setColor('#fff1b0').setText('¡Tablero nuevo! Tienes otra vez 3 intentos.');
+            corIntentos.forEach(h => this.tweens.add({ targets: h, scale: { from: 0, to: h.base }, duration: 300, ease: 'Back.easeOut' })); }); }
+        return; }
+      M.tab[r][c] = v; M.msg.setText(''); Sfx.tone(420 + v * 50, 0.06, 'triangle', 0.04);
       if (errores().size) M.fallo('¡Ese color ya está en su fila, columna o bloque!');
       pintar();
       if (M.tab.every((f, r2) => f.every((x, c2) => x === SOL[r2][c2]))) { M.sel = null; pintar(); M.exito(); } };
-    M.reiniciar = () => { M.tab = PIS.map(f => f.slice()); M.sel = null; M.msg.setText(''); pintar(); };
+    M.reiniciar = () => { if (M.ocupadoS) return; M.tab = PIS.map(f => f.slice()); M.sel = null; M.msg.setText(''); pintar(); };   // los intentos no vuelven
     M.solucionLista = () => { const out = []; for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (!PIS[r][c]) out.push([r * n + c, SOL[r][c]]); return out; };
     M.msg.setY(s(516));
-    pintar();
+    pintar(); if (conIntentos) pintarIntentos();
   }
 
   // PUNTO DE CRUZ (picross): se tocan cuadritos del bastidor para bordarlos (X dorada). Los números de cada fila y columna
@@ -25489,15 +25546,22 @@ class Game extends Phaser.Scene {
       if (!this.hintFlags.pinchos && Math.abs(p.x - s(c.x)) < s(110) && Math.abs(b.bottom - s(c.y)) < s(30)) { this.hintFlags.pinchos = true; this.hint('Nube: ¡pinchos que suben! Cuando tiemblan, van a salir. Pasa cuando estén abajo.', 4000); }
     }
     // escaleras de cuerda: ↑ trepa; ← → se baja; arriba se queda quieta hasta que camines a la isla
+    // TREPAR NATURAL (28 dic 2026, Yesli: «que se vean natural»): Lumi se pone al lado de la escalera, de cara a ella, un poco
+    // inclinada hacia los peldaños; las piernas van paso a paso (los cuadros de caminar, uno por cada 5,5 de subida, dos
+    // peldaños por paso) y sube a tirones suaves: rápido a la mitad del paso y despacito al apoyar el pie (la media sigue en 95).
+    // Si suelta ↑ se queda colgada en ese cuadro. Arriba se para derecha, sin inclinarse, encima de la isla.
     const inpE = this.inpActual || {};
     if (this.enEscalera) { const E = this.enEscalera, e = E.e;
       if (inpE.L || inpE.R || Math.abs(p.x - s(e.x)) > s(14)) { this.enEscalera = null; b.allowGravity = true; }
-      else { b.allowGravity = false; p.x = s(e.x); b.setVelocityX(0);
-        if (b.bottom <= s(e.y0) + 0.5) { p.y -= b.bottom - s(e.y0); b.setVelocityY(0);
+      else { b.allowGravity = false; b.setVelocityX(0);
+        const arriba = b.bottom <= s(e.y0) + 0.5, xMeta = s(e.x - (arriba ? 0 : (this.facing || 1) * 5));
+        p.x += (xMeta - p.x) * Math.min(1, delta / 60); E.trepando = !arriba;
+        if (arriba) { p.y -= b.bottom - s(e.y0); b.setVelocityY(0);
           if (!E.subida) { E.subida = true; this.questEvent('escalera'); Sfx.bloom(); } }
-        else b.setVelocityY(inpE.J ? -s(95) : 0); } }
+        else { const fase = ((E.dist || 0) % 22) / 22, v = 95 * (0.5 + Math.sin(Math.PI * fase) ** 2);
+          b.setVelocityY(inpE.J ? -s(v) : 0); if (inpE.J) E.dist = (E.dist || 0) + v * delta / 1000; } } }
     else for (const E of this.escaleras) { const e = E.e;
-      if (Math.abs(p.x - s(e.x)) < s(12) && b.bottom > s(e.y0) + 4 && b.top < s(e.y1) && inpE.J) { this.enEscalera = E; b.setVelocity(0, -s(95)); break; }
+      if (Math.abs(p.x - s(e.x)) < s(12) && b.bottom > s(e.y0) + 4 && b.top < s(e.y1) && inpE.J) { this.enEscalera = E; E.dist = 0; E.trepando = true; b.setVelocity(0, -s(95 * 0.5)); break; }
       if (!this.hintFlags.escalera && Math.abs(p.x - s(e.x)) < s(60) && Math.abs(b.bottom - s(e.y1)) < s(20)) { this.hintFlags.escalera = true; this.hint(e.arte && e.arte.includes('rio_cinta') ? 'Nube: ¡una cinta bordada! Ponte delante y mantén ↑ para trepar. Arriba, camina hacia la orilla.' : e.arte ? 'Nube: ¡una enredadera bordada! Ponte delante y mantén ↑ para trepar. Arriba, camina hacia la isla.' : 'Nube: ¡una escalera de cuerda! Ponte delante y mantén ↑ para trepar. Arriba, camina hacia la isla.', 4500); }
     }
     // cremalleras: tocar el tirador → Lumi se cuelga y baja (o sube) deslizándose; al final o con ↑ se suelta
