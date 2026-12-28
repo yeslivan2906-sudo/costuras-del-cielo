@@ -1754,9 +1754,9 @@ const CARGA_SABIAS = [
 </script>
 <!-- /PANTALLA-CARGA -->
 <!-- Los paquetes de imágenes van DESPUÉS de la pantalla de carga, para que ella salga mientras el teléfono los lee -->
-<script src="assets/paquete_assets.js?v=8f4943cdf5"></script>
+<script src="assets/paquete_assets.js?v=e4e584393d"></script>
 <script>window.cargaAvance && cargaAvance(0.25);</script>
-<script src="assets/paquete_assets2.js?v=4631f2498b"></script>
+<script src="assets/paquete_assets2.js?v=8e312b4bf5"></script>
 <script>window.cargaAvance && cargaAvance(0.42);</script>
 <script src="assets/paquete_assets3.js?v=f46dc23579"></script>
 <script>window.cargaAvance && cargaAvance(0.58);</script>
@@ -19560,13 +19560,26 @@ class Game extends Phaser.Scene {
       const parts = [];
       parts.push(this.add.rectangle(0, 0, s(W), s(H), 0x140b1e, 1).setOrigin(0).setScrollFactor(0).setDepth(D + 20).setInteractive());
       if (this.textures.exists('a/backgrounds/fin_capitulo1')) { const im = this.add.image(s(180), s(320), 'a/backgrounds/fin_capitulo1').setScrollFactor(0).setDepth(D + 21); im.setScale(Math.max(s(W) / im.width, s(H) / im.height)); parts.push(im); }
-      const g = this.add.graphics().setScrollFactor(0).setDepth(D + 22); g.fillStyle(0x140b1e, 0.55); g.fillRect(0, s(40), s(W), s(70)); parts.push(g);
-      parts.push(this.add.text(s(180), s(62), 'Fin del Capítulo I', { fontFamily: TITLE_FONT, fontSize: s(28) + 'px', color: '#ffe08a', fontStyle: 'bold', stroke: '#3a1e14', strokeThickness: s(4) }).setOrigin(0.5).setScrollFactor(0).setDepth(D + 23));
-      parts.push(this.add.text(s(180), s(92), 'El Lienzo Inicial está cosido', { fontFamily: FONT, fontSize: s(14) + 'px', color: '#fff1d6', stroke: '#3a1e14', strokeThickness: s(3) }).setOrigin(0.5).setScrollFactor(0).setDepth(D + 23));
-      parts.forEach(o => { o.setAlpha(0); this.tweens.add({ targets: o, alpha: 1, duration: 700 }); });
+      // 28 dic 2026, Yesli: «La letra la quiero diferente y continuar debe de verse más bonito» → título en la cinta
+      // morada cosida con la letra de la pantalla de carga (CargaLetra) y «Continuar» en fieltro verde con trenza dorada.
+      const LETRA = 'CargaLetra,' + TITLE_FONT;
+      if (this.textures.exists('a/ui/premio_cinta')) { const ci = this.add.image(s(180), s(74), 'a/ui/premio_cinta').setScrollFactor(0).setDepth(D + 22); ci.setScale(s(330) / ci.width); parts.push(ci); }
+      else { const g = this.add.graphics().setScrollFactor(0).setDepth(D + 22); g.fillStyle(0x140b1e, 0.55); g.fillRect(0, s(40), s(W), s(70)); parts.push(g); }
+      const tt = this.add.text(s(180), s(66), 'Fin del Capítulo I', { fontFamily: LETRA, fontSize: s(27) + 'px', color: '#ffe08a', stroke: '#4a1d5e', strokeThickness: s(4) }).setOrigin(0.5).setScrollFactor(0).setDepth(D + 23)
+        .setShadow(0, s(2), '#2a0f30', s(2), true, true);
+      const st = this.add.text(s(180), s(124), 'El Lienzo Inicial está cosido', { fontFamily: LETRA, fontSize: s(16) + 'px', color: '#fff4dc', stroke: '#4a1d5e', strokeThickness: s(4) }).setOrigin(0.5).setScrollFactor(0).setDepth(D + 23)
+        .setShadow(0, s(1.5), '#2a0f30', s(2), true, true);
+      parts.push(tt, st);
+      const ajustar = () => { if (!tt.active) return; tt.setFontFamily(LETRA); st.setFontFamily(LETRA); if (tt.width > s(250)) tt.setScale(s(250) / tt.width); };
+      ajustar(); if (document.fonts && document.fonts.load) document.fonts.load(s(27) + 'px CargaLetra').then(ajustar, () => {});
+      parts.forEach(o => { const a = o.alpha; o.setAlpha(0); this.tweens.add({ targets: o, alpha: a, duration: 700 }); });
       Sfx.win();
-      const seguir = () => { if (!this.finUI) return; parts.forEach(o => o.destroy()); b.destroy(); this.finUI = null; this.showWin(); };
-      const b = uiButton(this, 180, 590, 180, 42, 'Continuar', seguir, D + 24, 17); this.finContinuar = seguir;
+      let bo = [];
+      const seguir = () => { if (!this.finUI) return; parts.forEach(o => o.destroy()); bo.forEach(o => o.destroy()); this.finUI = null; this.showWin(); };
+      bo = pildoraPago(this, 180, 590, 210, { tipo: 'anuncio', cosido: true, label: 'Continuar  ▶' }, seguir, D + 24);
+      bo.forEach(o => { if (o.type === 'Text') { o.setFontFamily(LETRA).setFontSize(s(17)); o.setStroke('#1f4a1c', s(3)); } });
+      if (!bo.length || !this.textures.exists('a/ui/pildora_anuncio')) { bo.forEach(o => o.destroy()); const b = uiButton(this, 180, 590, 180, 42, 'Continuar', seguir, D + 24, 17); bo = [b]; }
+      this.finContinuar = seguir;
       this.finUI = parts; return;
     }
     this.controls.forEach(o => o.setVisible(false)); this.actBtn.setVisible(false);
