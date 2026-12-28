@@ -33,3 +33,6 @@ de 4 opciones y mandó el mp3. jardin_de_botones ya no suena.
 
 26 dic: Cap. VII (Ríos de cinta) = «Fairy Tale Ballet» (PaulYudin) como `ballet_de_cuento.mp3`; Yesli mandó dos y dijo «Elige».
 rio_de_cintas ya no suena.
+
+28 dic: Cap. VIII (Nieve de algodón) = «Snow is Coming» (geoffharvey) como `llega_la_nieve.mp3`; Yesli la escogió de 3 opciones
+y mandó el mp3. nieve_de_algodon ya no suena (el archivo se queda en assets/musica, como los viejos).

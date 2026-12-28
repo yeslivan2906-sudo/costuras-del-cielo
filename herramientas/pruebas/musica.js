@@ -78,7 +78,7 @@ ok(Musica.temaDe('Boot', {}) === null, 'suena en la carga');
   const M = eval('(' + html.slice(ini + 'const Musica = '.length, fin + 2).replace(/;\s*$/, '') + ')');
   M.ENCENDIDA = true;   // prueba de las grabaciones por si se vuelve a encender la música
   for (const [k, a] of Object.entries(M.GRABADAS)) ok(fs.existsSync(path.join(path.dirname(archivo), M.RUTA, a + '.mp3')), `falta el archivo de ${k}: ${a}.mp3`);
-  const ESCOGIDAS = { portada: 'magia_en_que_creer', cap1: 'viaje_magico', cap2: 'arbol_magico', cap3: 'pixie_makeover', cap4: 'que_camino_tomar', cap5: 'valle_encantado', cap6: 'magia_en_el_aire', cap7: 'ballet_de_cuento' };   // 21 dic, Pixabay; cap. VI 26 dic
+  const ESCOGIDAS = { portada: 'magia_en_que_creer', cap1: 'viaje_magico', cap2: 'arbol_magico', cap3: 'pixie_makeover', cap4: 'que_camino_tomar', cap5: 'valle_encantado', cap6: 'magia_en_el_aire', cap7: 'ballet_de_cuento', cap8: 'llega_la_nieve' };   // 21 dic, Pixabay; cap. VI 26 dic
   for (const [k, a] of Object.entries(ESCOGIDAS)) ok(M.GRABADAS[k] === a, `${k} no es la canción que Yesli escogió (${a})`);
   ok(M.GRABADAS.cap3, 'cap. III sin canción');
   ok(Object.values(M.GRABADAS).every(a => !['cajita_del_taller', 'lazos_de_colores', 'paseo_de_lumi', 'engranajes_de_colores', 'nubes_de_algodon'].includes(a)), 'quedó una melodía vieja en la portada o caps. I-V');
@@ -96,7 +96,7 @@ ok(Musica.temaDe('Boot', {}) === null, 'suena en la carga');
   correr(3); ok(!a1.paused && a1.volume > 0 && a2.volume > 0, 'no hay fundido entre melodías');
   correr(30); ok(a1.paused && a1.src === '' && M.saliendo.length === 0, 'la melodía vieja no se soltó');
   correr(5); ok(tic.filter(Boolean).length === 1, 'quedaron relojes de más');
-  M.tocar('cap8'); const a3 = creados[2]; ok(a3.src.endsWith('nieve_de_algodon.mp3'), 'el cap. VIII no es Nieve de algodón');
+  M.tocar('cap8'); const a3 = creados[2]; ok(a3.src.endsWith('llega_la_nieve.mp3'), 'el cap. VIII no es Snow is Coming');
   Sfx.ctx = ctx; a3.oy.error(); ok(M.sinArchivo.cap8 && !M.sonando, 'si falta el archivo debe quedar en silencio, no con música de código');
 console.log(fallas ? fallas + ' fallas' : 'música: todo bien (' + Object.keys(Musica.TEMAS).length + ' temas)');
 process.exit(fallas ? 1 : 0);
