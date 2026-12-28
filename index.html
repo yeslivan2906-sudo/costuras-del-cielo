@@ -17689,7 +17689,6 @@ function simboloTelar(g, k, x, y, on) {
   else if (k === 'hoja') { g.fillStyle(c); g.fillEllipse(x, y, 13 * u, 22 * u); g.lineStyle(1.4 * u, on ? 0x6a3a1a : 0x2a1430); g.lineBetween(x, y - 9 * u, x, y + 11 * u); g.lineBetween(x, y - 1 * u, x + 4 * u, y - 5 * u); g.lineBetween(x, y + 4 * u, x - 4 * u, y); }
 }
 
-const IMAN_MONEDAS = 62;   // distancia (u) a la que las monedas vuelan hacia Lumi (28 dic 2026)
 class Game extends Phaser.Scene {
   constructor() { super('Game'); }
 
@@ -20303,18 +20302,14 @@ class Game extends Phaser.Scene {
     this.updateParallax();
     // 24 dic 2026 (Yesli: las monedas «casi no se pueden recoger»): además del choque de físicas (que encoge cuando la moneda
     // gira), se recoge toda moneda que quede cerca del cuerpo de Lumi, con un margen alrededor.
-    // 28 dic 2026 (probador en Play: «al coger las monedas no las coge enseguida»): margen 14 → 20 u y un IMÁN suave: la moneda
-    // que queda a menos de 62 u del centro de Lumi vuela hacia ella y se recoge al llegar (como en otros juegos de plataformas).
+    // 28 dic 2026 (probador en Play: «al coger las monedas no las coge enseguida»): margen 14 → 16 u.
+    // 28 dic 2026 (Yesli): sin imán. «Que las coja bien, pero no significa que tenga el personaje un imán» (Ámbar tiene esa habilidad):
+    // la moneda se recoge al tocar a Lumi, con un margen pequeño, y nunca vuela hacia ella.
     { const pl = this.player, b = pl && pl.body;
-      if (b && b.enable && pl.active) { const m = s(20), x0 = b.x - m, x1 = b.right + m, y0 = b.y - m, y1 = b.bottom + m;
-        const cx = b.center.x, cy = b.center.y, R = s(IMAN_MONEDAS), k = Math.min(1, (delta || 16) / 1000 * 16);
+      if (b && b.enable && pl.active) { const m = s(16), x0 = b.x - m, x1 = b.right + m, y0 = b.y - m, y1 = b.bottom + m;
         for (const o of this.coinItems || []) {
           if (!o.active || !o.body || !o.body.enable) continue;
-          if (o.x > x0 && o.x < x1 && o.y > y0 && o.y < y1) { this.collect(o); continue; }
-          if (!this.talking && !this.paused && (o.iman || Phaser.Math.Distance.Between(o.x, o.y, cx, cy) < R)) {
-            if (!o.iman) { o.iman = true; this.tweens.killTweensOf(o); o.setScale(1); }
-            o.x += (cx - o.x) * k; o.y += (cy - o.y) * k;
-          }
+          if (o.x > x0 && o.x < x1 && o.y > y0 && o.y < y1) this.collect(o);
         } } }
     if (this.textures.exists('coin_g4')) {   // monedas y cristales que giran: frente, giro, canto, revés, canto, giro
       const f = [1, 2, 3, 4, 3, 2][Math.floor(time / 110) % 6];
