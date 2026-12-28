@@ -1,4 +1,4 @@
-// Prueba sin navegador (23 dic 2026): las 8 criaturas nuevas de los capítulos II a V (hojas de Yesli).
+// Prueba sin navegador (23 dic 2026): las 8 criaturas nuevas de los capítulos II a V (hojas de Yesli) y las 4 del Cap. VIII.
 // Para cada una simula a Lumi junto a ella, pegando cada vez que la aguja deja, y comprueba que:
 //  · la criatura llega a su ataque (y hiere a Lumi, o lanza su gota / onda / polvo),
 //  · en sus estados protegidos la aguja rebota (no le quita vida),
@@ -21,7 +21,7 @@ const nada = () => {};
 const img = (x, y) => ({ x, y, active: true, scaleX: 1, scaleY: 1, escBase: 1, rotation: 0, alpha: 1, setFlipX() { return this; }, setTexture(k) { this.k = k; return this; }, setTint() { return this; }, clearTint() { return this; },
   setTintFill() { return this; }, setPosition(a, b) { this.x = a; this.y = b; return this; }, setScale() { return this; }, setAlpha(a) { this.alpha = a; return this; } });
 const gfx = () => ({ clear() { return this; }, fillStyle() { return this; }, fillRoundedRect() { return this; }, fillRect() { return this; } });
-const assets = new Set(); for (const c of ['bosque2', 'ruinas', 'fisura', 'tejido']) for (const f of fs.readdirSync(path.join(R, 'assets', c))) assets.add('a/' + c + '/' + f.replace(/\.(png|jpe?g|webp)$/, ''));
+const assets = new Set(); for (const c of ['bosque2', 'ruinas', 'fisura', 'tejido', 'nieve']) for (const f of fs.readdirSync(path.join(R, 'assets', c))) assets.add('a/' + c + '/' + f.replace(/\.(png|jpe?g|webp)$/, ''));
 const faltan = new Set();
 function probar(tipo, lumi) {
   const N = NUEVOS[tipo], suelo = 500;
@@ -30,7 +30,7 @@ function probar(tipo, lumi) {
     numero: (x, y, t) => { if (/^¡/.test(t) && !/Furia|Remendado/.test(t)) sc.rebotes++; }, sparks: { explode: nada }, efectoAguja: nada, habilidadAguja: nada, numeroGolpe: nada, barraQuieta: nada, colorDestello: () => 0xffffff, cameras: { main: { shake: nada } }, hint: nada, tweens: { add: nada },
     textures: { exists: k => { if (k.startsWith('a/') && !assets.has(k)) faltan.add(k); return assets.has(k); } },
     remendado: false, remendar(e) { sc.remendado = true; e.vivo = false; }, L: { links: [] }, drawThreadBar: nada, resbalar: nada,
-    gotaTinta: () => sc.tiros++, ondaHongo: () => sc.tiros++, polvoPolilla: () => sc.tiros++, bichoArdilla: () => ({}) };
+    bolaNieve8: () => sc.tiros++, copoBuho8: () => sc.tiros++, rafagaDragon8: () => sc.tiros++, carambanosDragon8: () => sc.tiros++, L: { islands: [{ x: 100, top: 500, w: 200 }] }, gotaTinta: () => sc.tiros++, ondaHongo: () => sc.tiros++, polvoPolilla: () => sc.tiros++, bichoArdilla: () => ({}) };
   for (const n in M) sc[n] = (...a) => M[n].call(sc, s, ...a);
   sc.herirLumi = e => { sc.heridas++; sc.invulHasta = sc.time.now + 1300; sc.nuevoTrasMorder(e, sc.time.now); };
   const y = N.vuela ? c.y : suelo + 2;
@@ -54,6 +54,8 @@ const casos = {
   tinta: [{ x: 246, sigue: true }, 'ataque'], hongo: [{ x: 246, sigue: false }, 'salto'], gargola: [{ x: 230, sigue: false }, 'picada'],
   escarabajo: [{ x: 246, sigue: false }, 'rodar'], sombra: [{ x: 250, sigue: false }, 'brillo'], polilla: [{ x: 226, sigue: true }, 'ataque'],
   lanzadera: [{ x: 262, sigue: false }, 'girar'], cangrejo: [{ x: 246, sigue: false }, 'ataque'],
+  // Cap. VIII (27 dic 2026)
+  muneco: [{ x: 246, sigue: true }, 'lanzar'], pinguino: [{ x: 262, sigue: false }, 'panza'], buho: [{ x: 210, sigue: true }, 'bajar'], dragon: [{ x: 230, sigue: true }, 'cansado'],
 };
 for (const [tipo, [lumi, ataque]] of Object.entries(casos)) {
   const r = probar(tipo, lumi);
@@ -66,7 +68,7 @@ for (const [tipo, [lumi, ataque]] of Object.entries(casos)) {
 ok(faltan.size === 0, 'faltan cuadros: ' + [...faltan].join(', '));
 for (const t of Object.keys(NUEVOS)) {
   ok(src.includes(`{ tipo: '${t}', nombre:`), t + ': no está en la galería Criaturas');
-  ok(new RegExp(`\\{ tipo: '${t}', x: \\d+`).test(src), t + ': no está en ningún nivel');
+  ok(new RegExp(`\\{ tipo: '${t}', x: \\d+`).test(src) || src.includes(`{"tipo":"${t}","x":`), t + ': no está en ningún nivel');   // los del Cap. VIII van en JSON (bloque <cap8-niveles>)
   for (const k of ['remendarse1', 'remendarse4', 'golpe1', 'golpe2', NUEVOS[t].cuadro0]) ok(assets.has('a/' + NUEVOS[t].carpeta + '/' + t + '_' + k), t + ': falta ' + k);
 }
 if (fallos.length) { console.log('FALLAS:\n - ' + fallos.join('\n - ')); process.exit(1); } else console.log('TODO CORRECTO');

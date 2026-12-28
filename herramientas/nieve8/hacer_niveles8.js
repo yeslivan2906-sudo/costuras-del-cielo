@@ -170,7 +170,7 @@ function completar(V) {
   }
   // 8-12: el dragón de escarcha espera arriba, en el piso de la puerta; no deja pasar hasta remendarlo
   if (n === 12) { const cx = (Math.min(V.J.x, V.K.x) + Math.max(V.J.x + V.J.w, V.K.x + V.K.w)) / 2;
-    V.criaturas.push({ tipo: 'dragon', x: Math.round(cx), y: TOPF - 150, desde: 120, hasta: 960, vida: 900, suelo: TOPF, arena: true, monedasX: [Math.min(V.J.x, V.K.x) + 20, Math.max(V.J.x, V.K.x) + 100], regreso: { x: V.J.x + 40, y: TOPF - 15 } }); }
+    V.criaturas.push({ tipo: 'dragon', x: Math.round(cx), y: TOPF - 150, desde: 120, hasta: 960, vida: 520, suelo: TOPF, arena: true, monedasX: [Math.min(V.J.x, V.K.x) + 20, Math.max(V.J.x, V.K.x) + 100], regreso: { x: V.J.x + 40, y: TOPF - 15 } }); }
   // carámbanos: cuelgan bajo las islas y caen cuando Lumi pasa por debajo (desde el 8-3)
   if (n >= 3) for (let i = 0; i < F - 1; i++) {
     if (R() < (n >= 7 ? 0.25 : 0.5)) continue;
