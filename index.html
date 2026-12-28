@@ -2055,7 +2055,11 @@ const carreteRayoCuadro = (estado, t) => ({
   rayo: ['rayo', 'rayo_1', 'rayo_2'][Math.floor(t / 70) % 3] });
 // CARRETERAYO-FIN
 const piezaR = (sc, n) => 'a/' + ((sc && sc.L && sc.L.piezas) || 'ruinas') + '/' + n;
-const capAbierto = n => n === 1 || (n <= 5 && Tienda.owns('pase_nube')) || Tienda.owns('cielo_completo') || Tienda.owns('capitulo_' + n) || !!(Save.data.capAbiertos || {})[n];
+// 28 dic 2026 (Yesli: «cuando se pase el cap 1 se pueda pasar el 2»): terminar el último nivel de un capítulo abre el siguiente
+// (II–V), sin anuncios ni diamantes; también para partidas viejas, porque se mira lo que ya está completado
+const capAnteriorTerminado = n => { const prev = n === 2 ? CAP1 : n === 3 ? CAP2 : n === 4 ? CAP3 : n === 5 ? CAP4 : null;
+  const ult = prev && prev.length ? prev[prev.length - 1] : null; return !!(ult && Save.data && (Save.data.completados || {})[ult.key]); };
+const capAbierto = n => n === 1 || capAnteriorTerminado(n) || (n <= 5 && Tienda.owns('pase_nube')) || Tienda.owns('cielo_completo') || Tienda.owns('capitulo_' + n) || !!(Save.data.capAbiertos || {})[n];
 // el próximo capítulo ya hecho que sigue cerrado (para el botón del mapa y la Tienda)
 const capPorAbrir = () => MUNDOS.find(m => m.ready && !capAbierto(m.n));
 const abrirCapitulo = n => { (Save.data.capAbiertos = Save.data.capAbiertos || {})[n] = true; Save.save(); };
@@ -16183,6 +16187,8 @@ class Mundos extends Phaser.Scene {
     // capítulo recién abierto: su isla y su hilo cogen color (el gris se desvanece con brillitos) y queda guardado
     recienAbiertos.forEach(([n, grises], i) => { const I = MAPA_ISLAS.islas[n];
       tw({ targets: grises, alpha: 0, duration: 1500, delay: 900 + i * 500, ease: 'Sine.easeInOut', onStart: () => { Sfx.bloom();
+        // 28 dic: si se abrió por terminar el capítulo anterior (no con anuncios ni diamantes, que ya avisan), se dice
+        if (n > 1 && n <= 5 && capAnteriorTerminado(n) && !(Save.data.capAbiertos || {})[n]) aviso(this, `¡Capítulo ${['', 'I', 'II', 'III', 'IV', 'V'][n]} abierto!`);
         for (let j = 0; j < 14; j++) { const c = this.add.image(s(RF(I.x + 10, I.x1 - 10)), s(RF(I.y + 10, I.y1 - 10)), 'spark').setTint(0xfff0b0).setAlpha(0).setBlendMode(Phaser.BlendModes.ADD).setDepth(0.9);
           tw({ targets: c, alpha: { from: 0, to: 1 }, scale: { from: 0.3, to: 0.9 }, angle: 180, duration: 500, yoyo: true, delay: j * 70, onComplete: () => c.destroy() }); } },
         onComplete: () => grises.forEach(o => o.destroy()) });
