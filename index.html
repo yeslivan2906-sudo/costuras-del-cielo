@@ -2335,6 +2335,15 @@ const Nube = {
     this.pronto(3000);   // sube lo que haya (también lo mezclado al abrir)
   }
 };
+// MODO REVISAR (solo página de prueba, 29 dic 2026, Yesli: «dame el acceso a todos los cap para revisar»): con window.REVISAR_TODO
+// o ?revisar=1 se juega en una partida aparte (no toca la partida normal ni la nube) con todos los capítulos y niveles abiertos.
+const REVISAR = (() => { try { return window.REVISAR_TODO === true || /[?&]revisar=1/.test(location.search); } catch (e) { return false; } })();
+if (REVISAR) { Save.key += '_revisar'; Save.COPIA += '_revisar'; Save.IDB += '_revisar'; Nube.lista = () => false; window.TAPIZ_PRUEBA = true; window.TAPIZ_ABIERTA_PRUEBA = true;
+  const cargar0 = Save.load.bind(Save);
+  Save.load = function () { const r = cargar0(); try { const d = this.data, c = d.completados = d.completados || {}, a = d.capAbiertos = d.capAbiertos || {};
+    [typeof CAP1 !== 'undefined' && CAP1, typeof CAP2 !== 'undefined' && CAP2, typeof CAP3 !== 'undefined' && CAP3, typeof CAP4 !== 'undefined' && CAP4, typeof CAP5 !== 'undefined' && CAP5,
+     typeof CAP6 !== 'undefined' && CAP6, typeof CAP7 !== 'undefined' && CAP7, typeof CAP8 !== 'undefined' && CAP8].forEach((C, i) => { a[i + 1] = true; (C || []).forEach(l => { if (!c[l.key]) c[l.key] = true; }); });
+    d.duelo5 = true; d.jugado = true; } catch (e) {} return r; }; }
 
 // ---------- Tienda y anuncios ----------
 // · En el navegador (página de prueba) sigue en MODO PRUEBA: simula compras y anuncios sin cobrar nada.
