@@ -11,11 +11,11 @@ const { definir } = require('./leer_niveles.js');
 const CAP2 = definir('CAP2');
 // qué se suma en cada nivel (sube poco a poco: una mecánica nueva cada dos niveles y al final todas juntas)
 const PLAN = {
-  bosque2_1:  { lianas: 1, criaturas: ['ardilla', 'tinta'] },
+  bosque2_1:  { lianas: 1, criaturas: ['rana', 'tinta'] },
   bosque2_2:  { lianas: 2, criaturas: ['hongo'] },
   bosque2_3:  { raices: 2, criaturas: ['tinta'] },
   bosque2_4:  { raices: 3, lianas: 1, criaturas: ['hongo'] },
-  bosque2_5:  { lluvia: [0.0, 0.6], raices: 1, criaturas: ['ardilla'] },
+  bosque2_5:  { lluvia: [0.0, 0.6], raices: 1, criaturas: ['caracol'] },
   bosque2_6:  { lluvia: [0.0, 1.0], raices: 2, criaturas: ['tinta'] },
   bosque2_7:  { arboles: 2, criaturas: ['hongo'] },
   bosque2_8:  { arboles: 2, lluvia: [0.0, 0.5], criaturas: ['tinta'] },
@@ -38,6 +38,9 @@ for (const L of CAP2) {
   const ocupado = (i, x, r) => [...(L.acertijos || []), L.door, L.spawn, ...(L.controles || [])].some(o => o && Math.abs(o.y - i.top) < 4 && Math.abs(o.x - x) < r);
   const esPuerta = i => Math.abs(L.door.y - i.top) < 4 && enIsla(i, L.door.x), esInicio = i => Math.abs(L.spawn.y - i.top) < 4 && enIsla(i, L.spawn.x);
   const tareas = [];
+  // ---- LA ARDILLA YA NO ESTÁ EN EL II (29 dic 2026, Yesli: «porque siempre ardilla»): rana de origami y caracol de papel, alternados ----
+  let alt = 0; R.cambiaCriaturas = [];
+  L.criaturas.forEach((c, k) => { if (c.tipo === 'ardilla') R.cambiaCriaturas.push([k, alt++ % 2 ? 'caracol' : 'rana']); });
   // ---- CRIATURAS: más de las del capítulo, en islas sin criatura (lejos del inicio y de la puerta) ----
   if (P.criaturas) {
     const vidas = L.criaturas.map(c => c.vida).sort((a, b) => a - b), vida = Math.round((vidas[vidas.length - 1] || 60) * 1.1 / 5) * 5;
