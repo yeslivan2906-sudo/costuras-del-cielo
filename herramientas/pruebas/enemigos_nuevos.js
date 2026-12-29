@@ -55,6 +55,8 @@ const casos = {
   escarabajo: [{ x: 246, sigue: false }, 'rodar'], sombra: [{ x: 250, sigue: false }, 'brillo'], polilla: [{ x: 226, sigue: true }, 'ataque'],
   lanzadera: [{ x: 262, sigue: false }, 'girar'], cangrejo: [{ x: 246, sigue: false }, 'ataque'],
   // Cap. VIII (27 dic 2026)
+  // Cap. II (29 dic 2026): reemplazan a la ardilla en el Bosque de Papel
+  rana: [{ x: 246, sigue: false }, 'salto'], caracol: [{ x: 246, sigue: false }, 'esconder'],
   muneco: [{ x: 246, sigue: true }, 'lanzar'], pinguino: [{ x: 262, sigue: false }, 'panza'], buho: [{ x: 210, sigue: true }, 'bajar'], dragon: [{ x: 230, sigue: true }, 'cansado'],
 };
 for (const [tipo, [lumi, ataque]] of Object.entries(casos)) {

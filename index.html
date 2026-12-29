@@ -1754,9 +1754,9 @@ const CARGA_SABIAS = [
 </script>
 <!-- /PANTALLA-CARGA -->
 <!-- Los paquetes de imágenes van DESPUÉS de la pantalla de carga, para que ella salga mientras el teléfono los lee -->
-<script src="assets/paquete_assets.js?v=dd75727c01"></script>
+<script src="assets/paquete_assets.js?v=d21bc19f15"></script>
 <script>window.cargaAvance && cargaAvance(0.25);</script>
-<script src="assets/paquete_assets2.js?v=bfa0ab0e67"></script>
+<script src="assets/paquete_assets2.js?v=9d9b64f3f6"></script>
 <script>window.cargaAvance && cargaAvance(0.42);</script>
 <script src="assets/paquete_assets3.js?v=6aa651ee75"></script>
 <script>window.cargaAvance && cargaAvance(0.58);</script>
@@ -17112,9 +17112,9 @@ const NUEVOS = {
   cangrejo:   { carpeta: 'tejido', alto: 32, vuela: false, hw: 18, sombra: 38, inicio: 'patrulla', cuadro0: 'caminar1',
     pista: 'Nube: ¡un dedal cangrejo! Por delante sus pinzas son duras. Sáltale por encima y golpéalo por detrás, o cuando quede atascado.' },
   // Cap. II (29 dic 2026, Yesli eligió «Rana y erizo» y luego «Caracol de papel»; arte de su ChatGPT): reemplazan a las ardillas del II
-  rana:       { carpeta: 'bosque2', alto: 30, vuela: false, hw: 17, sombra: 34, inicio: 'quieta', cuadro0: 'quieta1',
+  rana:       { carpeta: 'bosque2', alto: 40, vuela: false, hw: 17, sombra: 34, inicio: 'quieta', cuadro0: 'quieta1',
     pista: 'Nube: ¡una rana de origami! Se agacha y salta hacia ti: apártate y pégale cuando aterrice mareada.' },
-  caracol:    { carpeta: 'bosque2', alto: 28, vuela: false, hw: 18, sombra: 38, inicio: 'patrulla', cuadro0: 'caminar1',
+  caracol:    { carpeta: 'bosque2', alto: 32, vuela: false, hw: 18, sombra: 38, inicio: 'patrulla', cuadro0: 'caminar1',
     pista: 'Nube: ¡un caracol de papel! Escondido en su concha la aguja rebota. Espera a que saque la cabeza y pégale.' },
   // Cap. VIII «Nieve de algodón» (27 dic 2026): enemigos propios que no salen en otro capítulo (Yesli: «no quiero que los repitas»)
   muneco:     { carpeta: 'nieve', alto: 38, vuela: false, hw: 16, sombra: 34, inicio: 'quieto', cuadro0: 'quieto1',
@@ -26571,7 +26571,7 @@ class Game extends Phaser.Scene {
     const t = e.c.tipo, st = e.estado;
     if (t === 'tinta') { e.estado = 'descanso'; e.t = now; }
     else if (t === 'rana') { if (st !== 'salto') { e.estado = 'descanso'; e.t = now; } }
-    else if (t === 'caracol') { e.estado = 'esconder'; e.t = now; }
+    else if (t === 'caracol') { if (st !== 'esconder') { e.estado = 'esconder'; e.t = now; } else e.dir = -e.dir; }   // rodando: rebota y sigue su vuelta
     else if (t === 'gargola') { e.estado = 'regreso'; e.t = now; }
     else if (t === 'escarabajo' && st === 'rodar') { e.estado = 'patas'; e.t = now; }
     else if (t === 'sombra') { e.estado = 'flotar'; e.t = now; e.brilloEn = now + 1800; }
