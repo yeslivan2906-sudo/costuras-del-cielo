@@ -1638,7 +1638,54 @@ function verHistoria(cap, alTerminar) {
       entraLumi('lumi_espalda_aguja', 330, t, 420); entraNube('nube_feliz', 580, 820, t);
     }
   ];
-  const DIRIGE = cap1 ? DIRIGE1 : String(cap) === '2' ? DIRIGE2 : String(cap) === '2fin' ? DIRIGE2F : String(cap) === '3' ? DIRIGE3 : String(cap) === '3fin' ? DIRIGE3F : String(cap) === '4' ? DIRIGE4 : String(cap) === '4fin' ? DIRIGE4F : String(cap) === '5' ? DIRIGE5 : String(cap) === '5fin' ? DIRIGE5F : String(cap) === '5fin2' ? DIRIGE5F2 : String(cap) === 'vecina' ? DIRIGEV : String(cap) === '6' ? DIRIGE6 : String(cap) === '6fin' ? DIRIGE6F : String(cap) === '7' ? DIRIGE7 : String(cap) === '7fin' ? DIRIGE7F : String(cap) === '8' ? DIRIGE8 : String(cap) === '8fin' ? DIRIGE8F : [];
+  // TAPIZ 1 «La Gran Carpa» (capítulo interno 9): la carpa desafinada, el rugido detrás del telón, y al final el aprendiz con el hilo maestro
+  const DIRIGE9 = [
+    (c, t, d) => {   // 9·1 · música desafinada: hebras grises cruzan entre los banderines; Lumi llega de espaldas
+      hebrasGrises(.3, 0, 720, 120, 520); entraLumi('lumi_espalda_aguja', 300, t); entraNube('nube_preocupado', 570, 900, t, 1);
+    },
+    (c, t, d) => {   // 9·2 · «puntadas grises»: un brillo gris palpita sobre la carpa
+      brillo(c, 170, 560, 170, '170,170,185', .22 + .06 * Math.sin(t / 300)); hebrasGrises(.25, 0, 400, 500, 800);
+      entraLumi('lumi_escucha', 260, t, 320); entraNube('nube_preocupado', 550, 880, t, 1);
+    },
+    (c, t, d) => {   // 9·3 · el rugido: la pantalla tiembla un poco
+      if (t > 600 && !d.r) { d.r = 1; ES[n].sacudir = performance.now(); sViento(); }
+      entraLumi('lumi_asombro', 300, t, 300); entraNube('nube_preocupado', 560, 880, t, 1);
+    },
+    (c, t, d) => {   // 9·4 · «¡Cosamos la carpa!»: Lumi rebota y suben chispas doradas y rosadas
+      const decide = tHabla + 250, ka = ease(t / 900);
+      if (t < decide) pon('lumi_espalda_aguja', 360, 1000 + 60 * (1 - ka), 450, { a: ka, sy: resp(t) });
+      else { const r = rebote(t, decide); pon('lumi_espalda_aguja', 360, 1000 - salto(t, decide), 450, { sx: 1 + r, sy: (1 - r) * resp(t) }); if (!d.dec) { d.dec = 1; sBrillo(); } }
+      if (R() < .3) part({ x: R() * 720, y: 900 + R() * 200, vx: (R() - .5) * .4, vy: -.6 - R() * .4, max: 160, s: 2 + R() * 2, c: R() < .5 ? '255,215,120' : '255,160,200' });
+      entraNube('nube_feliz', 590, 780, t);
+    }
+  ];
+  const DIRIGE9F = [
+    (c, t, d) => {   // 9F·1 · la carpa vuelve a sonar: confeti dorado y rosado
+      if (!d.b) { d.b = 1; sBrillo(); }
+      if (R() < .5) part({ x: R() * 720, y: 300 + R() * 200, vx: (R() - .5) * .6, vy: .4 + R() * .6, max: 220, s: 2 + R() * 3, c: R() < .5 ? '255,215,120' : '255,150,200' });
+      entraLumi('lumi_espalda_aguja', 300, t); entraNube('nube_feliz', 560, 880, t);
+    },
+    (c, t, d) => {   // 9F·2 · «el hilo maestro ya no está»: un hueco de brillo que se apaga
+      const lat = Math.max(0, Math.cos(t / 700)); brillo(c, 360, 420, 150, '255,215,120', .3 * lat);
+      entraLumi('lumi_escucha', 250, t, 320); entraNube('nube_preocupado', 540, 880, t, 1);
+    },
+    (c, t, d) => {   // 9F·3 · el aprendiz aparece a la derecha con su hilo gris
+      const ka = ease((t - 200) / 900); aprendiz('cap5_aprendiz_listo', 560 + 80 * (1 - ka), 1000, 580, t, { a: ka });
+      if (t > 200 && !d.v) { d.v = 1; sViento(); }
+      hebrasGrises(.25, 380, 720, 600, 1000); entraLumi('lumi_espalda_aguja', 180, t);
+    },
+    (c, t, d) => {   // 9F·4 · se va corriendo hacia el valle (a la derecha)
+      const kh = ease((t - 200) / 4000); aprendiz('cap5_aprendiz_huye', 500 + 110 * kh, 1000, 560, t, { a: 1 - ease((t - 7000) / 700) });
+      hebrasGrises(.3, 400, 720, 700, 1000); entraLumi('lumi_asombro', 200, t, 300); entraNube('nube_preocupado', 380, 860, t, 1);
+    },
+    (c, t, d) => {   // 9F·5 · «Lo seguiremos»: Lumi rebota
+      const decide = tHabla + 250, ka = ease(t / 900);
+      if (t < decide) pon('lumi_espalda_aguja', 360, 1000 + 60 * (1 - ka), 450, { a: ka, sy: resp(t) });
+      else { const r = rebote(t, decide); pon('lumi_espalda_aguja', 360, 1000 - salto(t, decide), 450, { sx: 1 + r, sy: (1 - r) * resp(t) }); if (!d.dec) { d.dec = 1; sBrillo(); } }
+      entraNube('nube_feliz', 590, 780, t);
+    }
+  ];
+  const DIRIGE = cap1 ? DIRIGE1 : String(cap) === '2' ? DIRIGE2 : String(cap) === '2fin' ? DIRIGE2F : String(cap) === '3' ? DIRIGE3 : String(cap) === '3fin' ? DIRIGE3F : String(cap) === '4' ? DIRIGE4 : String(cap) === '4fin' ? DIRIGE4F : String(cap) === '5' ? DIRIGE5 : String(cap) === '5fin' ? DIRIGE5F : String(cap) === '5fin2' ? DIRIGE5F2 : String(cap) === 'vecina' ? DIRIGEV : String(cap) === '6' ? DIRIGE6 : String(cap) === '6fin' ? DIRIGE6F : String(cap) === '7' ? DIRIGE7 : String(cap) === '7fin' ? DIRIGE7F : String(cap) === '8' ? DIRIGE8 : String(cap) === '8fin' ? DIRIGE8F : String(cap) === '9' ? DIRIGE9 : String(cap) === '9fin' ? DIRIGE9F : [];
 
   // ---------- tomas anchas: quieta 1,7 s → paneo suave 3,6 s (con un poco de acercamiento) → quieta → se desvanece en 0,8 s ----------
   function toma(m, es, t, cierre) {
@@ -24743,14 +24790,14 @@ class Game extends Phaser.Scene {
   texturaCarpa(k, w, h, fn) { if (this.textures.exists(k)) return k; const g = this.make.graphics({ add: false }); fn(g); g.generateTexture(k, w, h); g.destroy(); return k; }
   // LAS TRES GALERAS: el mago esconde la pelota bajo uno de los tres sombreros y los revuelve; hay que tocar el que la tiene.
   miniGaleras(M) {
-    const { sf, D, A } = M, RONDAS = A.rondas || [4, 6, 8], X = [104, 180, 256], Y = 382, COL = [0x7a3aa8, 0x2f6fc0, 0xe0508a];
+    const { sf, D, A } = M, RONDAS = A.rondas || [4, 6, 8], X = [101, 180, 259], Y = 382, COL = [0x7a3aa8, 0x2f6fc0, 0xe0508a];
     let seed = A.semilla || 7; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
     const kH = ['morada', 'azul', 'rosada'].map((n, i) => this.textures.exists('a/carpa/galera_' + n) ? 'a/carpa/galera_' + n : this.texturaCarpa('galera_dib' + i, 90, 100, g => {
       g.fillStyle(COL[i]); g.fillRoundedRect(18, 4, 54, 74, 8); g.fillEllipse(45, 84, 88, 22); g.fillStyle(0xf2c14e); g.fillRect(18, 58, 54, 10); }));
     const kB = this.textures.exists('a/carpa/foca_pelota1') ? 'a/carpa/foca_pelota1' : this.texturaCarpa('pelota_dib', 30, 30, g => { g.fillStyle(0xe0508a); g.fillCircle(15, 15, 14); g.fillStyle(0xf2c14e); g.fillCircle(15, 15, 6); });
     const bola = sf(this.add.image(s(X[1]), s(Y + 6), kB).setDepth(D + 3.5)); bola.setScale(s(30) / bola.height); bola.setVisible(false);
     const gs = sf(this.add.graphics().setDepth(D + 3.2)); X.forEach(x => { gs.fillStyle(0x2a1430, 0.25); gs.fillEllipse(s(x), s(Y + 22), s(70), s(14)); });
-    const hats = kH.map((k, i) => { const o = sf(this.add.image(s(X[i]), s(Y + 20), k).setOrigin(0.5, 1).setDepth(D + 4)); o.setScale(s(84) / o.height); o.esc = o.scale; o.slot = i;
+    const hats = kH.map((k, i) => { const o = sf(this.add.image(s(X[i]), s(Y + 20), k).setOrigin(0.5, 1).setDepth(D + 4)); o.setScale(Math.min(s(84) / o.height, s(74) / o.width)); o.esc = o.scale; o.slot = i;
       o.setInteractive({ useHandCursor: true }); o.on('pointerdown', () => M.tocar(i)); return o; });
     const info = sf(this.add.text(s(180), s(258), '', { fontFamily: TITLE_FONT, fontSize: s(13) + 'px', color: '#fff4dc', fontStyle: 'bold', stroke: '#5a1e48', strokeThickness: s(3) }).setOrigin(0.5).setDepth(D + 5));
     M.ronda = 0; M.bajo = 0; M.eligiendo = false; M.mostrando = false;
@@ -24821,7 +24868,7 @@ class Game extends Phaser.Scene {
     const g = sf(this.add.graphics().setDepth(D + 3)); g.lineStyle(s(3), 0xf2c14e, 1); g.beginPath(); g.moveTo(s(66), s(296));
     for (let x = 66; x <= 294; x += 6) { const t = (x - 66) / 228; g.lineTo(s(x), s(296 + Math.sin(t * Math.PI) * 30)); } g.strokePath();
     const ban = pos.map(([x, y], i) => { const k = this.textures.exists('a/carpa/banderin_' + NOM[i]) ? 'a/carpa/banderin_' + NOM[i] : this.texturaCarpa('banderin_dib' + i, 60, 80, q => { q.fillStyle(COL[i]); q.fillTriangle(2, 2, 58, 2, 30, 78); q.lineStyle(3, 0xfff1b0); q.strokeTriangle(8, 8, 52, 8, 30, 66); });
-      const o = sf(this.add.image(s(x), s(y - 20), k).setOrigin(0.5, 0).setDepth(D + 4)); o.setScale(s(78) / o.height); o.esc = o.scale; o.setInteractive({ useHandCursor: true }); o.on('pointerdown', () => M.tocar(i)); return o; });
+      const o = sf(this.add.image(s(x), s(y - 20), k).setOrigin(0.5, 0).setDepth(D + 4)); o.setScale(Math.min(s(78) / o.height, s(50) / o.width)); o.esc = o.scale; o.setInteractive({ useHandCursor: true }); o.on('pointerdown', () => M.tocar(i)); return o; });
     const info = sf(this.add.text(s(180), s(440), '', { fontFamily: TITLE_FONT, fontSize: s(13) + 'px', color: '#fff4dc', fontStyle: 'bold', stroke: '#5a1e48', strokeThickness: s(3) }).setOrigin(0.5).setDepth(D + 5));
     const encender = (i, ms = 380) => { const o = ban[i]; o.setTint(0xfff6c8); this.tweens.killTweensOf(o); o.angle = 0;
       this.tweens.add({ targets: o, angle: { from: -14, to: 14 }, duration: 110, yoyo: true, repeat: 1, onComplete: () => { o.angle = 0; } });
@@ -26980,13 +27027,13 @@ class Game extends Phaser.Scene {
     const L = this.L, pie = p.body.bottom / U;
     if (!H.activa && pie < L.spawn.y - 180) { H.activa = true; this.hint('Nube: ¡el león del hilo gris nos persigue! ¡Sube rápido y no te quedes abajo!', 4500, true); this.cameras.main.shake(200, 0.004); }
     if (H.activa && !this.mini && !this.talking && !this.paused && !this.won && H.linea > H.tope) H.linea -= H.vel * dt;
-    const fondo = Math.min(L.worldH + 180, H.linea + 50);
+    const fondo = Math.min(L.worldH + 180, H.linea + 210);   // el león y la línea quedan por encima de los botones de abajo
     this.cameras.main.setBounds(0, s(L.camTop), s(H.WW), s(Math.max(200, fondo - L.camTop)));   // la pantalla no baja de la línea: sube sola
     H.sombra.setY(s(H.linea)); H.borde.setY(s(H.linea));
-    H.x += H.dir * (H.activa ? 150 : 60) * dt; if (H.x > H.WW - 70) { H.x = H.WW - 70; H.dir = -1; } if (H.x < 70) { H.x = 70; H.dir = 1; }
+    { const meta = Phaser.Math.Clamp(p.x / U + Math.sin(time / 900) * 60, 70, H.WW - 70), dx = meta - H.x; if (Math.abs(dx) > 4) { H.dir = Math.sign(dx); H.x += H.dir * Math.min(Math.abs(dx), (H.activa ? 150 : 70) * dt); } }   // el león corre debajo de Lumi
     const rugir = time < H.rugido + 700, kc = rugir ? 'a/carpa/leon_girar1' : 'a/carpa/leon_correr' + (1 + Math.floor(time / 90) % 4);
     if (this.textures.exists(kc) && H.leon.setTexture) { H.leon.setTexture(kc); H.leon.setScale(s(96) / H.leon.height); H.leon.setFlipX(H.dir < 0); }
-    H.leon.setPosition(s(H.x), s(H.linea + 14));
+    H.leon.setPosition(s(H.x), s(H.linea + 6));
     if (H.activa && time > H.rugido + 5200) { H.rugido = time; (Sfx.play('rugido') || Sfx.tone(90, 0.35, 'sawtooth', 0.05, 60)); }
     // atrapada: pierde un corazón y vuelve a la isla más baja que queda por encima de la línea
     if (H.activa && pie > H.linea + 8 && time >= this.invulHasta && !this.won) {
