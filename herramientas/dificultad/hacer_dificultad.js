@@ -119,7 +119,7 @@ for (const cap of [2, 3, 4, 5, 6, 7, 8]) {
   });
 }
 for (const cap of [3, 4, 5, 6, 7, 8]) CAPS[cap].forEach((L, i) => {
-  const M = meta[cap][i], R = { criaturas: [], vidas: [], acertijos: [], cambiaAcertijos: [], puas: [], carambanos: [], tareas: [], cambiaTareas: {}, moviles: [], quitaLedges: [] };
+  const M = meta[cap][i], R = { criaturas: [], vidas: [], acertijos: [], cambiaAcertijos: [], puas: [], carambanos: [], tareas: [], cambiaTareas: {}, moviles: [], quitaLedges: [], descosidos: [], bloques: [], persecuciones: [] };
   const oc = ocupado(L), usados = {}, n = i + 1;
   // 1) vida de los enemigos que ya están (VI-VIII): que la media llegue a la meta
   const vm = vidaMedia(L);
@@ -197,7 +197,7 @@ for (const cap of [3, 4, 5, 6, 7, 8]) CAPS[cap].forEach((L, i) => {
   // 8) PLATAFORMAS QUE SE MUEVEN (III-V, 29 dic 2026, Yesli eligió «Plataformas que se mueven»): repisas sueltas del nivel
   // pasan a moverse de lado con la repisa del kit de su capítulo; en cada vuelta pasan por su sitio, así el camino sigue igual
   if (cap >= 3 && cap <= 5) {
-    const cuantas = cap === 3 ? (n >= 4) + (n >= 10) : cap === 4 ? (n >= 2) + (n >= 8) : 1 + (n >= 6);
+    const cuantas = cap === 3 ? (n >= 4) + (n >= 10) : cap === 4 ? (n >= 2) + (n >= 8) : cap === 5 && n === 12 ? 4 : 1 + (n >= 6);   // 5-12: más (Yesli: «más retos» en el 5-12)
     const pt = o => Array.isArray(o) ? { x: o[0], y: o[1] } : { x: o.x, y: o.y != null ? o.y : o.top != null ? o.top : o.suelo };
     const cosas = ['items', 'criaturas', 'acertijos', 'controles', 'puas', 'leaves', 'anchors', 'hongos', 'palancas', 'estatuas', 'deco', 'frutas']
       .flatMap(k => Array.isArray(L[k]) ? L[k] : []).concat(R.criaturas, R.acertijos, R.puas, [L.door || {}], (L.links || []).flatMap(l => [l.a, l.b, l].filter(Boolean)))
@@ -212,11 +212,26 @@ for (const cap of [3, 4, 5, 6, 7, 8]) CAPS[cap].forEach((L, i) => {
       mv.push({ k, m: { x: g.x, top: g.top, w: g.w, dx, dy: 0, periodo: 5200 + 400 * (k % 3) - 120 * n, img: 'a/arboles/kit_' + cap + '_1_repisa' } });
     });
     if (mv.length) { R.quitaLedges = mv.map(v => v.k); R.moviles = mv.map(v => v.m); }
+    // 5-12 (Yesli eligió «Más pisos y plataformas»): repisas que se caen al pisarlas, seguidas de las que se mueven
+    if (cap === 5 && n === 12) { const ya = new Set(mv.map(v => v.k)), caen = [];
+      (L.ledges || []).forEach((g, k) => { if (caen.length >= 5 || ya.has(k) || g.w > 80) return;
+        if (cosas.some(q => q.x > g.x - 14 && q.x < g.x + g.w + 14 && q.y > g.top - 100 && q.y < g.top + 12)) return;
+        caen.push(k); (R.descosidos = R.descosidos || []).push({ x: g.x, top: g.top, w: g.w, img: 'a/arboles/kit_5_1_repisa' }); });
+      R.quitaLedges = (R.quitaLedges || []).concat(caen); }
   }
   // 10) SALAS SECRETAS DE PREMIO (III-V, 29 dic 2026, Yesli eligió «Salas secretas de premio»): una columna rota del kit esconde
   // un paso con monedas; en los niveles 3, 7 y 11 de cada capítulo, en un rincón libre del nivel
   if (cap >= 3 && cap <= 5 && (cap === 3 ? [4, 7, 11] : [3, 7, 11]).includes(n)) {
     const p = poner(L, oc, 46, usados); if (p) { oc.push([p.I.top, p.mid - 23, p.mid + 23]); R.salas = [{ x: p.mid, y: p.I.top }]; } else console.warn('sin lugar para sala secreta', L.id);
+  }
+  // 11) 5-12 MÁS RETOS (29 dic 2026, Yesli: «que el nivel 12 del cap 5 tenga más retos»; eligió huida y bloques sorpresa):
+  // huida: el telar se descose debajo de Lumi en el tramo de las escaleras (4950 → 4290) y hay que subir sin parar;
+  // bloques sorpresa de botón en el aire sobre 4 islas, que sueltan monedas al pegarles con la cabeza
+  if (cap === 5 && n === 12) {
+    R.persecuciones = [{ desde: 4950, hasta: 4290, vel: 24 }];
+    // los bloques van en el aire: sobre las islas anchas (centro de su tramo libre más ancho), fuera del tramo de la huida
+    const anchas = (L.islands || []).filter(I => I.w >= 200 && I.top > 3400 && (I.top < 4290 || I.top > 4950) && I.top < 5700);
+    anchas.slice(0, 4).forEach(I => (R.bloques = R.bloques || []).push({ x: Math.round(I.x + I.w * 0.6), y: I.top - 78 }));
   }
   // 7) misiones de remendar al día con los enemigos que quedan
   const todos = (L.criaturas || []).map((c, k) => { const m = (R.cambiaCriaturas || []).find(x => x[0] === k); return m ? { ...c, ...m[1] } : c; }).concat(R.criaturas), cuenta = t => todos.filter(c => c.tipo === t).length;
