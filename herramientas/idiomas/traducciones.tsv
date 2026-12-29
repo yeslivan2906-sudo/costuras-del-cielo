@@ -1866,3 +1866,21 @@ Ya tienes una partida	You already have a saved game	Você já tem um jogo salvo
 Toca «Continuar» para seguir donde ibas. Si empiezas de nuevo se borra tu progreso (niveles, hojas y secretos); tus compras y personajes se conservan.	Tap «Continue» to pick up where you left off. If you start over, your progress is erased (levels, leaves and secrets); your purchases and characters are kept.	Toque «Continuar» para seguir de onde parou. Se começar de novo, seu progresso é apagado (níveis, folhas e segredos); suas compras e personagens são mantidos.
 ¿Seguimos?	Shall we continue?	Vamos continuar?
 Cerraste el juego en la mitad de este nivel. Toca «Seguir» para volver a él: las monedas, hojas y secretos que ya recogiste se quedan contigo.	You closed the game in the middle of this level. Tap «Resume» to go back to it: the coins, leaves and secrets you already collected stay with you.	Você fechou o jogo no meio desta fase. Toque «Continuar» para voltar a ela: as moedas, folhas e segredos que você já pegou ficam com você.
+# Retos del Cap. II (29 dic 2026): lianas, raíces, árboles caminantes, lluvia y refugios, luciérnagas
+Remienda a las {0} criaturas del bosque	Mend the {0} forest creatures	Remende as {0} criaturas da floresta
+Colúmpiate en la liana	Swing on the vine	Balance-se no cipó
+Colúmpiate en {0} lianas	Swing on {0} vines	Balance-se em {0} cipós
+Sube a {0} raíces que se mueven	Ride {0} moving roots	Suba em {0} raízes que se movem
+Sube a una raíz que se mueve	Ride a moving root	Suba numa raiz que se move
+Protégete de la lluvia bajo una hoja	Shelter from the rain under a leaf	Proteja-se da chuva debaixo de uma folha
+Viaja en la copa de un árbol caminante	Ride on the crown of a walking tree	Viaje na copa de uma árvore andante
+Despierta a {0} luciérnagas	Wake up {0} fireflies	Acorde {0} vaga-lumes
+¡Empapada!	Soaked!	Encharcada!
+Nube: ¡te agarraste a la liana! ◀ ▶ para columpiarte y ↑ para soltarte.	Nube: you grabbed the vine! ◀ ▶ to swing and ↑ to let go.	Nube: você se agarrou no cipó! ◀ ▶ para balançar e ↑ para soltar.
+Nube: ¡una liana del bosque! Salta y agárrate a la hoja de la punta.	Nube: a forest vine! Jump and grab the leaf at the end.	Nube: um cipó da floresta! Pule e agarre a folha da ponta.
+Nube: ¡los árboles caminantes empujan! Súbete a su copa de un salto y te llevan.	Nube: walking trees push you! Jump onto their crown and they'll carry you.	Nube: as árvores andantes empurram! Pule na copa delas e elas te levam.
+Nube: ¡un árbol que camina! Su copa es un buen lugar para subirse.	Nube: a walking tree! Its crown is a good place to climb onto.	Nube: uma árvore que anda! A copa dela é um bom lugar para subir.
+Nube: ¡se viene un chubasco! Corre bajo una hoja-refugio o te empaparás.	Nube: a downpour is coming! Run under a shelter leaf or you'll get soaked.	Nube: lá vem um aguaceiro! Corra para debaixo de uma folha-abrigo ou vai se encharcar.
+Nube: ¡la luciérnaga te acompaña! Tu luz es más grande un ratito: aprovecha para subir.	Nube: the firefly is with you! Your light is bigger for a little while: use it to climb.	Nube: o vaga-lume está com você! Sua luz fica maior por um tempinho: aproveite para subir.
+Nube: ¡qué oscuro está el bosque! Toca las luciérnagas: te siguen y alumbran el camino.	Nube: the forest is so dark! Touch the fireflies: they follow you and light the way.	Nube: como a floresta está escura! Toque nos vaga-lumes: eles te seguem e iluminam o caminho.
+Nube: ¡las raíces se mueven! Suben y bajan solas: súbete cuando estén abajo.	Nube: the roots are moving! They go up and down on their own: hop on when they're low.	Nube: as raízes se mexem! Sobem e descem sozinhas: suba quando estiverem embaixo.
