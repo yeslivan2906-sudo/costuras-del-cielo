@@ -2,7 +2,8 @@
 # Final 1024x2560 → 720x1800 (fondos_altos) y su centro 720x1280 (mapa_capitulo3.jpg, sin reflejos borrosos).
 import sys, numpy as np
 from PIL import Image
-D = '/home/user/ext3/'
+D = 'herramientas/mapa_capitulo/fuentes/ruinas_alto/'   # fuente1024.png = mapa_capitulo3_yesli.png recortado (110..1012) a 1024 de ancho
+# Uso: python3 -I herramientas/mapa_capitulo/coser_mapa3_alto.py assets/fondos_altos/menus_mapa_capitulo3.jpg assets/menus/mapa_capitulo3.jpg
 O = np.asarray(Image.open(D + 'fuente1024.png').convert('RGB'), float); HO = O.shape[0]   # 1592
 A = np.asarray(Image.open(D + 'r2_arriba_sal.jpg').convert('RGB').crop((0, 0, 1024, 613)), float)   # filas 0..612 del lienzo (mapa desde 512)
 B = np.asarray(Image.open(D + 'r2_abajo_sal.jpg').convert('RGB').crop((0, 0, 1024, 613)), float)    # filas 923..1535 del lienzo (mapa hasta 1080)
