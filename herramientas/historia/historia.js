@@ -233,6 +233,22 @@ const HISTORIAS = {
     { img: 'arboles/kit_10_1_fondo', tam: [720, 1226], zoom: 1.08, origen: '50% 0%', pan: [0, -4], triste: 1, filtro: 'brightness(.75) saturate(.8)', q: 'El aprendiz', actores: ['cap5_aprendiz_listo'], fijos: ['lumi_espalda_aguja'], t: 'Ya tengo dos hilos maestros. El siguiente me espera en el Taller de Costura.' },
     { img: 'arboles/kit_10_1_fondo', tam: [720, 1226], zoom: 1.08, origen: '50% 0%', pan: [-8, -4], triste: 1, filtro: 'brightness(.75) saturate(.8)', q: 'Nube', actores: ['cap5_aprendiz_huye'], fijos: ['lumi_asombro', 'nube_preocupado'], t: '¡Se va hacia el Taller de Costura!' },
     { img: 'arboles/kit_10_1_fondo', tam: [720, 1226], zoom: 1.08, origen: '50% 0%', pan: [0, -10], filtro: 'sepia(.15) saturate(1.1) brightness(1.04)', q: 'Lumi', fijos: ['lumi_espalda_aguja', 'nube_feliz'], t: 'Esta vez lo alcanzaremos. Vamos al taller.' }
+  ] },
+  // ---------- TIERRA DEL TAPIZ · CAPÍTULO III «Taller de Costura» (capítulo interno 11; 29 dic 2026, Yesli dio «Visto bueno» al arte).
+  //   Solo Lumi, Nube y el aprendiz; las cosas del taller no hablan. Fondo: el de los niveles del taller (arboles/kit_11_1_fondo,
+  //   su dibujo). Al final él se lleva el tercer hilo maestro hacia la Puerta de Nubes (Capítulo IV del Tapiz).
+  11: { titulo: 'Taller de Costura', romano: 'III', escenas: [
+    { img: 'arboles/kit_11_1_fondo', tam: [720, 1226], zoom: 1.08, origen: '50% 0%', pan: [0, -10], triste: 1, filtro: 'saturate(.45) brightness(.88)', fijos: ['lumi_espalda_aguja', 'nube_preocupado'], t: 'En el Taller de Costura, las máquinas cosían solas… pero con hilo gris.' },
+    { img: 'arboles/kit_11_1_fondo', tam: [720, 1226], zoom: 1.08, origen: '50% 0%', pan: [6, -4], triste: 1, filtro: 'saturate(.5) brightness(.88)', q: 'Nube', fijos: ['lumi_escucha', 'nube_preocupado'], t: 'Los carretes y las cintas métricas tienen puntadas grises… El aprendiz pasó por aquí.' },
+    { img: 'arboles/kit_11_1_fondo', tam: [720, 1226], zoom: 1.08, origen: '50% 0%', pan: [-6, -6], triste: 1, filtro: 'saturate(.6) brightness(.85)', q: 'Lumi', fijos: ['lumi_asombro', 'nube_preocupado'], t: 'Escucha… algo da saltos muy fuertes al fondo del taller.' },
+    { img: 'arboles/kit_11_1_fondo', tam: [720, 1226], zoom: 1.08, origen: '50% 0%', pan: [0, -10], filtro: 'saturate(.85)', q: 'Lumi', fijos: ['lumi_espalda_aguja', 'nube_feliz'], t: 'Cosamos el taller otra vez. Cada cosa que remendemos volverá a su lugar.' }
+  ] },
+  '11fin': { titulo: 'Taller de Costura', romano: 'III', cinta: 'Capítulo III', grande: 'Continuará…', boton: 'Continuar', escenas: [
+    { img: 'arboles/kit_11_1_fondo', tam: [720, 1226], zoom: 1.08, origen: '50% 0%', pan: [0, -10], fijos: ['lumi_espalda_aguja', 'nube_feliz'], t: 'Lumi remendó al maniquí, y las máquinas volvieron a coser con hilo dorado.' },
+    { img: 'arboles/kit_11_1_fondo', tam: [720, 1226], zoom: 1.08, origen: '50% 0%', pan: [4, -6], triste: 1, filtro: 'saturate(.8) brightness(.92)', q: 'Nube', fijos: ['lumi_escucha', 'nube_preocupado'], t: 'Lumi… el hilo maestro del taller tampoco está.' },
+    { img: 'arboles/kit_11_1_fondo', tam: [720, 1226], zoom: 1.08, origen: '50% 0%', pan: [0, -4], triste: 1, filtro: 'brightness(.75) saturate(.8)', q: 'El aprendiz', actores: ['cap5_aprendiz_listo'], fijos: ['lumi_espalda_aguja'], t: 'Ya tengo tres hilos maestros. El siguiente me espera detrás de la Puerta de Nubes.' },
+    { img: 'arboles/kit_11_1_fondo', tam: [720, 1226], zoom: 1.08, origen: '50% 0%', pan: [-8, -4], triste: 1, filtro: 'brightness(.75) saturate(.8)', q: 'Nube', actores: ['cap5_aprendiz_huye'], fijos: ['lumi_asombro', 'nube_preocupado'], t: '¡Se va hacia la Puerta de Nubes!' },
+    { img: 'arboles/kit_11_1_fondo', tam: [720, 1226], zoom: 1.08, origen: '50% 0%', pan: [0, -10], filtro: 'sepia(.15) saturate(1.1) brightness(1.04)', q: 'Lumi', fijos: ['lumi_espalda_aguja', 'nube_feliz'], t: 'Ya casi lo alcanzamos. Vamos a la Puerta de Nubes.' }
   ] }
 };
 const historiaVista = cap => !!(Save.data && (Save.data.historias || {})[cap]);
@@ -1688,7 +1704,53 @@ function verHistoria(cap, alTerminar) {
       entraNube('nube_feliz', 590, 780, t);
     }
   ];
-  const DIRIGE = cap1 ? DIRIGE1 : String(cap) === '2' ? DIRIGE2 : String(cap) === '2fin' ? DIRIGE2F : String(cap) === '3' ? DIRIGE3 : String(cap) === '3fin' ? DIRIGE3F : String(cap) === '4' ? DIRIGE4 : String(cap) === '4fin' ? DIRIGE4F : String(cap) === '5' ? DIRIGE5 : String(cap) === '5fin' ? DIRIGE5F : String(cap) === '5fin2' ? DIRIGE5F2 : String(cap) === 'vecina' ? DIRIGEV : String(cap) === '6' ? DIRIGE6 : String(cap) === '6fin' ? DIRIGE6F : String(cap) === '7' ? DIRIGE7 : String(cap) === '7fin' ? DIRIGE7F : String(cap) === '8' ? DIRIGE8 : String(cap) === '8fin' ? DIRIGE8F : String(cap) === '9' ? DIRIGE9 : String(cap) === '9fin' ? DIRIGE9F : String(cap) === '10' ? DIRIGE10 : String(cap) === '10fin' ? DIRIGE10F : [];
+  const DIRIGE11 = [
+    (c, t, d) => {   // 11·1 · el taller cose con hilo gris: hebras grises cruzan la mesa; Lumi llega de espaldas
+      hebrasGrises(.3, 0, 720, 120, 520); entraLumi('lumi_espalda_aguja', 300, t); entraNube('nube_preocupado', 570, 900, t, 1);
+    },
+    (c, t, d) => {   // 11·2 · «puntadas grises»: un brillo gris palpita sobre las colinas de tela
+      brillo(c, 170, 560, 170, '170,170,185', .22 + .06 * Math.sin(t / 300)); hebrasGrises(.25, 0, 400, 500, 800);
+      entraLumi('lumi_escucha', 260, t, 320); entraNube('nube_preocupado', 550, 880, t, 1);
+    },
+    (c, t, d) => {   // 11·3 · los saltos del maniquí: la pantalla tiembla un poco
+      if (t > 600 && !d.r) { d.r = 1; ES[n].sacudir = performance.now(); sViento(); }
+      entraLumi('lumi_asombro', 300, t, 300); entraNube('nube_preocupado', 560, 880, t, 1);
+    },
+    (c, t, d) => {   // 11·4 · «¡Cosamos el taller!»: Lumi rebota y suben chispas doradas y rosadas
+      const decide = tHabla + 250, ka = ease(t / 900);
+      if (t < decide) pon('lumi_espalda_aguja', 360, 1000 + 60 * (1 - ka), 450, { a: ka, sy: resp(t) });
+      else { const r = rebote(t, decide); pon('lumi_espalda_aguja', 360, 1000 - salto(t, decide), 450, { sx: 1 + r, sy: (1 - r) * resp(t) }); if (!d.dec) { d.dec = 1; sBrillo(); } }
+      if (R() < .3) part({ x: R() * 720, y: 900 + R() * 200, vx: (R() - .5) * .4, vy: -.6 - R() * .4, max: 160, s: 2 + R() * 2, c: R() < .5 ? '255,215,120' : '255,160,200' });
+      entraNube('nube_feliz', 590, 780, t);
+    }
+  ];
+  const DIRIGE11F = [
+    (c, t, d) => {   // 11F·1 · las máquinas cosen con hilo dorado: confeti dorado y lila
+      if (!d.b) { d.b = 1; sBrillo(); }
+      if (R() < .5) part({ x: R() * 720, y: 300 + R() * 200, vx: (R() - .5) * .6, vy: .4 + R() * .6, max: 220, s: 2 + R() * 3, c: R() < .5 ? '255,215,120' : '215,170,240' });
+      entraLumi('lumi_espalda_aguja', 300, t); entraNube('nube_feliz', 560, 880, t);
+    },
+    (c, t, d) => {   // 11F·2 · «el hilo maestro ya no está»: un hueco de brillo que se apaga
+      const lat = Math.max(0, Math.cos(t / 700)); brillo(c, 360, 420, 150, '255,215,120', .3 * lat);
+      entraLumi('lumi_escucha', 250, t, 320); entraNube('nube_preocupado', 540, 880, t, 1);
+    },
+    (c, t, d) => {   // 11F·3 · el aprendiz aparece a la derecha con su hilo gris
+      const ka = ease((t - 200) / 900); aprendiz('cap5_aprendiz_listo', 560 + 80 * (1 - ka), 1000, 580, t, { a: ka });
+      if (t > 200 && !d.v) { d.v = 1; sViento(); }
+      hebrasGrises(.25, 380, 720, 600, 1000); entraLumi('lumi_espalda_aguja', 180, t);
+    },
+    (c, t, d) => {   // 11F·4 · se va corriendo hacia la Puerta de Nubes (a la derecha)
+      const kh = ease((t - 200) / 4000); aprendiz('cap5_aprendiz_huye', 500 + 110 * kh, 1000, 560, t, { a: 1 - ease((t - 7000) / 700) });
+      hebrasGrises(.3, 400, 720, 700, 1000); entraLumi('lumi_asombro', 200, t, 300); entraNube('nube_preocupado', 380, 860, t, 1);
+    },
+    (c, t, d) => {   // 11F·5 · «Ya casi lo alcanzamos»: Lumi rebota
+      const decide = tHabla + 250, ka = ease(t / 900);
+      if (t < decide) pon('lumi_espalda_aguja', 360, 1000 + 60 * (1 - ka), 450, { a: ka, sy: resp(t) });
+      else { const r = rebote(t, decide); pon('lumi_espalda_aguja', 360, 1000 - salto(t, decide), 450, { sx: 1 + r, sy: (1 - r) * resp(t) }); if (!d.dec) { d.dec = 1; sBrillo(); } }
+      entraNube('nube_feliz', 590, 780, t);
+    }
+  ];
+  const DIRIGE = cap1 ? DIRIGE1 : String(cap) === '2' ? DIRIGE2 : String(cap) === '2fin' ? DIRIGE2F : String(cap) === '3' ? DIRIGE3 : String(cap) === '3fin' ? DIRIGE3F : String(cap) === '4' ? DIRIGE4 : String(cap) === '4fin' ? DIRIGE4F : String(cap) === '5' ? DIRIGE5 : String(cap) === '5fin' ? DIRIGE5F : String(cap) === '5fin2' ? DIRIGE5F2 : String(cap) === 'vecina' ? DIRIGEV : String(cap) === '6' ? DIRIGE6 : String(cap) === '6fin' ? DIRIGE6F : String(cap) === '7' ? DIRIGE7 : String(cap) === '7fin' ? DIRIGE7F : String(cap) === '8' ? DIRIGE8 : String(cap) === '8fin' ? DIRIGE8F : String(cap) === '9' ? DIRIGE9 : String(cap) === '9fin' ? DIRIGE9F : String(cap) === '10' ? DIRIGE10 : String(cap) === '10fin' ? DIRIGE10F : String(cap) === '11' ? DIRIGE11 : String(cap) === '11fin' ? DIRIGE11F : [];
 
   // ---------- tomas anchas: quieta 1,7 s → paneo suave 3,6 s (con un poco de acercamiento) → quieta → se desvanece en 0,8 s ----------
   function toma(m, es, t, cierre) {
