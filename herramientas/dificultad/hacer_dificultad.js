@@ -105,6 +105,7 @@ function mini8(tipo) {
   m.tiempo = Math.round((duro && duro.tiempo || propio.tiempo || 260) * 0.95);
   return m;
 }
+const GUARDIAN = { 3: 'Remienda al gólem guardián', 4: 'Remienda al erizo guardián', 5: 'Remienda al ratón guardián' };
 // ---------- capítulo por capítulo ----------
 const meta = {};   // meta[cap][i] = { cr, ac, vida, puas }
 for (const cap of [2, 3, 4, 5, 6, 7, 8]) {
@@ -118,11 +119,24 @@ for (const cap of [2, 3, 4, 5, 6, 7, 8]) {
   });
 }
 for (const cap of [3, 4, 5, 6, 7, 8]) CAPS[cap].forEach((L, i) => {
-  const M = meta[cap][i], R = { criaturas: [], vidas: [], acertijos: [], cambiaAcertijos: [], puas: [], carambanos: [], tareas: [], cambiaTareas: {} };
+  const M = meta[cap][i], R = { criaturas: [], vidas: [], acertijos: [], cambiaAcertijos: [], puas: [], carambanos: [], tareas: [], cambiaTareas: {}, moviles: [], quitaLedges: [] };
   const oc = ocupado(L), usados = {}, n = i + 1;
   // 1) vida de los enemigos que ya están (VI-VIII): que la media llegue a la meta
   const vm = vidaMedia(L);
   if (cap >= 6 && vm && M.vida > vm) (L.criaturas || []).forEach((c, k) => { if (c.tipo !== 'dragon') R.vidas.push([k, Math.round(c.vida * M.vida / vm)]); });
+  // 9) GUARDIÁN AL FINAL (III-V, 29 dic 2026, Yesli eligió «Guardián al final»): en el último nivel, el bicho del capítulo
+  // en grande (gólem, erizo, ratón casi al triple), con mucha más vida; la puerta no abre hasta remendarlo (arena)
+  if (cap >= 3 && cap <= 5 && n === 12) {
+    const c = nuevaCriatura(L, oc, usados, 'ardilla', (M.vida || vm || 100) * 3);
+    if (c) { c.grande = 2.6; c.arena = true; c.vida = Math.round(c.vida); R.criaturas.push(c);
+      R.tareas.push({ id: 'guardian', text: GUARDIAN[cap], ev: 'arena' }); }
+    else {   // sin sitio libre: el bicho del capítulo más cercano a la puerta pasa a ser el guardián
+      const d = L.door || { x: 0, y: 0 }, k = (L.criaturas || []).map((c, k) => [k, c]).filter(([, c]) => c.tipo === 'ardilla')
+        .sort((a, b) => Math.hypot(a[1].x - d.x, a[1].suelo - d.y) - Math.hypot(b[1].x - d.x, b[1].suelo - d.y))[0];
+      if (k) { (R.cambiaCriaturas = R.cambiaCriaturas || []).push([k[0], { grande: 2.6, arena: true, vida: Math.round((M.vida || vm || 100) * 3) }]);
+        R.tareas.push({ id: 'guardian', text: GUARDIAN[cap], ev: 'arena' }); } else console.warn('sin lugar para el guardián', L.id);
+    }
+  }
   // 2) enemigos nuevos: primero un tipo que el nivel todavía no tenga (que nunca haya uno solo), luego por turnos
   const tipos = TIPOS[cap], tiene = new Set((L.criaturas || []).map(c => c.tipo));
   let falta = M.cr - nCr(L);
@@ -179,6 +193,30 @@ for (const cap of [3, 4, 5, 6, 7, 8]) CAPS[cap].forEach((L, i) => {
     const arriba = L.islands.filter(j => j.top < p.I.top - 200 && j.top > p.I.top - 320 && j.x < p.mid - 20 && j.x + j.w > p.mid + 20).sort((a, b) => b.top - a.top)[0];
     if (!arriba) continue;
     oc.push([p.I.top, p.mid - 35, p.mid + 35]); R.carambanos.push({ x: p.mid, y: arriba.top + (arriba.h || 64) - 30, suelo: p.I.top });
+  }
+  // 8) PLATAFORMAS QUE SE MUEVEN (III-V, 29 dic 2026, Yesli eligió «Plataformas que se mueven»): repisas sueltas del nivel
+  // pasan a moverse de lado con la repisa del kit de su capítulo; en cada vuelta pasan por su sitio, así el camino sigue igual
+  if (cap >= 3 && cap <= 5) {
+    const cuantas = cap === 3 ? (n >= 4) + (n >= 10) : cap === 4 ? (n >= 2) + (n >= 8) : 1 + (n >= 6);
+    const pt = o => Array.isArray(o) ? { x: o[0], y: o[1] } : { x: o.x, y: o.y != null ? o.y : o.top != null ? o.top : o.suelo };
+    const cosas = ['items', 'criaturas', 'acertijos', 'controles', 'puas', 'leaves', 'anchors', 'hongos', 'palancas', 'estatuas', 'deco', 'frutas']
+      .flatMap(k => Array.isArray(L[k]) ? L[k] : []).concat(R.criaturas, R.acertijos, R.puas, [L.door || {}], (L.links || []).flatMap(l => [l.a, l.b, l].filter(Boolean)))
+      .map(pt).filter(q => q && isFinite(q.x) && isFinite(q.y));
+    const WW = L.worldW || 360, mv = [];
+    (L.ledges || []).forEach((g, k) => {
+      if (mv.length >= cuantas || g.w > 80) return;
+      if (cosas.some(q => q.x > g.x - 14 && q.x < g.x + g.w + 14 && q.y > g.top - 100 && q.y < g.top + 12)) return;
+      const libre = dx => { const x0 = Math.min(g.x, g.x + dx), x1 = Math.max(g.x + g.w, g.x + g.w + dx);
+        return x0 > 8 && x1 < WW - 8 && !(L.islands || []).concat(L.ledges.filter((_, j) => j !== k)).some(I => I.top > g.top - 40 && I.top < g.top + 40 && I.x < x1 + 6 && I.x + I.w > x0 - 10); };
+      const dx = [60, -60, 45, -45].find(libre); if (dx == null) return;
+      mv.push({ k, m: { x: g.x, top: g.top, w: g.w, dx, dy: 0, periodo: 5200 + 400 * (k % 3) - 120 * n, img: 'a/arboles/kit_' + cap + '_1_repisa' } });
+    });
+    if (mv.length) { R.quitaLedges = mv.map(v => v.k); R.moviles = mv.map(v => v.m); }
+  }
+  // 10) SALAS SECRETAS DE PREMIO (III-V, 29 dic 2026, Yesli eligió «Salas secretas de premio»): una columna rota del kit esconde
+  // un paso con monedas; en los niveles 3, 7 y 11 de cada capítulo, en un rincón libre del nivel
+  if (cap >= 3 && cap <= 5 && (cap === 3 ? [4, 7, 11] : [3, 7, 11]).includes(n)) {
+    const p = poner(L, oc, 46, usados); if (p) { oc.push([p.I.top, p.mid - 23, p.mid + 23]); R.salas = [{ x: p.mid, y: p.I.top }]; } else console.warn('sin lugar para sala secreta', L.id);
   }
   // 7) misiones de remendar al día con los enemigos que quedan
   const todos = (L.criaturas || []).map((c, k) => { const m = (R.cambiaCriaturas || []).find(x => x[0] === k); return m ? { ...c, ...m[1] } : c; }).concat(R.criaturas), cuenta = t => todos.filter(c => c.tipo === t).length;
