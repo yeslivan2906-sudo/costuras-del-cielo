@@ -201,6 +201,22 @@ const HISTORIAS = {
     { img: 'cap5_telar_roto', antes: 'cap5_telar', pan: [0, -8], filtro: 'grayscale(.9) brightness(.9)', actores: ['cap5_aprendiz_golpe'], fijos: ['cap5_lumi_alto'], t: 'Lumi clavó su aguja dorada y el telar gris se rompió en mil hebras.' },
     { img: 'arboles/kit_8_1_fondo', tam: [720, 1226], zoom: 1.08, origen: '50% 0%', pan: [-8, -6], triste: 1, filtro: 'brightness(.7) saturate(.8)', actores: ['cap5_aprendiz_huye'], fijos: ['lumi_asombro', 'nube_preocupado'], t: 'Pero entre la nieve, él escapó con el hilo gris.' },
     { img: 'arboles/kit_8_1_fondo', tam: [720, 1226], zoom: 1.08, origen: '50% 0%', pan: [0, -10], filtro: 'sepia(.15) saturate(1.05) brightness(1.02)', q: 'Lumi', fijos: ['lumi_espalda_aguja', 'nube_feliz'], t: 'Se fue otra vez. Entonces lo seguiremos… siempre.' }
+  ] },
+  // ---------- TIERRA DEL TAPIZ · CAPÍTULO I «La Gran Carpa» (capítulo interno 9; 29 dic 2026, Yesli dio «Visto bueno» a la historia
+  //   de la tierra vecina y «Así está bien» al arte). Solo Lumi, Nube y el aprendiz; los animales del circo no hablan. Fondo: el de los
+  //   niveles de la carpa (arboles/kit_9_1_fondo, su dibujo). Al final él se lleva el hilo maestro de la carpa hacia el Valle de Ovillos.
+  9: { titulo: 'La Gran Carpa', romano: 'I', escenas: [
+    { img: 'arboles/kit_9_1_fondo', tam: [720, 1226], zoom: 1.08, origen: '50% 0%', pan: [0, -10], triste: 1, filtro: 'saturate(.45) brightness(.88)', fijos: ['lumi_espalda_aguja', 'nube_preocupado'], t: 'La música de la Gran Carpa sonaba desafinada.' },
+    { img: 'arboles/kit_9_1_fondo', tam: [720, 1226], zoom: 1.08, origen: '50% 0%', pan: [6, -4], triste: 1, filtro: 'saturate(.5) brightness(.88)', q: 'Nube', fijos: ['lumi_escucha', 'nube_preocupado'], t: 'Los animales del circo tienen puntadas grises… El aprendiz pasó por aquí.' },
+    { img: 'arboles/kit_9_1_fondo', tam: [720, 1226], zoom: 1.08, origen: '50% 0%', pan: [-6, -6], triste: 1, filtro: 'saturate(.6) brightness(.85)', q: 'Lumi', fijos: ['lumi_asombro', 'nube_preocupado'], t: 'Escucha… algo ruge detrás del telón.' },
+    { img: 'arboles/kit_9_1_fondo', tam: [720, 1226], zoom: 1.08, origen: '50% 0%', pan: [0, -10], filtro: 'saturate(.85)', q: 'Lumi', fijos: ['lumi_espalda_aguja', 'nube_feliz'], t: 'Cosamos la carpa. Cada animal que remendemos volverá a sonreír.' }
+  ] },
+  '9fin': { titulo: 'La Gran Carpa', romano: 'I', cinta: 'Capítulo I', grande: 'Continuará…', boton: 'Continuar', escenas: [
+    { img: 'arboles/kit_9_1_fondo', tam: [720, 1226], zoom: 1.08, origen: '50% 0%', pan: [0, -10], fijos: ['lumi_espalda_aguja', 'nube_feliz'], t: 'Lumi remendó al león, y la carpa volvió a llenarse de música.' },
+    { img: 'arboles/kit_9_1_fondo', tam: [720, 1226], zoom: 1.08, origen: '50% 0%', pan: [4, -6], triste: 1, filtro: 'saturate(.8) brightness(.92)', q: 'Nube', fijos: ['lumi_escucha', 'nube_preocupado'], t: 'Lumi… el hilo maestro de la carpa ya no está.' },
+    { img: 'arboles/kit_9_1_fondo', tam: [720, 1226], zoom: 1.08, origen: '50% 0%', pan: [0, -4], triste: 1, filtro: 'brightness(.75) saturate(.8)', q: 'El aprendiz', actores: ['cap5_aprendiz_listo'], fijos: ['lumi_espalda_aguja'], t: 'Llegas tarde otra vez. Con este hilo voy a deshacer todos los ovillos del valle.' },
+    { img: 'arboles/kit_9_1_fondo', tam: [720, 1226], zoom: 1.08, origen: '50% 0%', pan: [-8, -4], triste: 1, filtro: 'brightness(.75) saturate(.8)', q: 'Nube', actores: ['cap5_aprendiz_huye'], fijos: ['lumi_asombro', 'nube_preocupado'], t: '¡Se va hacia el Valle de Ovillos!' },
+    { img: 'arboles/kit_9_1_fondo', tam: [720, 1226], zoom: 1.08, origen: '50% 0%', pan: [0, -10], filtro: 'sepia(.15) saturate(1.1) brightness(1.04)', q: 'Lumi', fijos: ['lumi_espalda_aguja', 'nube_feliz'], t: 'Lo seguiremos. Ningún hilo se queda suelto.' }
   ] }
 };
 const historiaVista = cap => !!(Save.data && (Save.data.historias || {})[cap]);

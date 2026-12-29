@@ -174,7 +174,6 @@ menus/mapa_molino_fondo
 ui/hud_hueco_pocion
 historia/cap2_viaje
 menus/mapa_tierra_vecina
-menus/mapa_capitulo1_carpas
 tapiz/rio_molino
 tapiz/rio_pieza_tapiz
 fondos_altos/menus_mapa_tierra_vecina
