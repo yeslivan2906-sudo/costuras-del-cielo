@@ -1754,11 +1754,11 @@ const CARGA_SABIAS = [
 </script>
 <!-- /PANTALLA-CARGA -->
 <!-- Los paquetes de imágenes van DESPUÉS de la pantalla de carga, para que ella salga mientras el teléfono los lee -->
-<script src="assets/paquete_assets.js?v=bab56e5ca2"></script>
+<script src="assets/paquete_assets.js?v=0830a9a286"></script>
 <script>window.cargaAvance && cargaAvance(0.25);</script>
-<script src="assets/paquete_assets2.js?v=238d119cf4"></script>
+<script src="assets/paquete_assets2.js?v=8f479c8549"></script>
 <script>window.cargaAvance && cargaAvance(0.42);</script>
-<script src="assets/paquete_assets3.js?v=23c9d07556"></script>
+<script src="assets/paquete_assets3.js?v=0e14706484"></script>
 <script>window.cargaAvance && cargaAvance(0.58);</script>
 <div id="game"></div>
 <script>
@@ -15792,53 +15792,69 @@ function irTierraVecina(sc) {
   // 25 dic 2026, Yesli eligió «Letrero en el mapa de islas»: el mapa principal sigue siendo el de islas bordadas (I–V) y la
   // Tierra del Tapiz tiene su propia pantalla (menus/mapa_tierra_vecina: la parte de arriba de su mapa de 8 capítulos, con
   // las montañas nevadas, el invernadero y el río con molinos, alargada hacia abajo en su ChatGPT). La primera vez, la llegada.
-  if (!sc.textures.exists('a/menus/mapa_tierra_vecina')) return;
+  if (!sc.textures.exists('a/menus/mapa_mundo8')) return;
   conHistoria('vecina', () => { try { sc.scene.start('TierraVecina'); } catch (e) {} });
 }
-// los tres capítulos de la Tierra del Tapiz sobre su mapa (mismas medidas que su mapa de 8 capítulos, 360 × 640):
-// zona para tocar la isla [x, y, ancho, alto], dónde va su cartel y la punta del pin de Lumi
+// LA TIERRA DEL TAPIZ CON SUS 8 CAPÍTULOS (29 dic 2026, Yesli: «que lumi cuando termine vaya a la tierra vecina y tiene 8 cap»):
+// la tierra de Lumi es el mapa de islas (I–V); al terminar el V, Lumi pasa a la Tierra del Tapiz, que es OTRO mapa (su dibujo de
+// 8 lugares, menus/mapa_mundo8) con 8 capítulos propios que empiezan en la carpa. Jardines, ríos y nieve son sus capítulos 6, 7 y
+// 8 (las claves jardin6_/rio7_/nieve8_ no cambian, así que nadie pierde lo ganado). Del 1 al 5 todavía «Muy pronto»; mientras no
+// existan, el 6 sigue abierto para quien ya cruzó. Nombres del 1 al 5: provisionales, para que ella los cambie.
+// zona para tocar [x, y, ancho, alto], cartel y punta del pin, en px del dibujo de 8 lugares (360 × 640, MAPA_MUNDO8)
 const CAPS_VECINA = [
-  { n: 6, roman: 'VI', name: 'Jardines bordados', c: [285, 128, 150, 120], cartel: [298, 196], pin: [240, 110] },   // invernadero
-  { n: 7, roman: 'VII', name: 'Ríos de cinta', c: [90, 228, 175, 150], cartel: [70, 310], pin: [120, 200] },      // río con lavanda y molinos
-  { n: 8, roman: 'VIII', name: 'Nieve de algodón', c: [150, 68, 170, 90], cartel: [112, 108], pin: [150, 40] }    // montañas nevadas
+  { n: 1, roman: 'I', name: 'La Gran Carpa' },          // carpa de circo
+  { n: 2, roman: 'II', name: 'Valle de Ovillos' },      // ovillos
+  { n: 3, roman: 'III', name: 'Taller de Costura' },    // máquina de coser
+  { n: 4, roman: 'IV', name: 'Puerta de Nubes' },       // nubes con puerta
+  { n: 5, roman: 'V', name: 'Arco de Cristal' },        // cristales
+  { n: 6, roman: 'VI', name: 'Jardines bordados' },     // invernadero
+  { n: 7, roman: 'VII', name: 'Ríos de cinta' },        // río con lavanda y molinos
+  { n: 8, roman: 'VIII', name: 'Nieve de algodón' }     // montañas nevadas
 ];
+// pin de la nieve más abajo que en el mapa viejo: arriba lo tapaba la cinta del título
+const PIN_VECINA = { 8: [192, 76] };
+function listaVecina(n) { return n === 6 && typeof CAP6 !== 'undefined' ? CAP6 : n === 7 && cap7Abierto() ? CAP7 : n === 8 && cap8Abierto() ? CAP8 : null; }
 class TierraVecina extends Phaser.Scene {
   constructor() { super('TierraVecina'); }
   create() {
     this.cameras.main.fadeIn(500, 30, 12, 40);
-    this.add.image(0, 0, 'a/menus/mapa_tierra_vecina').setOrigin(0).setDisplaySize(s(W), s(H)).setDepth(0);
-    Mundos.prototype.animarMapaMundo8.call(this, 330);   // las mismas luces del mapa de 8 capítulos, solo en la parte de su dibujo
-    const comp = Save.data.completados || {};
+    this.add.image(0, 0, 'a/menus/mapa_mundo8').setOrigin(0).setDisplaySize(s(W), s(H)).setDepth(0);
+    Mundos.prototype.animarMapaMundo8.call(this);   // agua y luces de su dibujo de 8 lugares
+    const comp = Save.data.completados || {}, hecho = L => L.every(l => comp[l.key]);
+    // UNA sola Lumi (29 dic: salían tres, una por capítulo abierto): en el capítulo donde va el jugador
+    const abiertos = CAPS_VECINA.filter(m => { const l = listaVecina(m.n); return l && l.length; }).map(m => m.n);
+    const aqui = abiertos.find(n => !hecho(listaVecina(n))) || abiertos[abiertos.length - 1];
     CAPS_VECINA.forEach(m => {
-      const lista = m.n === 6 && typeof CAP6 !== 'undefined' ? CAP6 : m.n === 7 && cap7Abierto() ? CAP7 : m.n === 8 && cap8Abierto() ? CAP8 : null, abierto = !!(lista && lista.length), espera6 = m.n === 7 && typeof CAP7 !== 'undefined' && !abierto, espera7 = m.n === 8 && typeof CAP8 !== 'undefined' && !abierto;
-      const [cx, cy] = m.cartel, w = 104, hh = 31, kc = 'a/menus/mp_cartel' + (abierto ? '' : '_cerrado');
+      const I = MAPA_MUNDO8[m.n], lista = listaVecina(m.n), abierto = !!(lista && lista.length), espera6 = m.n === 7 && typeof CAP7 !== 'undefined' && !abierto, espera7 = m.n === 8 && typeof CAP8 !== 'undefined' && !abierto;
+      const [cx, cy] = I.cartel, w = 104, hh = 31, kc = 'a/menus/mp_cartel' + (abierto ? '' : '_cerrado');
       if (this.textures.exists(kc)) { const c = this.add.image(s(cx), s(cy), kc).setDepth(6); c.setScale(s(w) / c.width); }
       this.add.text(s(cx), s(cy - 4.5), `Capítulo ${m.roman}`, { fontFamily: FONT, fontSize: s(6.5) + 'px', color: '#8a2a5a', fontStyle: 'bold' }).setOrigin(0.5).setDepth(7);
       const nm = this.add.text(s(cx), s(cy + 4.5), m.name, { fontFamily: TITLE_FONT, fontSize: s(9) + 'px', color: abierto ? '#3a1e14' : '#2e2622', fontStyle: 'bold' }).setOrigin(0.5).setDepth(7);
       if (nm.width > s(w * 0.66)) nm.setScale(s(w * 0.66) / nm.width);
-      const bx = cx + w / 2 - 6, by = cy - hh / 2 + 2;
-      if (!abierto) { const kk = ['a/menus/mp_candado', 'a/menus/mapa_candado'].find(q => this.textures.exists(q));
-        if (kk) { const k = this.add.image(s(bx), s(by), kk).setDepth(8); k.setScale(s(18) / k.height); }
+      if (!abierto) {   // candado en la esquina de arriba, por fuera del texto (29 dic: tapaba la última «I» del VIII)
+        const kk = ['a/menus/mp_candado', 'a/menus/mapa_candado'].find(q => this.textures.exists(q));
+        if (kk) { const k = this.add.image(s(cx + w / 2 - 1), s(cy - hh / 2 - 3), kk).setDepth(8); k.setScale(s(16) / k.height); }
         const pr = txt(this, cx, cy + 22, espera6 ? 'Después del VI' : espera7 ? 'Después del VII' : 'Muy pronto', 9, '#fff4dc', 8, true, TITLE_FONT); pr.setStroke('#3a1450', s(3)); }
       else { const pr = txt(this, cx, cy + 22, `${lista.filter(l => comp[l.key]).length} / 12 niveles`, 9, '#fff4dc', 8, true, TITLE_FONT); pr.setStroke('#3a1450', s(3)); }
       const entrar = () => abierto ? conHistoria(m.n, () => this.scene.start('Capitulo', { cap: m.n })) : aviso(this, espera6 ? 'Termina el Capítulo VI para seguir los ríos de cinta' : espera7 ? 'Termina el Capítulo VII para subir a la nieve de algodón' : 'Este capítulo llegará en una actualización');
-      const [x, y, ww, h2] = m.c; hotspot(this, x, y, ww, h2, entrar, 30, 24); hotspot(this, cx, cy, w, hh, entrar, 30, 12);
-      if (abierto) { const halo = this.add.image(s(m.pin[0]), s(m.pin[1] + 4), 'spark').setScale(4).setTint(C.gold).setAlpha(0.35).setDepth(2);
+      const [x, y, ww, h2] = I.c; hotspot(this, x, y, ww, h2, entrar, 30, 24); hotspot(this, cx, cy, w, hh, entrar, 30, 12);
+      if (m.n === aqui) { const [px, py] = PIN_VECINA[m.n] || I.pin;
+        const halo = this.add.image(s(px), s(py + 4), 'spark').setScale(4).setTint(C.gold).setAlpha(0.35).setDepth(2);
         this.tweens.add({ targets: halo, alpha: 0.75, scale: 5, duration: 900, yoyo: true, repeat: -1 });
-        if (this.textures.exists('a/menus/mapa_pin')) { const pin = this.add.image(s(m.pin[0]), s(m.pin[1]), 'a/menus/mapa_pin').setOrigin(0.5, 1).setDepth(8);
+        if (this.textures.exists('a/menus/mapa_pin')) { const pin = this.add.image(s(px), s(py), 'a/menus/mapa_pin').setOrigin(0.5, 1).setDepth(8);
           pin.setScale(s(30) / pin.width); this.tweens.add({ targets: pin, y: pin.y - s(4), duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' }); } }
     });
-    // título y cómo volver
-    if (this.textures.exists('a/menus/cinta')) this.add.image(s(196), s(28), 'a/menus/cinta').setDisplaySize(s(180), s(30)).setDepth(9);
-    const t = this.add.text(s(196), s(28), 'Tierra del Tapiz', { fontFamily: TITLE_FONT, fontSize: s(12) + 'px', color: '#fff4dc', fontStyle: 'bold' }).setOrigin(0.5).setDepth(10);
+    // título y cómo volver (abajo a la izquierda, en las nubes: al centro está la carpa del Capítulo I)
+    if (this.textures.exists('a/menus/cinta')) this.add.image(s(196), s(24), 'a/menus/cinta').setDisplaySize(s(170), s(28)).setDepth(9);
+    const t = this.add.text(s(196), s(24), 'Tierra del Tapiz', { fontFamily: TITLE_FONT, fontSize: s(12) + 'px', color: '#fff4dc', fontStyle: 'bold' }).setOrigin(0.5).setDepth(10);
     t.setStroke('#3a1450', s(3));
     const vb = this.add.image(s(26), s(28), 'a/interfaz2/cap_volver').setDepth(9); vb.setScale(s(38) / vb.width);
     hotspot(this, 26, 28, 44, 44, () => this.scene.start('Mundos'), 30, 10);
-    if (this.textures.exists('a/menus/mp_boton')) { const bb = this.add.image(s(180), s(588), 'a/menus/mp_boton').setDepth(6); bb.setScale(s(225) / bb.width); }
-    const b1 = txt(this, 180, 588, 'Volver a las islas', 14, '#fbe9c6', 7, true, TITLE_FONT); b1.setStroke('#2a0a3a', s(3));
-    hotspot(this, 180, 588, 215, 40, () => this.scene.start('Mundos'), 30, 20);
-    const h = txt(this, 180, 622, 'Ver la llegada', 10, '#fff4dc', 9, true, TITLE_FONT); h.setStroke('#3a1450', s(3));
-    hotspot(this, 180, 622, 110, 22, () => verHistoria('vecina'), 30, 12);
+    if (this.textures.exists('a/menus/mp_boton')) { const bb = this.add.image(s(72), s(600), 'a/menus/mp_boton').setDepth(6); bb.setScale(s(132) / bb.width); }
+    const b1 = txt(this, 72, 600, 'Volver a las islas', 10, '#fbe9c6', 7, true, TITLE_FONT); b1.setStroke('#2a0a3a', s(3));
+    hotspot(this, 72, 600, 128, 30, () => this.scene.start('Mundos'), 30, 20);
+    const h = txt(this, 72, 626, 'Ver la llegada', 9, '#fff4dc', 9, true, TITLE_FONT); h.setStroke('#3a1450', s(3));
+    hotspot(this, 72, 626, 100, 20, () => verHistoria('vecina'), 30, 12);
   }
 }
 
@@ -16052,7 +16068,7 @@ class Mundos extends Phaser.Scene {
     }
     // los 8 capítulos: I–V de MUNDOS y VI–VIII de la Tierra del Tapiz (CAPS_VECINA)
     const caps = [...MUNDOS.map(m => ({ n: m.n, roman: m.roman, name: m.name, ready: m.ready, open: capAbierto(m.n), m })),
-      ...CAPS_VECINA.map(m => ({ n: m.n, roman: m.roman, name: m.name, ready: (m.n === 6 && typeof CAP6 !== 'undefined') || (m.n === 7 && cap7Abierto()) || (m.n === 8 && cap8Abierto()), open: tapiz, tapiz: true }))];
+      ...CAPS_VECINA.filter(m => m.n >= 6).map(m => ({ n: m.n, roman: m.roman, name: m.name, ready: (m.n === 6 && typeof CAP6 !== 'undefined') || (m.n === 7 && cap7Abierto()) || (m.n === 8 && cap8Abierto()), open: tapiz, tapiz: true }))];
     const entrar = (q, x, y) => {
       if (this.cayendo) return;
       if (q.tapiz) {
@@ -16298,7 +16314,7 @@ class Mundos extends Phaser.Scene {
     const vb = this.add.image(s(26), s(28), 'a/interfaz2/cap_volver').setDepth(9); vb.setScale(s(38) / vb.width);
     hotspot(this, 26, 28, 44, 44, () => this.scene.start('Title'), 30, 10);
     // TIERRA VECINA: con el Cap. V terminado, un hilo dorado sale del Gran Telar hacia la derecha y un letrero la abre
-    if (tierraVecinaAbierta() && this.textures.exists('a/menus/mapa_tierra_vecina')) {
+    if (tierraVecinaAbierta() && this.textures.exists('a/menus/mapa_mundo8')) {
       const hg = this.add.graphics().setDepth(5), X = 300, Y = 58;
       this.events.on('update', t => { hg.clear(); hg.lineStyle(s(2.2), 0xf2c94c, 1); hg.beginPath();
         for (let k = 0; k <= 20; k++) { const x = 228 + (X - 228) * k / 20, y = 92 + (Y + 14 - 92) * k / 20 + 3 * Math.sin(k / 2 + t / 300); k ? hg.lineTo(s(x), s(y)) : hg.moveTo(s(x), s(y)); }
@@ -16688,9 +16704,9 @@ class Capitulo extends Phaser.Scene {
     // Cap. VI: con el mapa del mundo de 8 capítulos se entra directo desde el invernadero («Directo al VI»), así que volver lleva
     // a ese mapa; sin él, al mapa de la Tierra del Tapiz como antes
     if (data && data.cap === 6 && !TAPIZ_PUBLICADO) return volver();   // segundo mundo en prueba
-    if (data && data.cap === 6) return this.capitulo6(this.textures.exists('a/menus/mapa_tierra_vecina') ? () => this.scene.start('TierraVecina') : volver);
-    if (data && data.cap === 8 && TAPIZ_PUBLICADO && typeof CAP8 !== 'undefined') return this.capitulo8(this.textures.exists('a/menus/mapa_tierra_vecina') ? () => this.scene.start('TierraVecina') : volver);
-    if (data && data.cap === 7 && TAPIZ_PUBLICADO && typeof CAP7 !== 'undefined') return this.capitulo7(this.textures.exists('a/menus/mapa_tierra_vecina') ? () => this.scene.start('TierraVecina') : volver);
+    if (data && data.cap === 6) return this.capitulo6(this.textures.exists('a/menus/mapa_mundo8') ? () => this.scene.start('TierraVecina') : volver);
+    if (data && data.cap === 8 && TAPIZ_PUBLICADO && typeof CAP8 !== 'undefined') return this.capitulo8(this.textures.exists('a/menus/mapa_mundo8') ? () => this.scene.start('TierraVecina') : volver);
+    if (data && data.cap === 7 && TAPIZ_PUBLICADO && typeof CAP7 !== 'undefined') return this.capitulo7(this.textures.exists('a/menus/mapa_mundo8') ? () => this.scene.start('TierraVecina') : volver);
     // MAPA DE CARPAS de Yesli (15 dic 2026: «el primer mundo es de carpas»): igual que la isla de la carpa de su mapa del
     // mundo. Si no está, el mapa de antes (cascadas y nubes que se mueven).
     if (this.textures.exists('a/menus/mapa_capitulo1_carpas')) return this.capitulo1Carpas(volver);
