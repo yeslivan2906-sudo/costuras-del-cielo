@@ -26246,7 +26246,7 @@ class Game extends Phaser.Scene {
       if (bot.setTexture) bot.setScale(s(34) / bot.width).setOrigin(0.5, 0.42);
       return { c, g, bot, th: 0, w: 0, t: 0 };
     });
-    this.colgado = null; this.soltadoEn = 0;
+    this.colgado = null; this.soltadoEn = 0; this.columpioSoltado = null;
     this.compuertas = {};
     (L.compuertas || []).forEach(c => {
       const k = 'a/retos/compuerta_cerrada', ok = this.textures.exists(k);
@@ -26451,13 +26451,18 @@ class Game extends Phaser.Scene {
       }
     }
     // columpios
+    // 29 dic 2026 (Yesli: «se quedo ahy y nose baja»): el «acabo de oprimir ↑» se calcula UNA vez por cuadro. Antes se guardaba
+    // dentro del bucle, así que con 2 o más lianas en el nivel, colgada de la segunda, ↑ nunca contaba como nuevo y no se soltaba.
+    const saltoNuevoColgado = !!(this.inpActual || {}).J && !this.prevJumpColgado; this.prevJumpColgado = !!(this.inpActual || {}).J;
+    // tras soltarse, esa misma liana no la vuelve a agarrar hasta pisar suelo (si no, al soltarse quieta subía y caía otra vez en la hoja)
+    if (this.columpioSoltado && (b.blocked.down || b.touching.down)) this.columpioSoltado = null;
     for (const C_ of this.columpios) {
       const c = C_.c, L_ = c.largo;
       if (this.colgado !== C_) {   // se mece solo, cada vez más quieto
         C_.w += (-(1000 / L_) * Math.sin(C_.th)) * dt; C_.w *= 0.985; C_.th += C_.w * dt;
         const ex = c.x + Math.sin(C_.th) * L_, ey = c.y + Math.cos(C_.th) * L_;
         const aire = !(b.blocked.down || b.touching.down);
-        if (aire && time - this.soltadoEn > 750 && Math.hypot(cx - ex, cy - ey) < 22) {
+        if (aire && time - this.soltadoEn > 750 && this.columpioSoltado !== C_ && Math.hypot(cx - ex, cy - ey) < 22) {
           this.colgado = C_; b.allowGravity = false;
           C_.th = Math.atan2(cx - c.x, cy - c.y);
           C_.w = (b.velocity.x / U * Math.cos(C_.th) - b.velocity.y / U * Math.sin(C_.th)) / L_;
@@ -26475,15 +26480,14 @@ class Game extends Phaser.Scene {
         C_.th = Phaser.Math.Clamp(C_.th + C_.w * dt, -1.25, 1.25);
         const ex = c.x + Math.sin(C_.th) * L_, ey = c.y + Math.cos(C_.th) * L_;
         b.reset(s(ex) + this.offColgado.x, s(ey) + this.offColgado.y);
-        if (inp.J && !this.prevJumpColgado) {   // soltarse con el impulso del balanceo
-          this.colgado = null; this.soltadoEn = time; b.allowGravity = true;
+        if (saltoNuevoColgado) {   // soltarse con el impulso del balanceo
+          this.colgado = null; this.soltadoEn = time; this.columpioSoltado = C_; b.allowGravity = true;
           const v = C_.w * L_;
           b.setVelocity(s(v * Math.cos(C_.th)), s(-v * Math.sin(C_.th)) - s(170));
           this.knockUntil = time + 380; this.jumpBuffer = 0; Sfx.jump();
         }
         if (inp.R || inp.L) this.facing = inp.R ? 1 : -1;
       }
-      this.prevJumpColgado = (this.inpActual || {}).J;
       const ex = c.x + Math.sin(C_.th) * L_, ey = c.y + Math.cos(C_.th) * L_;   // (la liana dibuja aquí y sigue con la siguiente)
       if (C_.viga) {   // la liana de fieltro gira desde su nudo y la hoja-agarradera va en la punta
         C_.viga.setRotation(-C_.th); C_.hoja.setPosition(s(ex), s(ey)).setRotation(-C_.th * 0.6);
