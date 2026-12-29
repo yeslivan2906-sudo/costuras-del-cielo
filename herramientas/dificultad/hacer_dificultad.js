@@ -190,6 +190,8 @@ for (const cap of [3, 4, 5, 6, 7, 8]) CAPS[cap].forEach((L, i) => {
 });
 // ---------- resumen ----------
 for (const cap of [2, 3, 4, 5, 6, 7, 8]) console.log('Cap', cap, 'enemigos', meta[cap].map(m => m.cr).join(','), '| minijuegos', meta[cap].map(m => m.ac).join(','), '| vida', meta[cap].map(m => Math.round(m.vida)).join(','), '| espinas', meta[cap].map(m => m.puas).join(','));
+// III, IV y V vuelven a como estaban (Yesli, 29 dic 2026): sus metas sirven de base para VI-VIII, pero no se escriben
+for (const k of Object.keys(OUT)) if (/^(ruinas3|fisura4|tejido5)_/.test(k)) delete OUT[k];
 const blk = '// DIFICULTAD-INICIO (lo escribe herramientas/dificultad/hacer_dificultad.js; no editar a mano)\nconst DIFICULTAD = ' + JSON.stringify(OUT) + ';\n// DIFICULTAD-FIN';
 let h = fs.readFileSync(HTML, 'utf8');
 const re = /\/\/ DIFICULTAD-INICIO[\s\S]*?\/\/ DIFICULTAD-FIN/;
