@@ -27,6 +27,7 @@ const PLAN = {
 const PHYS = { alto: 80, largo: 96 };
 const fallos = [], ok = (c, m) => { if (!c) fallos.push(m); };
 const RET = {}, TEXTOS = new Set();
+const MEZCLA = ['ardilla', 'rana', 'caracol']; let ALT = 0;
 for (const L of CAP2) {
   const P = PLAN[L.id]; if (!P) continue;
   const R = RET[L.id] = {}; const top0 = L.camTop || 0, H = L.worldH, W = L.worldW;
@@ -38,9 +39,13 @@ for (const L of CAP2) {
   const ocupado = (i, x, r) => [...(L.acertijos || []), L.door, L.spawn, ...(L.controles || [])].some(o => o && Math.abs(o.y - i.top) < 4 && Math.abs(o.x - x) < r);
   const esPuerta = i => Math.abs(L.door.y - i.top) < 4 && enIsla(i, L.door.x), esInicio = i => Math.abs(L.spawn.y - i.top) < 4 && enIsla(i, L.spawn.x);
   const tareas = [];
-  // ---- LA ARDILLA YA NO ESTÁ EN EL II (29 dic 2026, Yesli: «porque siempre ardilla»): rana de origami y caracol de papel, alternados ----
-  let alt = 0; R.cambiaCriaturas = [];
-  L.criaturas.forEach((c, k) => { if (c.tipo === 'ardilla') R.cambiaCriaturas.push([k, alt++ % 2 ? 'caracol' : 'rana']); });
+  // ---- ARDILLA, RANA Y CARACOL MEZCLADOS (29 dic 2026). Yesli: «porque siempre ardilla» → rana de origami y caracol de papel;
+  // luego: la ardilla se queda SOLO en el II («la ardilla siempre anda en un árbol»), y nunca como el único enemigo del nivel.
+  // Las ardillas originales del II se reparten en orden ardilla → rana → caracol a lo largo del capítulo. ----
+  R.cambiaCriaturas = [];
+  L.criaturas.forEach((c, k) => { if (c.tipo === 'ardilla') { const t = MEZCLA[ALT++ % 3]; if (t !== 'ardilla') R.cambiaCriaturas.push([k, t]); } });
+  { const tipos = new Set(L.criaturas.map((c, k) => (R.cambiaCriaturas.find(x => x[0] === k) || [0, c.tipo])[1]).concat(P.criaturas || []));
+    ok(!tipos.has('ardilla') || tipos.size > 1, `${L.id}: la ardilla quedaría sola`); }
   // ---- CRIATURAS: más de las del capítulo, en islas sin criatura (lejos del inicio y de la puerta) ----
   if (P.criaturas) {
     const vidas = L.criaturas.map(c => c.vida).sort((a, b) => a - b), vida = Math.round((vidas[vidas.length - 1] || 60) * 1.1 / 5) * 5;
