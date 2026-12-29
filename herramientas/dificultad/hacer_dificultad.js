@@ -18,6 +18,8 @@ const ESPINAS = { 6: 'a/arboles/kit_6_1_espinas', 7: 'a/arboles/kit_7_1_espinas'
 const TAREA = {   // texto de la misión de remendar por tipo (con {0}); los de los niveles ya existentes se reusan tal cual
   saltamontes: 'Remienda a los {0} saltamontes de fieltro', garza: 'Remienda a las {0} garzas de papel',
   muneco: 'Remienda a los {0} muñecos de nieve', pinguino: 'Remienda a los {0} pingüinos patinadores', buho: 'Remienda a los {0} búhos de escarcha' };
+// semillas con las que el tablero no se arma (lo encontró el robot): se corren un poco
+const OTRA_SEMILLA = { 'nieve8_4:edredon': 5 };
 const MAXMINI = 9;   // + la Puntada de la puerta = 10 minijuegos por nivel, como pidió Yesli
 const nCr = L => (L.criaturas || []).length, nAc = L => (L.acertijos || []).length;
 const vidaMedia = L => { const c = (L.criaturas || []).filter(e => e.tipo !== 'dragon'); return c.length ? c.reduce((a, e) => a + (e.vida || 0), 0) / c.length : 0; };
@@ -149,7 +151,7 @@ for (const cap of [3, 4, 5, 6, 7, 8]) CAPS[cap].forEach((L, i) => {
       oc.push([p.I.top, p.mid - 42, p.mid + 42]);
       const id = conteo(tipo) ? tipo + (conteo(tipo) + 1) : tipo;
       const tiempo = cap === 7 ? Math.round((t.tiempo || 240) * 0.92) : cap === 8 ? Math.round((t.tiempo || 240) * 0.85) : null;
-      const nuevo = copiaMini(t, id, p.mid, p.I.top, (t.semilla || 0) + 1000 * cap + 17 * n + k, tiempo);
+      const nuevo = copiaMini(t, id, p.mid, p.I.top, (t.semilla || 0) + 1000 * cap + 17 * n + k + (OTRA_SEMILLA[L.id + ':' + id] || 0), tiempo);
       if (cap === 8) nuevo.fondo = 'nieve';   // fondo de nieve de su ChatGPT (Yesli no quiere el fondo morado viejo en minijuegos nuevos)
       R.acertijos.push(nuevo);
       const txt = !conteo(tipo) || id === tipo ? tareaMini(cap === 6 || cap === 7 ? 6 : cap, tipo) : null;
