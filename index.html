@@ -2336,8 +2336,8 @@ const Nube = {
   }
 };
 // MODO REVISAR (solo página de prueba, 29 dic 2026, Yesli: «dame el acceso a todos los cap para revisar»): con window.REVISAR_TODO
-// o ?revisar=1 se juega en una partida aparte (no toca la partida normal ni la nube) con todos los capítulos y niveles abiertos.
-const REVISAR = (() => { try { return window.REVISAR_TODO === true || /[?&]revisar=1/.test(location.search); } catch (e) { return false; } })();
+// se juega en una partida aparte (no toca la partida normal ni la nube) con todos los capítulos y niveles abiertos.
+const REVISAR = (() => { try { return window.REVISAR_TODO === true; } catch (e) { return false; } })();   // solo la copia de la página de prueba lo prende (no hay atajo en la dirección)
 if (REVISAR) { Save.key += '_revisar'; Save.COPIA += '_revisar'; Save.IDB += '_revisar'; Nube.lista = () => false; window.TAPIZ_PRUEBA = true; window.TAPIZ_ABIERTA_PRUEBA = true;
   const cargar0 = Save.load.bind(Save);
   Save.load = function () { const r = cargar0(); try { const d = this.data, c = d.completados = d.completados || {}, a = d.capAbiertos = d.capAbiertos || {};
