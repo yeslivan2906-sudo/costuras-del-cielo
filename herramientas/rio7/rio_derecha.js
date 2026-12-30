@@ -15,48 +15,48 @@ function hacer(n) {
   semilla = 71000 + n * 389;
   const v = BASE[n - 1];
   // todo se mide en u = distancia desde la orilla derecha del mundo; al final x = W - u
-  const bancos = [], pasos = [], extra = { desc: [], mov: [], hon: [], esc: [], mid: [] };
+  const bancos = [], pasos = [], extra = { desc: [], mov: [], hon: [], esc: [], mid: [], balsa: [] };
   const minis = v.acertijos.map(a => ({ ...a })), enem = v.criaturas.map(c => ({ ...c })), puas0 = v.puas || [];
   const N = Math.max(6, minis.length + 1, enem.length);
-  // tipos de cruce, en orden: siempre hay peces, cintas que flotan, loto, cinta bordada; la última es el gran desgarro
-  const nPez = Math.max(1, Math.min((v.moviles || []).length, Math.ceil((N - 1) / 4))), nLoto = Math.max(1, Math.min((v.hongos || []).length, Math.floor((N - 1) / 4))),
-    nCinta = Math.max(1, Math.min((v.escaleras || []).length, Math.floor((N - 1) / 4)));
-  let alto = false, cP = 0, cL = 0, cC = 0; const tipos = [], o = n === 1 ? 0 : n;   // el 7-1 queda como lo aprobó
-  for (let k = 0; k < N - 1; k++) {
-    if (k === N - 2) { tipos.push(alto ? 'baja' : 'gr'); if (alto) { tipos.push('gr'); } break; }
-    let t;
-    if (alto) t = 'baja';
-    else if (cL + cC < nLoto + nCinta && (k + o) % 3 === 1) t = (cL < nLoto && (cL <= cC || cC >= nCinta)) ? 'loto' : 'cinta';
-    else if (cP < nPez && (k + o) % 2 === 0) t = 'pez';
-    else t = 'flota';
-    if (t === 'loto') cL++; if (t === 'cinta') cC++; if (t === 'pez') cP++;
-    if (t === 'loto' || t === 'cinta') alto = true; if (t === 'baja') alto = false;
-    tipos.push(t);
-  }
+  // 30 dic 2026, Yesli: «en ese cap lo que hay es agua» → «Agua y balsa»: orillas chiquitas, y entre ellas agua: nenúfares que se
+  // hunden, peces, cintas que flotan y tramos largos en una balsa (isla de pasto que flota) que la lleva por el río.
+  const PATRON = ['pez', 'nenu', 'balsa', 'loto', 'baja', 'flota', 'nenu', 'cinta', 'baja', 'balsa', 'pez', 'nenu', 'flota', 'balsa'];
+  const o = n === 1 ? 0 : (n * 5) % PATRON.length, tipos = [];
+  let alto = false;
+  for (let k = 0; tipos.length < N - 2 || alto; k++) { const t = PATRON[(k + o) % PATRON.length];
+    if (alto && t !== 'baja') { tipos.push('baja'); alto = false; continue; }
+    if (!alto && t === 'baja') continue;
+    tipos.push(t); if (t === 'loto' || t === 'cinta') alto = true; if (t === 'baja') alto = false; }
+  for (const t of ['loto', 'cinta', 'pez', 'balsa', 'nenu']) if (!tipos.includes(t)) { if (t === 'loto' || t === 'cinta') tipos.push(t, 'baja'); else tipos.push(t); }
+  tipos.push('gr');
   let u = 20, top = LO, nb = 0;
   const banco = (w, t) => { const B = { id: 'R' + nb++, u, w, top: t }; bancos.push(B); u += w; return B; };
-  let A = banco(ent(360, 400), LO);
+  const ORILLA = () => ent(290, 320);
+  let A = banco(330, LO);
   tipos.forEach((t, k) => {
     const ult = k === tipos.length - 1;
-    if (t === 'pez') { const g = 246; extra.mov.push({ u: A.u + A.w + 6, top: A.top }); pasos.push({ t, desde: A, mu: A.u + A.w + 6 }); u += g; A = banco(ent(360, 400), A.top); }
-    else if (t === 'flota') { const xs = [56, 56 + 70 + 56]; xs.forEach(o => extra.desc.push({ u: A.u + A.w + o, top: A.top, w: 70 })); pasos.push({ t, desde: A, n: 2 }); u += 56 + 70 + 56 + 70 + 56; A = banco(ent(360, 400), A.top); }
-    else if (t === 'loto') { const hu = A.u + A.w - 46; extra.hon.push({ u: hu, top: A.top }); pasos.push({ t, desde: A, hu }); u += 39; A = banco(ent(360, 400), A.top - 280); pasos[pasos.length - 1].b = A; }
-    else if (t === 'cinta') { const eu = A.u + A.w - 15; extra.esc.push({ u: eu, y0: A.top - 280, y1: A.top }); pasos.push({ t, desde: A, eu }); u += 3; A = banco(ent(360, 400), A.top - 280); pasos[pasos.length - 1].b = A; }
-    else if (t === 'baja') { const m = { u: A.u + A.w + 60, top: A.top + 140, w: ent(170, 200) }; extra.mid.push(m); pasos.push({ t, desde: A, m }); u = m.u + m.w + 60; A = banco(ent(360, 400), A.top + 280); }
-    else if (t === 'gr') { pasos.push({ t, desde: A }); u += 160; A = banco(ult ? 420 : ent(360, 400), A.top); }
+    if (t === 'pez') { const g = 246; extra.mov.push({ u: A.u + A.w + 6, top: A.top }); pasos.push({ t, desde: A, mu: A.u + A.w + 6 }); u += g; A = banco(ORILLA(), A.top); }
+    else if (t === 'flota') { const xs = [56, 56 + 70 + 56]; xs.forEach(o => extra.desc.push({ u: A.u + A.w + o, top: A.top, w: 70 })); pasos.push({ t, desde: A, n: 2 }); u += 56 + 70 + 56 + 70 + 56; A = banco(ORILLA(), A.top); }
+    else if (t === 'nenu') { [60, 200, 340].forEach(o2 => extra.desc.push({ u: A.u + A.w + o2, top: A.top, w: 80, img: 'a/tapiz/rio_nenufar' })); pasos.push({ t, desde: A, n: 3 }); u += 480; A = banco(ORILLA(), A.top); }
+    else if (t === 'balsa') { const g = ent(720, 800), w = 150; extra.balsa.push({ u: A.u + A.w + 6, top: A.top, w, dx: g - w - 12 }); pasos.push({ t, desde: A, mu: A.u + A.w + 6, w, dx: g - w - 12 }); u += g; A = banco(ORILLA(), A.top); }
+    else if (t === 'loto') { const hu = A.u + A.w - 46; extra.hon.push({ u: hu, top: A.top }); pasos.push({ t, desde: A, hu }); u += 39; A = banco(ORILLA(), A.top - 280); pasos[pasos.length - 1].b = A; }
+    else if (t === 'cinta') { const eu = A.u + A.w - 15; extra.esc.push({ u: eu, y0: A.top - 280, y1: A.top }); pasos.push({ t, desde: A, eu }); u += 3; A = banco(ORILLA(), A.top - 280); pasos[pasos.length - 1].b = A; }
+    else if (t === 'baja') { const m = { u: A.u + A.w + 60, top: A.top + 140, w: ent(170, 200) }; extra.mid.push(m); pasos.push({ t, desde: A, m }); u = m.u + m.w + 60; A = banco(ORILLA(), A.top + 280); }
+    else if (t === 'gr') { pasos.push({ t, desde: A }); u += 160; A = banco(ult ? 420 : ORILLA(), A.top); }
   });
   const W = u + 20, X = (uu, w = 0) => Math.round(W - uu - w);
   // piezas en el mundo
   const islands = bancos.map(B => ({ id: B === bancos[bancos.length - 1] ? 'K' : B.id, x: X(B.u, B.w), top: B.top, w: B.w, h: 64, grp: B === bancos[0] ? 'aldea' : 'main' }))
     .concat(extra.mid.map((m, i) => ({ id: 'M' + i, x: X(m.u, m.w), top: m.top, w: m.w, h: 64, grp: 'main' })));
-  const descosidos = extra.desc.map(d => ({ x: X(d.u, d.w), top: d.top, w: d.w, img: 'a/arboles/kit_7_1_repisa' }));
+  const descosidos = extra.desc.map(d => ({ x: X(d.u, d.w), top: d.top, w: d.w, img: d.img || 'a/arboles/kit_7_1_repisa' }));
   const moviles = extra.mov.map(m => ({ x: X(m.u, 64) - 170, top: m.top - 16, w: 64, dx: 170, dy: 0, periodo: 4600 - n * 30, arte: 'a/tapiz/rio_pez' }));
+  moviles.push(...extra.balsa.map(m => ({ x: X(m.u, m.w) - m.dx, top: m.top, w: m.w, dx: m.dx, dy: 0, periodo: 9000 + m.dx * 4, img: 'a/arboles/kit_7_1_corta_d' })));
   const hongos = extra.hon.map(h => ({ x: X(h.u), top: h.top, alto: 330, w: 40, coser: true }));
   const escaleras = extra.esc.map(e => ({ x: X(e.u), y0: e.y0, y1: e.y1, arte: 'a/tapiz/rio_cinta' }));
   const coins = [], deco = [], leaves = [], controles = [], acertijos = [], criaturas = [], puas = [], items = [], ledges = [];
   const fila = (x0, x1, y) => { for (let x = x0; x <= x1; x += 42) coins.push([x, y]); };
   islands.forEach(I => fila(I.x + 30, I.x + I.w - 30, I.top - 22));
-  moviles.forEach(m => [m.x + 40, m.x + 130].forEach(cx => coins.push([cx, m.top - 18])));
+  moviles.forEach(m => (m.img ? [0.2, 0.4, 0.6, 0.8].map(f => m.x + m.w / 2 + m.dx * f) : [m.x + 40, m.x + 130]).forEach(cx => coins.push([Math.round(cx), m.top - (m.img ? 60 : 18)])));
   hongos.forEach(h => [90, 160, 230].forEach(dy => coins.push([h.x, h.top - dy])));
   escaleras.forEach(e => [70, 140, 210].forEach(dy => coins.push([e.x, e.y1 - dy])));
   // en cada orilla (medido desde donde llega Lumi, a su derecha): enemigo cerca de la llegada, espinas en medio, minijuego más adelante
@@ -65,12 +65,12 @@ function hacer(n) {
   isl.forEach((I, k) => {
     const e = ent0(I);
     controles.push({ x: e - 40, y: I.top });
-    if (k >= 1 && k - 1 < minis.length) { Object.assign(minis[k - 1], { x: Math.round(e - I.w * 0.74), y: I.top }); acertijos.push(minis[k - 1]); }
+    if (k >= 1 && k - 1 < minis.length) { Object.assign(minis[k - 1], { x: Math.round(e - I.w * 0.8), y: I.top }); acertijos.push(minis[k - 1]); }
     const quedan = isl.length - 1 - k, faltan = enem.length - ei;
     const cuantos = k === 0 ? 0 : (k === isl.length - 1 ? faltan : Math.min(faltan, faltan > quedan ? 2 : 1));
-    for (let j = 0; j < cuantos; j++) { const c = enem[ei++], cx = Math.round(e - I.w * (j ? 0.5 : 0.32)), r = 45;
+    for (let j = 0; j < cuantos; j++) { const c = enem[ei++], cx = Math.round(e - I.w * (j ? 0.52 : 0.27)), r = 40;
       criaturas.push({ ...c, x: cx, ...(c.tipo === 'garza' ? { y: I.top - 18 } : { y: I.top }), desde: cx - r, hasta: cx + r, suelo: I.top, monedasX: [cx + 30, cx - 30], regreso: { x: e - 40, y: I.top - 15 } }); }
-    if (k >= 1 && pi < puas0.length && k < isl.length - 1) { puas.push({ x: Math.round(e - I.w * 0.58) - 20, y: I.top, w: 40, arte: 'a/arboles/kit_7_1_espinas' }); pi++; }
+    if (k >= 1 && cuantos < 2 && pi < puas0.length && k < isl.length - 1) { puas.push({ x: Math.round(e - I.w * 0.55) - 20, y: I.top, w: 40, arte: 'a/arboles/kit_7_1_espinas' }); pi++; }
     deco.push({ k: k % 2 ? 'rio_loto' : 'rio_nenufar', x: Math.round(I.x + 30), y: I.top - (k % 2 ? 14 : 10), ancho: k % 2 ? 30 : 40, depth: 9.5, carpeta: 'tapiz', piso: I.top });
     if (k % 3 === 1) leaves.push([Math.round(I.x + I.w / 2), I.top - 90]);
   });
@@ -86,14 +86,15 @@ function hacer(n) {
   const ruta = pasos.map(p => {
     const A = islands[bancos.indexOf(p.desde)], fin = A.x;   // sale por la izquierda
     if (p.t === 'pez') return { t: 'pez', desde: fin, mx: X(p.mu, 64) - 170, llega: A.top };
-    if (p.t === 'flota') return { t: 'flota', desde: fin, llega: A.top };
+    if (p.t === 'flota' || p.t === 'nenu') return { t: 'flota', desde: fin, llega: A.top, n: p.n };
+    if (p.t === 'balsa') return { t: 'balsa', desde: fin, mx: X(p.mu, p.w) - p.dx, llega: A.top };
     if (p.t === 'loto') return { t: 'loto', hx: X(p.hu), b: islands[bancos.indexOf(p.b)] };
     if (p.t === 'cinta') return { t: 'cinta', ex: X(p.eu), b: islands[bancos.indexOf(p.b)] };
     if (p.t === 'baja') return { t: 'baja', desde: fin, llega: A.top + 280 };
     if (p.t === 'gr') return { t: 'gr', desde: fin, llega: K };
   });
   ruta.push({ t: 'puerta', corazon: hx + 20, puerta: door.x });
-  const cuenta = { lotos: hongos.length, cintas: escaleras.length, peces: moviles.length };
+  const cuenta = { lotos: hongos.length, cintas: escaleras.length, peces: moviles.filter(m => m.arte).length };
   const tasks = v.quest.tasks.map(t => ({ ...t }));
   tasks.forEach(t => { if (t.id === 'lotos') { t.of = cuenta.lotos; t.text = t.of === 1 ? 'Cose el loto dormido' : `Cose los ${t.of} lotos dormidos`; }
     if (t.id === 'cintas') { t.of = cuenta.cintas; t.text = t.of === 1 ? 'Trepa la cinta bordada' : `Trepa las ${t.of} cintas bordadas`; }
