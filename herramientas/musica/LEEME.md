@@ -39,3 +39,6 @@ y mandó el mp3. nieve_de_algodon ya no suena (el archivo se queda en assets/mus
 
 30 dic: Tapiz 1 (Gran Carpa, cap. interno 9) = «Clowns Circus Waltz» (alex_besss) como `vals_de_la_carpa.mp3`; Yesli la escogió
 de 3 opciones y mandó el mp3. Los Tapiz 2-5 (caps. 10-13) siguen con la del VI hasta que lleguen las suyas.
+30 dic (después): Tapiz 2-5 con las que escogió Yesli: cap. 10 Valle de Ovillos = «The Tree of Life» (geoffharvey) `arbol_de_la_vida.mp3`;
+cap. 11 Taller de Costura = «Clockwork Ballerina» (geoffharvey) `bailarina_de_cuerda.mp3`; cap. 12 Puerta de Nubes = «Sky Gardens Waltz»
+(sunspellauditory) `vals_del_cielo.mp3`; cap. 13 Arco de Cristal = «The Crystal Cave» (geoffharvey) `cueva_de_cristal.mp3`.
