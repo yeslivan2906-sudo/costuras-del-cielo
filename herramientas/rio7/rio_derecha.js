@@ -50,7 +50,8 @@ function hacer(n) {
     .concat(extra.mid.map((m, i) => ({ id: 'M' + i, x: X(m.u, m.w), top: m.top, w: m.w, h: 64, grp: 'main' })));
   const descosidos = extra.desc.map(d => ({ x: X(d.u, d.w), top: d.top, w: d.w, img: d.img || 'a/arboles/kit_7_1_repisa' }));
   const moviles = extra.mov.map(m => ({ x: X(m.u, 64) - 170, top: m.top - 16, w: 64, dx: 170, dy: 0, periodo: 4600 - n * 30, arte: 'a/tapiz/rio_pez' }));
-  moviles.push(...extra.balsa.map(m => ({ x: X(m.u, m.w) - m.dx, top: m.top, w: m.w, dx: m.dx, dy: 0, periodo: 9000 + m.dx * 4, img: 'a/arboles/kit_7_1_corta_d' })));
+  // balsa de fieltro dibujada por su ChatGPT (30 dic 2026, «Pide la balsa»): assets/tapiz/rio_balsa.png; la lavanda sobresale 6 por arriba
+  moviles.push(...extra.balsa.map(m => ({ x: X(m.u, m.w) - m.dx, top: m.top - 6, pisoBaja: 6, w: m.w, dx: m.dx, dy: 0, periodo: 9000 + m.dx * 4, img: 'a/tapiz/rio_balsa' })));
   const hongos = extra.hon.map(h => ({ x: X(h.u), top: h.top, alto: 330, w: 40, coser: true }));
   const escaleras = extra.esc.map(e => ({ x: X(e.u), y0: e.y0, y1: e.y1, arte: 'a/tapiz/rio_cinta' }));
   const coins = [], deco = [], leaves = [], controles = [], acertijos = [], criaturas = [], puas = [], items = [], ledges = [];
