@@ -17,6 +17,9 @@ OUT = os.path.join(R, 'assets', 'tapiz')
 # nombre de cada una de las 8 poses (fila 1 y fila 2, de izquierda a derecha) → cuadros del juego
 POSES = {
   'saltamontes': [['quieta1'], ['quieta2'], ['aviso1'], ['saltar1'], ['caer1'], ['mareada1', 'remendarse2'], ['golpe1', 'golpe2', 'remendarse1'], ['remendarse3', 'remendarse4']],
+  # Ríos (30 dic 2026, Yesli: «Agua y 2 criaturas de río»): pez saltarín que brinca en la orilla (se mueve como la rana)
+  'pezsaltarin': [['quieta1'], ['quieta2'], ['aviso1'], ['saltar1'], ['caer1'], ['mareada1', 'remendarse2'], ['golpe1', 'golpe2', 'remendarse1'], ['remendarse3', 'remendarse4']],
+  'anguila':     [['asoma1'], ['asoma2'], ['aviso1'], ['saltar1'], ['caer1'], ['mareada1', 'remendarse2'], ['golpe1', 'golpe2', 'remendarse1'], ['remendarse3', 'remendarse4']],
   'nutria':      [['quieta1'], ['quieta2'], ['quieta3'], ['quieta4'], ['corre1'], ['corre2'], ['corre3'], ['corre4']],
   'garza':       [['posada1', 'posada2'], ['despierta1', 'despierta2', 'remendarse2'], ['volar1', 'volar3'], ['volar2', 'volar4'], ['picada1', 'picada2'], ['golpe1', 'golpe2', 'remendarse1'], ['remendarse3'], ['remendarse4']],
 }
@@ -38,6 +41,15 @@ def recortar(tipo):
     lab, k = ndimage.label(ndimage.binary_dilation(fig, iterations=10))   # estrellitas y gotas pegadas a su pose
     cajas = [sl for sl in ndimage.find_objects(lab) if (sl[0].stop - sl[0].start) * (sl[1].stop - sl[1].start) > 4000]
     H = a.shape[0]; filas = [sorted([sl for sl in cajas if ((sl[0].start + sl[0].stop) / 2 < H / 2) == (f == 0)], key=lambda sl: sl[1].start) for f in (0, 1)]
+    def unir(f):   # estrellitas o rayitas sueltas encima o al lado de una pose: se juntan con su pose (se tocan de lado o casi)
+        f = list(f); i = 0
+        while i < len(f) - 1:
+            a, b = f[i], f[i + 1]
+            if b[1].start < a[1].stop + 30 and len(f) > 4:
+                f[i] = (slice(min(a[0].start, b[0].start), max(a[0].stop, b[0].stop)), slice(a[1].start, max(a[1].stop, b[1].stop))); del f[i + 1]
+            else: i += 1
+        return f
+    filas = [unir(f) for f in filas]
     poses = filas[0] + filas[1]; assert len(poses) == 8, [len(f) for f in filas]
     ims = []
     for sl in poses:

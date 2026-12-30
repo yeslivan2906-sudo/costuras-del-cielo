@@ -77,6 +77,21 @@ function hacer(n) {
   });
   // si quedaron espinas sin orilla, van en las piezas de en medio de las bajadas
   islands.slice(bancos.length).forEach(I => { if (pi < puas0.length) { puas.push({ x: Math.round(I.x + I.w / 2 - 20), y: I.top, w: 40, arte: 'a/arboles/kit_7_1_espinas' }); pi++; } });
+  // 30 dic 2026, Yesli: «Agua y 2 criaturas de río» (arte de su ChatGPT). PEZ SALTARÍN en las piezas de en medio de las bajadas que no
+  // tienen espinas (si no hay, en una orilla sin segundo enemigo, en lugar de sus espinas) y ANGUILA DE CINTA en el agua, junto a la orilla
+  // de donde sale Lumi en los cruces bajos (nenúfares, balsa o pez). Más en los niveles de más adelante.
+  const nPez = 1 + (n >= 5) + (n >= 9), nAng = 1 + (n >= 4) + (n >= 8);
+  const vida = Math.max(...enem.map(c => c.vida || 90)), libre = islands.slice(bancos.length).filter(I => !puas.some(q => q.x >= I.x && q.x < I.x + I.w));
+  const pezEn = libre.slice(0, nPez);
+  for (let k = isl.length - 2; pezEn.length < nPez && k >= 1; k--) { const I = isl[k], q = puas.findIndex(q => q.x >= I.x && q.x < I.x + I.w);
+    if (q >= 0 && !pezEn.includes(I) && criaturas.filter(c => c.suelo === I.top && c.x >= I.x && c.x < I.x + I.w).length < 2) { puas.splice(q, 1); pezEn.push(I); } }
+  pezEn.forEach(I => { const cx = Math.round(I.x + I.w / 2);
+    criaturas.push({ tipo: 'pezsaltarin', x: cx, y: I.top, desde: I.x + 22, hasta: I.x + I.w - 22, vida, suelo: I.top, monedasX: [cx + 30, cx - 30], regreso: { x: I.x + I.w - 30, y: I.top - 15 } }); });
+  const bajos = pasos.filter(p => ['nenu', 'balsa', 'pez'].includes(p.t) && p.desde.top === LO), paso = Math.max(1, Math.floor(bajos.length / nAng));
+  for (let j = 0; j < nAng && j * paso < bajos.length; j++) { const A = islands[bancos.indexOf(bajos[Math.min(bajos.length - 1, j * paso + (paso > 1 ? 1 : 0))].desde)], cx = A.x - 20;
+    criaturas.push({ tipo: 'anguila', x: cx, y: LO + 14, desde: cx - 80, hasta: cx, vida, suelo: LO + 14, monedasX: [A.x + 20, A.x + 50], regreso: { x: A.x + 40, y: A.top - 15 } }); }
+  const nuevos = criaturas.filter(c => c.tipo === 'pezsaltarin' || c.tipo === 'anguila');
+  if (nuevos.filter(c => c.tipo === 'pezsaltarin').length !== nPez || !nuevos.some(c => c.tipo === 'anguila')) throw new Error(`7-${n}: faltan criaturas nuevas`);
   // gran desgarro: entre la penúltima y la última orilla
   const K = islands[bancos.length - 1], P = islands[bancos.length - 2];
   const anchors = [{ id: 'a1', x: P.x + 4, y: P.top - 4 }, { id: 'a2', x: K.x + K.w - 4, y: K.top - 4 }];
@@ -100,9 +115,12 @@ function hacer(n) {
   tasks.forEach(t => { if (t.id === 'lotos') { t.of = cuenta.lotos; t.text = t.of === 1 ? 'Cose el loto dormido' : `Cose los ${t.of} lotos dormidos`; }
     if (t.id === 'cintas') { t.of = cuenta.cintas; t.text = t.of === 1 ? 'Trepa la cinta bordada' : `Trepa las ${t.of} cintas bordadas`; }
     if (t.id === 'peces') { t.of = cuenta.peces; t.text = t.of === 1 ? 'Cruza el río en un pez de fieltro' : `Cruza el río en ${t.of} peces de fieltro`; } });
+  const nP = criaturas.filter(c => c.tipo === 'pezsaltarin').length, nA = criaturas.filter(c => c.tipo === 'anguila').length;
+  tasks.push({ id: 'rem_pezsaltarin', text: nP === 1 ? 'Remienda al pez saltarín' : `Remienda a los ${nP} peces saltarines`, ev: 'remendar:pezsaltarin', of: nP },
+    { id: 'rem_anguila', text: nA === 1 ? 'Remienda a la anguila de cinta' : `Remienda a las ${nA} anguilas de cinta`, ev: 'remendar:anguila', of: nA });
   if (!cuenta.lotos || !cuenta.cintas || !cuenta.peces) throw new Error(`7-${n}: falta algún cruce ${JSON.stringify(cuenta)}`);
-  if (acertijos.length !== minis.length || criaturas.length !== enem.length) throw new Error(`7-${n}: minis ${acertijos.length}/${minis.length} enemigos ${criaturas.length}/${enem.length}`);
-  const L = { worldW: W, worldH: 1500, camTop: 470, ladoALado: true, spawn: { x: W - 60, y: LO }, islands, ledges, descosidos, moviles, hongos, escaleras, puas, carambanos: null, salas: null, bloques: null, persecuciones: null,
+  if (acertijos.length !== minis.length || criaturas.length - nuevos.length !== enem.length) throw new Error(`7-${n}: minis ${acertijos.length}/${minis.length} enemigos ${criaturas.length}/${enem.length}`);
+  const L = { worldW: W, worldH: 1500, camTop: 470, ladoALado: true, agua: { y: LO + 8, alto: 200 }, spawn: { x: W - 60, y: LO }, islands, ledges, descosidos, moviles, hongos, escaleras, puas, carambanos: null, salas: null, bloques: null, persecuciones: null,
     compuertas: [], palancas: [], estatuas: [], controles, anchors, links: [{ a: 'a1', b: 'a2', grp: 'main' }], door, acertijos, criaturas, items, deco, coins, leaves, lanterns: [], quest: { ...v.quest, tasks } };
   return { L, ruta };
 }
