@@ -14618,7 +14618,8 @@ const Musica = {
   //   cap6     «Magic In the Air»          geoffharvey · cap7 «Fairy Tale Ballet» PaulYudin
   //   cap8     «Snow is Coming»            geoffharvey (28 dic 2026, Yesli la escogió y mandó el mp3)
   GRABADAS: { portada: 'magia_en_que_creer', cap1: 'viaje_magico', cap2: 'arbol_magico', cap3: 'pixie_makeover',
-    cap4: 'que_camino_tomar', cap5: 'valle_encantado', cap6: 'magia_en_el_aire', cap7: 'ballet_de_cuento', cap8: 'llega_la_nieve' },
+    cap4: 'que_camino_tomar', cap5: 'valle_encantado', cap6: 'magia_en_el_aire', cap7: 'ballet_de_cuento', cap8: 'llega_la_nieve',
+    cap9: 'vals_de_la_carpa' },   // 30 dic: Tapiz 1 Gran Carpa = «Clowns Circus Waltz» (alex_besss, Pixabay), la escogió Yesli
   sinArchivo: {}, saliendo: [],
   volGrabada() { if (!Sfx.on || this.callada || this.oculta) return 0; const aj = Save.data ? Save.aj() : { musica: 80 }; return .7 * (aj.musica ?? 80) / 100; },
   // Un solo reloj sube y baja el volumen de los <audio> (fundidos de 0,9 s) y pausa los que se callan.

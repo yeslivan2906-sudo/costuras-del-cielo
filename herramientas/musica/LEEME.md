@@ -36,3 +36,6 @@ rio_de_cintas ya no suena.
 
 28 dic: Cap. VIII (Nieve de algodón) = «Snow is Coming» (geoffharvey) como `llega_la_nieve.mp3`; Yesli la escogió de 3 opciones
 y mandó el mp3. nieve_de_algodon ya no suena (el archivo se queda en assets/musica, como los viejos).
+
+30 dic: Tapiz 1 (Gran Carpa, cap. interno 9) = «Clowns Circus Waltz» (alex_besss) como `vals_de_la_carpa.mp3`; Yesli la escogió
+de 3 opciones y mandó el mp3. Los Tapiz 2-5 (caps. 10-13) siguen con la del VI hasta que lleguen las suyas.
