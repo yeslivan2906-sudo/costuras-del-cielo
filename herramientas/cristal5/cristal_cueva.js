@@ -46,7 +46,7 @@ function hacer(n) {
     if (sube === 'ro') { const hx = fin(D) - 46; hongos.push({ x: hx, top: LO, alto: 330, w: 46, coser: true }); [90, 160, 230].forEach(dy => coins.push([hx, LO - dy])); E = isla(ult ? 'K' : 'E' + k, fin(D) + 39, HI, ult ? 400 : ent(320, 350), grp); ruta.push({ t: 'ro', hx, b: E }); }
     else { const ex = fin(D) - 15; escaleras.push({ x: ex, y0: HI, y1: LO, arte: 'a/cristal5/cuerda_celeste' }); [70, 140, 210].forEach(dy => coins.push([ex, LO - dy])); E = isla(ult ? 'K' : 'E' + k, fin(D) + 3, HI, ult ? 400 : ent(320, 350), grp); ruta.push({ t: 'bu', ex, b: E }); }
     controles.push({ x: E.x + 40, y: HI });
-    if (!ult && ei < enem.length && enem.length - ei > N - 1 - k) ponEnem(E, 0.6);
+    if (!ult && ei < enem.length && enem.length - ei > N - 2 - k) ponEnem(E, 0.6);
     deco.push({ k: ['puertita', 'estrella', 'cristal_chico'][(k + n) % 3], x: Math.round(D.x + D.w - 30), y: LO - [22, 9, 13][(k + n) % 3], ancho: [34, 18, 30][(k + n) % 3], depth: 9.5, carpeta: 'cristal5', piso: LO });
     if (k % 2 === 0) leaves.push([Math.round(C.x + C.w / 2), LO - 90]);
     A = E;
