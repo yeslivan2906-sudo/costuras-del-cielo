@@ -2160,11 +2160,11 @@ const CARGA_SABIAS = [
 </script>
 <!-- /PANTALLA-CARGA -->
 <!-- Los paquetes de imágenes van DESPUÉS de la pantalla de carga, para que ella salga mientras el teléfono los lee -->
-<script src="assets/paquete_assets.js?v=ad79d3c0c2"></script>
+<script src="assets/paquete_assets.js?v=e2c565c773"></script>
 <script>window.cargaAvance && cargaAvance(0.25);</script>
-<script src="assets/paquete_assets2.js?v=538cc467b6"></script>
+<script src="assets/paquete_assets2.js?v=9c2c985efe"></script>
 <script>window.cargaAvance && cargaAvance(0.42);</script>
-<script src="assets/paquete_assets3.js?v=0ac0a3b8ee"></script>
+<script src="assets/paquete_assets3.js?v=4923e6f501"></script>
 <script>window.cargaAvance && cargaAvance(0.58);</script>
 <div id="game"></div>
 <script>
@@ -17095,7 +17095,7 @@ const MAPA_CAP4 = [[175, 555], [92, 507], [106, 443], [199, 416], [202, 364], [1
 // herramientas/mapa_capitulo/preparar_mapa3_costura.py), de abajo hacia arriba siguiendo el hilo dorado
 const CAP3_COSTURA = false;   // 29 dic 2026: el mapa de costura es de la tierra vecina; el Cap. III usa otra vez el de ruinas
 // Puerta de Nubes (Tapiz 4): centros de los 12 círculos de su mapa, del 1 (abajo) al 12 (arriba), en px de 360 × 640 (se ajustan al mapa de su ChatGPT)
-const MAPA_CAP4_NUBES = [[60, 570], [170, 520], [80, 470], [230, 440], [100, 390], [250, 350], [90, 300], [230, 270], [120, 220], [260, 180], [130, 130], [270, 80]];
+const MAPA_CAP4_NUBES = [[32, 557], [169, 506], [58, 476], [241, 442], [72, 395], [261, 362], [72, 309], [241, 276], [115, 231], [272, 188], [118, 143], [288, 82]];
 const MAPA_CAP3_COSTURA = [[52, 575], [100, 509], [184, 475], [262, 426], [177, 386], [99, 336], [185, 294], [291, 277], [238, 229], [167, 184], [239, 130], [317, 94]];
 // insignias del Cap. III (med3_*): centro del parche crema y los 3 huecos de estrella (fracción del ancho/alto de la pieza)
 const MED3 = { centro: [0.485, 0.514], est: { abierto: [[0.264, 0.196], [0.504, 0.121], [0.738, 0.194]], actual: [[0.267, 0.212], [0.501, 0.137], [0.731, 0.219]] }, hueco: 0.17 };
@@ -27774,16 +27774,17 @@ class Game extends Phaser.Scene {
       t += 16; if (!n.active) return ev.remove();
       x += vx * 0.016; y += vy * 0.016; n.setPosition(s(x), s(y)); n.setScale(n.scale * 1.003); n.rotation += 0.01;
       const pb = this.player.body;
-      if (n.x > pb.left - s(10) && n.x < pb.right + s(10) && n.y > pb.top - s(10) && n.y < pb.bottom + s(10)) { this.vistaGris(); n.destroy(); return ev.remove(); }
+      if (n.x > pb.left - s(10) && n.x < pb.right + s(10) && n.y > pb.top - s(10) && n.y < pb.bottom + s(10)) { this.vistaGris(e.c.tipo === 'globo'); n.destroy(); return ev.remove(); }
       if (t > 1800) { ev.remove(); this.tweens.add({ targets: n, alpha: 0, duration: 300, onComplete: () => n.destroy() }); }
     } });
   }
-  vistaGris() {
+  vistaGris(glo) {
     if (this.grisVista && this.grisVista.active) { this.grisVista.hasta = this.time.now + 2000; return; }
     const r = this.add.rectangle(0, 0, s(W), s(H), 0x3a3a46, 0).setOrigin(0).setScrollFactor(0).setDepth(35); this.grisVista = r; r.hasta = this.time.now + 2000;
     this.tweens.add({ targets: r, fillAlpha: 0.62, duration: 200 });
-    this.numero(this.player.x, this.player.y - s(34), '¡Polvo gris!', '#d9d9e8');
-    if (!this.hintFlags.polvo) { this.hintFlags.polvo = true; this.hint('Nube: ¡polvo de polilla! No se ve casi nada por un ratito. Cuando sacuda las alas, apártate.', 4500, true); }
+    this.numero(this.player.x, this.player.y - s(34), glo ? '¡Pelusa!' : '¡Polvo gris!', '#d9d9e8');
+    if (glo) { if (!this.hintFlags.pelusaGlobo) { this.hintFlags.pelusaGlobo = true; this.hint('Nube: ¡pelusa del globo! No se ve casi nada por un ratito. Cuando se infle, apártate.', 4500, true); } }
+    else if (!this.hintFlags.polvo) { this.hintFlags.polvo = true; this.hint('Nube: ¡polvo de polilla! No se ve casi nada por un ratito. Cuando sacuda las alas, apártate.', 4500, true); }
     const ev = this.time.addEvent({ delay: 100, loop: true, callback: () => { if (!r.active) return ev.remove();
       if (this.time.now > r.hasta) { ev.remove(); this.tweens.add({ targets: r, fillAlpha: 0, duration: 400, onComplete: () => r.destroy() }); } } });
   }
