@@ -21,13 +21,13 @@ function hacer(n) {
   // tipos de cruce, en orden: siempre hay peces, cintas que flotan, loto, cinta bordada; la última es el gran desgarro
   const nPez = Math.max(1, Math.min((v.moviles || []).length, Math.ceil((N - 1) / 4))), nLoto = Math.max(1, Math.min((v.hongos || []).length, Math.floor((N - 1) / 4))),
     nCinta = Math.max(1, Math.min((v.escaleras || []).length, Math.floor((N - 1) / 4)));
-  let alto = false, cP = 0, cL = 0, cC = 0; const tipos = [];
+  let alto = false, cP = 0, cL = 0, cC = 0; const tipos = [], o = n === 1 ? 0 : n;   // el 7-1 queda como lo aprobó
   for (let k = 0; k < N - 1; k++) {
     if (k === N - 2) { tipos.push(alto ? 'baja' : 'gr'); if (alto) { tipos.push('gr'); } break; }
     let t;
     if (alto) t = 'baja';
-    else if (cL + cC < nLoto + nCinta && k % 3 === 1) t = (cL < nLoto && (cL <= cC || cC >= nCinta)) ? 'loto' : 'cinta';
-    else if (cP < nPez && k % 2 === 0) t = 'pez';
+    else if (cL + cC < nLoto + nCinta && (k + o) % 3 === 1) t = (cL < nLoto && (cL <= cC || cC >= nCinta)) ? 'loto' : 'cinta';
+    else if (cP < nPez && (k + o) % 2 === 0) t = 'pez';
     else t = 'flota';
     if (t === 'loto') cL++; if (t === 'cinta') cC++; if (t === 'pez') cP++;
     if (t === 'loto' || t === 'cinta') alto = true; if (t === 'baja') alto = false;
@@ -98,6 +98,7 @@ function hacer(n) {
   tasks.forEach(t => { if (t.id === 'lotos') { t.of = cuenta.lotos; t.text = t.of === 1 ? 'Cose el loto dormido' : `Cose los ${t.of} lotos dormidos`; }
     if (t.id === 'cintas') { t.of = cuenta.cintas; t.text = t.of === 1 ? 'Trepa la cinta bordada' : `Trepa las ${t.of} cintas bordadas`; }
     if (t.id === 'peces') { t.of = cuenta.peces; t.text = t.of === 1 ? 'Cruza el río en un pez de fieltro' : `Cruza el río en ${t.of} peces de fieltro`; } });
+  if (!cuenta.lotos || !cuenta.cintas || !cuenta.peces) throw new Error(`7-${n}: falta algún cruce ${JSON.stringify(cuenta)}`);
   if (acertijos.length !== minis.length || criaturas.length !== enem.length) throw new Error(`7-${n}: minis ${acertijos.length}/${minis.length} enemigos ${criaturas.length}/${enem.length}`);
   const L = { worldW: W, worldH: 1500, camTop: 470, ladoALado: true, spawn: { x: W - 60, y: LO }, islands, ledges, descosidos, moviles, hongos, escaleras, puas, carambanos: null, salas: null, bloques: null, persecuciones: null,
     compuertas: [], palancas: [], estatuas: [], controles, anchors, links: [{ a: 'a1', b: 'a2', grp: 'main' }], door, acertijos, criaturas, items, deco, coins, leaves, lanterns: [], quest: { ...v.quest, tasks } };
