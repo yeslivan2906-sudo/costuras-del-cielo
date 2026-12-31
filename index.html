@@ -18683,7 +18683,14 @@ class Game extends Phaser.Scene {
       const ta = this.textures.get('a/tapiz/rio_agua').getSourceImage(), esc = s(L.agua.alto || 200) / ta.height, y0 = s(L.agua.y);
       const ag = this.add.tileSprite(0, y0, Math.ceil(s(WW) / esc) + ta.width, ta.height, 'a/tapiz/rio_agua').setOrigin(0, 0).setScale(esc).setDepth(21);
       this.add.rectangle(0, y0 + s(L.agua.alto || 200) - 2, s(WW), s(WH + 400) - y0, L.agua.fondo || 0x0a5a92).setOrigin(0, 0).setDepth(21);
-      this.tweens.add({ targets: ag, tilePositionX: ta.width, duration: L.agua.ms || 14000, repeat: -1 });
+      // 31 dic 2026 (Yesli: «sin franjas»): en los celulares altos se veía debajo del agua una franja azul lisa. Ahora sigue el mismo
+      // fieltro del agua hasta abajo: el reflejo de la mitad de abajo del dibujo y la mitad tal cual, uno tras otro (sin costura)
+      let hondo = null; const kh = 'a/tapiz/rio_agua#hondo';
+      if (!this.textures.exists(kh)) { const h0 = Math.round(ta.height * 0.5), hh = ta.height - h0 - 2, cv = document.createElement('canvas'); cv.width = ta.width; cv.height = hh * 2;
+        const x = cv.getContext('2d'); x.save(); x.translate(0, hh); x.scale(1, -1); x.drawImage(ta, 0, h0, ta.width, hh, 0, 0, ta.width, hh); x.restore(); x.drawImage(ta, 0, h0, ta.width, hh, 0, hh, ta.width, hh);
+        try { this.textures.addCanvas(kh, cv); } catch (e) {} }
+      if (this.textures.exists(kh)) hondo = this.add.tileSprite(0, y0 + s(L.agua.alto || 200) - s(3), Math.ceil(s(WW) / esc) + ta.width, Math.ceil((s(WH + 400) - y0) / esc), kh).setOrigin(0, 0).setScale(esc).setDepth(21);
+      this.tweens.add({ targets: hondo ? [ag, hondo] : ag, tilePositionX: ta.width, duration: L.agua.ms || 14000, repeat: -1 });
       this.aguaRio = ag;
     }
 
@@ -21724,6 +21731,29 @@ class Game extends Phaser.Scene {
 
   // Base de todos los minijuegos: velo + tablero (provisional o a/menus/<tipo>_fondo de Yesli), título, explicación,
   // pista, botones de Yesli (Restablecer / Resolver / cerrar) y un mensaje para los errores.
+  // QUE NADA TAPE LA EXPLICACIÓN (31 dic 2026, Yesli: «que los minijuegos se vean bien a la hora de jugar»). En los fondos con la placa
+  // pintada, si la explicación no cabe ni con la letra más chica, la placa crece (placa crema cosida encima de la pintada) y el tablero
+  // (con su contador) baja; si no cabe hasta los botones de abajo, se achica un poco. El tablero siempre queda centrado en 180.
+  ajustarExplicacion(M, { pintada, lim }) {
+    const t = M.tEx; if (!t || !t.text) return;
+    let bajo = (t.y + t.height * (1 - t.originY)) / s(1);
+    if (pintada && bajo > 162) {
+      t.setOrigin(0.5, 0).setY(s(104)); bajo = 104 + t.height / s(1);
+      const alto = bajo - 96 + 8, k = 'a/ui/premio_placa';
+      if (this.textures.exists(k)) { const pl = this.game.renderer.type === Phaser.WEBGL && this.add.nineslice ? this.add.nineslice(s(180), s(96 + alto / 2), k, null, s(320), s(alto), 48, 48, 40, 40) : this.add.image(s(180), s(96 + alto / 2), k).setDisplaySize(s(320), s(alto));
+        pl.setScrollFactor(0).setDepth(t.depth - 0.5); M.parts.push(pl); t.setColor('#5a1e48').setStroke('#000000', 0); }
+      bajo += 6;
+    }
+    const c = M.caja; if (!c || !lim) return;
+    let arriba = 1e9, abajo = -1e9;
+    c.list.forEach(o => { if (!o.visible || o.alpha === 0 || o.type === 'Zone') return; let b; try { b = o.getBounds(); } catch (e) { return; }
+      if (!b || !isFinite(b.y) || b.height < 1 || b.width >= s(350) || b.y + b.height <= s(100)) return;   // (piezas guardadas arriba, sin colocar todavía, no cuentan)
+      arriba = Math.min(arriba, b.y / s(1)); abajo = Math.max(abajo, (b.y + b.height) / s(1)); });
+    const tope = bajo + 8; if (!(arriba < tope) || abajo < arriba) return;
+    const k = Math.min(1, (lim - tope) / (abajo - arriba)), sc = c.scaleY;
+    c.setScale(sc * k).setPosition(s(180) - (s(180) - c.x) * k, s(tope) - (s(arriba) - c.y) * k);
+    M.mapY = y => c.y / s(1) + y * c.scaleY;
+  }
   minijuego(A, alResolver, alCerrar, seg) {
     // M.caja: en el fondo del Suma 10, el contenido de los minijuegos hechos para el fondo común va en un contenedor que lo centra en el tablero crema
     const D = 340, parts = [], sf = o => { o.setScrollFactor(0); parts.push(o); if (M.caja && M.enCont && o !== M.caja) { M.caja.add(o); M.caja.sort('depth'); } return o; };
@@ -21842,7 +21872,10 @@ class Game extends Phaser.Scene {
     }
     // Capítulo V: todo el tablero va en un contenedor que después se baja (y se achica si hace falta) para que quede debajo de la
     // placa de la explicación y encima de los botones de abajo (los tableros grandes tapaban el final de la explicación)
-    if ((cap5 || tapiz || cap4 || kPropio) && !M.caja) { M.caja = this.add.container(0, 0).setScrollFactor(0).setDepth(D + 3); parts.push(M.caja); M.mapY = y => y; }
+    // 31 dic 2026 (Yesli: «los minijuegos bien centrados y que se ven bien»): los del Cap. VIII con el fondo de siempre también van en
+    // contenedor, para poder bajar el tablero si la explicación es larga (sus tableros de 9 × 9 tapaban el final del texto)
+    const ajusta8 = !claro && !M.crema && /Capítulo VIII\b/.test(mundo);
+    if ((cap5 || tapiz || cap4 || kPropio || ajusta8) && !M.caja) { M.caja = this.add.container(0, 0).setScrollFactor(0).setDepth(D + 3); parts.push(M.caja); M.mapY = y => y; }
     if (kPropio && !M.tope) M.tope = 184;   // fondo propio (nieve): el tablero va dentro del marco, debajo de la placa del texto
     M.enCont = true; const n0 = parts.length;
     if (juego) juego();
@@ -21862,6 +21895,7 @@ class Game extends Phaser.Scene {
       const izq = B.x - lado, der = B.x + B.w + lado, k = Math.min(1.15, 256 / (abajo - arriba), 266 / (der - izq));
       const dx = 180.5 - (izq + der) / 2 * k, dy = 371.5 - (arriba + abajo) / 2 * k; M.caja.setPosition(s(dx), s(dy)).setScale(k); M.mapY = () => 549; }
     M.enCont = false;
+    this.ajustarExplicacion(M, { pintada: !M.placaH && !placasArte && !A.pista && !(claro && claro4) && kf !== 'a/menus/numeros_fondo', lim: (claro && claro4) ? 0 : kPropio ? 488 : 566 });
     if (M.vista) this.vistaPrevia(M);   // rompecabezas: el dibujo armado en pequeño (25 dic 2026)
     if (claro && claro4) M.msg.setY(s(549)); else if (M.caja) M.msg.setY(s(Math.min(cap5 || tapiz || cap4 ? 572 : 512, M.mapY(M.msg.y / s(1)))));
     M.bRest = boton(M.comprobar ? 96 : 180, 594, 'a/menus/boton_restablecer', () => { M.msg.setText(''); M.reiniciar && M.reiniciar(); });
@@ -23435,7 +23469,8 @@ class Game extends Phaser.Scene {
   // cuántos dedales van en cada columna y en cada fila. Un toque pone un dedal, otro un puntito de «aquí no» y otro lo quita.
   miniDedales(M) {
     const { sf, D, A } = M, G = dedGenerar({ lado: A.lado || 6, carretes: A.carretes || 7, semilla: A.semilla || 7 }), n = G.n, car = new Set(G.C);
-    const cel = Math.min(40, 270 / (n + 1)), x0 = 180 - (n - 1) * cel / 2, y0 = 300 - (n - 1) * cel / 2, cx = i => x0 + (i % n + 0.5) * cel, cy = i => y0 + (Math.floor(i / n) + 0.5) * cel;
+    // 31 dic 2026 (Yesli: «los minijuegos bien centrados»): el tablero va en el centro (180) y los números de fila caben a su izquierda
+    const cel = Math.min(40, 260 / (n + 1)), x0 = 180 - n * cel / 2, y0 = 300 - (n - 1) * cel / 2, cx = i => x0 + (i % n + 0.5) * cel, cy = i => y0 + (Math.floor(i / n) + 0.5) * cel;
     const g = sf(this.add.graphics().setDepth(D + 3)), gd = sf(this.add.graphics().setDepth(D + 5));
     // Cap. IV: casillas de lino verde, el carrete y el dedal de Yesli (acertijos4); el dedal cae con un rebote
     const T = arte4(this) ? arteMini(this, M, n, x0, y0, cel, 0x24402a, ARTE4) : null, capa = T && T.capa(5), capaC = T && T.capa(4);
@@ -23952,7 +23987,8 @@ class Game extends Phaser.Scene {
   // diagonal. Un toque pone un trocito de barco, otro marca agua y otro lo borra. Las casillas que ya vienen a la vista no se tocan.
   miniBarcos(M) {
     const { sf, D, A } = M, G = barGenerar({ lado: A.lado || 6, flota: A.flota || [3, 2, 2, 1, 1, 1], semilla: A.semilla || 7 }), n = G.n;
-    const cel = Math.min(38, 262 / n), x0 = 192 - n * cel / 2, y0 = 286 - n * cel / 2, cx = i => x0 + (i % n + 0.5) * cel, cy = i => y0 + (Math.floor(i / n) + 0.5) * cel;
+    // 31 dic 2026: tablero centrado en 180 (antes en 192 y se montaba en el marco); un poco más chico para que los números de fila quepan
+    const cel = Math.min(38, 236 / n), x0 = 180 - n * cel / 2, y0 = 286 - n * cel / 2, cx = i => x0 + (i % n + 0.5) * cel, cy = i => y0 + (Math.floor(i / n) + 0.5) * cel;
     const T = arteMini(this, M, n, x0, y0, cel, 0x14284a), cp = T.capa();
     // el estanque es una sola tela de olas (la de Yesli en grande y corrida en cada fila); antes se repetía en cada casilla con una raya oscura
     const kEs = T.on && estanqueTela(this, n * cel); if (kEs) sf(this.add.image(s(x0 + n * cel / 2), s(y0 + n * cel / 2), kEs).setDepth(D + 3));
@@ -24020,7 +24056,8 @@ class Game extends Phaser.Scene {
   // cada columna y fila. Tocar una casilla llena su aguja hasta ahí; tocar otra vez la última con hilo la vacía.
   miniAgujas(M) {
     const { sf, D, A } = M, G = aguGenerar({ lado: A.lado || 6, semilla: A.semilla || 7 }), n = G.n;
-    const cel = Math.min(38, 262 / n), x0 = 192 - n * cel / 2, y0 = 286 - n * cel / 2, cx = i => x0 + (i % n + 0.5) * cel, cy = i => y0 + (Math.floor(i / n) + 0.5) * cel;
+    // 31 dic 2026: tablero centrado en 180 (antes en 192 y se montaba en el marco); un poco más chico para que los números de fila quepan
+    const cel = Math.min(38, 236 / n), x0 = 180 - n * cel / 2, y0 = 286 - n * cel / 2, cx = i => x0 + (i % n + 0.5) * cel, cy = i => y0 + (Math.floor(i / n) + 0.5) * cel;
     const T = arteMini(this, M, n, x0, y0, cel, 0x3a1e30), cp = T.capa(4);
     const g = sf(this.add.graphics().setDepth(D + 3)), ga = sf(this.add.graphics().setDepth(D + 5));
     const txt = (x, y, t) => sf(this.add.text(s(x), s(y), t, { fontFamily: TITLE_FONT, fontSize: s(Math.min(16, cel * 0.46)) + 'px', color: '#fff1b0', fontStyle: 'bold', stroke: '#3a1e30', strokeThickness: s(2.5) }).setOrigin(0.5).setDepth(D + 6));
@@ -28678,6 +28715,9 @@ const ESCENAS_CUBRIR = ['Title'];
 // tableta: menús cuyo dibujo trae botones y paneles pegados a los lados (un espejo los repetiría al revés): a los lados va la tela lisa
 // cosida del color de su borde. Los demás (portada, mapa del mundo, fondos de los niveles) llevan su borde en espejo.
 const LADOS_LISOS = ['Opciones', 'Galeria', 'Capitulo', 'Tienda', 'TierraVecina'];
+// 31 dic 2026 (tableta): fondos de minijuego con dibujos pegados al borde (en el Acertijo del Telar, la nube y la hoja): un espejo los
+// repetía cortados a los lados, como si fueran botones; a sus lados va la tela lisa cosida
+const LADO_LISO_FONDOS = ['a/menus/telar_fondo'];
 const ESCENAS_LISO = ['Opciones', 'Galeria', 'Capitulo', 'Mundos', 'Tienda', 'TierraVecina'];   // fondos con títulos y botones dibujados: tela lisa cosida, no espejo   // escenas cuyo dibujo cubre la pantalla agrandándose (sus botones están lejos de los bordes)
 function pantallaCompleta(game) {
   if (OY < 1 && OX < 1) return;
@@ -28840,7 +28880,7 @@ function pantallaCompleta(game) {
         // el suelo liso de abajo (rectángulo que toca el borde) se alarga hasta abajo: el cielo y el suelo llegan al borde
         else if (juego && !copias.has(o) && esCieloTira(o)) { const c = sc.add.tileSprite(0, 0, s(W), s(ALTO), (o.displayTexture || o.texture).key, (o.displayFrame || o.frame).name).setOrigin(0).setScrollFactor(0); c.__cielo = true; copias.set(o, c); esCopia.add(c); }
         else if (juego && !copias.has(o) && esSueloLiso(o)) { const c = sc.add.rectangle(0, 0, s(W), 10, o.fillColor).setOrigin(0).setScrollFactor(0); c.__suelo = true; copias.set(o, c); esCopia.add(c); }
-        else if (!copias.has(o) && esFondo(o)) { let c; try { c = sc.add.image(0, 0, alargado(o.texture.key, o.frame.name, liso, ladoLiso)); } catch (e) { c = null; }
+        else if (!copias.has(o) && esFondo(o)) { let c; try { c = sc.add.image(0, 0, alargado(o.texture.key, o.frame.name, liso, ladoLiso || LADO_LISO_FONDOS.includes(o.texture.key))); } catch (e) { c = null; }
           if (c) { c.setScrollFactor(0).setDepth(o.depth - 0.001); copias.set(o, c); esCopia.add(c); } }
         // menús: el relleno solo dibuja las copias; niveles: el relleno dibuja el mundo pero no el HUD ni los paneles
         o.cameraFilter = (!juego || (o.scrollFactorX === 0 && o.scrollFactorY === 0) ? rel.id : 0) | (fon ? fon.id : 0);
@@ -28859,7 +28899,7 @@ function pantallaCompleta(game) {
             const x1 = s(OX), y1 = s(OY), x2 = s(OX + 360), y2 = s(OY + 640), A = s(ANCHO), H2 = s(ALTO) + 4;
             if (y1 > 0) c.fillRect(0, -2, A, y1 + 2); if (H2 > y2) c.fillRect(0, y2, A, H2 - y2); if (x1 > 0) { c.fillRect(0, y1, x1, y2 - y1); c.fillRect(x2, y1, A - x2, y2 - y1); } } }
           c.setDepth(o.depth - 0.001); c.cameraFilter = main.id | (fon ? fon.id : 0); continue; }
-        const nk = alargado(o.texture.key, o.frame.name, liso, ladoLiso); if (c.texture.key !== nk) c.setTexture(nk);
+        const nk = alargado(o.texture.key, o.frame.name, liso, ladoLiso || LADO_LISO_FONDOS.includes(o.texture.key)); if (c.texture.key !== nk) c.setTexture(nk);
         const b = o.getBounds();
         c.setScale(o.scaleX, o.scaleY).setOrigin(0.5).setFlipX(o.flipX).setVisible(o.visible).setAlpha(o.alpha).setPosition(b.centerX + s(OX), b.centerY + s(OY));
         if (o.isTinted) c.setTint(o.tintTopLeft); else if (c.isTinted) c.clearTint();   // el Taller oscurece su fondo de atrás: la copia también
