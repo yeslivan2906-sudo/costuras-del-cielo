@@ -21769,7 +21769,12 @@ class Game extends Phaser.Scene {
     const mundo = (this.L && this.L.world) || '', cremaCap = /Capítulo III\b/.test(mundo) || (/Capítulo IV\b/.test(mundo) && this.textures.exists('a/menus/numeros_fondo'));
     const claro4 = FONDO_CLARO4.has(A.tipo) && !A.pista && /Capítulo IV\b/.test((this.L && this.L.world) || ''), claro = (claro4 || FONDO_CLARO.has(A.tipo)) && this.textures.exists('a/menus/numeros_fondo');
     const tf = cremaCap || claro ? 'numeros' : { tetris: 'numeros', puntada: 'numeros', codigo: 'numeros', bordado: this.textures.exists('a/acertijos/bordado_aro_vacio') ? 'numeros' : null }[A.tipo] || A.tipo;
-    M.crema = tf === 'numeros';
+    // PUNTADA A TIEMPO (la de la puerta) en la Tierra del Tapiz y en los Cap. VI-VIII (31 dic 2026, Yesli: «arregla los dos»): salía con el
+    // fondo del Bosque (el del Suma 10). Ahora usa el fondo de minijuegos de su capítulo, y la tela de la costura va sobre una placa crema cosida.
+    const fondoPuerta = A.tipo === 'puntada' && !A.fondo ? (/Tapiz · 1\b/.test(mundo) ? 'carpa' : /Tapiz · 2\b/.test(mundo) ? 'ovillos' : /Tapiz · 3\b/.test(mundo) ? 'taller'
+      : /Tapiz · 4\b/.test(mundo) ? 'nubes4' : /Tapiz · 5\b/.test(mundo) ? 'cristal5' : /Capítulo VII?\b/.test(mundo) ? 'tapiz' : /Capítulo VIII\b/.test(mundo) ? 'nieve' : null) : null;
+    M.puertaPropia = !!(fondoPuerta && this.textures.exists('a/menus/minijuego_fondo_' + fondoPuerta));
+    M.crema = tf === 'numeros' && !M.puertaPropia;
     // Capítulo V, en sus 12 minijuegos nuevos: el fondo de noche con el telar de Yesli (sin placas pintadas: el título y la explicación
     // llevan placa de fieltro). Los minijuegos de otros capítulos que el Cap. V repite siguen con su fondo de siempre.
     const cap5 = !claro && MINI_ANIMADOS.has(A.tipo) && /Capítulo V\b/.test((this.L && this.L.world) || '') && this.textures.exists('a/menus/minijuego_fondo5');
@@ -21780,7 +21785,8 @@ class Game extends Phaser.Scene {
     const tapiz = MINI_TAPIZ.has(A.tipo), kTapiz = 'a/menus/minijuego_fondo_tapiz';
     // FONDO PROPIO de un minijuego nuevo (29 dic 2026): Yesli no quiere el fondo morado viejo en ningún minijuego nuevo; los nuevos del
     // Cap. VIII llevan A.fondo = 'nieve' (fondo de su ChatGPT, misma disposición de placas y marco). Sin ese dibujo, la tela del Tapiz.
-    const kPropio = A.fondo ? (this.textures.exists('a/menus/minijuego_fondo_' + A.fondo) ? 'a/menus/minijuego_fondo_' + A.fondo : kTapiz) : null;
+    let kPropio = A.fondo ? (this.textures.exists('a/menus/minijuego_fondo_' + A.fondo) ? 'a/menus/minijuego_fondo_' + A.fondo : kTapiz) : null;
+    if (M.puertaPropia) kPropio = 'a/menus/minijuego_fondo_' + fondoPuerta;
     const kf = kPropio || (tapiz ? kTapiz : cap5 ? 'a/menus/minijuego_fondo5' : this.textures.exists('a/menus/' + tf + '_fondo') ? 'a/menus/' + tf + '_fondo' : 'a/menus/minijuego_fondo');
     M.zona = { cx: 180, cy: 330, lado: 216 };
     if (this.textures.exists(kf)) sf(this.add.image(0, 0, kf).setOrigin(0).setDisplaySize(s(W), s(H)).setDepth(D + 1));
@@ -21880,6 +21886,10 @@ class Game extends Phaser.Scene {
     M.enCont = true; const n0 = parts.length;
     if (juego) juego();
     if (MINI_ANIMADOS.has(A.tipo)) this.animarMini(M, n0); else this.celebrarMini(M);
+    // Puntada de la puerta con el fondo de su capítulo: la costura (dibujada para el tablero grande del Suma 10) se achica un poco para
+    // quedar dentro del marco crema del fondo; el botón ¡Puntada! queda debajo del marco
+    if (M.puertaPropia && M.caja && fondoPuerta !== 'tapiz') { const k = 0.78, X0 = 180, Y0 = 364, cx = 180, cy = 348;
+      M.caja.setScale(k).setPosition(s(cx - X0 * k), s(cy - Y0 * k)); M.mapY = y => M.caja.y / s(1) + y * M.caja.scaleY; }
     if ((cap5 || cap4 || kPropio) && M.pos && M.G && M.G.n) { const n = M.G.n, cel = M.pos(1).x - M.pos(0).x, arriba = M.pos(0).y - cel / 2 - 28;
       // 16 dic 2026: en Las Polillas G.n es el número de polillas, no el lado; la última casilla es nCasillas − 1 (antes el tablero salía a la mitad)
       const ult = A.tipo === 'polillas' && M.nCasillas ? M.nCasillas - 1 : n * n - 1, abajo = Math.max(M.pos(ult).y + cel / 2 + 12, M.msg.y / s(1) + 16);
@@ -28840,6 +28850,13 @@ function pantallaCompleta(game) {
       const k = Math.max(ANCHO / 360, ALTO / (B || 640)), ox = (s(ANCHO / 2) - k * s(180)) / (1 - k), oy = B ? (s(ALTO) - k * s(B)) / (1 - k) : (s(ALTO / 2) - k * s(320)) / (1 - k);
       fon.setZoom(k).setOrigin(ox / s(ANCHO), oy / s(ALTO));   // pantalla = origen + k·(x − origen): el punto (180, 320) del dibujo cae en el centro
     }
+    // FUNDIDOS A PANTALLA COMPLETA (31 dic 2026, Yesli: «arregla los dos»; «sin franjas»): al empezar cada nivel la cámara principal se
+    // funde desde oscuro, pero arriba y abajo (cámaras «relleno» y «fondo») se veían claras desde el primer momento: medio segundo de
+    // franjas. Ahora los fundidos y destellos de la principal se hacen igual en las otras (sin repetir su aviso de terminado).
+    [['fadeIn', 4], ['fadeOut', 4], ['fade', 5], ['flash', 5]].forEach(([k, n]) => { const f = main[k].bind(main);
+      main[k] = (...a) => { [rel, fon].forEach(c => { if (c) c[k](...a.slice(0, n)); }); return f(...a); }; });
+    { const e = main.fadeEffect;   // el nivel ya empezó su fundido en create(), antes de llegar aquí: las otras lo siguen con lo que le falta
+      if (e && e.isRunning) [rel, fon].forEach(c => { if (c) c[e.direction ? 'fadeOut' : 'fadeIn'](Math.max(1, e.duration - (e._elapsed || 0)), e.red, e.green, e.blue); }); }
     const esCapaFondo = o => zoomFondo && o.scrollFactorX === 0 && o.depth <= 5;   // hasta el velo gris del nivel (profundidad 5), detrás de las islas
     const copias = new Map(), esCopia = new Set();   // fondo → su copia alargada
     // fondo: imagen que cubre casi todos los 360 × 640 (en los menús, fija a la pantalla; en los niveles, con scrollFactor 0)
