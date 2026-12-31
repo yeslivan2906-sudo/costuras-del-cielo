@@ -104,5 +104,8 @@ const bloque = `// <jardin6-terrazas>\n// Lo escribe herramientas/jardin6/jardin
   Object.entries(NIV).map(([n, o]) => `Object.assign(CAP6[${n - 1}], ${JSON.stringify(o.L)});`).join('\n') + `\n// </jardin6-terrazas>`;
 if (html.includes('// <jardin6-terrazas>')) html = html.replace(/\/\/ <jardin6-terrazas>[\s\S]*?\/\/ <\/jardin6-terrazas>/, () => bloque);
 else { const i = html.indexOf('(function aplicarDificultad() {'); const j = html.indexOf('\n})();\n', i); if (i < 0 || j < 0) throw new Error('no encuentro aplicarDificultad'); html = html.slice(0, j + 7) + bloque + '\n' + html.slice(j + 7); }
+// el 6-3 se dibujaba en espejo (VARIANTES_NIVEL); en terrazas ya tiene su propia forma, así que se quita esa variante
+html = html.replace("  fisura4_6: {espejo: false, huecos: {3320: 420, 4440: 580, 4720: 420}},\n  jardin6_3: {espejo: true}\n};", "  fisura4_6: {espejo: false, huecos: {3320: 420, 4440: 580, 4720: 420}}\n};");
+if (html.includes('jardin6_3: {espejo')) throw new Error('no pude quitar la variante del 6-3');
 fs.writeFileSync(RUTA, html); fs.writeFileSync(__dirname + '/jardin_rutas.json', JSON.stringify(Object.fromEntries(Object.entries(NIV).map(([n, o]) => ['jardin6_' + n, o.ruta]))));
 console.log('Jardines en terrazas: listo', Object.keys(NIV), Object.values(NIV).map(o => o.L.worldW + '×' + o.L.worldH).join(' '));
