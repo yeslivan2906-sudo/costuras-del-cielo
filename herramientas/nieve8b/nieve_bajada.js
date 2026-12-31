@@ -17,7 +17,7 @@ const SUBE = { nube: 210, cinta: 180, baja: -280, bajita: -200 };   // las lomas
 function hacer(n) {
   semilla = 81000 + n * 457;
   const v = BASE[n - 1];
-  const minis = v.acertijos.map(a => ({ ...a })), enem = v.criaturas.map(c => ({ ...c })), puas0 = v.puas || [];
+  const minis = v.acertijos.map(a => ({ ...a })), enem = v.criaturas.filter(c => !c.arena).map(c => ({ ...c })), jefes = v.criaturas.filter(c => c.arena).map(c => ({ ...c })), puas0 = v.puas || [];
   const nHielo = Math.max(1, v.islands.filter(i => i.hielo).length), nCar = (v.carambanos || []).length;
   const N = Math.max(6, minis.length + 1, enem.length);
   const PATRON = ['baja', 'tempano', 'bajita', 'nube', 'puente', 'baja', 'cinta', 'baja', 'tempano', 'bajita', 'puente', 'baja', 'nube', 'baja'];
@@ -41,15 +41,17 @@ function hacer(n) {
     else if (t === 'nube') { const hx = fin - 46; extra.hon.push({ x: hx, top: A.top }); pasos.push({ t, desde: A, hx }); u += 39; A = banco(ANCHO(), A.top - SUBE.nube); pasos[pasos.length - 1].b = A; }
     else if (t === 'cinta') { const ex = fin - 15; extra.esc.push({ x: ex, y0: A.top - SUBE.cinta, y1: A.top }); pasos.push({ t, desde: A, ex }); u += 3; A = banco(ANCHO(), A.top - SUBE.cinta); pasos[pasos.length - 1].b = A; }
     else if (t === 'baja' || t === 'bajita') { pasos.push({ t: 'baja', desde: A }); u += 60; A = banco(ANCHO(), A.top - SUBE[t]); pasos[pasos.length - 1].b = A; }
-    else if (t === 'gr') { pasos.push({ t, desde: A }); u += 160; A = banco(ult ? 420 : ANCHO(), A.top); }
+    else if (t === 'gr') { pasos.push({ t, desde: A }); u += 160; A = banco(ult ? (jefes.length ? 760 : 420) : ANCHO(), A.top); }
   });
   const W = u + 20, arriba = Math.min(...bancos.map(B => B.top)), dy = 790 - arriba;
   bancos.forEach(B => B.top += dy); extra.desc.forEach(d => d.top += dy); extra.mov.forEach(m => m.top += dy); extra.hon.forEach(h => h.top += dy); extra.esc.forEach(e => { e.y0 += dy; e.y1 += dy; });
   const LO = Math.max(...bancos.map(B => B.top)), H = LO + 320;
   const islands = bancos.map((B, i) => ({ id: i === bancos.length - 1 ? 'K' : B.id, x: B.x, top: B.top, w: B.w, h: 64, grp: i === 0 ? 'aldea' : 'main' }));
   // hielo que resbala en algunas repisas de en medio (las del nivel original), repartidas
-  const medio = islands.slice(2, -1).filter((_, i) => i % 2 === 0);
-  medio.slice(0, nHielo).forEach(I => I.hielo = true);
+  // (solo en repisas de donde se sale bajando: sobre hielo no se puede coser una nube quieta ni agarrar bien una cinta)
+  const salida = I => (pasos.find(p => islands[bancos.indexOf(p.desde)] === I) || {}).t;
+  const medio = islands.slice(2, -1).filter(I => salida(I) === 'baja'), cada = Math.max(1, Math.floor(medio.length / nHielo));
+  medio.filter((_, i) => i % cada === 0).slice(0, nHielo).forEach(I => I.hielo = true);
   const descosidos = extra.desc.map(d => ({ x: d.x, top: d.top, w: d.w, img: 'a/arboles/kit_8_1_repisa' }));
   const moviles = extra.mov.map(m => ({ x: m.x, top: m.top, w: 70, dx: 170, dy: 0, periodo: 4600 - n * 30, arte: 'a/nieve/tempano' }));
   const hongos = extra.hon.map(h => ({ x: h.x, top: h.top, alto: 330, w: 40, coser: true }));
@@ -83,6 +85,8 @@ function hacer(n) {
   const sx = K.x + 28; ledges.push({ x: sx, top: K.top - 62, w: 40, grp: 'main', secreto: true }); items.push({ type: 'crystal', x: sx + 20, y: K.top - 86 });
   const hx = K.x + K.w - 210; ledges.push({ x: hx, top: K.top - 55, w: 40, grp: 'main' }); items.push({ type: 'heart', x: hx + 20, y: K.top - 77 });
   const door = { x: K.x + K.w - 80, y: K.top };
+  // el jefe (el dragón del 8-12) pelea en la última repisa, que es ancha, antes de la puerta, como antes en el último piso
+  jefes.forEach(c => { const cx = Math.round(K.x + K.w * 0.5); criaturas.push({ ...c, x: cx, y: K.top - ((c.suelo || 0) - (c.y || c.suelo || 0)), desde: K.x + 60, hasta: K.x + K.w - 140, suelo: K.top, monedasX: [cx - 170, cx + 170], regreso: { x: K.x + 40, y: K.top - 15 } }); });
   // ruta del robot
   const ruta = pasos.map(p => {
     const A = islands[bancos.indexOf(p.desde)], fin = A.x + A.w;   // sale por la derecha
@@ -100,7 +104,7 @@ function hacer(n) {
     if (t.id === 'cintas') { t.of = cuenta.cintas; t.text = t.of === 1 ? 'Trepa la cinta de aurora' : `Trepa las ${t.of} cintas de aurora`; }
     if (t.id === 'tempanos') { t.of = cuenta.tempanos; t.text = t.of === 1 ? 'Cruza en un témpano de hielo' : `Cruza en ${t.of} témpanos de hielo`; } });
   if (!cuenta.nubes || !cuenta.cintas || !cuenta.tempanos) throw new Error(`8-${n}: falta algún cruce ${JSON.stringify(cuenta)}`);
-  if (acertijos.length !== minis.length || criaturas.length !== enem.length) throw new Error(`8-${n}: minis ${acertijos.length}/${minis.length} enemigos ${criaturas.length}/${enem.length}`);
+  if (acertijos.length !== minis.length || criaturas.length !== enem.length + jefes.length) throw new Error(`8-${n}: minis ${acertijos.length}/${minis.length} enemigos ${criaturas.length}/${enem.length}`);
   // carámbanos que caen: colgados sobre algunas repisas de en medio, entre el enemigo y las espinas
   const carambanos = islands.slice(1, -1).filter((_, i) => i % 2 === 1).concat(islands.slice(1, -1).filter((_, i) => i % 2 === 0)).slice(0, nCar)
     .map(I => ({ x: Math.round(I.x + I.w * 0.42), y: I.top - 246, suelo: I.top }));
